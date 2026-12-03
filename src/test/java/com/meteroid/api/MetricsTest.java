@@ -15,7 +15,7 @@ class MetricsTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"data\":[{\"aggregation_type\":\"COUNT\",\"code\":\"sample\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"id\":\"billable_metric_id_78\",\"name\":\"sample\"}],\"pagination_meta\":{\"page\":-123456789,\"per_page\":-123456789,\"total_items\":-9007199254740993,\"total_pages\":123456789}}");
+                        "{\"data\":[{\"aggregation_type\":\"COUNT\",\"attributed_to\":{\"kind\":\"customer\"},\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"id\":\"billable_metric_id_25\",\"name\":\"sample\"}],\"pagination_meta\":{\"page\":-123456789,\"per_page\":-123456789,\"total_items\":-9007199254740993,\"total_pages\":123456789}}");
         mock.client.metrics().list();
         assertEquals(List.of("GET /api/v1/metrics"), mock.requests);
     }
@@ -26,13 +26,13 @@ class MetricsTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"aggregation_type\":\"LATEST\",\"code\":\"sample\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"id\":\"billable_metric_id_40\",\"name\":\"sample\",\"product_family_id\":\"product_family_id_90\"}");
+                        "{\"aggregation_type\":\"LATEST\",\"attributed_to\":{\"kind\":\"customer\"},\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"id\":\"billable_metric_id_99\",\"name\":\"sample\",\"product_family_id\":\"product_family_id_1\"}");
         mock.client
                 .metrics()
                 .create(
                         PerseidMock.decode(
                                 com.meteroid.models.CreateMetricRequest.class,
-                                "{\"aggregation_type\":\"LATEST\",\"code\":\"sample\",\"name\":\"sample\",\"product_family_id\":\"product_family_id_13\"}"));
+                                "{\"aggregation_type\":\"LATEST\",\"code\":\"sample\",\"name\":\"sample\",\"product_family_id\":\"product_family_id_40\"}"));
         assertEquals(List.of("POST /api/v1/metrics"), mock.requests);
     }
 
@@ -42,7 +42,7 @@ class MetricsTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"aggregation_type\":\"LATEST\",\"code\":\"sample\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"id\":\"billable_metric_id_40\",\"name\":\"sample\",\"product_family_id\":\"product_family_id_90\"}");
+                        "{\"aggregation_type\":\"LATEST\",\"attributed_to\":{\"kind\":\"customer\"},\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"id\":\"billable_metric_id_99\",\"name\":\"sample\",\"product_family_id\":\"product_family_id_1\"}");
         mock.client.metrics().retrieve("metric_id");
         assertEquals(List.of("GET /api/v1/metrics/metric_id"), mock.requests);
     }
@@ -53,7 +53,7 @@ class MetricsTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"aggregation_type\":\"LATEST\",\"code\":\"sample\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"id\":\"billable_metric_id_40\",\"name\":\"sample\",\"product_family_id\":\"product_family_id_90\"}");
+                        "{\"aggregation_type\":\"LATEST\",\"attributed_to\":{\"kind\":\"customer\"},\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"id\":\"billable_metric_id_99\",\"name\":\"sample\",\"product_family_id\":\"product_family_id_1\"}");
         mock.client
                 .metrics()
                 .update(

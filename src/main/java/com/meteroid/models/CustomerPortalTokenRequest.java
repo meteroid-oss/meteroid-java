@@ -28,9 +28,17 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class CustomerPortalTokenRequest {
+    @JsonProperty("attributes")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<Map<String, String>> attributes = JsonField.missing();
+
     @JsonProperty("expires_in_seconds")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<Integer> expiresInSeconds = JsonField.missing();
+
+    @JsonProperty("resources")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<Map<String, String>> resources = JsonField.missing();
 
     @JsonProperty("scopes")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -41,7 +49,9 @@ public final class CustomerPortalTokenRequest {
     private CustomerPortalTokenRequest() {}
 
     private CustomerPortalTokenRequest(Builder builder) {
+        this.attributes = builder.attributes.map(Utils::copyMap);
         this.expiresInSeconds = builder.expiresInSeconds;
+        this.resources = builder.resources.map(Utils::copyMap);
         this.scopes = builder.scopes.map(Utils::copyList);
         this.additionalProperties.putAll(builder.additionalProperties);
     }
@@ -62,10 +72,22 @@ public final class CustomerPortalTokenRequest {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
+        builder.attributes = attributes.map(Utils::mutableMap);
         builder.expiresInSeconds = expiresInSeconds;
+        builder.resources = resources.map(Utils::mutableMap);
         builder.scopes = scopes.map(Utils::mutableList);
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
+    }
+
+    /**
+     * Attributes of that resource the token asserts, e.g. <code>{"site.environment": "staging"}
+     * </code>.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<Map<String, String>> attributes() {
+        return attributes.asOptional();
     }
 
     /**
@@ -76,6 +98,17 @@ public final class CustomerPortalTokenRequest {
      */
     public Optional<Integer> expiresInSeconds() {
         return expiresInSeconds.asOptional();
+    }
+
+    /**
+     * The one resource the token's entitlement checks are for, by one of its type's keys, e.g.
+     * <code>{"site_id": "s1"}</code>. The client API refuses any other; without it, the customer
+     * only.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<Map<String, String>> resources() {
+        return resources.asOptional();
     }
 
     /**
@@ -116,21 +149,27 @@ public final class CustomerPortalTokenRequest {
             return false;
         }
         CustomerPortalTokenRequest that = (CustomerPortalTokenRequest) o;
-        return Objects.equals(expiresInSeconds, that.expiresInSeconds)
+        return Objects.equals(attributes, that.attributes)
+                && Objects.equals(expiresInSeconds, that.expiresInSeconds)
+                && Objects.equals(resources, that.resources)
                 && Objects.equals(scopes, that.scopes)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(expiresInSeconds, scopes, additionalProperties);
+        return Objects.hash(attributes, expiresInSeconds, resources, scopes, additionalProperties);
     }
 
     @Override
     public String toString() {
         return "CustomerPortalTokenRequest{"
-                + "expiresInSeconds="
+                + "attributes="
+                + attributes
+                + ", expiresInSeconds="
                 + expiresInSeconds
+                + ", resources="
+                + resources
                 + ", scopes="
                 + scopes
                 + ", additionalProperties="
@@ -140,11 +179,42 @@ public final class CustomerPortalTokenRequest {
 
     /** Builds {@link CustomerPortalTokenRequest}. */
     public static final class Builder {
+        private JsonField<Map<String, String>> attributes = JsonField.missing();
         private JsonField<Integer> expiresInSeconds = JsonField.missing();
+        private JsonField<Map<String, String>> resources = JsonField.missing();
         private JsonField<List<CustomerPortalScope>> scopes = JsonField.missing();
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
+
+        /**
+         * Attributes of that resource the token asserts, e.g. <code>{"site.environment": "staging"}
+         * </code>.
+         *
+         * @param attributes the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder attributes(Map<String, String> attributes) {
+            this.attributes = JsonField.ofNullable(Utils.mutableMap(attributes));
+            return this;
+        }
+
+        /**
+         * Puts an entry in {@code attributes}.
+         *
+         * @param key the key
+         * @param item the item
+         * @return this builder
+         */
+        public Builder putAttributesItem(String key, String item) {
+            Map<String, String> items = this.attributes.orNull();
+            if (items == null) {
+                items = new LinkedHashMap<>();
+                this.attributes = JsonField.ofNullable(items);
+            }
+            items.put(key, item);
+            return this;
+        }
 
         /**
          * Token lifetime in seconds. Defaults to 86400 (24 hours). Must be between 60 and 2592000
@@ -155,6 +225,36 @@ public final class CustomerPortalTokenRequest {
          */
         public Builder expiresInSeconds(Integer expiresInSeconds) {
             this.expiresInSeconds = JsonField.ofNullable(expiresInSeconds);
+            return this;
+        }
+
+        /**
+         * The one resource the token's entitlement checks are for, by one of its type's keys, e.g.
+         * <code>{"site_id": "s1"}</code>. The client API refuses any other; without it, the
+         * customer only.
+         *
+         * @param resources the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder resources(Map<String, String> resources) {
+            this.resources = JsonField.ofNullable(Utils.mutableMap(resources));
+            return this;
+        }
+
+        /**
+         * Puts an entry in {@code resources}.
+         *
+         * @param key the key
+         * @param item the item
+         * @return this builder
+         */
+        public Builder putResourcesItem(String key, String item) {
+            Map<String, String> items = this.resources.orNull();
+            if (items == null) {
+                items = new LinkedHashMap<>();
+                this.resources = JsonField.ofNullable(items);
+            }
+            items.put(key, item);
             return this;
         }
 

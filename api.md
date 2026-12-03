@@ -14,7 +14,7 @@ item from that page on, and `pages()` every page, fetching the next ones on dema
 the response body as received. The async client's pages have `nextPage()`, `forEach(...)`,
 `forEachPage(...)` and `toList()`, returning `CompletableFuture`s.
 
-[Add ons](#add-ons) · [Add ons entitlements](#add-ons-entitlements) · [Batch jobs](#batch-jobs) · [Budgets](#budgets) · [Checkout sessions](#checkout-sessions) · [Checks](#checks) · [Connect](#connect) · [Coupons](#coupons) · [Credit notes](#credit-notes) · [Credit units](#credit-units) · [Credit units prices](#credit-units-prices) · [Credits](#credits) · [Credits grants](#credits-grants) · [Credits wallets](#credits-wallets) · [Custom properties](#custom-properties) · [Customers](#customers) · [Entitlements](#entitlements) · [Events](#events) · [Features](#features) · [Invoices](#invoices) · [Invoices payments](#invoices-payments) · [Licenses](#licenses) · [Metrics](#metrics) · [Oauth](#oauth) · [Oauth apps](#oauth-apps) · [Plans](#plans) · [Plans versions](#plans-versions) · [Product families](#product-families) · [Products](#products) · [Products entitlements](#products-entitlements) · [Subscriptions](#subscriptions) · [Usage](#usage) · [Usage customer](#usage-customer) · [Usage costs](#usage-costs) · [Usage costs customer](#usage-costs-customer) · [Usage costs subscription](#usage-costs-subscription) · [Webhook endpoints](#webhook-endpoints) · [Webhook endpoints endpoints](#webhook-endpoints-endpoints)
+[Add ons](#add-ons) · [Add ons entitlements](#add-ons-entitlements) · [Batch jobs](#batch-jobs) · [Checkout sessions](#checkout-sessions) · [Checks](#checks) · [Connect](#connect) · [Coupons](#coupons) · [Credit notes](#credit-notes) · [Credit units](#credit-units) · [Credit units prices](#credit-units-prices) · [Credits](#credits) · [Credits grants](#credits-grants) · [Credits wallets](#credits-wallets) · [Custom properties](#custom-properties) · [Customers](#customers) · [Entitlements](#entitlements) · [Events](#events) · [Features](#features) · [Invoices](#invoices) · [Invoices payments](#invoices-payments) · [Licenses](#licenses) · [Metrics](#metrics) · [Oauth](#oauth) · [Oauth apps](#oauth-apps) · [Plans](#plans) · [Plans versions](#plans-versions) · [Product families](#product-families) · [Products](#products) · [Products entitlements](#products-entitlements) · [Subscriptions](#subscriptions) · [Usage](#usage) · [Usage customer](#usage-customer) · [Usage costs](#usage-costs) · [Usage costs customer](#usage-costs-customer) · [Usage costs subscription](#usage-costs-subscription) · [Webhook endpoints](#webhook-endpoints) · [Webhook endpoints endpoints](#webhook-endpoints-endpoints)
 
 ## Add ons
 
@@ -48,17 +48,6 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 | `BatchJobDetailResponse client.batchJobs().retrieve(String batchJobId)` | `GET /api/v1/batch-jobs/{batch_job_id}` | [`BatchJobDetailResponse`](src/main/java/com/meteroid/models/BatchJobDetailResponse.java) |
 | `BatchJobsListFailuresPage client.batchJobs().listFailures(String batchJobId, [BatchJobsListFailuresOptions options])` | `GET /api/v1/batch-jobs/{batch_job_id}/failures` | [page](src/main/java/com/meteroid/api/BatchJobsListFailuresPage.java) of [`BatchJobItemFailureResponse`](src/main/java/com/meteroid/models/BatchJobItemFailureResponse.java), with the properties of [`BatchJobFailuresResponse`](src/main/java/com/meteroid/models/BatchJobFailuresResponse.java) |
 
-## Budgets
-
-[`client.budgets()`](src/main/java/com/meteroid/api/Budgets.java)
-
-| Method | Request | Returns |
-| --- | --- | --- |
-| `BudgetsListPage client.budgets().list(String idOrAlias, [BudgetsListOptions options])` | `GET /api/v1/customers/{id_or_alias}/budgets` | [page](src/main/java/com/meteroid/api/BudgetsListPage.java) of [`Budget`](src/main/java/com/meteroid/models/Budget.java), with the properties of [`BudgetListResponse`](src/main/java/com/meteroid/models/BudgetListResponse.java) |
-| `Budget client.budgets().create(String idOrAlias, String idempotencyKey, CreateBudgetRequest createBudgetRequest)` | `POST /api/v1/customers/{id_or_alias}/budgets` | [`Budget`](src/main/java/com/meteroid/models/Budget.java) |
-| `Budget client.budgets().update(String idOrAlias, String budgetId, String idempotencyKey, PatchBudgetRequest patchBudgetRequest)` | `PATCH /api/v1/customers/{id_or_alias}/budgets/{budget_id}` | [`Budget`](src/main/java/com/meteroid/models/Budget.java) |
-| `Budget client.budgets().archive(String idOrAlias, String budgetId, String idempotencyKey)` | `POST /api/v1/customers/{id_or_alias}/budgets/{budget_id}/archive` | [`Budget`](src/main/java/com/meteroid/models/Budget.java) |
-
 ## Checkout sessions
 
 [`client.checkoutSessions()`](src/main/java/com/meteroid/api/CheckoutSessions.java)
@@ -76,7 +65,7 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `EntitlementCheck client.checks().checkEntitlement(String idOrAlias, String featureIdOrCode, [ChecksCheckEntitlementOptions options])` | `GET /api/v1/customers/{id_or_alias}/entitlements/{feature_id_or_code}/check` | [`EntitlementCheck`](src/main/java/com/meteroid/models/EntitlementCheck.java) |
+| `EntitlementCheck client.checks().checkEntitlement(String idOrAlias, String featureIdOrCode, [ChecksCheckEntitlementOptions options])` (beta) | `GET /api/v1/customers/{id_or_alias}/entitlements/{feature_id_or_code}/check` | [`EntitlementCheck`](src/main/java/com/meteroid/models/EntitlementCheck.java) |
 
 ## Connect
 
@@ -114,8 +103,8 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 | `CreditNotesListPage client.creditNotes().list([CreditNotesListOptions options])` | `GET /api/v1/credit-notes` | [page](src/main/java/com/meteroid/api/CreditNotesListPage.java) of [`CreditNote`](src/main/java/com/meteroid/models/CreditNote.java), with the properties of [`CreditNoteListResponse`](src/main/java/com/meteroid/models/CreditNoteListResponse.java) |
 | `CreditNote client.creditNotes().retrieve(String creditNoteId)` | `GET /api/v1/credit-notes/{credit_note_id}` | [`CreditNote`](src/main/java/com/meteroid/models/CreditNote.java) |
 | `CreditNote client.creditNotes().updateCustomProperties(String creditNoteId, CreditNoteCustomPropertiesRequest creditNoteCustomPropertiesRequest)` | `PATCH /api/v1/credit-notes/{credit_note_id}/custom-properties` | [`CreditNote`](src/main/java/com/meteroid/models/CreditNote.java) |
-| `byte[] client.creditNotes().download(String creditNoteId)` | `GET /api/v1/credit-notes/{credit_note_id}/download` | bytes |
-| `byte[] client.creditNotes().downloadXml(String creditNoteId)` | `GET /api/v1/credit-notes/{credit_note_id}/xml` | bytes |
+| `BinaryResponse client.creditNotes().download(String creditNoteId)` | `GET /api/v1/credit-notes/{credit_note_id}/download` | streamed bytes |
+| `BinaryResponse client.creditNotes().downloadXml(String creditNoteId)` | `GET /api/v1/credit-notes/{credit_note_id}/xml` | streamed bytes |
 
 ## Credit units
 
@@ -190,7 +179,7 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 | `Customer client.customers().replace(String idOrAlias, CustomerUpdateRequest customerUpdateRequest)` | `PUT /api/v1/customers/{id_or_alias}` | [`Customer`](src/main/java/com/meteroid/models/Customer.java) |
 | `void client.customers().archive(String idOrAlias)` | `DELETE /api/v1/customers/{id_or_alias}` | nothing |
 | `Customer client.customers().update(String idOrAlias, CustomerPatchRequest customerPatchRequest)` | `PATCH /api/v1/customers/{id_or_alias}` | [`Customer`](src/main/java/com/meteroid/models/Customer.java) |
-| `EffectiveEntitlementListResponse client.customers().listEntitlements(String idOrAlias)` | `GET /api/v1/customers/{id_or_alias}/entitlements` | [`EffectiveEntitlementListResponse`](src/main/java/com/meteroid/models/EffectiveEntitlementListResponse.java) |
+| `EntitlementSnapshot client.customers().listEntitlements(String idOrAlias, [CustomersListEntitlementsOptions options])` | `GET /api/v1/customers/{id_or_alias}/entitlements` | [`EntitlementSnapshot`](src/main/java/com/meteroid/models/EntitlementSnapshot.java) |
 | `CustomerPortalTokenResponse client.customers().createPortalToken(String idOrAlias, CustomerPortalTokenRequest customerPortalTokenRequest)` | `POST /api/v1/customers/{id_or_alias}/portal-token` | [`CustomerPortalTokenResponse`](src/main/java/com/meteroid/models/CustomerPortalTokenResponse.java) |
 | `void client.customers().unarchive(String idOrAlias)` | `POST /api/v1/customers/{id_or_alias}/unarchive` | nothing |
 
@@ -212,7 +201,7 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 | --- | --- | --- |
 | `IngestEventsResponse client.events().ingest(IngestEventsRequest ingestEventsRequest)` | `POST /api/v1/events/ingest` | [`IngestEventsResponse`](src/main/java/com/meteroid/models/IngestEventsResponse.java) |
 | `EventChangeResponse client.events().amend(String eventId, AmendEventRequest amendEventRequest)` | `POST /api/v1/events/{event_id}/amend` | [`EventChangeResponse`](src/main/java/com/meteroid/models/EventChangeResponse.java) |
-| `EventChangeResponse client.events().void_(String eventId, VoidEventRequest voidEventRequest)` | `POST /api/v1/events/{event_id}/void` | [`EventChangeResponse`](src/main/java/com/meteroid/models/EventChangeResponse.java) |
+| `EventChangeResponse client.events().voidEvent(String eventId, VoidEventRequest voidEventRequest)` | `POST /api/v1/events/{event_id}/void` | [`EventChangeResponse`](src/main/java/com/meteroid/models/EventChangeResponse.java) |
 
 ## Features
 
@@ -236,11 +225,11 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 | `InvoicesListPage client.invoices().list([InvoicesListOptions options])` | `GET /api/v1/invoices` | [page](src/main/java/com/meteroid/api/InvoicesListPage.java) of [`Invoice`](src/main/java/com/meteroid/models/Invoice.java), with the properties of [`InvoiceListResponse`](src/main/java/com/meteroid/models/InvoiceListResponse.java) |
 | `Invoice client.invoices().retrieve(String invoiceId)` | `GET /api/v1/invoices/{invoice_id}` | [`Invoice`](src/main/java/com/meteroid/models/Invoice.java) |
 | `Invoice client.invoices().updateCustomProperties(String invoiceId, InvoiceCustomPropertiesRequest invoiceCustomPropertiesRequest)` | `PATCH /api/v1/invoices/{invoice_id}/custom-properties` | [`Invoice`](src/main/java/com/meteroid/models/Invoice.java) |
-| `byte[] client.invoices().download(String invoiceId)` | `GET /api/v1/invoices/{invoice_id}/download` | bytes |
+| `BinaryResponse client.invoices().download(String invoiceId)` | `GET /api/v1/invoices/{invoice_id}/download` | streamed bytes |
 | `Transaction client.invoices().markPaid(String invoiceId, String idempotencyKey, RecordInvoicePaymentRequest recordInvoicePaymentRequest)` | `POST /api/v1/invoices/{invoice_id}/mark-paid` | [`Transaction`](src/main/java/com/meteroid/models/Transaction.java) |
 | `void client.invoices().markUncollectible(String invoiceId, String idempotencyKey)` | `POST /api/v1/invoices/{invoice_id}/mark-uncollectible` | nothing |
 | `Invoice client.invoices().refresh(String invoiceId)` | `POST /api/v1/invoices/{invoice_id}/refresh` | [`Invoice`](src/main/java/com/meteroid/models/Invoice.java) |
-| `byte[] client.invoices().downloadXml(String invoiceId)` | `GET /api/v1/invoices/{invoice_id}/xml` | bytes |
+| `BinaryResponse client.invoices().downloadXml(String invoiceId)` | `GET /api/v1/invoices/{invoice_id}/xml` | streamed bytes |
 
 ### Invoices payments
 
@@ -404,8 +393,8 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `UsageCostListResponse client.usageCosts().customer().listCosts(String customerId, String metric, ListCustomerUsageCostsGranularity granularity, OffsetDateTime from, OffsetDateTime to, [UsageCostsCustomerListCostsOptions options])` | `GET /api/v1/usage/customer/{customer_id}/costs` | [`UsageCostListResponse`](src/main/java/com/meteroid/models/UsageCostListResponse.java) |
-| `UsageEventListResponse client.usageCosts().customer().listEvents(String customerId, String metric, OffsetDateTime from, OffsetDateTime to, [UsageCostsCustomerListEventsOptions options])` | `GET /api/v1/usage/customer/{customer_id}/events` | [`UsageEventListResponse`](src/main/java/com/meteroid/models/UsageEventListResponse.java) |
+| `UsageCostListResponse client.usageCosts().customer().listCosts(String customerId, String metric, ListCustomerUsageCostsGranularity granularity, OffsetDateTime from, OffsetDateTime to, [UsageCostsCustomerListCostsOptions options])` (beta) | `GET /api/v1/usage/customer/{customer_id}/costs` | [`UsageCostListResponse`](src/main/java/com/meteroid/models/UsageCostListResponse.java) |
+| `UsageCostsCustomerListEventsPage client.usageCosts().customer().listEvents(String customerId, String metric, OffsetDateTime from, OffsetDateTime to, [UsageCostsCustomerListEventsOptions options])` (beta) | `GET /api/v1/usage/customer/{customer_id}/events` | [page](src/main/java/com/meteroid/api/UsageCostsCustomerListEventsPage.java) of [`UsageEvent`](src/main/java/com/meteroid/models/UsageEvent.java), with the properties of [`UsageEventListResponse`](src/main/java/com/meteroid/models/UsageEventListResponse.java) |
 
 ### Usage costs subscription
 
@@ -413,8 +402,8 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `UsageCostListResponse client.usageCosts().subscription().listCosts(String subscriptionId, String metric, ListSubscriptionUsageCostsGranularity granularity, OffsetDateTime from, OffsetDateTime to, [UsageCostsSubscriptionListCostsOptions options])` | `GET /api/v1/usage/subscription/{subscription_id}/costs` | [`UsageCostListResponse`](src/main/java/com/meteroid/models/UsageCostListResponse.java) |
-| `UsageEventListResponse client.usageCosts().subscription().listEvents(String subscriptionId, String metric, OffsetDateTime from, OffsetDateTime to, [UsageCostsSubscriptionListEventsOptions options])` | `GET /api/v1/usage/subscription/{subscription_id}/events` | [`UsageEventListResponse`](src/main/java/com/meteroid/models/UsageEventListResponse.java) |
+| `UsageCostListResponse client.usageCosts().subscription().listCosts(String subscriptionId, String metric, ListSubscriptionUsageCostsGranularity granularity, OffsetDateTime from, OffsetDateTime to, [UsageCostsSubscriptionListCostsOptions options])` (beta) | `GET /api/v1/usage/subscription/{subscription_id}/costs` | [`UsageCostListResponse`](src/main/java/com/meteroid/models/UsageCostListResponse.java) |
+| `UsageCostsSubscriptionListEventsPage client.usageCosts().subscription().listEvents(String subscriptionId, String metric, OffsetDateTime from, OffsetDateTime to, [UsageCostsSubscriptionListEventsOptions options])` (beta) | `GET /api/v1/usage/subscription/{subscription_id}/events` | [page](src/main/java/com/meteroid/api/UsageCostsSubscriptionListEventsPage.java) of [`UsageEvent`](src/main/java/com/meteroid/models/UsageEvent.java), with the properties of [`UsageEventListResponse`](src/main/java/com/meteroid/models/UsageEventListResponse.java) |
 
 ## Webhook endpoints
 

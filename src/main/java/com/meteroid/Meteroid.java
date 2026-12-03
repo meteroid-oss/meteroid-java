@@ -3,7 +3,6 @@ package com.meteroid;
 
 import com.meteroid.api.AddOns;
 import com.meteroid.api.BatchJobs;
-import com.meteroid.api.Budgets;
 import com.meteroid.api.CheckoutSessions;
 import com.meteroid.api.Checks;
 import com.meteroid.api.Connect;
@@ -64,7 +63,6 @@ public final class Meteroid implements AutoCloseable {
     private final MeteroidAsync async;
     private final AddOns addOns;
     private final BatchJobs batchJobs;
-    private final Budgets budgets;
     private final CheckoutSessions checkoutSessions;
     private final Checks checks;
     private final Connect connect;
@@ -143,7 +141,6 @@ public final class Meteroid implements AutoCloseable {
         this.httpClient = new MeteroidHttpClient(parsedUrl, defaultHeaders, options, auth);
         this.addOns = new AddOns(httpClient);
         this.batchJobs = new BatchJobs(httpClient);
-        this.budgets = new Budgets(httpClient);
         this.checkoutSessions = new CheckoutSessions(httpClient);
         this.checks = new Checks(httpClient);
         this.connect = new Connect(httpClient);
@@ -229,15 +226,6 @@ public final class Meteroid implements AutoCloseable {
      */
     public BatchJobs batchJobs() {
         return batchJobs;
-    }
-
-    /**
-     * The {@code budgets} operations.
-     *
-     * @return the operations
-     */
-    public Budgets budgets() {
-        return budgets;
     }
 
     /**
@@ -476,15 +464,6 @@ public final class Meteroid implements AutoCloseable {
          */
         public BatchJobs.WithRawResponse batchJobs() {
             return batchJobs.withRawResponse();
-        }
-
-        /**
-         * The {@code budgets} operations.
-         *
-         * @return the operations
-         */
-        public Budgets.WithRawResponse budgets() {
-            return budgets.withRawResponse();
         }
 
         /**

@@ -60,6 +60,8 @@ public final class EntitlementsAsync {
     /**
      * Delete an entitlement
      *
+     * <p>Revokes the row; its history stays readable.
+     *
      * @param entitlementId the {@code entitlement_id} path parameter
      * @return the response body, once received
      */
@@ -69,6 +71,8 @@ public final class EntitlementsAsync {
 
     /**
      * Delete an entitlement
+     *
+     * <p>Revokes the row; its history stays readable.
      *
      * @param entitlementId the {@code entitlement_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
@@ -82,7 +86,8 @@ public final class EntitlementsAsync {
     /**
      * Update an entitlement
      *
-     * <p>The new value must match the feature's declared type.
+     * <p>Revokes the row and writes a successor under the same id, carrying the changes; the
+     * history keeps both. The new value must match the feature's kind.
      *
      * @param entitlementId the {@code entitlement_id} path parameter
      * @param updateEntitlementRequest the request body
@@ -96,7 +101,8 @@ public final class EntitlementsAsync {
     /**
      * Update an entitlement
      *
-     * <p>The new value must match the feature's declared type.
+     * <p>Revokes the row and writes a successor under the same id, carrying the changes; the
+     * history keeps both. The new value must match the feature's kind.
      *
      * @param entitlementId the {@code entitlement_id} path parameter
      * @param updateEntitlementRequest the request body
@@ -140,6 +146,8 @@ public final class EntitlementsAsync {
         /**
          * Delete an entitlement
          *
+         * <p>Revokes the row; its history stays readable.
+         *
          * @param entitlementId the {@code entitlement_id} path parameter
          * @return the status, headers and body, once received
          */
@@ -149,6 +157,8 @@ public final class EntitlementsAsync {
 
         /**
          * Delete an entitlement
+         *
+         * <p>Revokes the row; its history stays readable.
          *
          * @param entitlementId the {@code entitlement_id} path parameter
          * @param requestOptions headers, timeout and retries of this call
@@ -162,7 +172,8 @@ public final class EntitlementsAsync {
         /**
          * Update an entitlement
          *
-         * <p>The new value must match the feature's declared type.
+         * <p>Revokes the row and writes a successor under the same id, carrying the changes; the
+         * history keeps both. The new value must match the feature's kind.
          *
          * @param entitlementId the {@code entitlement_id} path parameter
          * @param updateEntitlementRequest the request body
@@ -177,7 +188,8 @@ public final class EntitlementsAsync {
         /**
          * Update an entitlement
          *
-         * <p>The new value must match the feature's declared type.
+         * <p>Revokes the row and writes a successor under the same id, carrying the changes; the
+         * history keeps both. The new value must match the feature's kind.
          *
          * @param entitlementId the {@code entitlement_id} path parameter
          * @param updateEntitlementRequest the request body

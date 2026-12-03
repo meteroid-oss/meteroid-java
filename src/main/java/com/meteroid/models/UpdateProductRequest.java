@@ -82,7 +82,7 @@ public final class UpdateProductRequest {
     }
 
     /**
-     * The {@code fee_structure} property.
+     * Ignored: the charges using the product own how it is billed.
      *
      * @return the value, empty when unset or null
      */
@@ -173,7 +173,7 @@ public final class UpdateProductRequest {
         }
 
         /**
-         * The {@code fee_structure} property.
+         * Ignored: the charges using the product own how it is billed.
          *
          * @param feeStructure the value, null to send an explicit {@code null}
          * @return this builder

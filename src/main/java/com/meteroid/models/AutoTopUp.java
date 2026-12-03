@@ -68,8 +68,8 @@ public final class AutoTopUp {
     private JsonField<Long> monthlyCap = JsonField.missing();
 
     @JsonProperty("payment_method_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> paymentMethodId = JsonField.missing();
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private String paymentMethodId;
 
     @JsonProperty("status")
     private AutoTopUpStatus status;
@@ -229,10 +229,10 @@ public final class AutoTopUp {
     /**
      * Absent charges the customer's default payment method.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
     public Optional<String> paymentMethodId() {
-        return paymentMethodId.asOptional();
+        return Optional.ofNullable(paymentMethodId);
     }
 
     /**
@@ -383,7 +383,7 @@ public final class AutoTopUp {
         private AutoTopUpMethod method;
         private JsonField<Long> minimum = JsonField.missing();
         private JsonField<Long> monthlyCap = JsonField.missing();
-        private JsonField<String> paymentMethodId = JsonField.missing();
+        private String paymentMethodId;
         private AutoTopUpStatus status;
         private JsonField<OffsetDateTime> suspendedAt = JsonField.missing();
         private JsonField<Long> target = JsonField.missing();
@@ -499,11 +499,11 @@ public final class AutoTopUp {
         /**
          * Absent charges the customer's default payment method.
          *
-         * @param paymentMethodId the value, null to send an explicit {@code null}
+         * @param paymentMethodId the value
          * @return this builder
          */
         public Builder paymentMethodId(String paymentMethodId) {
-            this.paymentMethodId = JsonField.ofNullable(paymentMethodId);
+            this.paymentMethodId = paymentMethodId;
             return this;
         }
 

@@ -92,7 +92,7 @@ public final class CustomersListOptions {
     }
 
     /**
-     * The {@code archived} parameter.
+     * Flattened into the list's query, a value reads as text: parsed from it.
      *
      * @return the value, empty when unset
      */
@@ -194,7 +194,7 @@ public final class CustomersListOptions {
         }
 
         /**
-         * The {@code archived} parameter.
+         * Flattened into the list's query, a value reads as text: parsed from it.
          *
          * @param archived the value, null to leave it out
          * @return this builder

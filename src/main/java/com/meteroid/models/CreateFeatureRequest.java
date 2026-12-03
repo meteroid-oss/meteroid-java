@@ -38,14 +38,39 @@ public final class CreateFeatureRequest {
     private JsonField<EntitlementValue> entitlement = JsonField.missing();
 
     @JsonProperty("feature_type")
-    private FeatureType featureType;
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<FeatureType> featureType = JsonField.missing();
+
+    @JsonProperty("kind")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<FeatureKind> kind = JsonField.missing();
+
+    @JsonProperty("level")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> level = JsonField.missing();
+
+    @JsonProperty("limit")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<FeatureLimitSpec> limit = JsonField.missing();
 
     @JsonProperty("name")
     private String name;
 
+    @JsonProperty("policy")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<FeaturePolicy> policy = JsonField.missing();
+
     @JsonProperty("product_id")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> productId = JsonField.missing();
+
+    @JsonProperty("unit")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> unit = JsonField.missing();
+
+    @JsonProperty("value")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<FeatureValueSpec> value = JsonField.missing();
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -56,8 +81,14 @@ public final class CreateFeatureRequest {
         this.description = builder.description;
         this.entitlement = builder.entitlement;
         this.featureType = builder.featureType;
+        this.kind = builder.kind;
+        this.level = builder.level;
+        this.limit = builder.limit;
         this.name = builder.name;
+        this.policy = builder.policy;
         this.productId = builder.productId;
+        this.unit = builder.unit;
+        this.value = builder.value;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -81,8 +112,14 @@ public final class CreateFeatureRequest {
         builder.description = description;
         builder.entitlement = entitlement;
         builder.featureType = featureType;
+        builder.kind = kind;
+        builder.level = level;
+        builder.limit = limit;
         builder.name = name;
+        builder.policy = policy;
         builder.productId = productId;
+        builder.unit = unit;
+        builder.value = value;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
@@ -106,7 +143,7 @@ public final class CreateFeatureRequest {
     }
 
     /**
-     * The {@code entitlement} property.
+     * Feature-level (default) entitlement, applied to all subscriptions as the lowest-priority.
      *
      * @return the value, empty when unset or null
      */
@@ -115,12 +152,42 @@ public final class CreateFeatureRequest {
     }
 
     /**
-     * Fixed at creation — a feature never changes type.
+     * Deprecated: send <code>kind</code>. <code>METERED</code> is a <code>LIMIT</code> counted from
+     * events, a <code>CONFIG</code> boolean is <code>BOOLEAN</code>, any other <code>CONFIG</code>
+     * a <code>VALUE</code> (<code>MAP</code> is <code>JSON</code>). With <code>kind</code>, both
+     * must agree.
      *
-     * @return the value, never null
+     * @return the value, empty when unset or null
      */
-    public FeatureType featureType() {
-        return Utils.required(featureType, "feature_type");
+    public Optional<FeatureType> featureType() {
+        return featureType.asOptional();
+    }
+
+    /**
+     * Fixed at creation. Required, unless the deprecated <code>feature_type</code> is sent.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<FeatureKind> kind() {
+        return kind.asOptional();
+    }
+
+    /**
+     * The resource type the feature applies per (<code>rty_…</code>). Omit for the customer.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> level() {
+        return level.asOptional();
+    }
+
+    /**
+     * <code>LIMIT</code> only.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<FeatureLimitSpec> limit() {
+        return limit.asOptional();
     }
 
     /**
@@ -133,12 +200,39 @@ public final class CreateFeatureRequest {
     }
 
     /**
-     * The {@code product_id} property.
+     * Limits only.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<FeaturePolicy> policy() {
+        return policy.asOptional();
+    }
+
+    /**
+     * Product this feature belongs to. Omit for a tenant-global feature.
      *
      * @return the value, empty when unset or null
      */
     public Optional<String> productId() {
         return productId.asOptional();
+    }
+
+    /**
+     * The {@code unit} property.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> unit() {
+        return unit.asOptional();
+    }
+
+    /**
+     * <code>VALUE</code> only.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<FeatureValueSpec> value() {
+        return value.asOptional();
     }
 
     /**
@@ -173,15 +267,33 @@ public final class CreateFeatureRequest {
                 && Objects.equals(description, that.description)
                 && Objects.equals(entitlement, that.entitlement)
                 && Objects.equals(featureType, that.featureType)
+                && Objects.equals(kind, that.kind)
+                && Objects.equals(level, that.level)
+                && Objects.equals(limit, that.limit)
                 && Objects.equals(name, that.name)
+                && Objects.equals(policy, that.policy)
                 && Objects.equals(productId, that.productId)
+                && Objects.equals(unit, that.unit)
+                && Objects.equals(value, that.value)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
-                code, description, entitlement, featureType, name, productId, additionalProperties);
+                code,
+                description,
+                entitlement,
+                featureType,
+                kind,
+                level,
+                limit,
+                name,
+                policy,
+                productId,
+                unit,
+                value,
+                additionalProperties);
     }
 
     @Override
@@ -195,10 +307,22 @@ public final class CreateFeatureRequest {
                 + entitlement
                 + ", featureType="
                 + featureType
+                + ", kind="
+                + kind
+                + ", level="
+                + level
+                + ", limit="
+                + limit
                 + ", name="
                 + name
+                + ", policy="
+                + policy
                 + ", productId="
                 + productId
+                + ", unit="
+                + unit
+                + ", value="
+                + value
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -209,9 +333,15 @@ public final class CreateFeatureRequest {
         private String code;
         private JsonField<String> description = JsonField.missing();
         private JsonField<EntitlementValue> entitlement = JsonField.missing();
-        private FeatureType featureType;
+        private JsonField<FeatureType> featureType = JsonField.missing();
+        private JsonField<FeatureKind> kind = JsonField.missing();
+        private JsonField<String> level = JsonField.missing();
+        private JsonField<FeatureLimitSpec> limit = JsonField.missing();
         private String name;
+        private JsonField<FeaturePolicy> policy = JsonField.missing();
         private JsonField<String> productId = JsonField.missing();
+        private JsonField<String> unit = JsonField.missing();
+        private JsonField<FeatureValueSpec> value = JsonField.missing();
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
@@ -239,7 +369,7 @@ public final class CreateFeatureRequest {
         }
 
         /**
-         * The {@code entitlement} property.
+         * Feature-level (default) entitlement, applied to all subscriptions as the lowest-priority.
          *
          * @param entitlement the value, null to send an explicit {@code null}
          * @return this builder
@@ -250,13 +380,49 @@ public final class CreateFeatureRequest {
         }
 
         /**
-         * Fixed at creation — a feature never changes type.
+         * Deprecated: send <code>kind</code>. <code>METERED</code> is a <code>LIMIT</code> counted
+         * from events, a <code>CONFIG</code> boolean is <code>BOOLEAN</code>, any other <code>
+         * CONFIG</code> a <code>VALUE</code> (<code>MAP</code> is <code>JSON</code>). With <code>
+         * kind</code>, both must agree.
          *
-         * @param featureType the value
+         * @param featureType the value, null to send an explicit {@code null}
          * @return this builder
          */
         public Builder featureType(FeatureType featureType) {
-            this.featureType = featureType;
+            this.featureType = JsonField.ofNullable(featureType);
+            return this;
+        }
+
+        /**
+         * Fixed at creation. Required, unless the deprecated <code>feature_type</code> is sent.
+         *
+         * @param kind the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder kind(FeatureKind kind) {
+            this.kind = JsonField.ofNullable(kind);
+            return this;
+        }
+
+        /**
+         * The resource type the feature applies per (<code>rty_…</code>). Omit for the customer.
+         *
+         * @param level the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder level(String level) {
+            this.level = JsonField.ofNullable(level);
+            return this;
+        }
+
+        /**
+         * <code>LIMIT</code> only.
+         *
+         * @param limit the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder limit(FeatureLimitSpec limit) {
+            this.limit = JsonField.ofNullable(limit);
             return this;
         }
 
@@ -272,13 +438,46 @@ public final class CreateFeatureRequest {
         }
 
         /**
-         * The {@code product_id} property.
+         * Limits only.
+         *
+         * @param policy the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder policy(FeaturePolicy policy) {
+            this.policy = JsonField.ofNullable(policy);
+            return this;
+        }
+
+        /**
+         * Product this feature belongs to. Omit for a tenant-global feature.
          *
          * @param productId the value, null to send an explicit {@code null}
          * @return this builder
          */
         public Builder productId(String productId) {
             this.productId = JsonField.ofNullable(productId);
+            return this;
+        }
+
+        /**
+         * The {@code unit} property.
+         *
+         * @param unit the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder unit(String unit) {
+            this.unit = JsonField.ofNullable(unit);
+            return this;
+        }
+
+        /**
+         * <code>VALUE</code> only.
+         *
+         * @param value the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder value(FeatureValueSpec value) {
+            this.value = JsonField.ofNullable(value);
             return this;
         }
 
@@ -324,7 +523,6 @@ public final class CreateFeatureRequest {
          */
         public CreateFeatureRequest build() {
             Utils.checkRequired(code, "code");
-            Utils.checkRequired(featureType, "feature_type");
             Utils.checkRequired(name, "name");
             return new CreateFeatureRequest(this);
         }

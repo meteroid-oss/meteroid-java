@@ -41,6 +41,8 @@ public final class OauthAppsAsync {
     /**
      * List OAuth apps
      *
+     * <p>Plan feature.
+     *
      * <p>List all OAuth applications registered for this platform.
      *
      * @return the response body, once received
@@ -51,6 +53,8 @@ public final class OauthAppsAsync {
 
     /**
      * List OAuth apps
+     *
+     * <p>Plan feature.
      *
      * <p>List all OAuth applications registered for this platform.
      *
@@ -63,6 +67,8 @@ public final class OauthAppsAsync {
 
     /**
      * Create OAuth app
+     *
+     * <p>Plan feature.
      *
      * <p>Register a new OAuth application. Returns the app with its client secret (only shown
      * once).
@@ -77,6 +83,8 @@ public final class OauthAppsAsync {
 
     /**
      * Create OAuth app
+     *
+     * <p>Plan feature.
      *
      * <p>Register a new OAuth application. Returns the app with its client secret (only shown
      * once).
@@ -94,6 +102,8 @@ public final class OauthAppsAsync {
     /**
      * Get OAuth app
      *
+     * <p>Plan feature.
+     *
      * <p>Retrieve an OAuth application by ID.
      *
      * @param id the {@code id} path parameter
@@ -105,6 +115,8 @@ public final class OauthAppsAsync {
 
     /**
      * Get OAuth app
+     *
+     * <p>Plan feature.
      *
      * <p>Retrieve an OAuth application by ID.
      *
@@ -120,6 +132,8 @@ public final class OauthAppsAsync {
     /**
      * Delete OAuth app
      *
+     * <p>Plan feature.
+     *
      * <p>Delete an OAuth application and revoke all associated tokens.
      *
      * @param id the {@code id} path parameter
@@ -131,6 +145,8 @@ public final class OauthAppsAsync {
 
     /**
      * Delete OAuth app
+     *
+     * <p>Plan feature.
      *
      * <p>Delete an OAuth application and revoke all associated tokens.
      *
@@ -145,6 +161,8 @@ public final class OauthAppsAsync {
     /**
      * Rotate client secret
      *
+     * <p>Plan feature.
+     *
      * <p>Generate a new client secret for an OAuth app. The old secret is immediately invalidated.
      *
      * @param id the {@code id} path parameter
@@ -156,6 +174,8 @@ public final class OauthAppsAsync {
 
     /**
      * Rotate client secret
+     *
+     * <p>Plan feature.
      *
      * <p>Generate a new client secret for an OAuth app. The old secret is immediately invalidated.
      *
@@ -175,6 +195,8 @@ public final class OauthAppsAsync {
         /**
          * List OAuth apps
          *
+         * <p>Plan feature.
+         *
          * <p>List all OAuth applications registered for this platform.
          *
          * @return the status, headers and body, once received
@@ -185,6 +207,8 @@ public final class OauthAppsAsync {
 
         /**
          * List OAuth apps
+         *
+         * <p>Plan feature.
          *
          * <p>List all OAuth applications registered for this platform.
          *
@@ -199,6 +223,8 @@ public final class OauthAppsAsync {
         /**
          * Create OAuth app
          *
+         * <p>Plan feature.
+         *
          * <p>Register a new OAuth application. Returns the app with its client secret (only shown
          * once).
          *
@@ -212,6 +238,8 @@ public final class OauthAppsAsync {
 
         /**
          * Create OAuth app
+         *
+         * <p>Plan feature.
          *
          * <p>Register a new OAuth application. Returns the app with its client secret (only shown
          * once).
@@ -229,6 +257,8 @@ public final class OauthAppsAsync {
         /**
          * Get OAuth app
          *
+         * <p>Plan feature.
+         *
          * <p>Retrieve an OAuth application by ID.
          *
          * @param id the {@code id} path parameter
@@ -240,6 +270,8 @@ public final class OauthAppsAsync {
 
         /**
          * Get OAuth app
+         *
+         * <p>Plan feature.
          *
          * <p>Retrieve an OAuth application by ID.
          *
@@ -255,6 +287,8 @@ public final class OauthAppsAsync {
         /**
          * Delete OAuth app
          *
+         * <p>Plan feature.
+         *
          * <p>Delete an OAuth application and revoke all associated tokens.
          *
          * @param id the {@code id} path parameter
@@ -266,6 +300,8 @@ public final class OauthAppsAsync {
 
         /**
          * Delete OAuth app
+         *
+         * <p>Plan feature.
          *
          * <p>Delete an OAuth application and revoke all associated tokens.
          *
@@ -281,6 +317,8 @@ public final class OauthAppsAsync {
         /**
          * Rotate client secret
          *
+         * <p>Plan feature.
+         *
          * <p>Generate a new client secret for an OAuth app. The old secret is immediately
          * invalidated.
          *
@@ -293,6 +331,8 @@ public final class OauthAppsAsync {
 
         /**
          * Rotate client secret
+         *
+         * <p>Plan feature.
          *
          * <p>Generate a new client secret for an OAuth app. The old secret is immediately
          * invalidated.

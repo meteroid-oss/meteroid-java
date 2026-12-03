@@ -66,6 +66,9 @@ public final class SubscriptionCreateRequest {
     @JsonProperty("net_terms")
     private Integer netTerms;
 
+    @JsonProperty("option")
+    private String option;
+
     @JsonProperty("payment_methods_config")
     private PaymentMethodsConfig paymentMethodsConfig;
 
@@ -78,6 +81,9 @@ public final class SubscriptionCreateRequest {
     @JsonProperty("purchase_order")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> purchaseOrder = JsonField.missing();
+
+    @JsonProperty("resource_id")
+    private String resourceId;
 
     @JsonProperty("skip_past_invoices")
     private Boolean skipPastInvoices;
@@ -111,10 +117,12 @@ public final class SubscriptionCreateRequest {
         this.endDate = builder.endDate;
         this.invoiceMemo = builder.invoiceMemo;
         this.netTerms = builder.netTerms;
+        this.option = builder.option;
         this.paymentMethodsConfig = builder.paymentMethodsConfig;
         this.planId = builder.planId;
         this.priceComponents = builder.priceComponents;
         this.purchaseOrder = builder.purchaseOrder;
+        this.resourceId = builder.resourceId;
         this.skipPastInvoices = builder.skipPastInvoices;
         this.startDate = builder.startDate;
         this.trialDays = builder.trialDays;
@@ -151,10 +159,12 @@ public final class SubscriptionCreateRequest {
         builder.endDate = endDate;
         builder.invoiceMemo = invoiceMemo;
         builder.netTerms = netTerms;
+        builder.option = option;
         builder.paymentMethodsConfig = paymentMethodsConfig;
         builder.planId = planId;
         builder.priceComponents = priceComponents;
         builder.purchaseOrder = purchaseOrder;
+        builder.resourceId = resourceId;
         builder.skipPastInvoices = skipPastInvoices;
         builder.startDate = startDate;
         builder.trialDays = trialDays;
@@ -278,6 +288,18 @@ public final class SubscriptionCreateRequest {
     }
 
     /**
+     * The plan option bought, by its alias (e.g. <code>annual</code>, as the plan names it) or id;
+     * one sold in the customer's currency. Omitted: the plan's default option sold in that
+     * currency, or the option whose prices bill on the <code>billing_period</code>s given in <code>
+     * price_components</code>.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<String> option() {
+        return Optional.ofNullable(option);
+    }
+
+    /**
      * Payment methods configuration. If not specified, inherits from the invoicing entity.
      *
      * @return the value, empty when unset
@@ -314,6 +336,15 @@ public final class SubscriptionCreateRequest {
     }
 
     /**
+     * A stored resource of the customer to subscribe for. Omit for the whole customer.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<String> resourceId() {
+        return Optional.ofNullable(resourceId);
+    }
+
+    /**
      * Migration mode: when true with a past start_date, skip creating invoices for past cycles. The
      * subscription will be set to the current billing period with correct cycle_index.
      *
@@ -342,8 +373,9 @@ public final class SubscriptionCreateRequest {
     }
 
     /**
-     * Bill only the customer's events whose property has this value. Omit to bill the events no
-     * usage filter of the customer's other subscriptions matches.
+     * Deprecated, use <code>resource_id</code>: the customer's resource of the type keyed by <code>
+     * property</code> alone, with <code>value</code> as its key value, created when missing.
+     * Refused (400) when a usage metric the plan prices is not attributed to that type.
      *
      * @return the value, empty when unset
      */
@@ -400,10 +432,12 @@ public final class SubscriptionCreateRequest {
                 && Objects.equals(endDate, that.endDate)
                 && Objects.equals(invoiceMemo, that.invoiceMemo)
                 && Objects.equals(netTerms, that.netTerms)
+                && Objects.equals(option, that.option)
                 && Objects.equals(paymentMethodsConfig, that.paymentMethodsConfig)
                 && Objects.equals(planId, that.planId)
                 && Objects.equals(priceComponents, that.priceComponents)
                 && Objects.equals(purchaseOrder, that.purchaseOrder)
+                && Objects.equals(resourceId, that.resourceId)
                 && Objects.equals(skipPastInvoices, that.skipPastInvoices)
                 && Objects.equals(startDate, that.startDate)
                 && Objects.equals(trialDays, that.trialDays)
@@ -427,10 +461,12 @@ public final class SubscriptionCreateRequest {
                 endDate,
                 invoiceMemo,
                 netTerms,
+                option,
                 paymentMethodsConfig,
                 planId,
                 priceComponents,
                 purchaseOrder,
+                resourceId,
                 skipPastInvoices,
                 startDate,
                 trialDays,
@@ -466,6 +502,8 @@ public final class SubscriptionCreateRequest {
                 + invoiceMemo
                 + ", netTerms="
                 + netTerms
+                + ", option="
+                + option
                 + ", paymentMethodsConfig="
                 + paymentMethodsConfig
                 + ", planId="
@@ -474,6 +512,8 @@ public final class SubscriptionCreateRequest {
                 + priceComponents
                 + ", purchaseOrder="
                 + purchaseOrder
+                + ", resourceId="
+                + resourceId
                 + ", skipPastInvoices="
                 + skipPastInvoices
                 + ", startDate="
@@ -503,10 +543,12 @@ public final class SubscriptionCreateRequest {
         private LocalDate endDate;
         private String invoiceMemo;
         private Integer netTerms;
+        private String option;
         private PaymentMethodsConfig paymentMethodsConfig;
         private String planId;
         private CreateSubscriptionComponents priceComponents;
         private JsonField<String> purchaseOrder = JsonField.missing();
+        private String resourceId;
         private Boolean skipPastInvoices;
         private LocalDate startDate;
         private Integer trialDays;
@@ -683,6 +725,20 @@ public final class SubscriptionCreateRequest {
         }
 
         /**
+         * The plan option bought, by its alias (e.g. <code>annual</code>, as the plan names it) or
+         * id; one sold in the customer's currency. Omitted: the plan's default option sold in that
+         * currency, or the option whose prices bill on the <code>billing_period</code>s given in
+         * <code>price_components</code>.
+         *
+         * @param option the value
+         * @return this builder
+         */
+        public Builder option(String option) {
+            this.option = option;
+            return this;
+        }
+
+        /**
          * Payment methods configuration. If not specified, inherits from the invoicing entity.
          *
          * @param paymentMethodsConfig the value
@@ -727,6 +783,17 @@ public final class SubscriptionCreateRequest {
         }
 
         /**
+         * A stored resource of the customer to subscribe for. Omit for the whole customer.
+         *
+         * @param resourceId the value
+         * @return this builder
+         */
+        public Builder resourceId(String resourceId) {
+            this.resourceId = resourceId;
+            return this;
+        }
+
+        /**
          * Migration mode: when true with a past start_date, skip creating invoices for past cycles.
          * The subscription will be set to the current billing period with correct cycle_index.
          *
@@ -761,8 +828,10 @@ public final class SubscriptionCreateRequest {
         }
 
         /**
-         * Bill only the customer's events whose property has this value. Omit to bill the events no
-         * usage filter of the customer's other subscriptions matches.
+         * Deprecated, use <code>resource_id</code>: the customer's resource of the type keyed by
+         * <code>property</code> alone, with <code>value</code> as its key value, created when
+         * missing. Refused (400) when a usage metric the plan prices is not attributed to that
+         * type.
          *
          * @param usageFilter the value
          * @return this builder

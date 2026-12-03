@@ -84,7 +84,9 @@ public final class UsageEvent {
     }
 
     /**
-     * The {@code cost} property.
+     * The event's cost at the price in force, unrounded. Present for per-unit and matrix pricing
+     * only: absent for tiered, volume, package and capacity pricing, whose price depends on the
+     * whole period's usage, and for a metric whose unit conversion rounds.
      *
      * @return the value, empty when unset or null
      */
@@ -200,7 +202,9 @@ public final class UsageEvent {
         private Builder() {}
 
         /**
-         * The {@code cost} property.
+         * The event's cost at the price in force, unrounded. Present for per-unit and matrix
+         * pricing only: absent for tiered, volume, package and capacity pricing, whose price
+         * depends on the whole period's usage, and for a metric whose unit conversion rounds.
          *
          * @param cost the value, null to send an explicit {@code null}
          * @return this builder

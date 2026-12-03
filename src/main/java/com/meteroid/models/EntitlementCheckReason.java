@@ -41,6 +41,22 @@ public final class EntitlementCheckReason implements ToQueryParam {
     public static final EntitlementCheckReason TOO_MANY_GROUPS =
             new EntitlementCheckReason("TOO_MANY_GROUPS", Value.TOO_MANY_GROUPS);
 
+    /** The value {@code "RESOURCE_REQUIRED"}. */
+    public static final EntitlementCheckReason RESOURCE_REQUIRED =
+            new EntitlementCheckReason("RESOURCE_REQUIRED", Value.RESOURCE_REQUIRED);
+
+    /** The value {@code "NOT_SUBSCRIBED"}. */
+    public static final EntitlementCheckReason NOT_SUBSCRIBED =
+            new EntitlementCheckReason("NOT_SUBSCRIBED", Value.NOT_SUBSCRIBED);
+
+    /** The value {@code "METRIC_NOT_FOUND"}. */
+    public static final EntitlementCheckReason METRIC_NOT_FOUND =
+            new EntitlementCheckReason("METRIC_NOT_FOUND", Value.METRIC_NOT_FOUND);
+
+    /** The value {@code "USAGE_UNAVAILABLE"}. */
+    public static final EntitlementCheckReason USAGE_UNAVAILABLE =
+            new EntitlementCheckReason("USAGE_UNAVAILABLE", Value.USAGE_UNAVAILABLE);
+
     private static final Map<String, EntitlementCheckReason> constants =
             Map.ofEntries(
                     Map.entry("WITHIN_LIMIT", WITHIN_LIMIT),
@@ -49,7 +65,11 @@ public final class EntitlementCheckReason implements ToQueryParam {
                     Map.entry("DISABLED", DISABLED),
                     Map.entry("BUDGET_EXCEEDED", BUDGET_EXCEEDED),
                     Map.entry("INSUFFICIENT_BALANCE", INSUFFICIENT_BALANCE),
-                    Map.entry("TOO_MANY_GROUPS", TOO_MANY_GROUPS));
+                    Map.entry("TOO_MANY_GROUPS", TOO_MANY_GROUPS),
+                    Map.entry("RESOURCE_REQUIRED", RESOURCE_REQUIRED),
+                    Map.entry("NOT_SUBSCRIBED", NOT_SUBSCRIBED),
+                    Map.entry("METRIC_NOT_FOUND", METRIC_NOT_FOUND),
+                    Map.entry("USAGE_UNAVAILABLE", USAGE_UNAVAILABLE));
 
     private final String value;
     private final Value variant;
@@ -150,7 +170,15 @@ public final class EntitlementCheckReason implements ToQueryParam {
         /** The {@code INSUFFICIENT_BALANCE} constant. */
         INSUFFICIENT_BALANCE,
         /** The {@code TOO_MANY_GROUPS} constant. */
-        TOO_MANY_GROUPS
+        TOO_MANY_GROUPS,
+        /** The {@code RESOURCE_REQUIRED} constant. */
+        RESOURCE_REQUIRED,
+        /** The {@code NOT_SUBSCRIBED} constant. */
+        NOT_SUBSCRIBED,
+        /** The {@code METRIC_NOT_FOUND} constant. */
+        METRIC_NOT_FOUND,
+        /** The {@code USAGE_UNAVAILABLE} constant. */
+        USAGE_UNAVAILABLE
     }
 
     /** The values this version of the SDK knows, and {@code _UNKNOWN} for the others. */
@@ -169,6 +197,14 @@ public final class EntitlementCheckReason implements ToQueryParam {
         INSUFFICIENT_BALANCE,
         /** The {@code TOO_MANY_GROUPS} constant. */
         TOO_MANY_GROUPS,
+        /** The {@code RESOURCE_REQUIRED} constant. */
+        RESOURCE_REQUIRED,
+        /** The {@code NOT_SUBSCRIBED} constant. */
+        NOT_SUBSCRIBED,
+        /** The {@code METRIC_NOT_FOUND} constant. */
+        METRIC_NOT_FOUND,
+        /** The {@code USAGE_UNAVAILABLE} constant. */
+        USAGE_UNAVAILABLE,
         /** A value this version of the SDK does not know. */
         _UNKNOWN
     }

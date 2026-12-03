@@ -45,6 +45,8 @@ public final class LicensesAsync {
     /**
      * List licenses
      *
+     * <p>Plan feature.
+     *
      * @return the response body, once received
      */
     public CompletableFuture<LicenseListResponse> list() {
@@ -53,6 +55,8 @@ public final class LicensesAsync {
 
     /**
      * List licenses
+     *
+     * <p>Plan feature.
      *
      * @param options the optional parameters
      * @return the response body, once received
@@ -64,6 +68,8 @@ public final class LicensesAsync {
     /**
      * List licenses
      *
+     * <p>Plan feature.
+     *
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
@@ -73,6 +79,8 @@ public final class LicensesAsync {
 
     /**
      * List licenses
+     *
+     * <p>Plan feature.
      *
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
@@ -85,6 +93,8 @@ public final class LicensesAsync {
 
     /**
      * Issue a license
+     *
+     * <p>Plan feature.
      *
      * <p>Issues a license to a customer, optionally tied to one of its subscriptions. Online, the
      * license is pending until their installation activates it with the returned one-time code.
@@ -100,6 +110,8 @@ public final class LicensesAsync {
 
     /**
      * Issue a license
+     *
+     * <p>Plan feature.
      *
      * <p>Issues a license to a customer, optionally tied to one of its subscriptions. Online, the
      * license is pending until their installation activates it with the returned one-time code.
@@ -117,6 +129,8 @@ public final class LicensesAsync {
     /**
      * Get a license
      *
+     * <p>Plan feature.
+     *
      * @param licenseId the {@code license_id} path parameter
      * @return the response body, once received
      */
@@ -126,6 +140,8 @@ public final class LicensesAsync {
 
     /**
      * Get a license
+     *
+     * <p>Plan feature.
      *
      * @param licenseId the {@code license_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
@@ -139,6 +155,8 @@ public final class LicensesAsync {
     /**
      * Get a license's activation code
      *
+     * <p>Plan feature.
+     *
      * <p>Available until the license is activated or revoked; for an ephemeral license, until
      * revoked.
      *
@@ -151,6 +169,8 @@ public final class LicensesAsync {
 
     /**
      * Get a license's activation code
+     *
+     * <p>Plan feature.
      *
      * <p>Available until the license is activated or revoked; for an ephemeral license, until
      * revoked.
@@ -167,6 +187,8 @@ public final class LicensesAsync {
     /**
      * Issue an offline license
      *
+     * <p>Plan feature.
+     *
      * <p>Signs a long-lived license for an air-gapped installation from an existing license, e.g.
      * to renew an offline license before it expires. Given an instance id, binds the license to it.
      *
@@ -181,6 +203,8 @@ public final class LicensesAsync {
 
     /**
      * Issue an offline license
+     *
+     * <p>Plan feature.
      *
      * <p>Signs a long-lived license for an air-gapped installation from an existing license, e.g.
      * to renew an offline license before it expires. Given an instance id, binds the license to it.
@@ -201,6 +225,8 @@ public final class LicensesAsync {
     /**
      * Revoke a license
      *
+     * <p>Plan feature.
+     *
      * @param licenseId the {@code license_id} path parameter
      * @param revokeLicenseRequest the request body
      * @return the response body, once received
@@ -212,6 +238,8 @@ public final class LicensesAsync {
 
     /**
      * Revoke a license
+     *
+     * <p>Plan feature.
      *
      * @param licenseId the {@code license_id} path parameter
      * @param revokeLicenseRequest the request body
@@ -228,6 +256,8 @@ public final class LicensesAsync {
     /**
      * Get the licensing signing keys
      *
+     * <p>Plan feature.
+     *
      * <p>The keys licenses are signed with, and the public endpoints installations talk to.
      *
      * @return the response body, once received
@@ -238,6 +268,8 @@ public final class LicensesAsync {
 
     /**
      * Get the licensing signing keys
+     *
+     * <p>Plan feature.
      *
      * <p>The keys licenses are signed with, and the public endpoints installations talk to.
      *
@@ -256,6 +288,8 @@ public final class LicensesAsync {
         /**
          * List licenses
          *
+         * <p>Plan feature.
+         *
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<LicenseListResponse>> list() {
@@ -264,6 +298,8 @@ public final class LicensesAsync {
 
         /**
          * List licenses
+         *
+         * <p>Plan feature.
          *
          * @param options the optional parameters
          * @return the status, headers and body, once received
@@ -276,6 +312,8 @@ public final class LicensesAsync {
         /**
          * List licenses
          *
+         * <p>Plan feature.
+         *
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
@@ -286,6 +324,8 @@ public final class LicensesAsync {
 
         /**
          * List licenses
+         *
+         * <p>Plan feature.
          *
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
@@ -298,6 +338,8 @@ public final class LicensesAsync {
 
         /**
          * Issue a license
+         *
+         * <p>Plan feature.
          *
          * <p>Issues a license to a customer, optionally tied to one of its subscriptions. Online,
          * the license is pending until their installation activates it with the returned one-time
@@ -314,6 +356,8 @@ public final class LicensesAsync {
 
         /**
          * Issue a license
+         *
+         * <p>Plan feature.
          *
          * <p>Issues a license to a customer, optionally tied to one of its subscriptions. Online,
          * the license is pending until their installation activates it with the returned one-time
@@ -333,6 +377,8 @@ public final class LicensesAsync {
         /**
          * Get a license
          *
+         * <p>Plan feature.
+         *
          * @param licenseId the {@code license_id} path parameter
          * @return the status, headers and body, once received
          */
@@ -342,6 +388,8 @@ public final class LicensesAsync {
 
         /**
          * Get a license
+         *
+         * <p>Plan feature.
          *
          * @param licenseId the {@code license_id} path parameter
          * @param requestOptions headers, timeout and retries of this call
@@ -354,6 +402,8 @@ public final class LicensesAsync {
 
         /**
          * Get a license's activation code
+         *
+         * <p>Plan feature.
          *
          * <p>Available until the license is activated or revoked; for an ephemeral license, until
          * revoked.
@@ -369,6 +419,8 @@ public final class LicensesAsync {
         /**
          * Get a license's activation code
          *
+         * <p>Plan feature.
+         *
          * <p>Available until the license is activated or revoked; for an ephemeral license, until
          * revoked.
          *
@@ -383,6 +435,8 @@ public final class LicensesAsync {
 
         /**
          * Issue an offline license
+         *
+         * <p>Plan feature.
          *
          * <p>Signs a long-lived license for an air-gapped installation from an existing license,
          * e.g. to renew an offline license before it expires. Given an instance id, binds the
@@ -400,6 +454,8 @@ public final class LicensesAsync {
 
         /**
          * Issue an offline license
+         *
+         * <p>Plan feature.
          *
          * <p>Signs a long-lived license for an air-gapped installation from an existing license,
          * e.g. to renew an offline license before it expires. Given an instance id, binds the
@@ -421,6 +477,8 @@ public final class LicensesAsync {
         /**
          * Revoke a license
          *
+         * <p>Plan feature.
+         *
          * @param licenseId the {@code license_id} path parameter
          * @param revokeLicenseRequest the request body
          * @return the status, headers and body, once received
@@ -432,6 +490,8 @@ public final class LicensesAsync {
 
         /**
          * Revoke a license
+         *
+         * <p>Plan feature.
          *
          * @param licenseId the {@code license_id} path parameter
          * @param revokeLicenseRequest the request body
@@ -449,6 +509,8 @@ public final class LicensesAsync {
         /**
          * Get the licensing signing keys
          *
+         * <p>Plan feature.
+         *
          * <p>The keys licenses are signed with, and the public endpoints installations talk to.
          *
          * @return the status, headers and body, once received
@@ -460,6 +522,8 @@ public final class LicensesAsync {
 
         /**
          * Get the licensing signing keys
+         *
+         * <p>Plan feature.
          *
          * <p>The keys licenses are signed with, and the public endpoints installations talk to.
          *

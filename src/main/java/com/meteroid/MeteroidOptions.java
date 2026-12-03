@@ -4,6 +4,7 @@ package com.meteroid;
 import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
 
+import java.net.Proxy;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -42,6 +43,7 @@ public final class MeteroidOptions {
     private final boolean debug;
     private final Duration timeout;
     private final OkHttpClient httpClient;
+    private final Proxy proxy;
     private final List<Interceptor> interceptors;
     private final Supplier<String> tokenProvider;
     private final String username;
@@ -59,6 +61,7 @@ public final class MeteroidOptions {
         this.debug = builder.debug;
         this.timeout = builder.timeout;
         this.httpClient = builder.httpClient;
+        this.proxy = builder.proxy;
         this.interceptors = List.copyOf(builder.interceptors);
         this.tokenProvider = builder.tokenProvider;
         this.username = builder.username;
@@ -92,6 +95,7 @@ public final class MeteroidOptions {
         builder.debug = debug;
         builder.timeout = timeout;
         builder.httpClient = httpClient;
+        builder.proxy = proxy;
         builder.interceptors.addAll(interceptors);
         builder.tokenProvider = tokenProvider;
         builder.username = username;
@@ -142,7 +146,8 @@ public final class MeteroidOptions {
     }
 
     /**
-     * Timeout of each attempt, from connecting to reading the whole response.
+     * Timeout of each attempt, from connecting to reading the whole response; for a binary
+     * response, until its headers, then of each read of its body.
      *
      * @return the timeout
      */
@@ -157,6 +162,16 @@ public final class MeteroidOptions {
      */
     public Optional<OkHttpClient> httpClient() {
         return Optional.ofNullable(httpClient);
+    }
+
+    /**
+     * The proxy to send requests through.
+     *
+     * @return the proxy, empty for that of the {@code HTTPS_PROXY}, {@code HTTP_PROXY} or {@code
+     *     ALL_PROXY} environment variable, else of the JVM
+     */
+    public Optional<Proxy> proxy() {
+        return Optional.ofNullable(proxy);
     }
 
     /**
@@ -262,6 +277,7 @@ public final class MeteroidOptions {
         private boolean debug;
         private Duration timeout = DEFAULT_TIMEOUT;
         private OkHttpClient httpClient;
+        private Proxy proxy;
         private final List<Interceptor> interceptors = new ArrayList<>();
         private Supplier<String> tokenProvider;
         private String username;
@@ -343,7 +359,8 @@ public final class MeteroidOptions {
         }
 
         /**
-         * Timeout of each attempt, from connecting to reading the whole response.
+         * Timeout of each attempt, from connecting to reading the whole response; for a binary
+         * response, until its headers, then of each read of its body.
          *
          * @param timeout the timeout
          * @return this builder
@@ -363,6 +380,19 @@ public final class MeteroidOptions {
          */
         public Builder httpClient(OkHttpClient httpClient) {
             this.httpClient = httpClient;
+            return this;
+        }
+
+        /**
+         * The proxy to send requests through, {@code Proxy.NO_PROXY} to connect directly. Without
+         * one, the client goes through the proxy of {@code HTTPS_PROXY}, {@code HTTP_PROXY} or
+         * {@code ALL_PROXY} unless {@code NO_PROXY} lists the host, else through that of the JVM.
+         *
+         * @param proxy the proxy
+         * @return this builder
+         */
+        public Builder proxy(Proxy proxy) {
+            this.proxy = proxy;
             return this;
         }
 

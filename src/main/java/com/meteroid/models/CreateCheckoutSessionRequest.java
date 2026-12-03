@@ -91,6 +91,10 @@ public final class CreateCheckoutSessionRequest {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<Integer> netTerms = JsonField.missing();
 
+    @JsonProperty("option")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> option = JsonField.missing();
+
     @JsonProperty("payment_methods_config")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<PaymentMethodsConfig> paymentMethodsConfig = JsonField.missing();
@@ -101,6 +105,10 @@ public final class CreateCheckoutSessionRequest {
     @JsonProperty("purchase_order")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> purchaseOrder = JsonField.missing();
+
+    @JsonProperty("resource_id")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> resourceId = JsonField.missing();
 
     @JsonProperty("success_url")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -131,9 +139,11 @@ public final class CreateCheckoutSessionRequest {
         this.invoiceThreshold = builder.invoiceThreshold;
         this.metadata = builder.metadata;
         this.netTerms = builder.netTerms;
+        this.option = builder.option;
         this.paymentMethodsConfig = builder.paymentMethodsConfig;
         this.planVersionId = builder.planVersionId;
         this.purchaseOrder = builder.purchaseOrder;
+        this.resourceId = builder.resourceId;
         this.successUrl = builder.successUrl;
         this.trialDurationDays = builder.trialDurationDays;
         this.additionalProperties.putAll(builder.additionalProperties);
@@ -171,9 +181,11 @@ public final class CreateCheckoutSessionRequest {
         builder.invoiceThreshold = invoiceThreshold;
         builder.metadata = metadata;
         builder.netTerms = netTerms;
+        builder.option = option;
         builder.paymentMethodsConfig = paymentMethodsConfig;
         builder.planVersionId = planVersionId;
         builder.purchaseOrder = purchaseOrder;
+        builder.resourceId = resourceId;
         builder.successUrl = successUrl;
         builder.trialDurationDays = trialDurationDays;
         builder.additionalProperties.putAll(additionalProperties);
@@ -329,7 +341,18 @@ public final class CreateCheckoutSessionRequest {
     }
 
     /**
-     * The {@code payment_methods_config} property.
+     * The plan option bought, by alias (e.g. <code>annual</code>, as the plan names it) or id; one
+     * the plan sells in the customer's currency, else refused with 400. Defaults to the plan's
+     * default option sold in that currency.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> option() {
+        return option.asOptional();
+    }
+
+    /**
+     * Payment methods configuration. If not specified, inherits from the invoicing entity.
      *
      * @return the value, empty when unset or null
      */
@@ -353,6 +376,15 @@ public final class CreateCheckoutSessionRequest {
      */
     public Optional<String> purchaseOrder() {
         return purchaseOrder.asOptional();
+    }
+
+    /**
+     * One of the customer's stored resources the subscription is for; omit for the customer.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> resourceId() {
+        return resourceId.asOptional();
     }
 
     /**
@@ -419,9 +451,11 @@ public final class CreateCheckoutSessionRequest {
                 && Objects.equals(invoiceThreshold, that.invoiceThreshold)
                 && Objects.equals(metadata, that.metadata)
                 && Objects.equals(netTerms, that.netTerms)
+                && Objects.equals(option, that.option)
                 && Objects.equals(paymentMethodsConfig, that.paymentMethodsConfig)
                 && Objects.equals(planVersionId, that.planVersionId)
                 && Objects.equals(purchaseOrder, that.purchaseOrder)
+                && Objects.equals(resourceId, that.resourceId)
                 && Objects.equals(successUrl, that.successUrl)
                 && Objects.equals(trialDurationDays, that.trialDurationDays)
                 && Objects.equals(additionalProperties, that.additionalProperties);
@@ -446,9 +480,11 @@ public final class CreateCheckoutSessionRequest {
                 invoiceThreshold,
                 metadata,
                 netTerms,
+                option,
                 paymentMethodsConfig,
                 planVersionId,
                 purchaseOrder,
+                resourceId,
                 successUrl,
                 trialDurationDays,
                 additionalProperties);
@@ -489,12 +525,16 @@ public final class CreateCheckoutSessionRequest {
                 + metadata
                 + ", netTerms="
                 + netTerms
+                + ", option="
+                + option
                 + ", paymentMethodsConfig="
                 + paymentMethodsConfig
                 + ", planVersionId="
                 + planVersionId
                 + ", purchaseOrder="
                 + purchaseOrder
+                + ", resourceId="
+                + resourceId
                 + ", successUrl="
                 + successUrl
                 + ", trialDurationDays="
@@ -522,9 +562,11 @@ public final class CreateCheckoutSessionRequest {
         private JsonField<BigDecimal> invoiceThreshold = JsonField.missing();
         private Object metadata;
         private JsonField<Integer> netTerms = JsonField.missing();
+        private JsonField<String> option = JsonField.missing();
         private JsonField<PaymentMethodsConfig> paymentMethodsConfig = JsonField.missing();
         private String planVersionId;
         private JsonField<String> purchaseOrder = JsonField.missing();
+        private JsonField<String> resourceId = JsonField.missing();
         private JsonField<String> successUrl = JsonField.missing();
         private JsonField<Integer> trialDurationDays = JsonField.missing();
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
@@ -744,7 +786,20 @@ public final class CreateCheckoutSessionRequest {
         }
 
         /**
-         * The {@code payment_methods_config} property.
+         * The plan option bought, by alias (e.g. <code>annual</code>, as the plan names it) or id;
+         * one the plan sells in the customer's currency, else refused with 400. Defaults to the
+         * plan's default option sold in that currency.
+         *
+         * @param option the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder option(String option) {
+            this.option = JsonField.ofNullable(option);
+            return this;
+        }
+
+        /**
+         * Payment methods configuration. If not specified, inherits from the invoicing entity.
          *
          * @param paymentMethodsConfig the value, null to send an explicit {@code null}
          * @return this builder
@@ -773,6 +828,17 @@ public final class CreateCheckoutSessionRequest {
          */
         public Builder purchaseOrder(String purchaseOrder) {
             this.purchaseOrder = JsonField.ofNullable(purchaseOrder);
+            return this;
+        }
+
+        /**
+         * One of the customer's stored resources the subscription is for; omit for the customer.
+         *
+         * @param resourceId the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder resourceId(String resourceId) {
+            this.resourceId = JsonField.ofNullable(resourceId);
             return this;
         }
 

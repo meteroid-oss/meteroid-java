@@ -15,7 +15,7 @@ class CustomersTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"data\":[{\"currency\":\"BHD\",\"custom_properties\":{\"key\":\"value\",\"count\":3,\"ratio\":0.5,\"flags\":[true,false],\"nested\":{\"ok\":true}},\"custom_taxes\":[{\"name\":\"sample\",\"rate\":\"sample\",\"tax_code\":\"sample\"}],\"id\":\"customer_id_39\",\"invoicing_emails\":[\"sample\"],\"invoicing_entity_id\":\"invoicing_entity_id_23\",\"name\":\"sample\",\"preferred_locales\":[\"sample\"]}],\"pagination_meta\":{\"page\":-123456789,\"per_page\":-123456789,\"total_items\":-9007199254740993,\"total_pages\":123456789}}");
+                        "{\"data\":[{\"currency\":\"BHD\",\"custom_properties\":{\"key\":\"value\",\"count\":3,\"ratio\":0.5,\"flags\":[true,false],\"nested\":{\"ok\":true}},\"custom_taxes\":[{\"name\":\"sample\",\"rate\":\"sample\",\"tax_code\":\"sample\"}],\"id\":\"customer_id_27\",\"invoicing_emails\":[\"sample\"],\"invoicing_entity_id\":\"invoicing_entity_id_67\",\"name\":\"sample\",\"preferred_locales\":[\"sample\"]}],\"pagination_meta\":{\"page\":-123456789,\"per_page\":-123456789,\"total_items\":-9007199254740993,\"total_pages\":123456789}}");
         mock.client.customers().list();
         assertEquals(List.of("GET /api/v1/customers"), mock.requests);
     }
@@ -26,13 +26,10 @@ class CustomersTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"currency\":\"ERN\",\"custom_properties\":{\"key\":\"value\",\"count\":3,\"ratio\":0.5,\"flags\":[true,false],\"nested\":{\"ok\":true}},\"custom_taxes\":[{\"name\":\"sample\",\"rate\":\"sample\",\"tax_code\":\"sample\"}],\"id\":\"customer_id_1\",\"invoicing_emails\":[\"sample\"],\"invoicing_entity_id\":\"invoicing_entity_id_83\",\"name\":\"sample\",\"preferred_locales\":[\"sample\"]}");
+                        "{\"currency\":\"ERN\",\"custom_properties\":{\"key\":\"value\",\"count\":3,\"ratio\":0.5,\"flags\":[true,false],\"nested\":{\"ok\":true}},\"custom_taxes\":[{\"name\":\"sample\",\"rate\":\"sample\",\"tax_code\":\"sample\"}],\"id\":\"customer_id_26\",\"invoicing_emails\":[\"sample\"],\"invoicing_entity_id\":\"invoicing_entity_id_31\",\"name\":\"sample\",\"preferred_locales\":[\"sample\"]}");
         mock.client
                 .customers()
-                .create(
-                        PerseidMock.decode(
-                                com.meteroid.models.CustomerCreateRequest.class,
-                                "{\"currency\":\"ERN\"}"));
+                .create(PerseidMock.decode(com.meteroid.models.CustomerCreateRequest.class, "{}"));
         assertEquals(List.of("POST /api/v1/customers"), mock.requests);
     }
 
@@ -42,7 +39,7 @@ class CustomersTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"currency\":\"ERN\",\"custom_properties\":{\"key\":\"value\",\"count\":3,\"ratio\":0.5,\"flags\":[true,false],\"nested\":{\"ok\":true}},\"custom_taxes\":[{\"name\":\"sample\",\"rate\":\"sample\",\"tax_code\":\"sample\"}],\"id\":\"customer_id_1\",\"invoicing_emails\":[\"sample\"],\"invoicing_entity_id\":\"invoicing_entity_id_83\",\"name\":\"sample\",\"preferred_locales\":[\"sample\"]}");
+                        "{\"currency\":\"ERN\",\"custom_properties\":{\"key\":\"value\",\"count\":3,\"ratio\":0.5,\"flags\":[true,false],\"nested\":{\"ok\":true}},\"custom_taxes\":[{\"name\":\"sample\",\"rate\":\"sample\",\"tax_code\":\"sample\"}],\"id\":\"customer_id_26\",\"invoicing_emails\":[\"sample\"],\"invoicing_entity_id\":\"invoicing_entity_id_31\",\"name\":\"sample\",\"preferred_locales\":[\"sample\"]}");
         mock.client.customers().retrieve("id_or_alias");
         assertEquals(List.of("GET /api/v1/customers/id_or_alias"), mock.requests);
     }
@@ -53,14 +50,14 @@ class CustomersTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"currency\":\"ERN\",\"custom_properties\":{\"key\":\"value\",\"count\":3,\"ratio\":0.5,\"flags\":[true,false],\"nested\":{\"ok\":true}},\"custom_taxes\":[{\"name\":\"sample\",\"rate\":\"sample\",\"tax_code\":\"sample\"}],\"id\":\"customer_id_1\",\"invoicing_emails\":[\"sample\"],\"invoicing_entity_id\":\"invoicing_entity_id_83\",\"name\":\"sample\",\"preferred_locales\":[\"sample\"]}");
+                        "{\"currency\":\"ERN\",\"custom_properties\":{\"key\":\"value\",\"count\":3,\"ratio\":0.5,\"flags\":[true,false],\"nested\":{\"ok\":true}},\"custom_taxes\":[{\"name\":\"sample\",\"rate\":\"sample\",\"tax_code\":\"sample\"}],\"id\":\"customer_id_26\",\"invoicing_emails\":[\"sample\"],\"invoicing_entity_id\":\"invoicing_entity_id_31\",\"name\":\"sample\",\"preferred_locales\":[\"sample\"]}");
         mock.client
                 .customers()
                 .replace(
                         "id_or_alias",
                         PerseidMock.decode(
                                 com.meteroid.models.CustomerUpdateRequest.class,
-                                "{\"currency\":\"MMK\",\"custom_taxes\":[{\"name\":\"sample\",\"rate\":\"sample\",\"tax_code\":\"sample\"}],\"invoicing_emails\":[\"sample\"],\"invoicing_entity_id\":\"invoicing_entity_id_26\"}"));
+                                "{\"custom_taxes\":[{\"name\":\"sample\",\"rate\":\"sample\",\"tax_code\":\"sample\"}],\"invoicing_emails\":[\"sample\"],\"invoicing_entity_id\":\"invoicing_entity_id_83\"}"));
         assertEquals(List.of("PUT /api/v1/customers/id_or_alias"), mock.requests);
     }
 
@@ -77,7 +74,7 @@ class CustomersTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"currency\":\"ERN\",\"custom_properties\":{\"key\":\"value\",\"count\":3,\"ratio\":0.5,\"flags\":[true,false],\"nested\":{\"ok\":true}},\"custom_taxes\":[{\"name\":\"sample\",\"rate\":\"sample\",\"tax_code\":\"sample\"}],\"id\":\"customer_id_1\",\"invoicing_emails\":[\"sample\"],\"invoicing_entity_id\":\"invoicing_entity_id_83\",\"name\":\"sample\",\"preferred_locales\":[\"sample\"]}");
+                        "{\"currency\":\"ERN\",\"custom_properties\":{\"key\":\"value\",\"count\":3,\"ratio\":0.5,\"flags\":[true,false],\"nested\":{\"ok\":true}},\"custom_taxes\":[{\"name\":\"sample\",\"rate\":\"sample\",\"tax_code\":\"sample\"}],\"id\":\"customer_id_26\",\"invoicing_emails\":[\"sample\"],\"invoicing_entity_id\":\"invoicing_entity_id_31\",\"name\":\"sample\",\"preferred_locales\":[\"sample\"]}");
         mock.client
                 .customers()
                 .update(
@@ -92,7 +89,7 @@ class CustomersTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"data\":[{\"feature\":{\"code\":\"sample\",\"id\":\"feature_id_53\",\"name\":\"sample\"},\"value\":{\"type\":\"BOOLEAN\",\"enabled\":false}}]}");
+                        "{\"attributes_ignored\":[\"sample\"],\"data\":[{\"feature\":{\"code\":\"sample\",\"id\":\"feature_id_41\",\"name\":\"sample\"},\"levels\":[{\"path\":\"sample\",\"policy\":{\"at_limit\":\"DENY\",\"resets\":\"BILLING_CYCLE\"}}],\"scope\":\"resource\",\"value\":{\"type\":\"BOOLEAN\",\"enabled\":true}}],\"etag\":\"sample\",\"warnings\":[\"sample\"]}");
         mock.client.customers().listEntitlements("id_or_alias");
         assertEquals(List.of("GET /api/v1/customers/id_or_alias/entitlements"), mock.requests);
     }

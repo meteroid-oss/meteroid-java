@@ -38,6 +38,10 @@ public final class PatchPlanRequest {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<Integer> selfServiceRank = JsonField.missing();
 
+    @JsonProperty("sold_for_resource_type_id")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> soldForResourceTypeId = JsonField.missing();
+
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private PatchPlanRequest() {}
@@ -46,6 +50,7 @@ public final class PatchPlanRequest {
         this.description = builder.description;
         this.name = builder.name;
         this.selfServiceRank = builder.selfServiceRank;
+        this.soldForResourceTypeId = builder.soldForResourceTypeId;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -68,6 +73,7 @@ public final class PatchPlanRequest {
         builder.description = description;
         builder.name = name;
         builder.selfServiceRank = selfServiceRank;
+        builder.soldForResourceTypeId = soldForResourceTypeId;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
@@ -97,6 +103,15 @@ public final class PatchPlanRequest {
      */
     public Optional<Integer> selfServiceRank() {
         return selfServiceRank.asOptional();
+    }
+
+    /**
+     * "Sold for": the resource type its subscriptions are for, <code>null</code> for the customer.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> soldForResourceTypeId() {
+        return soldForResourceTypeId.asOptional();
     }
 
     /**
@@ -130,12 +145,14 @@ public final class PatchPlanRequest {
         return Objects.equals(description, that.description)
                 && Objects.equals(name, that.name)
                 && Objects.equals(selfServiceRank, that.selfServiceRank)
+                && Objects.equals(soldForResourceTypeId, that.soldForResourceTypeId)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(description, name, selfServiceRank, additionalProperties);
+        return Objects.hash(
+                description, name, selfServiceRank, soldForResourceTypeId, additionalProperties);
     }
 
     @Override
@@ -147,6 +164,8 @@ public final class PatchPlanRequest {
                 + name
                 + ", selfServiceRank="
                 + selfServiceRank
+                + ", soldForResourceTypeId="
+                + soldForResourceTypeId
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -157,6 +176,7 @@ public final class PatchPlanRequest {
         private JsonField<String> description = JsonField.missing();
         private JsonField<String> name = JsonField.missing();
         private JsonField<Integer> selfServiceRank = JsonField.missing();
+        private JsonField<String> soldForResourceTypeId = JsonField.missing();
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
@@ -191,6 +211,18 @@ public final class PatchPlanRequest {
          */
         public Builder selfServiceRank(Integer selfServiceRank) {
             this.selfServiceRank = JsonField.ofNullable(selfServiceRank);
+            return this;
+        }
+
+        /**
+         * "Sold for": the resource type its subscriptions are for, <code>null</code> for the
+         * customer.
+         *
+         * @param soldForResourceTypeId the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder soldForResourceTypeId(String soldForResourceTypeId) {
+            this.soldForResourceTypeId = JsonField.ofNullable(soldForResourceTypeId);
             return this;
         }
 

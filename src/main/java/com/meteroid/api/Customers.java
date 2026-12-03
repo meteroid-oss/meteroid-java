@@ -12,11 +12,13 @@ import com.meteroid.models.CustomerPatchRequest;
 import com.meteroid.models.CustomerPortalTokenRequest;
 import com.meteroid.models.CustomerPortalTokenResponse;
 import com.meteroid.models.CustomerUpdateRequest;
-import com.meteroid.models.EffectiveEntitlementListResponse;
+import com.meteroid.models.EntitlementSnapshot;
 
+import okhttp3.Headers;
 import okhttp3.HttpUrl;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 /**
@@ -112,7 +114,13 @@ public final class Customers {
             url.addQueryParameter("archived", Utils.serializeQueryParam(value5));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(CustomerListResponse.class);
     }
@@ -188,7 +196,9 @@ public final class Customers {
                         "401",
                         "409",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(Customer.class);
     }
@@ -227,7 +237,14 @@ public final class Customers {
                         .addPathSegment(Utils.pathSegment("id_or_alias", idOrAlias))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(Customer.class);
     }
@@ -278,7 +295,9 @@ public final class Customers {
                         "401",
                         "404",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(Customer.class);
     }
@@ -317,7 +336,14 @@ public final class Customers {
                         .addPathSegment(Utils.pathSegment("id_or_alias", idOrAlias))
                         .build();
         return client.call("DELETE", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returningNothing();
     }
@@ -372,7 +398,9 @@ public final class Customers {
                         "401",
                         "404",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(Customer.class);
     }
@@ -380,38 +408,108 @@ public final class Customers {
     /**
      * List customer entitlements
      *
+     * <p>Every feature with a row in force, with its levels: the customer, and the resource named
+     * by <code>resources</code>, each with its value, usage and policy. The <code>ETag</code>
+     * header changes with the values, not the usage: send it back as <code>If-None-Match</code> to
+     * get a 304 while nothing changed. A level whose usage cannot be read has no <code>used</code>,
+     * and the warning <code>usage_unavailable</code>.
+     *
      * @param idOrAlias the {@code id_or_alias} path parameter
      * @return the response body
      */
-    public EffectiveEntitlementListResponse listEntitlements(final String idOrAlias) {
-        return listEntitlements(idOrAlias, RequestOptions.none());
+    public EntitlementSnapshot listEntitlements(final String idOrAlias) {
+        return listEntitlements(
+                idOrAlias, CustomersListEntitlementsOptions.none(), RequestOptions.none());
     }
 
     /**
      * List customer entitlements
      *
+     * <p>Every feature with a row in force, with its levels: the customer, and the resource named
+     * by <code>resources</code>, each with its value, usage and policy. The <code>ETag</code>
+     * header changes with the values, not the usage: send it back as <code>If-None-Match</code> to
+     * get a 304 while nothing changed. A level whose usage cannot be read has no <code>used</code>,
+     * and the warning <code>usage_unavailable</code>.
+     *
+     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public EntitlementSnapshot listEntitlements(
+            final String idOrAlias, final CustomersListEntitlementsOptions options) {
+        return listEntitlements(idOrAlias, options, RequestOptions.none());
+    }
+
+    /**
+     * List customer entitlements
+     *
+     * <p>Every feature with a row in force, with its levels: the customer, and the resource named
+     * by <code>resources</code>, each with its value, usage and policy. The <code>ETag</code>
+     * header changes with the values, not the usage: send it back as <code>If-None-Match</code> to
+     * get a 304 while nothing changed. A level whose usage cannot be read has no <code>used</code>,
+     * and the warning <code>usage_unavailable</code>.
+     *
      * @param idOrAlias the {@code id_or_alias} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public EffectiveEntitlementListResponse listEntitlements(
+    public EntitlementSnapshot listEntitlements(
             final String idOrAlias, final RequestOptions requestOptions) {
-        return exchangeListEntitlements(idOrAlias, requestOptions).send();
+        return listEntitlements(idOrAlias, CustomersListEntitlementsOptions.none(), requestOptions);
     }
 
-    MeteroidHttpClient.Exchange<EffectiveEntitlementListResponse> exchangeListEntitlements(
-            final String idOrAlias, final RequestOptions requestOptions) {
+    /**
+     * List customer entitlements
+     *
+     * <p>Every feature with a row in force, with its levels: the customer, and the resource named
+     * by <code>resources</code>, each with its value, usage and policy. The <code>ETag</code>
+     * header changes with the values, not the usage: send it back as <code>If-None-Match</code> to
+     * get a 304 while nothing changed. A level whose usage cannot be read has no <code>used</code>,
+     * and the warning <code>usage_unavailable</code>.
+     *
+     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public EntitlementSnapshot listEntitlements(
+            final String idOrAlias,
+            final CustomersListEntitlementsOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeListEntitlements(idOrAlias, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<EntitlementSnapshot> exchangeListEntitlements(
+            final String idOrAlias,
+            final CustomersListEntitlementsOptions options,
+            final RequestOptions requestOptions) {
         Objects.requireNonNull(idOrAlias, "id_or_alias");
-        HttpUrl url =
+        Objects.requireNonNull(options, "options");
+        HttpUrl.Builder url =
                 client.newUrlBuilder()
                         .addPathSegments("api/v1/customers")
                         .addPathSegment(Utils.pathSegment("id_or_alias", idOrAlias))
-                        .addPathSegments("entitlements")
-                        .build();
-        return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                        .addPathSegments("entitlements");
+        Map<String, String> value1 = options.resources().orElse(null);
+        if (value1 != null) {
+            Utils.addStructuredQueryParameter(url, "resources", value1, true, true);
+        }
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.ifNoneMatch().orElse(null);
+        if (header1 != null) {
+            headers.set("If-None-Match", Utils.serializeQueryParam(header1));
+        }
+        return client.call("GET", url.build())
+                .headers(headers.build())
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "400",
+                        "401",
+                        "404",
+                        "429",
+                        "default")
                 .options(requestOptions)
-                .returning(EffectiveEntitlementListResponse.class);
+                .returning(EntitlementSnapshot.class);
     }
 
     /**
@@ -472,7 +570,9 @@ public final class Customers {
                         "401",
                         "404",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(CustomerPortalTokenResponse.class);
     }
@@ -506,7 +606,14 @@ public final class Customers {
                         .addPathSegments("unarchive")
                         .build();
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returningNothing();
     }
@@ -703,24 +810,78 @@ public final class Customers {
         /**
          * List customer entitlements
          *
+         * <p>Every feature with a row in force, with its levels: the customer, and the resource
+         * named by <code>resources</code>, each with its value, usage and policy. The <code>ETag
+         * </code> header changes with the values, not the usage: send it back as <code>
+         * If-None-Match</code> to get a 304 while nothing changed. A level whose usage cannot be
+         * read has no <code>used</code>, and the warning <code>usage_unavailable</code>.
+         *
          * @param idOrAlias the {@code id_or_alias} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<EffectiveEntitlementListResponse> listEntitlements(
-                final String idOrAlias) {
-            return listEntitlements(idOrAlias, RequestOptions.none());
+        public ApiResponse<EntitlementSnapshot> listEntitlements(final String idOrAlias) {
+            return listEntitlements(
+                    idOrAlias, CustomersListEntitlementsOptions.none(), RequestOptions.none());
         }
 
         /**
          * List customer entitlements
          *
+         * <p>Every feature with a row in force, with its levels: the customer, and the resource
+         * named by <code>resources</code>, each with its value, usage and policy. The <code>ETag
+         * </code> header changes with the values, not the usage: send it back as <code>
+         * If-None-Match</code> to get a 304 while nothing changed. A level whose usage cannot be
+         * read has no <code>used</code>, and the warning <code>usage_unavailable</code>.
+         *
+         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<EntitlementSnapshot> listEntitlements(
+                final String idOrAlias, final CustomersListEntitlementsOptions options) {
+            return listEntitlements(idOrAlias, options, RequestOptions.none());
+        }
+
+        /**
+         * List customer entitlements
+         *
+         * <p>Every feature with a row in force, with its levels: the customer, and the resource
+         * named by <code>resources</code>, each with its value, usage and policy. The <code>ETag
+         * </code> header changes with the values, not the usage: send it back as <code>
+         * If-None-Match</code> to get a 304 while nothing changed. A level whose usage cannot be
+         * read has no <code>used</code>, and the warning <code>usage_unavailable</code>.
+         *
          * @param idOrAlias the {@code id_or_alias} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<EffectiveEntitlementListResponse> listEntitlements(
+        public ApiResponse<EntitlementSnapshot> listEntitlements(
                 final String idOrAlias, final RequestOptions requestOptions) {
-            return Customers.this.exchangeListEntitlements(idOrAlias, requestOptions).sendRaw();
+            return listEntitlements(
+                    idOrAlias, CustomersListEntitlementsOptions.none(), requestOptions);
+        }
+
+        /**
+         * List customer entitlements
+         *
+         * <p>Every feature with a row in force, with its levels: the customer, and the resource
+         * named by <code>resources</code>, each with its value, usage and policy. The <code>ETag
+         * </code> header changes with the values, not the usage: send it back as <code>
+         * If-None-Match</code> to get a 304 while nothing changed. A level whose usage cannot be
+         * read has no <code>used</code>, and the warning <code>usage_unavailable</code>.
+         *
+         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<EntitlementSnapshot> listEntitlements(
+                final String idOrAlias,
+                final CustomersListEntitlementsOptions options,
+                final RequestOptions requestOptions) {
+            return Customers.this
+                    .exchangeListEntitlements(idOrAlias, options, requestOptions)
+                    .sendRaw();
         }
 
         /**

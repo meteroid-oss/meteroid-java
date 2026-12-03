@@ -38,6 +38,9 @@ public final class MetricSummary {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<OffsetDateTime> archivedAt = JsonField.missing();
 
+    @JsonProperty("attributed_to")
+    private AttributedTo attributedTo;
+
     @JsonProperty("code")
     private String code;
 
@@ -70,6 +73,7 @@ public final class MetricSummary {
         this.aggregationKey = builder.aggregationKey;
         this.aggregationType = builder.aggregationType;
         this.archivedAt = builder.archivedAt;
+        this.attributedTo = builder.attributedTo;
         this.code = builder.code;
         this.createdAt = builder.createdAt;
         this.description = builder.description;
@@ -99,6 +103,7 @@ public final class MetricSummary {
         builder.aggregationKey = aggregationKey;
         builder.aggregationType = aggregationType;
         builder.archivedAt = archivedAt;
+        builder.attributedTo = attributedTo;
         builder.code = code;
         builder.createdAt = createdAt;
         builder.description = description;
@@ -135,6 +140,15 @@ public final class MetricSummary {
      */
     public Optional<OffsetDateTime> archivedAt() {
         return archivedAt.asOptional();
+    }
+
+    /**
+     * The {@code attributed_to} property.
+     *
+     * @return the value, never null
+     */
+    public AttributedTo attributedTo() {
+        return Utils.required(attributedTo, "attributed_to");
     }
 
     /**
@@ -231,6 +245,7 @@ public final class MetricSummary {
         return Objects.equals(aggregationKey, that.aggregationKey)
                 && Objects.equals(aggregationType, that.aggregationType)
                 && Objects.equals(archivedAt, that.archivedAt)
+                && Objects.equals(attributedTo, that.attributedTo)
                 && Objects.equals(code, that.code)
                 && Objects.equals(createdAt, that.createdAt)
                 && Objects.equals(description, that.description)
@@ -247,6 +262,7 @@ public final class MetricSummary {
                 aggregationKey,
                 aggregationType,
                 archivedAt,
+                attributedTo,
                 code,
                 createdAt,
                 description,
@@ -266,6 +282,8 @@ public final class MetricSummary {
                 + aggregationType
                 + ", archivedAt="
                 + archivedAt
+                + ", attributedTo="
+                + attributedTo
                 + ", code="
                 + code
                 + ", createdAt="
@@ -290,6 +308,7 @@ public final class MetricSummary {
         private JsonField<String> aggregationKey = JsonField.missing();
         private BillingMetricAggregateEnum aggregationType;
         private JsonField<OffsetDateTime> archivedAt = JsonField.missing();
+        private AttributedTo attributedTo;
         private String code;
         private OffsetDateTime createdAt;
         private JsonField<String> description = JsonField.missing();
@@ -331,6 +350,17 @@ public final class MetricSummary {
          */
         public Builder archivedAt(OffsetDateTime archivedAt) {
             this.archivedAt = JsonField.ofNullable(archivedAt);
+            return this;
+        }
+
+        /**
+         * The {@code attributed_to} property.
+         *
+         * @param attributedTo the value
+         * @return this builder
+         */
+        public Builder attributedTo(AttributedTo attributedTo) {
+            this.attributedTo = attributedTo;
             return this;
         }
 
@@ -453,6 +483,7 @@ public final class MetricSummary {
          */
         public MetricSummary build() {
             Utils.checkRequired(aggregationType, "aggregation_type");
+            Utils.checkRequired(attributedTo, "attributed_to");
             Utils.checkRequired(code, "code");
             Utils.checkRequired(createdAt, "created_at");
             Utils.checkRequired(id, "id");

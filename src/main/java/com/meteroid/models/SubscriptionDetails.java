@@ -100,6 +100,9 @@ public final class SubscriptionDetails {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> invoiceMemo = JsonField.missing();
 
+    @JsonProperty("metrics_not_attributed")
+    private List<String> metricsNotAttributed;
+
     @JsonProperty("minimum_commitment")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<MinimumCommitment> minimumCommitment = JsonField.missing();
@@ -126,6 +129,10 @@ public final class SubscriptionDetails {
     @JsonProperty("plan_name")
     private String planName;
 
+    @JsonProperty("plan_option_id")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> planOptionId = JsonField.missing();
+
     @JsonProperty("plan_version")
     private Integer planVersion;
 
@@ -135,6 +142,10 @@ public final class SubscriptionDetails {
     @JsonProperty("purchase_order")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> purchaseOrder = JsonField.missing();
+
+    @JsonProperty("resource_id")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> resourceId = JsonField.missing();
 
     @JsonProperty("scheduled_cancellation_date")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -160,6 +171,9 @@ public final class SubscriptionDetails {
     @JsonProperty("usage_filter_effective_from")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<OffsetDateTime> usageFilterEffectiveFrom = JsonField.missing();
+
+    @JsonProperty("warnings")
+    private List<String> warnings;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -187,6 +201,7 @@ public final class SubscriptionDetails {
         this.entitlements = Utils.copyList(builder.entitlements);
         this.id = builder.id;
         this.invoiceMemo = builder.invoiceMemo;
+        this.metricsNotAttributed = Utils.copyList(builder.metricsNotAttributed);
         this.minimumCommitment = builder.minimumCommitment;
         this.mrrCents = builder.mrrCents;
         this.netTerms = builder.netTerms;
@@ -195,9 +210,11 @@ public final class SubscriptionDetails {
         this.period = builder.period;
         this.planId = builder.planId;
         this.planName = builder.planName;
+        this.planOptionId = builder.planOptionId;
         this.planVersion = builder.planVersion;
         this.planVersionId = builder.planVersionId;
         this.purchaseOrder = builder.purchaseOrder;
+        this.resourceId = builder.resourceId;
         this.scheduledCancellationDate = builder.scheduledCancellationDate;
         this.startDate = builder.startDate;
         this.status = builder.status;
@@ -205,6 +222,7 @@ public final class SubscriptionDetails {
         this.trialDuration = builder.trialDuration;
         this.usageFilter = builder.usageFilter;
         this.usageFilterEffectiveFrom = builder.usageFilterEffectiveFrom;
+        this.warnings = Utils.copyList(builder.warnings);
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -245,6 +263,7 @@ public final class SubscriptionDetails {
         builder.entitlements = Utils.mutableList(entitlements);
         builder.id = id;
         builder.invoiceMemo = invoiceMemo;
+        builder.metricsNotAttributed = Utils.mutableList(metricsNotAttributed);
         builder.minimumCommitment = minimumCommitment;
         builder.mrrCents = mrrCents;
         builder.netTerms = netTerms;
@@ -253,9 +272,11 @@ public final class SubscriptionDetails {
         builder.period = period;
         builder.planId = planId;
         builder.planName = planName;
+        builder.planOptionId = planOptionId;
         builder.planVersion = planVersion;
         builder.planVersionId = planVersionId;
         builder.purchaseOrder = purchaseOrder;
+        builder.resourceId = resourceId;
         builder.scheduledCancellationDate = scheduledCancellationDate;
         builder.startDate = startDate;
         builder.status = status;
@@ -263,6 +284,7 @@ public final class SubscriptionDetails {
         builder.trialDuration = trialDuration;
         builder.usageFilter = usageFilter;
         builder.usageFilterEffectiveFrom = usageFilterEffectiveFrom;
+        builder.warnings = Utils.mutableList(warnings);
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
@@ -457,7 +479,18 @@ public final class SubscriptionDetails {
     }
 
     /**
-     * The {@code minimum_commitment} property.
+     * With <code>metric_not_attributed</code>: the codes of the metrics it prices that are not
+     * attributed to its resource's type, so it bills none of their usage.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<List<String>> metricsNotAttributed() {
+        return Optional.ofNullable(metricsNotAttributed);
+    }
+
+    /**
+     * Materialized minimum-commitment floor on this subscription (plan snapshot or operator
+     * override). Read-only here — set it at creation, or change it via a subscription amendment.
      *
      * @return the value, empty when unset or null
      */
@@ -529,6 +562,15 @@ public final class SubscriptionDetails {
     }
 
     /**
+     * The plan option it bought; absent for a subscription made before plan options.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> planOptionId() {
+        return planOptionId.asOptional();
+    }
+
+    /**
      * The {@code plan_version} property.
      *
      * @return the value, never null
@@ -553,6 +595,16 @@ public final class SubscriptionDetails {
      */
     public Optional<String> purchaseOrder() {
         return purchaseOrder.asOptional();
+    }
+
+    /**
+     * The stored resource it is for: it bills the metrics attributed to that resource's type, for
+     * the events carrying its key value. Absent for the whole customer.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> resourceId() {
+        return resourceId.asOptional();
     }
 
     /**
@@ -602,7 +654,8 @@ public final class SubscriptionDetails {
     }
 
     /**
-     * The {@code usage_filter} property.
+     * Deprecated, use <code>resource_id</code>: the resource as a filter, when its type has a
+     * single key (the key as <code>property</code>, its key value as <code>value</code>).
      *
      * @return the value, empty when unset or null
      */
@@ -611,13 +664,25 @@ public final class SubscriptionDetails {
     }
 
     /**
-     * When the current usage filter, or its removal, started to apply: the start of the usage
-     * neither this subscription nor the customer's others had invoiced when it was set.
+     * Deprecated: with <code>usage_filter</code>, the start date.
      *
      * @return the value, empty when unset or null
+     * @deprecated the API deprecates this property.
      */
+    @Deprecated
     public Optional<OffsetDateTime> usageFilterEffectiveFrom() {
         return usageFilterEffectiveFrom.asOptional();
+    }
+
+    /**
+     * What it is sold with as it stands, worth showing: <code>plan_sold_for_mismatch</code> (the
+     * plan is sold for another target), <code>metric_not_attributed</code> (its resource never
+     * bills some metrics it prices, listed in <code>metrics_not_attributed</code>).
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<List<String>> warnings() {
+        return Optional.ofNullable(warnings);
     }
 
     /**
@@ -669,6 +734,7 @@ public final class SubscriptionDetails {
                 && Objects.equals(entitlements, that.entitlements)
                 && Objects.equals(id, that.id)
                 && Objects.equals(invoiceMemo, that.invoiceMemo)
+                && Objects.equals(metricsNotAttributed, that.metricsNotAttributed)
                 && Objects.equals(minimumCommitment, that.minimumCommitment)
                 && Objects.equals(mrrCents, that.mrrCents)
                 && Objects.equals(netTerms, that.netTerms)
@@ -677,9 +743,11 @@ public final class SubscriptionDetails {
                 && Objects.equals(period, that.period)
                 && Objects.equals(planId, that.planId)
                 && Objects.equals(planName, that.planName)
+                && Objects.equals(planOptionId, that.planOptionId)
                 && Objects.equals(planVersion, that.planVersion)
                 && Objects.equals(planVersionId, that.planVersionId)
                 && Objects.equals(purchaseOrder, that.purchaseOrder)
+                && Objects.equals(resourceId, that.resourceId)
                 && Objects.equals(scheduledCancellationDate, that.scheduledCancellationDate)
                 && Objects.equals(startDate, that.startDate)
                 && Objects.equals(status, that.status)
@@ -687,6 +755,7 @@ public final class SubscriptionDetails {
                 && Objects.equals(trialDuration, that.trialDuration)
                 && Objects.equals(usageFilter, that.usageFilter)
                 && Objects.equals(usageFilterEffectiveFrom, that.usageFilterEffectiveFrom)
+                && Objects.equals(warnings, that.warnings)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
@@ -714,6 +783,7 @@ public final class SubscriptionDetails {
                 entitlements,
                 id,
                 invoiceMemo,
+                metricsNotAttributed,
                 minimumCommitment,
                 mrrCents,
                 netTerms,
@@ -722,9 +792,11 @@ public final class SubscriptionDetails {
                 period,
                 planId,
                 planName,
+                planOptionId,
                 planVersion,
                 planVersionId,
                 purchaseOrder,
+                resourceId,
                 scheduledCancellationDate,
                 startDate,
                 status,
@@ -732,6 +804,7 @@ public final class SubscriptionDetails {
                 trialDuration,
                 usageFilter,
                 usageFilterEffectiveFrom,
+                warnings,
                 additionalProperties);
     }
 
@@ -780,6 +853,8 @@ public final class SubscriptionDetails {
                 + id
                 + ", invoiceMemo="
                 + invoiceMemo
+                + ", metricsNotAttributed="
+                + metricsNotAttributed
                 + ", minimumCommitment="
                 + minimumCommitment
                 + ", mrrCents="
@@ -796,12 +871,16 @@ public final class SubscriptionDetails {
                 + planId
                 + ", planName="
                 + planName
+                + ", planOptionId="
+                + planOptionId
                 + ", planVersion="
                 + planVersion
                 + ", planVersionId="
                 + planVersionId
                 + ", purchaseOrder="
                 + purchaseOrder
+                + ", resourceId="
+                + resourceId
                 + ", scheduledCancellationDate="
                 + scheduledCancellationDate
                 + ", startDate="
@@ -816,6 +895,8 @@ public final class SubscriptionDetails {
                 + usageFilter
                 + ", usageFilterEffectiveFrom="
                 + usageFilterEffectiveFrom
+                + ", warnings="
+                + warnings
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -844,6 +925,7 @@ public final class SubscriptionDetails {
         private List<Entitlement> entitlements;
         private String id;
         private JsonField<String> invoiceMemo = JsonField.missing();
+        private List<String> metricsNotAttributed;
         private JsonField<MinimumCommitment> minimumCommitment = JsonField.missing();
         private Long mrrCents;
         private Integer netTerms;
@@ -852,9 +934,11 @@ public final class SubscriptionDetails {
         private BillingPeriodEnum period;
         private String planId;
         private String planName;
+        private JsonField<String> planOptionId = JsonField.missing();
         private Integer planVersion;
         private String planVersionId;
         private JsonField<String> purchaseOrder = JsonField.missing();
+        private JsonField<String> resourceId = JsonField.missing();
         private JsonField<LocalDate> scheduledCancellationDate = JsonField.missing();
         private LocalDate startDate;
         private SubscriptionStatusEnum status;
@@ -862,6 +946,7 @@ public final class SubscriptionDetails {
         private JsonField<Integer> trialDuration = JsonField.missing();
         private JsonField<UsageFilter> usageFilter = JsonField.missing();
         private JsonField<OffsetDateTime> usageFilterEffectiveFrom = JsonField.missing();
+        private List<String> warnings;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
@@ -1154,7 +1239,35 @@ public final class SubscriptionDetails {
         }
 
         /**
-         * The {@code minimum_commitment} property.
+         * With <code>metric_not_attributed</code>: the codes of the metrics it prices that are not
+         * attributed to its resource's type, so it bills none of their usage.
+         *
+         * @param metricsNotAttributed the value
+         * @return this builder
+         */
+        public Builder metricsNotAttributed(List<String> metricsNotAttributed) {
+            this.metricsNotAttributed = Utils.mutableList(metricsNotAttributed);
+            return this;
+        }
+
+        /**
+         * Adds an item to {@code metrics_not_attributed}.
+         *
+         * @param item the item
+         * @return this builder
+         */
+        public Builder addMetricsNotAttributedItem(String item) {
+            if (this.metricsNotAttributed == null) {
+                this.metricsNotAttributed = new ArrayList<>();
+            }
+            this.metricsNotAttributed.add(item);
+            return this;
+        }
+
+        /**
+         * Materialized minimum-commitment floor on this subscription (plan snapshot or operator
+         * override). Read-only here — set it at creation, or change it via a subscription
+         * amendment.
          *
          * @param minimumCommitment the value, null to send an explicit {@code null}
          * @return this builder
@@ -1256,6 +1369,17 @@ public final class SubscriptionDetails {
         }
 
         /**
+         * The plan option it bought; absent for a subscription made before plan options.
+         *
+         * @param planOptionId the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder planOptionId(String planOptionId) {
+            this.planOptionId = JsonField.ofNullable(planOptionId);
+            return this;
+        }
+
+        /**
          * The {@code plan_version} property.
          *
          * @param planVersion the value
@@ -1285,6 +1409,18 @@ public final class SubscriptionDetails {
          */
         public Builder purchaseOrder(String purchaseOrder) {
             this.purchaseOrder = JsonField.ofNullable(purchaseOrder);
+            return this;
+        }
+
+        /**
+         * The stored resource it is for: it bills the metrics attributed to that resource's type,
+         * for the events carrying its key value. Absent for the whole customer.
+         *
+         * @param resourceId the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder resourceId(String resourceId) {
+            this.resourceId = JsonField.ofNullable(resourceId);
             return this;
         }
 
@@ -1345,7 +1481,8 @@ public final class SubscriptionDetails {
         }
 
         /**
-         * The {@code usage_filter} property.
+         * Deprecated, use <code>resource_id</code>: the resource as a filter, when its type has a
+         * single key (the key as <code>property</code>, its key value as <code>value</code>).
          *
          * @param usageFilter the value, null to send an explicit {@code null}
          * @return this builder
@@ -1356,14 +1493,42 @@ public final class SubscriptionDetails {
         }
 
         /**
-         * When the current usage filter, or its removal, started to apply: the start of the usage
-         * neither this subscription nor the customer's others had invoiced when it was set.
+         * Deprecated: with <code>usage_filter</code>, the start date.
          *
          * @param usageFilterEffectiveFrom the value, null to send an explicit {@code null}
          * @return this builder
+         * @deprecated the API deprecates this property.
          */
+        @Deprecated
         public Builder usageFilterEffectiveFrom(OffsetDateTime usageFilterEffectiveFrom) {
             this.usageFilterEffectiveFrom = JsonField.ofNullable(usageFilterEffectiveFrom);
+            return this;
+        }
+
+        /**
+         * What it is sold with as it stands, worth showing: <code>plan_sold_for_mismatch</code>
+         * (the plan is sold for another target), <code>metric_not_attributed</code> (its resource
+         * never bills some metrics it prices, listed in <code>metrics_not_attributed</code>).
+         *
+         * @param warnings the value
+         * @return this builder
+         */
+        public Builder warnings(List<String> warnings) {
+            this.warnings = Utils.mutableList(warnings);
+            return this;
+        }
+
+        /**
+         * Adds an item to {@code warnings}.
+         *
+         * @param item the item
+         * @return this builder
+         */
+        public Builder addWarningsItem(String item) {
+            if (this.warnings == null) {
+                this.warnings = new ArrayList<>();
+            }
+            this.warnings.add(item);
             return this;
         }
 

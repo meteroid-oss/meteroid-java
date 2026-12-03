@@ -39,7 +39,7 @@ class EventsTest {
     }
 
     @Test
-    void void_() throws Exception {
+    void voidEvent() throws Exception {
         PerseidMock mock =
                 new PerseidMock(
                         200,
@@ -47,7 +47,7 @@ class EventsTest {
                         "{\"ingested_at\":\"2023-12-31T23:59:59.999-05:30\"}");
         mock.client
                 .events()
-                .void_(
+                .voidEvent(
                         "event_id",
                         PerseidMock.decode(com.meteroid.models.VoidEventRequest.class, "{}"));
         assertEquals(List.of("POST /api/v1/events/event_id/void"), mock.requests);

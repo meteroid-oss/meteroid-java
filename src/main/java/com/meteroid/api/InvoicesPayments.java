@@ -109,7 +109,9 @@ public final class InvoicesPayments {
                         "404",
                         "409",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(Transaction.class);
     }
@@ -196,7 +198,9 @@ public final class InvoicesPayments {
                         "404",
                         "409",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(Transaction.class);
     }

@@ -34,6 +34,10 @@ public final class Product {
     @JsonProperty("catalog")
     private Boolean catalog;
 
+    @JsonProperty("color")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> color = JsonField.missing();
+
     @JsonProperty("created_at")
     private OffsetDateTime createdAt;
 
@@ -46,6 +50,10 @@ public final class Product {
 
     @JsonProperty("fee_type")
     private ProductFeeTypeEnum feeType;
+
+    @JsonProperty("icon")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> icon = JsonField.missing();
 
     @JsonProperty("id")
     private String id;
@@ -63,10 +71,12 @@ public final class Product {
     private Product(Builder builder) {
         this.archivedAt = builder.archivedAt;
         this.catalog = builder.catalog;
+        this.color = builder.color;
         this.createdAt = builder.createdAt;
         this.description = builder.description;
         this.feeStructure = builder.feeStructure;
         this.feeType = builder.feeType;
+        this.icon = builder.icon;
         this.id = builder.id;
         this.name = builder.name;
         this.productFamilyId = builder.productFamilyId;
@@ -91,10 +101,12 @@ public final class Product {
         Builder builder = new Builder();
         builder.archivedAt = archivedAt;
         builder.catalog = catalog;
+        builder.color = color;
         builder.createdAt = createdAt;
         builder.description = description;
         builder.feeStructure = feeStructure;
         builder.feeType = feeType;
+        builder.icon = icon;
         builder.id = id;
         builder.name = name;
         builder.productFamilyId = productFamilyId;
@@ -121,6 +133,15 @@ public final class Product {
     }
 
     /**
+     * The color token of its icon.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> color() {
+        return color.asOptional();
+    }
+
+    /**
      * The {@code created_at} property.
      *
      * @return the value, never null
@@ -141,19 +162,29 @@ public final class Product {
     /**
      * The {@code fee_structure} property.
      *
-     * @return the value, never null
+     * @return the value, empty when unset
      */
-    public ProductFeeStructure feeStructure() {
-        return Utils.required(feeStructure, "fee_structure");
+    public Optional<ProductFeeStructure> feeStructure() {
+        return Optional.ofNullable(feeStructure);
     }
 
     /**
-     * The {@code fee_type} property.
+     * How the product's charges bill it, when they all bill it one way; else the structure it was
+     * created with (or had before charges owned theirs); absent otherwise.
      *
-     * @return the value, never null
+     * @return the value, empty when unset
      */
-    public ProductFeeTypeEnum feeType() {
-        return Utils.required(feeType, "fee_type");
+    public Optional<ProductFeeTypeEnum> feeType() {
+        return Optional.ofNullable(feeType);
+    }
+
+    /**
+     * The icon the dashboard draws the product with, a lucide name.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> icon() {
+        return icon.asOptional();
     }
 
     /**
@@ -213,10 +244,12 @@ public final class Product {
         Product that = (Product) o;
         return Objects.equals(archivedAt, that.archivedAt)
                 && Objects.equals(catalog, that.catalog)
+                && Objects.equals(color, that.color)
                 && Objects.equals(createdAt, that.createdAt)
                 && Objects.equals(description, that.description)
                 && Objects.equals(feeStructure, that.feeStructure)
                 && Objects.equals(feeType, that.feeType)
+                && Objects.equals(icon, that.icon)
                 && Objects.equals(id, that.id)
                 && Objects.equals(name, that.name)
                 && Objects.equals(productFamilyId, that.productFamilyId)
@@ -228,10 +261,12 @@ public final class Product {
         return Objects.hash(
                 archivedAt,
                 catalog,
+                color,
                 createdAt,
                 description,
                 feeStructure,
                 feeType,
+                icon,
                 id,
                 name,
                 productFamilyId,
@@ -245,6 +280,8 @@ public final class Product {
                 + archivedAt
                 + ", catalog="
                 + catalog
+                + ", color="
+                + color
                 + ", createdAt="
                 + createdAt
                 + ", description="
@@ -253,6 +290,8 @@ public final class Product {
                 + feeStructure
                 + ", feeType="
                 + feeType
+                + ", icon="
+                + icon
                 + ", id="
                 + id
                 + ", name="
@@ -268,10 +307,12 @@ public final class Product {
     public static final class Builder {
         private JsonField<OffsetDateTime> archivedAt = JsonField.missing();
         private Boolean catalog;
+        private JsonField<String> color = JsonField.missing();
         private OffsetDateTime createdAt;
         private JsonField<String> description = JsonField.missing();
         private ProductFeeStructure feeStructure;
         private ProductFeeTypeEnum feeType;
+        private JsonField<String> icon = JsonField.missing();
         private String id;
         private String name;
         private String productFamilyId;
@@ -298,6 +339,17 @@ public final class Product {
          */
         public Builder catalog(Boolean catalog) {
             this.catalog = catalog;
+            return this;
+        }
+
+        /**
+         * The color token of its icon.
+         *
+         * @param color the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder color(String color) {
+            this.color = JsonField.ofNullable(color);
             return this;
         }
 
@@ -335,13 +387,25 @@ public final class Product {
         }
 
         /**
-         * The {@code fee_type} property.
+         * How the product's charges bill it, when they all bill it one way; else the structure it
+         * was created with (or had before charges owned theirs); absent otherwise.
          *
          * @param feeType the value
          * @return this builder
          */
         public Builder feeType(ProductFeeTypeEnum feeType) {
             this.feeType = feeType;
+            return this;
+        }
+
+        /**
+         * The icon the dashboard draws the product with, a lucide name.
+         *
+         * @param icon the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder icon(String icon) {
+            this.icon = JsonField.ofNullable(icon);
             return this;
         }
 
@@ -421,8 +485,6 @@ public final class Product {
         public Product build() {
             Utils.checkRequired(catalog, "catalog");
             Utils.checkRequired(createdAt, "created_at");
-            Utils.checkRequired(feeStructure, "fee_structure");
-            Utils.checkRequired(feeType, "fee_type");
             Utils.checkRequired(id, "id");
             Utils.checkRequired(name, "name");
             Utils.checkRequired(productFamilyId, "product_family_id");

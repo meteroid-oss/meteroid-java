@@ -142,7 +142,7 @@ public final class InvoiceDocumentsEventData {
     }
 
     /**
-     * The {@code einvoicing_status} property.
+     * Absent when the invoicing entity had not opted in.
      *
      * @return the value, empty when unset or null
      */
@@ -327,7 +327,7 @@ public final class InvoiceDocumentsEventData {
         }
 
         /**
-         * The {@code einvoicing_status} property.
+         * Absent when the invoicing entity had not opted in.
          *
          * @param einvoicingStatus the value, null to send an explicit {@code null}
          * @return this builder

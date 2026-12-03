@@ -55,8 +55,8 @@ public final class CreditUnit {
     private List<CreditUnitPrice> prices;
 
     @JsonProperty("product_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> productId = JsonField.missing();
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private String productId;
 
     @JsonProperty("symbol")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -175,10 +175,10 @@ public final class CreditUnit {
      * The product sales of this unit are booked under: their tax category and accounting code. The
      * unit can be sold (top-ups) only once it is set.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
     public Optional<String> productId() {
-        return productId.asOptional();
+        return Optional.ofNullable(productId);
     }
 
     /**
@@ -280,7 +280,7 @@ public final class CreditUnit {
         private String pluralName;
         private Integer precision;
         private List<CreditUnitPrice> prices;
-        private JsonField<String> productId = JsonField.missing();
+        private String productId;
         private JsonField<String> symbol = JsonField.missing();
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -382,11 +382,11 @@ public final class CreditUnit {
          * The product sales of this unit are booked under: their tax category and accounting code.
          * The unit can be sold (top-ups) only once it is set.
          *
-         * @param productId the value, null to send an explicit {@code null}
+         * @param productId the value
          * @return this builder
          */
         public Builder productId(String productId) {
-            this.productId = JsonField.ofNullable(productId);
+            this.productId = productId;
             return this;
         }
 

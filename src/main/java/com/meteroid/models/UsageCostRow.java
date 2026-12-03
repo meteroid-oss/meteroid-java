@@ -93,7 +93,8 @@ public final class UsageCostRow {
     }
 
     /**
-     * The {@code cost} property.
+     * Rounded to the currency's minor unit so that the rows of a billing period add up to the
+     * invoiced amount. Absent when the metric's aggregation cannot be priced per bucket.
      *
      * @return the value, empty when unset or null
      */
@@ -213,7 +214,8 @@ public final class UsageCostRow {
         }
 
         /**
-         * The {@code cost} property.
+         * Rounded to the currency's minor unit so that the rows of a billing period add up to the
+         * invoiced amount. Absent when the metric's aggregation cannot be priced per bucket.
          *
          * @param cost the value, null to send an explicit {@code null}
          * @return this builder

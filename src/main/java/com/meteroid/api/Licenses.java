@@ -49,6 +49,8 @@ public final class Licenses {
     /**
      * List licenses
      *
+     * <p>Plan feature.
+     *
      * @return the response body
      */
     public LicenseListResponse list() {
@@ -57,6 +59,8 @@ public final class Licenses {
 
     /**
      * List licenses
+     *
+     * <p>Plan feature.
      *
      * @param options the optional parameters
      * @return the response body
@@ -68,6 +72,8 @@ public final class Licenses {
     /**
      * List licenses
      *
+     * <p>Plan feature.
+     *
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
@@ -77,6 +83,8 @@ public final class Licenses {
 
     /**
      * List licenses
+     *
+     * <p>Plan feature.
      *
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
@@ -104,13 +112,15 @@ public final class Licenses {
             url.addQueryParameter("include_revoked", Utils.serializeQueryParam(value3));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returning(LicenseListResponse.class);
     }
 
     /**
      * Issue a license
+     *
+     * <p>Plan feature.
      *
      * <p>Issues a license to a customer, optionally tied to one of its subscriptions. Online, the
      * license is pending until their installation activates it with the returned one-time code.
@@ -125,6 +135,8 @@ public final class Licenses {
 
     /**
      * Issue a license
+     *
+     * <p>Plan feature.
      *
      * <p>Issues a license to a customer, optionally tied to one of its subscriptions. Online, the
      * license is pending until their installation activates it with the returned one-time code.
@@ -152,13 +164,16 @@ public final class Licenses {
                         "403",
                         "404",
                         "409",
-                        "429")
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(IssueLicenseResponse.class);
     }
 
     /**
      * Get a license
+     *
+     * <p>Plan feature.
      *
      * @param licenseId the {@code license_id} path parameter
      * @return the response body
@@ -169,6 +184,8 @@ public final class Licenses {
 
     /**
      * Get a license
+     *
+     * <p>Plan feature.
      *
      * @param licenseId the {@code license_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
@@ -187,13 +204,15 @@ public final class Licenses {
                         .addPathSegment(Utils.pathSegment("license_id", licenseId))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returning(License.class);
     }
 
     /**
      * Get a license's activation code
+     *
+     * <p>Plan feature.
      *
      * <p>Available until the license is activated or revoked; for an ephemeral license, until
      * revoked.
@@ -207,6 +226,8 @@ public final class Licenses {
 
     /**
      * Get a license's activation code
+     *
+     * <p>Plan feature.
      *
      * <p>Available until the license is activated or revoked; for an ephemeral license, until
      * revoked.
@@ -230,13 +251,15 @@ public final class Licenses {
                         .addPathSegments("activation-code")
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returning(LicenseActivationCode.class);
     }
 
     /**
      * Issue an offline license
+     *
+     * <p>Plan feature.
      *
      * <p>Signs a long-lived license for an air-gapped installation from an existing license, e.g.
      * to renew an offline license before it expires. Given an instance id, binds the license to it.
@@ -252,6 +275,8 @@ public final class Licenses {
 
     /**
      * Issue an offline license
+     *
+     * <p>Plan feature.
      *
      * <p>Signs a long-lived license for an air-gapped installation from an existing license, e.g.
      * to renew an offline license before it expires. Given an instance id, binds the license to it.
@@ -289,13 +314,16 @@ public final class Licenses {
                         "403",
                         "404",
                         "409",
-                        "429")
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(OfflineLicense.class);
     }
 
     /**
      * Revoke a license
+     *
+     * <p>Plan feature.
      *
      * @param licenseId the {@code license_id} path parameter
      * @param revokeLicenseRequest the request body
@@ -307,6 +335,8 @@ public final class Licenses {
 
     /**
      * Revoke a license
+     *
+     * <p>Plan feature.
      *
      * @param licenseId the {@code license_id} path parameter
      * @param revokeLicenseRequest the request body
@@ -334,13 +364,15 @@ public final class Licenses {
                         .build();
         return client.call("POST", url)
                 .json(revokeLicenseRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returning(License.class);
     }
 
     /**
      * Get the licensing signing keys
+     *
+     * <p>Plan feature.
      *
      * <p>The keys licenses are signed with, and the public endpoints installations talk to.
      *
@@ -352,6 +384,8 @@ public final class Licenses {
 
     /**
      * Get the licensing signing keys
+     *
+     * <p>Plan feature.
      *
      * <p>The keys licenses are signed with, and the public endpoints installations talk to.
      *
@@ -368,7 +402,7 @@ public final class Licenses {
         HttpUrl url =
                 client.newUrlBuilder().addPathSegments("api/v1/licensing/signing-keys").build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "403", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "403", "429", "default")
                 .options(requestOptions)
                 .returning(LicenseSigningKeysResponse.class);
     }
@@ -380,6 +414,8 @@ public final class Licenses {
         /**
          * List licenses
          *
+         * <p>Plan feature.
+         *
          * @return the status, headers and body
          */
         public ApiResponse<LicenseListResponse> list() {
@@ -388,6 +424,8 @@ public final class Licenses {
 
         /**
          * List licenses
+         *
+         * <p>Plan feature.
          *
          * @param options the optional parameters
          * @return the status, headers and body
@@ -399,6 +437,8 @@ public final class Licenses {
         /**
          * List licenses
          *
+         * <p>Plan feature.
+         *
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
@@ -408,6 +448,8 @@ public final class Licenses {
 
         /**
          * List licenses
+         *
+         * <p>Plan feature.
          *
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
@@ -420,6 +462,8 @@ public final class Licenses {
 
         /**
          * Issue a license
+         *
+         * <p>Plan feature.
          *
          * <p>Issues a license to a customer, optionally tied to one of its subscriptions. Online,
          * the license is pending until their installation activates it with the returned one-time
@@ -436,6 +480,8 @@ public final class Licenses {
 
         /**
          * Issue a license
+         *
+         * <p>Plan feature.
          *
          * <p>Issues a license to a customer, optionally tied to one of its subscriptions. Online,
          * the license is pending until their installation activates it with the returned one-time
@@ -455,6 +501,8 @@ public final class Licenses {
         /**
          * Get a license
          *
+         * <p>Plan feature.
+         *
          * @param licenseId the {@code license_id} path parameter
          * @return the status, headers and body
          */
@@ -464,6 +512,8 @@ public final class Licenses {
 
         /**
          * Get a license
+         *
+         * <p>Plan feature.
          *
          * @param licenseId the {@code license_id} path parameter
          * @param requestOptions headers, timeout and retries of this call
@@ -477,6 +527,8 @@ public final class Licenses {
         /**
          * Get a license's activation code
          *
+         * <p>Plan feature.
+         *
          * <p>Available until the license is activated or revoked; for an ephemeral license, until
          * revoked.
          *
@@ -489,6 +541,8 @@ public final class Licenses {
 
         /**
          * Get a license's activation code
+         *
+         * <p>Plan feature.
          *
          * <p>Available until the license is activated or revoked; for an ephemeral license, until
          * revoked.
@@ -507,6 +561,8 @@ public final class Licenses {
         /**
          * Issue an offline license
          *
+         * <p>Plan feature.
+         *
          * <p>Signs a long-lived license for an air-gapped installation from an existing license,
          * e.g. to renew an offline license before it expires. Given an instance id, binds the
          * license to it.
@@ -523,6 +579,8 @@ public final class Licenses {
 
         /**
          * Issue an offline license
+         *
+         * <p>Plan feature.
          *
          * <p>Signs a long-lived license for an air-gapped installation from an existing license,
          * e.g. to renew an offline license before it expires. Given an instance id, binds the
@@ -545,6 +603,8 @@ public final class Licenses {
         /**
          * Revoke a license
          *
+         * <p>Plan feature.
+         *
          * @param licenseId the {@code license_id} path parameter
          * @param revokeLicenseRequest the request body
          * @return the status, headers and body
@@ -556,6 +616,8 @@ public final class Licenses {
 
         /**
          * Revoke a license
+         *
+         * <p>Plan feature.
          *
          * @param licenseId the {@code license_id} path parameter
          * @param revokeLicenseRequest the request body
@@ -574,6 +636,8 @@ public final class Licenses {
         /**
          * Get the licensing signing keys
          *
+         * <p>Plan feature.
+         *
          * <p>The keys licenses are signed with, and the public endpoints installations talk to.
          *
          * @return the status, headers and body
@@ -584,6 +648,8 @@ public final class Licenses {
 
         /**
          * Get the licensing signing keys
+         *
+         * <p>Plan feature.
          *
          * <p>The keys licenses are signed with, and the public endpoints installations talk to.
          *

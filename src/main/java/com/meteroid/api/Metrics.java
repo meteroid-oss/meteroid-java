@@ -109,7 +109,7 @@ public final class Metrics {
             url.addQueryParameter("per_page", Utils.serializeQueryParam(value5));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "default")
                 .options(requestOptions)
                 .returning(MetricListResponse.class);
     }
@@ -177,7 +177,13 @@ public final class Metrics {
         HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/metrics").build();
         return client.call("POST", url)
                 .json(createMetricRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "403", "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "400",
+                        "401",
+                        "403",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(Metric.class);
     }
@@ -212,7 +218,7 @@ public final class Metrics {
                         .addPathSegment(Utils.pathSegment("metric_id", metricId))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returning(Metric.class);
     }
@@ -266,7 +272,9 @@ public final class Metrics {
                         "401",
                         "403",
                         "404",
-                        "429")
+                        "409",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(Metric.class);
     }
@@ -300,7 +308,7 @@ public final class Metrics {
                         .addPathSegments("archive")
                         .build();
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returningNothing();
     }
@@ -334,7 +342,7 @@ public final class Metrics {
                         .addPathSegments("unarchive")
                         .build();
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returningNothing();
     }

@@ -29,12 +29,16 @@ public final class EffectiveEntitlementListResponse {
     @JsonProperty("data")
     private List<EffectiveEntitlement> data;
 
+    @JsonProperty("warnings")
+    private List<String> warnings;
+
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private EffectiveEntitlementListResponse() {}
 
     private EffectiveEntitlementListResponse(Builder builder) {
         this.data = Utils.copyList(builder.data);
+        this.warnings = Utils.copyList(builder.warnings);
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -55,6 +59,7 @@ public final class EffectiveEntitlementListResponse {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.data = Utils.mutableList(data);
+        builder.warnings = Utils.mutableList(warnings);
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
@@ -66,6 +71,16 @@ public final class EffectiveEntitlementListResponse {
      */
     public List<EffectiveEntitlement> data() {
         return Utils.required(data, "data");
+    }
+
+    /**
+     * New: <code>usage_unavailable</code> when metering could not answer for an entitlement's
+     * usage, whose <code>consumed</code> is then absent.
+     *
+     * @return the value, never null
+     */
+    public List<String> warnings() {
+        return Utils.required(warnings, "warnings");
     }
 
     /**
@@ -97,12 +112,13 @@ public final class EffectiveEntitlementListResponse {
         }
         EffectiveEntitlementListResponse that = (EffectiveEntitlementListResponse) o;
         return Objects.equals(data, that.data)
+                && Objects.equals(warnings, that.warnings)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(data, additionalProperties);
+        return Objects.hash(data, warnings, additionalProperties);
     }
 
     @Override
@@ -110,6 +126,8 @@ public final class EffectiveEntitlementListResponse {
         return "EffectiveEntitlementListResponse{"
                 + "data="
                 + data
+                + ", warnings="
+                + warnings
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -118,6 +136,7 @@ public final class EffectiveEntitlementListResponse {
     /** Builds {@link EffectiveEntitlementListResponse}. */
     public static final class Builder {
         private List<EffectiveEntitlement> data;
+        private List<String> warnings;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
@@ -144,6 +163,32 @@ public final class EffectiveEntitlementListResponse {
                 this.data = new ArrayList<>();
             }
             this.data.add(item);
+            return this;
+        }
+
+        /**
+         * New: <code>usage_unavailable</code> when metering could not answer for an entitlement's
+         * usage, whose <code>consumed</code> is then absent.
+         *
+         * @param warnings the value
+         * @return this builder
+         */
+        public Builder warnings(List<String> warnings) {
+            this.warnings = Utils.mutableList(warnings);
+            return this;
+        }
+
+        /**
+         * Adds an item to {@code warnings}.
+         *
+         * @param item the item
+         * @return this builder
+         */
+        public Builder addWarningsItem(String item) {
+            if (this.warnings == null) {
+                this.warnings = new ArrayList<>();
+            }
+            this.warnings.add(item);
             return this;
         }
 
@@ -189,6 +234,7 @@ public final class EffectiveEntitlementListResponse {
          */
         public EffectiveEntitlementListResponse build() {
             Utils.checkRequired(data, "data");
+            Utils.checkRequired(warnings, "warnings");
             return new EffectiveEntitlementListResponse(this);
         }
     }

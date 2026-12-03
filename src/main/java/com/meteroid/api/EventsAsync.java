@@ -84,6 +84,8 @@ public final class EventsAsync {
     /**
      * Amend an event
      *
+     * <p>Plan feature.
+     *
      * <p>Replaces the timestamp and the properties of an ingested event. The code and the customer
      * cannot change: void the event and send a new one instead. The change is applied
      * asynchronously, in order with the event's other copies.
@@ -107,6 +109,8 @@ public final class EventsAsync {
 
     /**
      * Amend an event
+     *
+     * <p>Plan feature.
      *
      * <p>Replaces the timestamp and the properties of an ingested event. The code and the customer
      * cannot change: void the event and send a new one instead. The change is applied
@@ -135,6 +139,8 @@ public final class EventsAsync {
     /**
      * Void an event
      *
+     * <p>Plan feature.
+     *
      * <p>Cancels an ingested event: it no longer counts in usage. The change is applied
      * asynchronously, in order with the event's other copies.
      *
@@ -150,13 +156,15 @@ public final class EventsAsync {
      * @param voidEventRequest the request body
      * @return the response body, once received
      */
-    public CompletableFuture<EventChangeResponse> void_(
+    public CompletableFuture<EventChangeResponse> voidEvent(
             final String eventId, final VoidEventRequest voidEventRequest) {
-        return void_(eventId, voidEventRequest, RequestOptions.none());
+        return voidEvent(eventId, voidEventRequest, RequestOptions.none());
     }
 
     /**
      * Void an event
+     *
+     * <p>Plan feature.
      *
      * <p>Cancels an ingested event: it no longer counts in usage. The change is applied
      * asynchronously, in order with the event's other copies.
@@ -174,7 +182,7 @@ public final class EventsAsync {
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<EventChangeResponse> void_(
+    public CompletableFuture<EventChangeResponse> voidEvent(
             final String eventId,
             final VoidEventRequest voidEventRequest,
             final RequestOptions requestOptions) {
@@ -232,6 +240,8 @@ public final class EventsAsync {
         /**
          * Amend an event
          *
+         * <p>Plan feature.
+         *
          * <p>Replaces the timestamp and the properties of an ingested event. The code and the
          * customer cannot change: void the event and send a new one instead. The change is applied
          * asynchronously, in order with the event's other copies.
@@ -255,6 +265,8 @@ public final class EventsAsync {
 
         /**
          * Amend an event
+         *
+         * <p>Plan feature.
          *
          * <p>Replaces the timestamp and the properties of an ingested event. The code and the
          * customer cannot change: void the event and send a new one instead. The change is applied
@@ -283,6 +295,8 @@ public final class EventsAsync {
         /**
          * Void an event
          *
+         * <p>Plan feature.
+         *
          * <p>Cancels an ingested event: it no longer counts in usage. The change is applied
          * asynchronously, in order with the event's other copies.
          *
@@ -298,13 +312,15 @@ public final class EventsAsync {
          * @param voidEventRequest the request body
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<EventChangeResponse>> void_(
+        public CompletableFuture<ApiResponse<EventChangeResponse>> voidEvent(
                 final String eventId, final VoidEventRequest voidEventRequest) {
-            return void_(eventId, voidEventRequest, RequestOptions.none());
+            return voidEvent(eventId, voidEventRequest, RequestOptions.none());
         }
 
         /**
          * Void an event
+         *
+         * <p>Plan feature.
          *
          * <p>Cancels an ingested event: it no longer counts in usage. The change is applied
          * asynchronously, in order with the event's other copies.
@@ -322,7 +338,7 @@ public final class EventsAsync {
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<EventChangeResponse>> void_(
+        public CompletableFuture<ApiResponse<EventChangeResponse>> voidEvent(
                 final String eventId,
                 final VoidEventRequest voidEventRequest,
                 final RequestOptions requestOptions) {

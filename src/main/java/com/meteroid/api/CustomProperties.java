@@ -116,7 +116,13 @@ public final class CustomProperties {
             url.addQueryParameter("per_page", Utils.serializeQueryParam(value4));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(CustomPropertyDefinitionListResponse.class);
     }
@@ -165,6 +171,8 @@ public final class CustomProperties {
     /**
      * Create a custom property definition
      *
+     * <p>Plan feature.
+     *
      * @param customPropertyDefinitionCreateRequest the request body
      * @return the response body
      */
@@ -176,6 +184,8 @@ public final class CustomProperties {
 
     /**
      * Create a custom property definition
+     *
+     * <p>Plan feature.
      *
      * @param customPropertyDefinitionCreateRequest the request body
      * @param requestOptions headers, timeout and retries of this call
@@ -205,7 +215,8 @@ public final class CustomProperties {
                         "403",
                         "409",
                         "429",
-                        "500")
+                        "500",
+                        "default")
                 .options(requestOptions)
                 .returning(CustomPropertyDefinition.class);
     }
@@ -241,13 +252,21 @@ public final class CustomProperties {
                         .addPathSegment(Utils.pathSegment("id", id))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "404", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "404",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(CustomPropertyDefinition.class);
     }
 
     /**
      * Update a custom property definition
+     *
+     * <p>Plan feature.
      *
      * @param id the {@code id} path parameter
      * @param customPropertyDefinitionUpdateRequest the request body
@@ -262,6 +281,8 @@ public final class CustomProperties {
 
     /**
      * Update a custom property definition
+     *
+     * <p>Plan feature.
      *
      * @param id the {@code id} path parameter
      * @param customPropertyDefinitionUpdateRequest the request body
@@ -290,13 +311,21 @@ public final class CustomProperties {
                         .build();
         return client.call("PUT", url)
                 .json(customPropertyDefinitionUpdateRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "403", "404", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "403",
+                        "404",
+                        "429",
+                        "500",
+                        "default")
                 .options(requestOptions)
                 .returning(CustomPropertyDefinition.class);
     }
 
     /**
      * Archive a custom property definition
+     *
+     * <p>Plan feature.
      *
      * <p>Soft-deletes the definition. Existing property values on entities are preserved; the
      * definition simply stops being enforced on new writes.
@@ -310,6 +339,8 @@ public final class CustomProperties {
 
     /**
      * Archive a custom property definition
+     *
+     * <p>Plan feature.
      *
      * <p>Soft-deletes the definition. Existing property values on entities are preserved; the
      * definition simply stops being enforced on new writes.
@@ -332,7 +363,7 @@ public final class CustomProperties {
                         .addPathSegment(Utils.pathSegment("id", id))
                         .build();
         return client.call("DELETE", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "404", "429", "500")
+                .errors(com.meteroid.models.RestErrorResponse.class, "404", "429", "500", "default")
                 .options(requestOptions)
                 .returning(CustomPropertyDefinition.class);
     }
@@ -399,6 +430,8 @@ public final class CustomProperties {
         /**
          * Create a custom property definition
          *
+         * <p>Plan feature.
+         *
          * @param customPropertyDefinitionCreateRequest the request body
          * @return the status, headers and body
          */
@@ -410,6 +443,8 @@ public final class CustomProperties {
 
         /**
          * Create a custom property definition
+         *
+         * <p>Plan feature.
          *
          * @param customPropertyDefinitionCreateRequest the request body
          * @param requestOptions headers, timeout and retries of this call
@@ -452,6 +487,8 @@ public final class CustomProperties {
         /**
          * Update a custom property definition
          *
+         * <p>Plan feature.
+         *
          * @param id the {@code id} path parameter
          * @param customPropertyDefinitionUpdateRequest the request body
          * @return the status, headers and body
@@ -465,6 +502,8 @@ public final class CustomProperties {
 
         /**
          * Update a custom property definition
+         *
+         * <p>Plan feature.
          *
          * @param id the {@code id} path parameter
          * @param customPropertyDefinitionUpdateRequest the request body
@@ -484,6 +523,8 @@ public final class CustomProperties {
         /**
          * Archive a custom property definition
          *
+         * <p>Plan feature.
+         *
          * <p>Soft-deletes the definition. Existing property values on entities are preserved; the
          * definition simply stops being enforced on new writes.
          *
@@ -496,6 +537,8 @@ public final class CustomProperties {
 
         /**
          * Archive a custom property definition
+         *
+         * <p>Plan feature.
          *
          * <p>Soft-deletes the definition. Existing property values on entities are preserved; the
          * definition simply stops being enforced on new writes.

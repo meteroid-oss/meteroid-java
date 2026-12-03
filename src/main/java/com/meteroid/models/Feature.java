@@ -13,8 +13,10 @@ import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -33,6 +35,9 @@ public final class Feature {
     @JsonProperty("created_at")
     private OffsetDateTime createdAt;
 
+    @JsonProperty("defaults")
+    private List<Entitlement> defaults;
+
     @JsonProperty("description")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> description = JsonField.missing();
@@ -42,13 +47,29 @@ public final class Feature {
     private JsonField<Entitlement> entitlement = JsonField.missing();
 
     @JsonProperty("feature_type")
-    private FeatureType featureType;
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<FeatureType> featureType = JsonField.missing();
 
     @JsonProperty("id")
     private String id;
 
+    @JsonProperty("kind")
+    private FeatureKind kind;
+
+    @JsonProperty("level")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> level = JsonField.missing();
+
+    @JsonProperty("limit")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<FeatureLimitSpec> limit = JsonField.missing();
+
     @JsonProperty("name")
     private String name;
+
+    @JsonProperty("policy")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<FeaturePolicy> policy = JsonField.missing();
 
     @JsonProperty("product")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -57,6 +78,14 @@ public final class Feature {
     @JsonProperty("status")
     private FeatureStatus status;
 
+    @JsonProperty("unit")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> unit = JsonField.missing();
+
+    @JsonProperty("value")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<FeatureValueSpec> value = JsonField.missing();
+
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private Feature() {}
@@ -64,13 +93,20 @@ public final class Feature {
     private Feature(Builder builder) {
         this.code = builder.code;
         this.createdAt = builder.createdAt;
+        this.defaults = Utils.copyList(builder.defaults);
         this.description = builder.description;
         this.entitlement = builder.entitlement;
         this.featureType = builder.featureType;
         this.id = builder.id;
+        this.kind = builder.kind;
+        this.level = builder.level;
+        this.limit = builder.limit;
         this.name = builder.name;
+        this.policy = builder.policy;
         this.product = builder.product;
         this.status = builder.status;
+        this.unit = builder.unit;
+        this.value = builder.value;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -92,13 +128,20 @@ public final class Feature {
         Builder builder = new Builder();
         builder.code = code;
         builder.createdAt = createdAt;
+        builder.defaults = Utils.mutableList(defaults);
         builder.description = description;
         builder.entitlement = entitlement;
         builder.featureType = featureType;
         builder.id = id;
+        builder.kind = kind;
+        builder.level = level;
+        builder.limit = limit;
         builder.name = name;
+        builder.policy = policy;
         builder.product = product;
         builder.status = status;
+        builder.unit = unit;
+        builder.value = value;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
@@ -122,6 +165,15 @@ public final class Feature {
     }
 
     /**
+     * The feature's default rows, the lowest tier.
+     *
+     * @return the value, never null
+     */
+    public List<Entitlement> defaults() {
+        return Utils.required(defaults, "defaults");
+    }
+
+    /**
      * The {@code description} property.
      *
      * @return the value, empty when unset or null
@@ -131,7 +183,7 @@ public final class Feature {
     }
 
     /**
-     * The {@code entitlement} property.
+     * Deprecated: the first of <code>defaults</code>.
      *
      * @return the value, empty when unset or null
      */
@@ -140,12 +192,13 @@ public final class Feature {
     }
 
     /**
-     * The {@code feature_type} property.
+     * Deprecated: read <code>kind</code>; absent for a limit counted by your app or from a credit
+     * balance. Removed once every client reads <code>kind</code>.
      *
-     * @return the value, never null
+     * @return the value, empty when unset or null
      */
-    public FeatureType featureType() {
-        return Utils.required(featureType, "feature_type");
+    public Optional<FeatureType> featureType() {
+        return featureType.asOptional();
     }
 
     /**
@@ -158,6 +211,33 @@ public final class Feature {
     }
 
     /**
+     * The {@code kind} property.
+     *
+     * @return the value, never null
+     */
+    public FeatureKind kind() {
+        return Utils.required(kind, "kind");
+    }
+
+    /**
+     * The resource type the feature applies per; absent: the customer.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> level() {
+        return level.asOptional();
+    }
+
+    /**
+     * The {@code limit} property.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<FeatureLimitSpec> limit() {
+        return limit.asOptional();
+    }
+
+    /**
      * The {@code name} property.
      *
      * @return the value, never null
@@ -167,7 +247,16 @@ public final class Feature {
     }
 
     /**
-     * The {@code product} property.
+     * The {@code policy} property.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<FeaturePolicy> policy() {
+        return policy.asOptional();
+    }
+
+    /**
+     * Product this feature belongs to.
      *
      * @return the value, empty when unset or null
      */
@@ -182,6 +271,24 @@ public final class Feature {
      */
     public FeatureStatus status() {
         return Utils.required(status, "status");
+    }
+
+    /**
+     * The {@code unit} property.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> unit() {
+        return unit.asOptional();
+    }
+
+    /**
+     * The {@code value} property.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<FeatureValueSpec> value() {
+        return value.asOptional();
     }
 
     /**
@@ -214,13 +321,20 @@ public final class Feature {
         Feature that = (Feature) o;
         return Objects.equals(code, that.code)
                 && Objects.equals(createdAt, that.createdAt)
+                && Objects.equals(defaults, that.defaults)
                 && Objects.equals(description, that.description)
                 && Objects.equals(entitlement, that.entitlement)
                 && Objects.equals(featureType, that.featureType)
                 && Objects.equals(id, that.id)
+                && Objects.equals(kind, that.kind)
+                && Objects.equals(level, that.level)
+                && Objects.equals(limit, that.limit)
                 && Objects.equals(name, that.name)
+                && Objects.equals(policy, that.policy)
                 && Objects.equals(product, that.product)
                 && Objects.equals(status, that.status)
+                && Objects.equals(unit, that.unit)
+                && Objects.equals(value, that.value)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
@@ -229,13 +343,20 @@ public final class Feature {
         return Objects.hash(
                 code,
                 createdAt,
+                defaults,
                 description,
                 entitlement,
                 featureType,
                 id,
+                kind,
+                level,
+                limit,
                 name,
+                policy,
                 product,
                 status,
+                unit,
+                value,
                 additionalProperties);
     }
 
@@ -246,6 +367,8 @@ public final class Feature {
                 + code
                 + ", createdAt="
                 + createdAt
+                + ", defaults="
+                + defaults
                 + ", description="
                 + description
                 + ", entitlement="
@@ -254,12 +377,24 @@ public final class Feature {
                 + featureType
                 + ", id="
                 + id
+                + ", kind="
+                + kind
+                + ", level="
+                + level
+                + ", limit="
+                + limit
                 + ", name="
                 + name
+                + ", policy="
+                + policy
                 + ", product="
                 + product
                 + ", status="
                 + status
+                + ", unit="
+                + unit
+                + ", value="
+                + value
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -269,13 +404,20 @@ public final class Feature {
     public static final class Builder {
         private String code;
         private OffsetDateTime createdAt;
+        private List<Entitlement> defaults;
         private JsonField<String> description = JsonField.missing();
         private JsonField<Entitlement> entitlement = JsonField.missing();
-        private FeatureType featureType;
+        private JsonField<FeatureType> featureType = JsonField.missing();
         private String id;
+        private FeatureKind kind;
+        private JsonField<String> level = JsonField.missing();
+        private JsonField<FeatureLimitSpec> limit = JsonField.missing();
         private String name;
+        private JsonField<FeaturePolicy> policy = JsonField.missing();
         private JsonField<EntitlementProductRef> product = JsonField.missing();
         private FeatureStatus status;
+        private JsonField<String> unit = JsonField.missing();
+        private JsonField<FeatureValueSpec> value = JsonField.missing();
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
@@ -303,6 +445,31 @@ public final class Feature {
         }
 
         /**
+         * The feature's default rows, the lowest tier.
+         *
+         * @param defaults the value
+         * @return this builder
+         */
+        public Builder defaults(List<Entitlement> defaults) {
+            this.defaults = Utils.mutableList(defaults);
+            return this;
+        }
+
+        /**
+         * Adds an item to {@code defaults}.
+         *
+         * @param item the item
+         * @return this builder
+         */
+        public Builder addDefaultsItem(Entitlement item) {
+            if (this.defaults == null) {
+                this.defaults = new ArrayList<>();
+            }
+            this.defaults.add(item);
+            return this;
+        }
+
+        /**
          * The {@code description} property.
          *
          * @param description the value, null to send an explicit {@code null}
@@ -314,7 +481,7 @@ public final class Feature {
         }
 
         /**
-         * The {@code entitlement} property.
+         * Deprecated: the first of <code>defaults</code>.
          *
          * @param entitlement the value, null to send an explicit {@code null}
          * @return this builder
@@ -325,13 +492,14 @@ public final class Feature {
         }
 
         /**
-         * The {@code feature_type} property.
+         * Deprecated: read <code>kind</code>; absent for a limit counted by your app or from a
+         * credit balance. Removed once every client reads <code>kind</code>.
          *
-         * @param featureType the value
+         * @param featureType the value, null to send an explicit {@code null}
          * @return this builder
          */
         public Builder featureType(FeatureType featureType) {
-            this.featureType = featureType;
+            this.featureType = JsonField.ofNullable(featureType);
             return this;
         }
 
@@ -347,6 +515,39 @@ public final class Feature {
         }
 
         /**
+         * The {@code kind} property.
+         *
+         * @param kind the value
+         * @return this builder
+         */
+        public Builder kind(FeatureKind kind) {
+            this.kind = kind;
+            return this;
+        }
+
+        /**
+         * The resource type the feature applies per; absent: the customer.
+         *
+         * @param level the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder level(String level) {
+            this.level = JsonField.ofNullable(level);
+            return this;
+        }
+
+        /**
+         * The {@code limit} property.
+         *
+         * @param limit the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder limit(FeatureLimitSpec limit) {
+            this.limit = JsonField.ofNullable(limit);
+            return this;
+        }
+
+        /**
          * The {@code name} property.
          *
          * @param name the value
@@ -358,7 +559,18 @@ public final class Feature {
         }
 
         /**
-         * The {@code product} property.
+         * The {@code policy} property.
+         *
+         * @param policy the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder policy(FeaturePolicy policy) {
+            this.policy = JsonField.ofNullable(policy);
+            return this;
+        }
+
+        /**
+         * Product this feature belongs to.
          *
          * @param product the value, null to send an explicit {@code null}
          * @return this builder
@@ -376,6 +588,28 @@ public final class Feature {
          */
         public Builder status(FeatureStatus status) {
             this.status = status;
+            return this;
+        }
+
+        /**
+         * The {@code unit} property.
+         *
+         * @param unit the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder unit(String unit) {
+            this.unit = JsonField.ofNullable(unit);
+            return this;
+        }
+
+        /**
+         * The {@code value} property.
+         *
+         * @param value the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder value(FeatureValueSpec value) {
+            this.value = JsonField.ofNullable(value);
             return this;
         }
 
@@ -422,8 +656,9 @@ public final class Feature {
         public Feature build() {
             Utils.checkRequired(code, "code");
             Utils.checkRequired(createdAt, "created_at");
-            Utils.checkRequired(featureType, "feature_type");
+            Utils.checkRequired(defaults, "defaults");
             Utils.checkRequired(id, "id");
+            Utils.checkRequired(kind, "kind");
             Utils.checkRequired(name, "name");
             Utils.checkRequired(status, "status");
             return new Feature(this);

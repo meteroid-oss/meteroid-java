@@ -94,7 +94,10 @@ public final class UsagePlanFee {
     }
 
     /**
-     * The {@code credit_unit} property.
+     * Prices the usage in a credit unit: <code>pricing</code> amounts are then numbers of credits,
+     * drawn from the customer's balance in that unit before anything is billed in money. Absent
+     * prices the usage in the plan currency. A replacement (<code>PUT</code>) must send it again to
+     * keep it.
      *
      * @return the value, empty when unset or null
      */
@@ -211,7 +214,10 @@ public final class UsagePlanFee {
         }
 
         /**
-         * The {@code credit_unit} property.
+         * Prices the usage in a credit unit: <code>pricing</code> amounts are then numbers of
+         * credits, drawn from the customer's balance in that unit before anything is billed in
+         * money. Absent prices the usage in the plan currency. A replacement (<code>PUT</code>)
+         * must send it again to keep it.
          *
          * @param creditUnit the value, null to send an explicit {@code null}
          * @return this builder

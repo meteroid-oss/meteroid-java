@@ -90,13 +90,21 @@ public final class Events {
         HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/events/ingest").build();
         return client.call("POST", url)
                 .json(ingestEventsRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(IngestEventsResponse.class);
     }
 
     /**
      * Amend an event
+     *
+     * <p>Plan feature.
      *
      * <p>Replaces the timestamp and the properties of an ingested event. The code and the customer
      * cannot change: void the event and send a new one instead. The change is applied
@@ -121,6 +129,8 @@ public final class Events {
 
     /**
      * Amend an event
+     *
+     * <p>Plan feature.
      *
      * <p>Replaces the timestamp and the properties of an ingested event. The code and the customer
      * cannot change: void the event and send a new one instead. The change is applied
@@ -169,13 +179,16 @@ public final class Events {
                         "409",
                         "429",
                         "500",
-                        "503")
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(EventChangeResponse.class);
     }
 
     /**
      * Void an event
+     *
+     * <p>Plan feature.
      *
      * <p>Cancels an ingested event: it no longer counts in usage. The change is applied
      * asynchronously, in order with the event's other copies.
@@ -192,13 +205,15 @@ public final class Events {
      * @param voidEventRequest the request body
      * @return the response body
      */
-    public EventChangeResponse void_(
+    public EventChangeResponse voidEvent(
             final String eventId, final VoidEventRequest voidEventRequest) {
-        return void_(eventId, voidEventRequest, RequestOptions.none());
+        return voidEvent(eventId, voidEventRequest, RequestOptions.none());
     }
 
     /**
      * Void an event
+     *
+     * <p>Plan feature.
      *
      * <p>Cancels an ingested event: it no longer counts in usage. The change is applied
      * asynchronously, in order with the event's other copies.
@@ -216,7 +231,7 @@ public final class Events {
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public EventChangeResponse void_(
+    public EventChangeResponse voidEvent(
             final String eventId,
             final VoidEventRequest voidEventRequest,
             final RequestOptions requestOptions) {
@@ -246,7 +261,8 @@ public final class Events {
                         "409",
                         "429",
                         "500",
-                        "503")
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(EventChangeResponse.class);
     }
@@ -302,6 +318,8 @@ public final class Events {
         /**
          * Amend an event
          *
+         * <p>Plan feature.
+         *
          * <p>Replaces the timestamp and the properties of an ingested event. The code and the
          * customer cannot change: void the event and send a new one instead. The change is applied
          * asynchronously, in order with the event's other copies.
@@ -325,6 +343,8 @@ public final class Events {
 
         /**
          * Amend an event
+         *
+         * <p>Plan feature.
          *
          * <p>Replaces the timestamp and the properties of an ingested event. The code and the
          * customer cannot change: void the event and send a new one instead. The change is applied
@@ -353,6 +373,8 @@ public final class Events {
         /**
          * Void an event
          *
+         * <p>Plan feature.
+         *
          * <p>Cancels an ingested event: it no longer counts in usage. The change is applied
          * asynchronously, in order with the event's other copies.
          *
@@ -368,13 +390,15 @@ public final class Events {
          * @param voidEventRequest the request body
          * @return the status, headers and body
          */
-        public ApiResponse<EventChangeResponse> void_(
+        public ApiResponse<EventChangeResponse> voidEvent(
                 final String eventId, final VoidEventRequest voidEventRequest) {
-            return void_(eventId, voidEventRequest, RequestOptions.none());
+            return voidEvent(eventId, voidEventRequest, RequestOptions.none());
         }
 
         /**
          * Void an event
+         *
+         * <p>Plan feature.
          *
          * <p>Cancels an ingested event: it no longer counts in usage. The change is applied
          * asynchronously, in order with the event's other copies.
@@ -392,7 +416,7 @@ public final class Events {
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<EventChangeResponse> void_(
+        public ApiResponse<EventChangeResponse> voidEvent(
                 final String eventId,
                 final VoidEventRequest voidEventRequest,
                 final RequestOptions requestOptions) {

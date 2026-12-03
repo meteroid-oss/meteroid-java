@@ -12,6 +12,7 @@ import com.meteroid.models.InvoiceListResponse;
 import com.meteroid.models.InvoiceStatus;
 import com.meteroid.models.RecordInvoicePaymentRequest;
 import com.meteroid.models.Transaction;
+import com.meteroid.streaming.BinaryResponse;
 
 import okhttp3.Headers;
 import okhttp3.HttpUrl;
@@ -133,7 +134,13 @@ public final class Invoices {
             url.addQueryParameter("per_page", Utils.serializeQueryParam(value7));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(InvoiceListResponse.class);
     }
@@ -206,7 +213,14 @@ public final class Invoices {
                         .addPathSegment(Utils.pathSegment("invoice_id", invoiceId))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(Invoice.class);
     }
@@ -272,7 +286,9 @@ public final class Invoices {
                         "401",
                         "404",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(Invoice.class);
     }
@@ -283,9 +299,9 @@ public final class Invoices {
      * <p>Download the PDF document for an invoice.
      *
      * @param invoiceId the {@code invoice_id} path parameter
-     * @return the response body
+     * @return the response body, streamed as it arrives: close it
      */
-    public byte[] download(final String invoiceId) {
+    public BinaryResponse download(final String invoiceId) {
         return download(invoiceId, RequestOptions.none());
     }
 
@@ -296,13 +312,13 @@ public final class Invoices {
      *
      * @param invoiceId the {@code invoice_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
-     * @return the response body
+     * @return the response body, streamed as it arrives: close it
      */
-    public byte[] download(final String invoiceId, final RequestOptions requestOptions) {
+    public BinaryResponse download(final String invoiceId, final RequestOptions requestOptions) {
         return exchangeDownload(invoiceId, requestOptions).send();
     }
 
-    MeteroidHttpClient.Exchange<byte[]> exchangeDownload(
+    MeteroidHttpClient.Exchange<BinaryResponse> exchangeDownload(
             final String invoiceId, final RequestOptions requestOptions) {
         Objects.requireNonNull(invoiceId, "invoice_id");
         HttpUrl url =
@@ -312,9 +328,16 @@ public final class Invoices {
                         .addPathSegments("download")
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
-                .returningBytes();
+                .returningBinary();
     }
 
     /**
@@ -385,7 +408,9 @@ public final class Invoices {
                         "404",
                         "409",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(Transaction.class);
     }
@@ -442,7 +467,9 @@ public final class Invoices {
                         "404",
                         "409",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returningNothing();
     }
@@ -494,7 +521,9 @@ public final class Invoices {
                         "401",
                         "404",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(Invoice.class);
     }
@@ -506,9 +535,9 @@ public final class Invoices {
      * same XML is also embedded in the PDF.
      *
      * @param invoiceId the {@code invoice_id} path parameter
-     * @return the response body
+     * @return the response body, streamed as it arrives: close it
      */
-    public byte[] downloadXml(final String invoiceId) {
+    public BinaryResponse downloadXml(final String invoiceId) {
         return downloadXml(invoiceId, RequestOptions.none());
     }
 
@@ -520,13 +549,13 @@ public final class Invoices {
      *
      * @param invoiceId the {@code invoice_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
-     * @return the response body
+     * @return the response body, streamed as it arrives: close it
      */
-    public byte[] downloadXml(final String invoiceId, final RequestOptions requestOptions) {
+    public BinaryResponse downloadXml(final String invoiceId, final RequestOptions requestOptions) {
         return exchangeDownloadXml(invoiceId, requestOptions).send();
     }
 
-    MeteroidHttpClient.Exchange<byte[]> exchangeDownloadXml(
+    MeteroidHttpClient.Exchange<BinaryResponse> exchangeDownloadXml(
             final String invoiceId, final RequestOptions requestOptions) {
         Objects.requireNonNull(invoiceId, "invoice_id");
         HttpUrl url =
@@ -536,9 +565,16 @@ public final class Invoices {
                         .addPathSegments("xml")
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
-                .returningBytes();
+                .returningBinary();
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -676,7 +712,7 @@ public final class Invoices {
          * @param invoiceId the {@code invoice_id} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<byte[]> download(final String invoiceId) {
+        public ApiResponse<BinaryResponse> download(final String invoiceId) {
             return download(invoiceId, RequestOptions.none());
         }
 
@@ -689,7 +725,7 @@ public final class Invoices {
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<byte[]> download(
+        public ApiResponse<BinaryResponse> download(
                 final String invoiceId, final RequestOptions requestOptions) {
             return Invoices.this.exchangeDownload(invoiceId, requestOptions).sendRaw();
         }
@@ -810,7 +846,7 @@ public final class Invoices {
          * @param invoiceId the {@code invoice_id} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<byte[]> downloadXml(final String invoiceId) {
+        public ApiResponse<BinaryResponse> downloadXml(final String invoiceId) {
             return downloadXml(invoiceId, RequestOptions.none());
         }
 
@@ -824,7 +860,7 @@ public final class Invoices {
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<byte[]> downloadXml(
+        public ApiResponse<BinaryResponse> downloadXml(
                 final String invoiceId, final RequestOptions requestOptions) {
             return Invoices.this.exchangeDownloadXml(invoiceId, requestOptions).sendRaw();
         }

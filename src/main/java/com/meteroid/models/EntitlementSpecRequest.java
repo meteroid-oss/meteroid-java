@@ -9,15 +9,20 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
+import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
- * One entitlement to create: which feature, and the value granted by the entity.
+ * One row to create. <code>effect</code> defaults to the source's: Set to for defaults, plans,
+ * subscriptions and customer overrides, Add (several instances) or Raise to for add-ons.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -28,8 +33,39 @@ import java.util.Objects;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class EntitlementSpecRequest {
+    @JsonProperty("condition")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<Map<String, List<String>>> condition = JsonField.missing();
+
+    @JsonProperty("effect")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<EntitlementEffect> effect = JsonField.missing();
+
     @JsonProperty("feature_id")
     private String featureId;
+
+    @JsonProperty("level")
+    private EntitlementLevel level;
+
+    @JsonProperty("level_type_id")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> levelTypeId = JsonField.missing();
+
+    @JsonProperty("policy_override")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<FeaturePolicy> policyOverride = JsonField.missing();
+
+    @JsonProperty("reason")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> reason = JsonField.missing();
+
+    @JsonProperty("valid_from")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<OffsetDateTime> validFrom = JsonField.missing();
+
+    @JsonProperty("valid_until")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<OffsetDateTime> validUntil = JsonField.missing();
 
     @JsonProperty("value")
     private EntitlementValue value;
@@ -39,7 +75,15 @@ public final class EntitlementSpecRequest {
     private EntitlementSpecRequest() {}
 
     private EntitlementSpecRequest(Builder builder) {
+        this.condition = builder.condition.map(Utils::copyMap);
+        this.effect = builder.effect;
         this.featureId = builder.featureId;
+        this.level = builder.level;
+        this.levelTypeId = builder.levelTypeId;
+        this.policyOverride = builder.policyOverride;
+        this.reason = builder.reason;
+        this.validFrom = builder.validFrom;
+        this.validUntil = builder.validUntil;
         this.value = builder.value;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
@@ -60,10 +104,36 @@ public final class EntitlementSpecRequest {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
+        builder.condition = condition.map(Utils::mutableMap);
+        builder.effect = effect;
         builder.featureId = featureId;
+        builder.level = level;
+        builder.levelTypeId = levelTypeId;
+        builder.policyOverride = policyOverride;
+        builder.reason = reason;
+        builder.validFrom = validFrom;
+        builder.validUntil = validUntil;
         builder.value = value;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
+    }
+
+    /**
+     * The {@code condition} property.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<Map<String, List<String>>> condition() {
+        return condition.asOptional();
+    }
+
+    /**
+     * The {@code effect} property.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<EntitlementEffect> effect() {
+        return effect.asOptional();
     }
 
     /**
@@ -73,6 +143,60 @@ public final class EntitlementSpecRequest {
      */
     public String featureId() {
         return Utils.required(featureId, "feature_id");
+    }
+
+    /**
+     * The {@code level} property.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<EntitlementLevel> level() {
+        return Optional.ofNullable(level);
+    }
+
+    /**
+     * The {@code level_type_id} property.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> levelTypeId() {
+        return levelTypeId.asOptional();
+    }
+
+    /**
+     * Set to rows only.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<FeaturePolicy> policyOverride() {
+        return policyOverride.asOptional();
+    }
+
+    /**
+     * The {@code reason} property.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> reason() {
+        return reason.asOptional();
+    }
+
+    /**
+     * The {@code valid_from} property.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<OffsetDateTime> validFrom() {
+        return validFrom.asOptional();
+    }
+
+    /**
+     * The {@code valid_until} property.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<OffsetDateTime> validUntil() {
+        return validUntil.asOptional();
     }
 
     /**
@@ -112,21 +236,56 @@ public final class EntitlementSpecRequest {
             return false;
         }
         EntitlementSpecRequest that = (EntitlementSpecRequest) o;
-        return Objects.equals(featureId, that.featureId)
+        return Objects.equals(condition, that.condition)
+                && Objects.equals(effect, that.effect)
+                && Objects.equals(featureId, that.featureId)
+                && Objects.equals(level, that.level)
+                && Objects.equals(levelTypeId, that.levelTypeId)
+                && Objects.equals(policyOverride, that.policyOverride)
+                && Objects.equals(reason, that.reason)
+                && Objects.equals(validFrom, that.validFrom)
+                && Objects.equals(validUntil, that.validUntil)
                 && Objects.equals(value, that.value)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(featureId, value, additionalProperties);
+        return Objects.hash(
+                condition,
+                effect,
+                featureId,
+                level,
+                levelTypeId,
+                policyOverride,
+                reason,
+                validFrom,
+                validUntil,
+                value,
+                additionalProperties);
     }
 
     @Override
     public String toString() {
         return "EntitlementSpecRequest{"
-                + "featureId="
+                + "condition="
+                + condition
+                + ", effect="
+                + effect
+                + ", featureId="
                 + featureId
+                + ", level="
+                + level
+                + ", levelTypeId="
+                + levelTypeId
+                + ", policyOverride="
+                + policyOverride
+                + ", reason="
+                + reason
+                + ", validFrom="
+                + validFrom
+                + ", validUntil="
+                + validUntil
                 + ", value="
                 + value
                 + ", additionalProperties="
@@ -136,11 +295,58 @@ public final class EntitlementSpecRequest {
 
     /** Builds {@link EntitlementSpecRequest}. */
     public static final class Builder {
+        private JsonField<Map<String, List<String>>> condition = JsonField.missing();
+        private JsonField<EntitlementEffect> effect = JsonField.missing();
         private String featureId;
+        private EntitlementLevel level;
+        private JsonField<String> levelTypeId = JsonField.missing();
+        private JsonField<FeaturePolicy> policyOverride = JsonField.missing();
+        private JsonField<String> reason = JsonField.missing();
+        private JsonField<OffsetDateTime> validFrom = JsonField.missing();
+        private JsonField<OffsetDateTime> validUntil = JsonField.missing();
         private EntitlementValue value;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
+
+        /**
+         * The {@code condition} property.
+         *
+         * @param condition the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder condition(Map<String, List<String>> condition) {
+            this.condition = JsonField.ofNullable(Utils.mutableMap(condition));
+            return this;
+        }
+
+        /**
+         * Puts an entry in {@code condition}.
+         *
+         * @param key the key
+         * @param item the item
+         * @return this builder
+         */
+        public Builder putConditionItem(String key, List<String> item) {
+            Map<String, List<String>> items = this.condition.orNull();
+            if (items == null) {
+                items = new LinkedHashMap<>();
+                this.condition = JsonField.ofNullable(items);
+            }
+            items.put(key, item);
+            return this;
+        }
+
+        /**
+         * The {@code effect} property.
+         *
+         * @param effect the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder effect(EntitlementEffect effect) {
+            this.effect = JsonField.ofNullable(effect);
+            return this;
+        }
 
         /**
          * The {@code feature_id} property.
@@ -150,6 +356,72 @@ public final class EntitlementSpecRequest {
          */
         public Builder featureId(String featureId) {
             this.featureId = featureId;
+            return this;
+        }
+
+        /**
+         * The {@code level} property.
+         *
+         * @param level the value
+         * @return this builder
+         */
+        public Builder level(EntitlementLevel level) {
+            this.level = level;
+            return this;
+        }
+
+        /**
+         * The {@code level_type_id} property.
+         *
+         * @param levelTypeId the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder levelTypeId(String levelTypeId) {
+            this.levelTypeId = JsonField.ofNullable(levelTypeId);
+            return this;
+        }
+
+        /**
+         * Set to rows only.
+         *
+         * @param policyOverride the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder policyOverride(FeaturePolicy policyOverride) {
+            this.policyOverride = JsonField.ofNullable(policyOverride);
+            return this;
+        }
+
+        /**
+         * The {@code reason} property.
+         *
+         * @param reason the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder reason(String reason) {
+            this.reason = JsonField.ofNullable(reason);
+            return this;
+        }
+
+        /**
+         * The {@code valid_from} property.
+         *
+         * @param validFrom the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder validFrom(OffsetDateTime validFrom) {
+            this.validFrom = JsonField.ofNullable(validFrom);
+            return this;
+        }
+
+        /**
+         * The {@code valid_until} property.
+         *
+         * @param validUntil the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder validUntil(OffsetDateTime validUntil) {
+            this.validUntil = JsonField.ofNullable(validUntil);
             return this;
         }
 

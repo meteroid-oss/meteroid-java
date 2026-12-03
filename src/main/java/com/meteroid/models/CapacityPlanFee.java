@@ -96,7 +96,10 @@ public final class CapacityPlanFee {
     }
 
     /**
-     * The {@code credit_unit} property.
+     * Prices the overage in a credit unit: <code>per_unit_overage</code> is then a number of
+     * credits, drawn from the customer's balance in that unit before anything is billed in money.
+     * Absent prices the overage in the plan currency. A replacement (<code>PUT</code>) must send it
+     * again to keep it.
      *
      * @return the value, empty when unset or null
      */
@@ -213,7 +216,10 @@ public final class CapacityPlanFee {
         }
 
         /**
-         * The {@code credit_unit} property.
+         * Prices the overage in a credit unit: <code>per_unit_overage</code> is then a number of
+         * credits, drawn from the customer's balance in that unit before anything is billed in
+         * money. Absent prices the overage in the plan currency. A replacement (<code>PUT</code>)
+         * must send it again to keep it.
          *
          * @param creditUnit the value, null to send an explicit {@code null}
          * @return this builder

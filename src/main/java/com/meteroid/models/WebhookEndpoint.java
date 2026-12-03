@@ -194,8 +194,9 @@ public final class WebhookEndpoint {
     }
 
     /**
-     * Subscribed event types. Empty means every event type except Beta ones, which are sent only to
-     * endpoints that list them.
+     * Subscribed event types. Empty means every event type of the endpoint's API version (API v1's
+     * on v1 payloads, every type on API v2's) except Beta ones, which are sent only to endpoints
+     * that list them.
      *
      * @return the value, never null
      */
@@ -482,8 +483,9 @@ public final class WebhookEndpoint {
         }
 
         /**
-         * Subscribed event types. Empty means every event type except Beta ones, which are sent
-         * only to endpoints that list them.
+         * Subscribed event types. Empty means every event type of the endpoint's API version (API
+         * v1's on v1 payloads, every type on API v2's) except Beta ones, which are sent only to
+         * endpoints that list them.
          *
          * @param eventTypes the value
          * @return this builder

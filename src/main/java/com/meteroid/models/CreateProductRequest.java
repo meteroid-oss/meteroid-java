@@ -99,12 +99,13 @@ public final class CreateProductRequest {
     }
 
     /**
-     * The {@code fee_structure} property.
+     * Kept and shown back while the product's charges don't bill it one way; billing reads the
+     * charges' own structure.
      *
-     * @return the value, never null
+     * @return the value, empty when unset
      */
-    public ProductFeeStructure feeStructure() {
-        return Utils.required(feeStructure, "fee_structure");
+    public Optional<ProductFeeStructure> feeStructure() {
+        return Optional.ofNullable(feeStructure);
     }
 
     /**
@@ -219,7 +220,8 @@ public final class CreateProductRequest {
         }
 
         /**
-         * The {@code fee_structure} property.
+         * Kept and shown back while the product's charges don't bill it one way; billing reads the
+         * charges' own structure.
          *
          * @param feeStructure the value
          * @return this builder
@@ -292,7 +294,6 @@ public final class CreateProductRequest {
          * @throws IllegalStateException when a required property is not set
          */
         public CreateProductRequest build() {
-            Utils.checkRequired(feeStructure, "fee_structure");
             Utils.checkRequired(name, "name");
             Utils.checkRequired(productFamilyId, "product_family_id");
             return new CreateProductRequest(this);

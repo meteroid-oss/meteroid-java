@@ -49,7 +49,8 @@ public final class CustomerCreateRequest {
     private JsonField<String> connectedAccountId = JsonField.missing();
 
     @JsonProperty("currency")
-    private Currency currency;
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<Currency> currency = JsonField.missing();
 
     @JsonProperty("custom_properties")
     private Object customProperties;
@@ -59,6 +60,10 @@ public final class CustomerCreateRequest {
 
     @JsonProperty("customer_type")
     private CustomerType customerType;
+
+    @JsonProperty("electronic_address")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<ElectronicAddress> electronicAddress = JsonField.missing();
 
     @JsonProperty("exemption_reason")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -106,6 +111,13 @@ public final class CustomerCreateRequest {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<ShippingAddress> shippingAddress = JsonField.missing();
 
+    @JsonProperty("signup_product_family_id")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> signupProductFamilyId = JsonField.missing();
+
+    @JsonProperty("subscribe_to_signup_plan")
+    private Boolean subscribeToSignupPlan;
+
     @JsonProperty("vat_number")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> vatNumber = JsonField.missing();
@@ -124,6 +136,7 @@ public final class CustomerCreateRequest {
         this.customProperties = builder.customProperties;
         this.customTaxes = Utils.copyList(builder.customTaxes);
         this.customerType = builder.customerType;
+        this.electronicAddress = builder.electronicAddress;
         this.exemptionReason = builder.exemptionReason;
         this.firstName = builder.firstName;
         this.invoicingEmails = Utils.copyList(builder.invoicingEmails);
@@ -136,6 +149,8 @@ public final class CustomerCreateRequest {
         this.phone = builder.phone;
         this.preferredLocales = builder.preferredLocales.map(Utils::copyList);
         this.shippingAddress = builder.shippingAddress;
+        this.signupProductFamilyId = builder.signupProductFamilyId;
+        this.subscribeToSignupPlan = builder.subscribeToSignupPlan;
         this.vatNumber = builder.vatNumber;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
@@ -165,6 +180,7 @@ public final class CustomerCreateRequest {
         builder.customProperties = customProperties;
         builder.customTaxes = Utils.mutableList(customTaxes);
         builder.customerType = customerType;
+        builder.electronicAddress = electronicAddress;
         builder.exemptionReason = exemptionReason;
         builder.firstName = firstName;
         builder.invoicingEmails = Utils.mutableList(invoicingEmails);
@@ -177,6 +193,8 @@ public final class CustomerCreateRequest {
         builder.phone = phone;
         builder.preferredLocales = preferredLocales.map(Utils::mutableList);
         builder.shippingAddress = shippingAddress;
+        builder.signupProductFamilyId = signupProductFamilyId;
+        builder.subscribeToSignupPlan = subscribeToSignupPlan;
         builder.vatNumber = vatNumber;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
@@ -229,12 +247,13 @@ public final class CustomerCreateRequest {
     }
 
     /**
-     * The {@code currency} property.
+     * One of the tenant's currencies. Omitted: the first subscription, invoice or wallet credit
+     * sets it.
      *
-     * @return the value, never null
+     * @return the value, empty when unset or null
      */
-    public Currency currency() {
-        return Utils.required(currency, "currency");
+    public Optional<Currency> currency() {
+        return currency.asOptional();
     }
 
     /**
@@ -264,6 +283,15 @@ public final class CustomerCreateRequest {
      */
     public Optional<CustomerType> customerType() {
         return Optional.ofNullable(customerType);
+    }
+
+    /**
+     * BT-49 — where the buyer receives e-invoices.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<ElectronicAddress> electronicAddress() {
+        return electronicAddress.asOptional();
     }
 
     /**
@@ -382,6 +410,25 @@ public final class CustomerCreateRequest {
     }
 
     /**
+     * The {@code signup_product_family_id} property.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> signupProductFamilyId() {
+        return signupProductFamilyId.asOptional();
+    }
+
+    /**
+     * Subscribes the customer to the sign-up plan of <code>signup_product_family_id</code>, or of
+     * the only product line that has one. Needs the customer portal's self-service.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Boolean> subscribeToSignupPlan() {
+        return Optional.ofNullable(subscribeToSignupPlan);
+    }
+
+    /**
      * The {@code vat_number} property.
      *
      * @return the value, empty when unset or null
@@ -427,6 +474,7 @@ public final class CustomerCreateRequest {
                 && Objects.equals(customProperties, that.customProperties)
                 && Objects.equals(customTaxes, that.customTaxes)
                 && Objects.equals(customerType, that.customerType)
+                && Objects.equals(electronicAddress, that.electronicAddress)
                 && Objects.equals(exemptionReason, that.exemptionReason)
                 && Objects.equals(firstName, that.firstName)
                 && Objects.equals(invoicingEmails, that.invoicingEmails)
@@ -439,6 +487,8 @@ public final class CustomerCreateRequest {
                 && Objects.equals(phone, that.phone)
                 && Objects.equals(preferredLocales, that.preferredLocales)
                 && Objects.equals(shippingAddress, that.shippingAddress)
+                && Objects.equals(signupProductFamilyId, that.signupProductFamilyId)
+                && Objects.equals(subscribeToSignupPlan, that.subscribeToSignupPlan)
                 && Objects.equals(vatNumber, that.vatNumber)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
@@ -455,6 +505,7 @@ public final class CustomerCreateRequest {
                 customProperties,
                 customTaxes,
                 customerType,
+                electronicAddress,
                 exemptionReason,
                 firstName,
                 invoicingEmails,
@@ -467,6 +518,8 @@ public final class CustomerCreateRequest {
                 phone,
                 preferredLocales,
                 shippingAddress,
+                signupProductFamilyId,
+                subscribeToSignupPlan,
                 vatNumber,
                 additionalProperties);
     }
@@ -492,6 +545,8 @@ public final class CustomerCreateRequest {
                 + customTaxes
                 + ", customerType="
                 + customerType
+                + ", electronicAddress="
+                + electronicAddress
                 + ", exemptionReason="
                 + exemptionReason
                 + ", firstName="
@@ -516,6 +571,10 @@ public final class CustomerCreateRequest {
                 + preferredLocales
                 + ", shippingAddress="
                 + shippingAddress
+                + ", signupProductFamilyId="
+                + signupProductFamilyId
+                + ", subscribeToSignupPlan="
+                + subscribeToSignupPlan
                 + ", vatNumber="
                 + vatNumber
                 + ", additionalProperties="
@@ -530,10 +589,11 @@ public final class CustomerCreateRequest {
         private JsonField<String> billingEmail = JsonField.missing();
         private JsonField<String> buyerReference = JsonField.missing();
         private JsonField<String> connectedAccountId = JsonField.missing();
-        private Currency currency;
+        private JsonField<Currency> currency = JsonField.missing();
         private Object customProperties;
         private List<CustomTaxRate> customTaxes;
         private CustomerType customerType;
+        private JsonField<ElectronicAddress> electronicAddress = JsonField.missing();
         private JsonField<String> exemptionReason = JsonField.missing();
         private JsonField<String> firstName = JsonField.missing();
         private List<String> invoicingEmails;
@@ -546,6 +606,8 @@ public final class CustomerCreateRequest {
         private JsonField<String> phone = JsonField.missing();
         private JsonField<List<String>> preferredLocales = JsonField.missing();
         private JsonField<ShippingAddress> shippingAddress = JsonField.missing();
+        private JsonField<String> signupProductFamilyId = JsonField.missing();
+        private Boolean subscribeToSignupPlan;
         private JsonField<String> vatNumber = JsonField.missing();
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -608,13 +670,14 @@ public final class CustomerCreateRequest {
         }
 
         /**
-         * The {@code currency} property.
+         * One of the tenant's currencies. Omitted: the first subscription, invoice or wallet credit
+         * sets it.
          *
-         * @param currency the value
+         * @param currency the value, null to send an explicit {@code null}
          * @return this builder
          */
         public Builder currency(Currency currency) {
-            this.currency = currency;
+            this.currency = JsonField.ofNullable(currency);
             return this;
         }
 
@@ -664,6 +727,17 @@ public final class CustomerCreateRequest {
          */
         public Builder customerType(CustomerType customerType) {
             this.customerType = customerType;
+            return this;
+        }
+
+        /**
+         * BT-49 — where the buyer receives e-invoices.
+         *
+         * @param electronicAddress the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder electronicAddress(ElectronicAddress electronicAddress) {
+            this.electronicAddress = JsonField.ofNullable(electronicAddress);
             return this;
         }
 
@@ -837,6 +911,29 @@ public final class CustomerCreateRequest {
         }
 
         /**
+         * The {@code signup_product_family_id} property.
+         *
+         * @param signupProductFamilyId the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder signupProductFamilyId(String signupProductFamilyId) {
+            this.signupProductFamilyId = JsonField.ofNullable(signupProductFamilyId);
+            return this;
+        }
+
+        /**
+         * Subscribes the customer to the sign-up plan of <code>signup_product_family_id</code>, or
+         * of the only product line that has one. Needs the customer portal's self-service.
+         *
+         * @param subscribeToSignupPlan the value
+         * @return this builder
+         */
+        public Builder subscribeToSignupPlan(Boolean subscribeToSignupPlan) {
+            this.subscribeToSignupPlan = subscribeToSignupPlan;
+            return this;
+        }
+
+        /**
          * The {@code vat_number} property.
          *
          * @param vatNumber the value, null to send an explicit {@code null}
@@ -888,7 +985,6 @@ public final class CustomerCreateRequest {
          * @throws IllegalStateException when a required property is not set
          */
         public CustomerCreateRequest build() {
-            Utils.checkRequired(currency, "currency");
             return new CustomerCreateRequest(this);
         }
     }

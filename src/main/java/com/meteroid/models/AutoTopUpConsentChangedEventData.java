@@ -146,7 +146,8 @@ public final class AutoTopUpConsentChangedEventData {
     }
 
     /**
-     * The {@code consent_attested_by} property.
+     * Terms set by you rather than confirmed by the customer: who attested that the customer agreed
+     * to automatic charges on them.
      *
      * @return the value, empty when unset or null
      */
@@ -332,7 +333,8 @@ public final class AutoTopUpConsentChangedEventData {
         }
 
         /**
-         * The {@code consent_attested_by} property.
+         * Terms set by you rather than confirmed by the customer: who attested that the customer
+         * agreed to automatic charges on them.
          *
          * @param consentAttestedBy the value, null to send an explicit {@code null}
          * @return this builder

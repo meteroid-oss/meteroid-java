@@ -45,6 +45,8 @@ public final class OauthApps {
     /**
      * List OAuth apps
      *
+     * <p>Plan feature.
+     *
      * <p>List all OAuth applications registered for this platform.
      *
      * @return the response body
@@ -55,6 +57,8 @@ public final class OauthApps {
 
     /**
      * List OAuth apps
+     *
+     * <p>Plan feature.
      *
      * <p>List all OAuth applications registered for this platform.
      *
@@ -69,13 +73,15 @@ public final class OauthApps {
             final RequestOptions requestOptions) {
         HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/oauth-apps").build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "403", "429", "default")
                 .options(requestOptions)
                 .returning(OAuthAppsResponse.class);
     }
 
     /**
      * Create OAuth app
+     *
+     * <p>Plan feature.
      *
      * <p>Register a new OAuth application. Returns the app with its client secret (only shown
      * once).
@@ -89,6 +95,8 @@ public final class OauthApps {
 
     /**
      * Create OAuth app
+     *
+     * <p>Plan feature.
      *
      * <p>Register a new OAuth application. Returns the app with its client secret (only shown
      * once).
@@ -110,13 +118,21 @@ public final class OauthApps {
         HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/oauth-apps").build();
         return client.call("POST", url)
                 .json(createOAuthAppRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "403",
+                        "409",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(OAuthAppWithSecret.class);
     }
 
     /**
      * Get OAuth app
+     *
+     * <p>Plan feature.
      *
      * <p>Retrieve an OAuth application by ID.
      *
@@ -129,6 +145,8 @@ public final class OauthApps {
 
     /**
      * Get OAuth app
+     *
+     * <p>Plan feature.
      *
      * <p>Retrieve an OAuth application by ID.
      *
@@ -149,13 +167,21 @@ public final class OauthApps {
                         .addPathSegment(Utils.pathSegment("id", id))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "403",
+                        "404",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(OAuthApp.class);
     }
 
     /**
      * Delete OAuth app
+     *
+     * <p>Plan feature.
      *
      * <p>Delete an OAuth application and revoke all associated tokens.
      *
@@ -167,6 +193,8 @@ public final class OauthApps {
 
     /**
      * Delete OAuth app
+     *
+     * <p>Plan feature.
      *
      * <p>Delete an OAuth application and revoke all associated tokens.
      *
@@ -186,13 +214,21 @@ public final class OauthApps {
                         .addPathSegment(Utils.pathSegment("id", id))
                         .build();
         return client.call("DELETE", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "403",
+                        "404",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returningNothing();
     }
 
     /**
      * Rotate client secret
+     *
+     * <p>Plan feature.
      *
      * <p>Generate a new client secret for an OAuth app. The old secret is immediately invalidated.
      *
@@ -205,6 +241,8 @@ public final class OauthApps {
 
     /**
      * Rotate client secret
+     *
+     * <p>Plan feature.
      *
      * <p>Generate a new client secret for an OAuth app. The old secret is immediately invalidated.
      *
@@ -226,7 +264,13 @@ public final class OauthApps {
                         .addPathSegments("rotate")
                         .build();
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "403",
+                        "404",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(RotatedSecret.class);
     }
@@ -237,6 +281,8 @@ public final class OauthApps {
 
         /**
          * List OAuth apps
+         *
+         * <p>Plan feature.
          *
          * <p>List all OAuth applications registered for this platform.
          *
@@ -249,6 +295,8 @@ public final class OauthApps {
         /**
          * List OAuth apps
          *
+         * <p>Plan feature.
+         *
          * <p>List all OAuth applications registered for this platform.
          *
          * @param requestOptions headers, timeout and retries of this call
@@ -260,6 +308,8 @@ public final class OauthApps {
 
         /**
          * Create OAuth app
+         *
+         * <p>Plan feature.
          *
          * <p>Register a new OAuth application. Returns the app with its client secret (only shown
          * once).
@@ -274,6 +324,8 @@ public final class OauthApps {
 
         /**
          * Create OAuth app
+         *
+         * <p>Plan feature.
          *
          * <p>Register a new OAuth application. Returns the app with its client secret (only shown
          * once).
@@ -291,6 +343,8 @@ public final class OauthApps {
         /**
          * Get OAuth app
          *
+         * <p>Plan feature.
+         *
          * <p>Retrieve an OAuth application by ID.
          *
          * @param id the {@code id} path parameter
@@ -302,6 +356,8 @@ public final class OauthApps {
 
         /**
          * Get OAuth app
+         *
+         * <p>Plan feature.
          *
          * <p>Retrieve an OAuth application by ID.
          *
@@ -317,6 +373,8 @@ public final class OauthApps {
         /**
          * Delete OAuth app
          *
+         * <p>Plan feature.
+         *
          * <p>Delete an OAuth application and revoke all associated tokens.
          *
          * @param id the {@code id} path parameter
@@ -328,6 +386,8 @@ public final class OauthApps {
 
         /**
          * Delete OAuth app
+         *
+         * <p>Plan feature.
          *
          * <p>Delete an OAuth application and revoke all associated tokens.
          *
@@ -342,6 +402,8 @@ public final class OauthApps {
         /**
          * Rotate client secret
          *
+         * <p>Plan feature.
+         *
          * <p>Generate a new client secret for an OAuth app. The old secret is immediately
          * invalidated.
          *
@@ -354,6 +416,8 @@ public final class OauthApps {
 
         /**
          * Rotate client secret
+         *
+         * <p>Plan feature.
          *
          * <p>Generate a new client secret for an OAuth app. The old secret is immediately
          * invalidated.

@@ -142,7 +142,8 @@ public final class FeaturesAsync {
     /**
      * Update a feature
      *
-     * <p>Partially update feature fields. Code, feature type and product are immutable.
+     * <p>Partially update feature fields. Code, kind and product are immutable. Changing the level
+     * moves the rows on the feature's level with it.
      *
      * @param idOrCode the {@code id_or_code} path parameter
      * @param updateFeatureRequest the request body
@@ -156,7 +157,8 @@ public final class FeaturesAsync {
     /**
      * Update a feature
      *
-     * <p>Partially update feature fields. Code, feature type and product are immutable.
+     * <p>Partially update feature fields. Code, kind and product are immutable. Changing the level
+     * moves the rows on the feature's level with it.
      *
      * @param idOrCode the {@code id_or_code} path parameter
      * @param updateFeatureRequest the request body
@@ -329,7 +331,8 @@ public final class FeaturesAsync {
         /**
          * Update a feature
          *
-         * <p>Partially update feature fields. Code, feature type and product are immutable.
+         * <p>Partially update feature fields. Code, kind and product are immutable. Changing the
+         * level moves the rows on the feature's level with it.
          *
          * @param idOrCode the {@code id_or_code} path parameter
          * @param updateFeatureRequest the request body
@@ -343,7 +346,8 @@ public final class FeaturesAsync {
         /**
          * Update a feature
          *
-         * <p>Partially update feature fields. Code, feature type and product are immutable.
+         * <p>Partially update feature fields. Code, kind and product are immutable. Changing the
+         * level moves the rows on the feature's level with it.
          *
          * @param idOrCode the {@code id_or_code} path parameter
          * @param updateFeatureRequest the request body

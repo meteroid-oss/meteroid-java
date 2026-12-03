@@ -121,7 +121,7 @@ public final class Products {
             url.addQueryParameter("per_page", Utils.serializeQueryParam(value5));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "default")
                 .options(requestOptions)
                 .returning(ProductListResponse.class);
     }
@@ -188,7 +188,7 @@ public final class Products {
         HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/products").build();
         return client.call("POST", url)
                 .json(createProductRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "429", "default")
                 .options(requestOptions)
                 .returning(Product.class);
     }
@@ -223,7 +223,7 @@ public final class Products {
                         .addPathSegment(Utils.pathSegment("product_id", productId))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returning(Product.class);
     }
@@ -231,7 +231,8 @@ public final class Products {
     /**
      * Update a product
      *
-     * <p>Partially update product fields. The fee_type is immutable and cannot be changed.
+     * <p>Partially update product fields. A <code>fee_structure</code> is ignored: the charges
+     * using the product own how it is billed.
      *
      * @param productId the {@code product_id} path parameter
      * @param updateProductRequest the request body
@@ -244,7 +245,8 @@ public final class Products {
     /**
      * Update a product
      *
-     * <p>Partially update product fields. The fee_type is immutable and cannot be changed.
+     * <p>Partially update product fields. A <code>fee_structure</code> is ignored: the charges
+     * using the product own how it is billed.
      *
      * @param productId the {@code product_id} path parameter
      * @param updateProductRequest the request body
@@ -271,7 +273,13 @@ public final class Products {
                         .build();
         return client.call("PATCH", url)
                 .json(updateProductRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "404", "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "400",
+                        "401",
+                        "404",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(Product.class);
     }
@@ -305,7 +313,7 @@ public final class Products {
                         .addPathSegments("archive")
                         .build();
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returningNothing();
     }
@@ -339,7 +347,7 @@ public final class Products {
                         .addPathSegments("unarchive")
                         .build();
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returningNothing();
     }
@@ -451,7 +459,8 @@ public final class Products {
         /**
          * Update a product
          *
-         * <p>Partially update product fields. The fee_type is immutable and cannot be changed.
+         * <p>Partially update product fields. A <code>fee_structure</code> is ignored: the charges
+         * using the product own how it is billed.
          *
          * @param productId the {@code product_id} path parameter
          * @param updateProductRequest the request body
@@ -465,7 +474,8 @@ public final class Products {
         /**
          * Update a product
          *
-         * <p>Partially update product fields. The fee_type is immutable and cannot be changed.
+         * <p>Partially update product fields. A <code>fee_structure</code> is ignored: the charges
+         * using the product own how it is billed.
          *
          * @param productId the {@code product_id} path parameter
          * @param updateProductRequest the request body

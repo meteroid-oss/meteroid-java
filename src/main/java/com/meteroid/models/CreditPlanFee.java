@@ -141,7 +141,7 @@ public final class CreditPlanFee {
     }
 
     /**
-     * The {@code expiry} property.
+     * DAY and MONTH run from payment; BILLING_PERIOD ends with the invoiced period.
      *
      * @return the value, empty when unset or null
      */
@@ -171,7 +171,8 @@ public final class CreditPlanFee {
     }
 
     /**
-     * The {@code rollover} property.
+     * Included packs only (unit_price 0) that expire: unspent credit is carried once into a new
+     * grant, spent before the next period's credit.
      *
      * @return the value, empty when unset or null
      */
@@ -329,7 +330,7 @@ public final class CreditPlanFee {
         }
 
         /**
-         * The {@code expiry} property.
+         * DAY and MONTH run from payment; BILLING_PERIOD ends with the invoiced period.
          *
          * @param expiry the value, null to send an explicit {@code null}
          * @return this builder
@@ -366,7 +367,8 @@ public final class CreditPlanFee {
         }
 
         /**
-         * The {@code rollover} property.
+         * Included packs only (unit_price 0) that expire: unspent credit is carried once into a new
+         * grant, spent before the next period's credit.
          *
          * @param rollover the value, null to send an explicit {@code null}
          * @return this builder

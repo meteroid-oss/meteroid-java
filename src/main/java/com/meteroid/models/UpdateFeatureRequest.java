@@ -12,14 +12,16 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Partial update. Code, feature type and product are immutable.
+ * Partial update. Code, kind and product are immutable.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -34,9 +36,33 @@ public final class UpdateFeatureRequest {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> description = JsonField.missing();
 
+    @JsonProperty("higher_is_better")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<Boolean> higherIsBetter = JsonField.missing();
+
+    @JsonProperty("level")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> level = JsonField.missing();
+
     @JsonProperty("name")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> name = JsonField.missing();
+
+    @JsonProperty("policy")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<FeaturePolicy> policy = JsonField.missing();
+
+    @JsonProperty("select_options")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<List<String>> selectOptions = JsonField.missing();
+
+    @JsonProperty("select_ordered")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<Boolean> selectOrdered = JsonField.missing();
+
+    @JsonProperty("unit")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> unit = JsonField.missing();
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -44,7 +70,13 @@ public final class UpdateFeatureRequest {
 
     private UpdateFeatureRequest(Builder builder) {
         this.description = builder.description;
+        this.higherIsBetter = builder.higherIsBetter;
+        this.level = builder.level;
         this.name = builder.name;
+        this.policy = builder.policy;
+        this.selectOptions = builder.selectOptions.map(Utils::copyList);
+        this.selectOrdered = builder.selectOrdered;
+        this.unit = builder.unit;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -65,7 +97,13 @@ public final class UpdateFeatureRequest {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.description = description;
+        builder.higherIsBetter = higherIsBetter;
+        builder.level = level;
         builder.name = name;
+        builder.policy = policy;
+        builder.selectOptions = selectOptions.map(Utils::mutableList);
+        builder.selectOrdered = selectOrdered;
+        builder.unit = unit;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
@@ -80,12 +118,66 @@ public final class UpdateFeatureRequest {
     }
 
     /**
+     * Numbers only.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<Boolean> higherIsBetter() {
+        return higherIsBetter.asOptional();
+    }
+
+    /**
+     * Moves the rows on the feature's level with it. <code>null</code>: the customer.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> level() {
+        return level.asOptional();
+    }
+
+    /**
      * The {@code name} property.
      *
      * @return the value, empty when unset or null
      */
     public Optional<String> name() {
         return name.asOptional();
+    }
+
+    /**
+     * The {@code policy} property.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<FeaturePolicy> policy() {
+        return policy.asOptional();
+    }
+
+    /**
+     * Selects only. An option a row still uses can't be removed.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<List<String>> selectOptions() {
+        return selectOptions.asOptional();
+    }
+
+    /**
+     * The {@code select_ordered} property.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<Boolean> selectOrdered() {
+        return selectOrdered.asOptional();
+    }
+
+    /**
+     * The {@code unit} property.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> unit() {
+        return unit.asOptional();
     }
 
     /**
@@ -117,13 +209,28 @@ public final class UpdateFeatureRequest {
         }
         UpdateFeatureRequest that = (UpdateFeatureRequest) o;
         return Objects.equals(description, that.description)
+                && Objects.equals(higherIsBetter, that.higherIsBetter)
+                && Objects.equals(level, that.level)
                 && Objects.equals(name, that.name)
+                && Objects.equals(policy, that.policy)
+                && Objects.equals(selectOptions, that.selectOptions)
+                && Objects.equals(selectOrdered, that.selectOrdered)
+                && Objects.equals(unit, that.unit)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(description, name, additionalProperties);
+        return Objects.hash(
+                description,
+                higherIsBetter,
+                level,
+                name,
+                policy,
+                selectOptions,
+                selectOrdered,
+                unit,
+                additionalProperties);
     }
 
     @Override
@@ -131,8 +238,20 @@ public final class UpdateFeatureRequest {
         return "UpdateFeatureRequest{"
                 + "description="
                 + description
+                + ", higherIsBetter="
+                + higherIsBetter
+                + ", level="
+                + level
                 + ", name="
                 + name
+                + ", policy="
+                + policy
+                + ", selectOptions="
+                + selectOptions
+                + ", selectOrdered="
+                + selectOrdered
+                + ", unit="
+                + unit
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -141,7 +260,13 @@ public final class UpdateFeatureRequest {
     /** Builds {@link UpdateFeatureRequest}. */
     public static final class Builder {
         private JsonField<String> description = JsonField.missing();
+        private JsonField<Boolean> higherIsBetter = JsonField.missing();
+        private JsonField<String> level = JsonField.missing();
         private JsonField<String> name = JsonField.missing();
+        private JsonField<FeaturePolicy> policy = JsonField.missing();
+        private JsonField<List<String>> selectOptions = JsonField.missing();
+        private JsonField<Boolean> selectOrdered = JsonField.missing();
+        private JsonField<String> unit = JsonField.missing();
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
@@ -158,6 +283,28 @@ public final class UpdateFeatureRequest {
         }
 
         /**
+         * Numbers only.
+         *
+         * @param higherIsBetter the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder higherIsBetter(Boolean higherIsBetter) {
+            this.higherIsBetter = JsonField.ofNullable(higherIsBetter);
+            return this;
+        }
+
+        /**
+         * Moves the rows on the feature's level with it. <code>null</code>: the customer.
+         *
+         * @param level the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder level(String level) {
+            this.level = JsonField.ofNullable(level);
+            return this;
+        }
+
+        /**
          * The {@code name} property.
          *
          * @param name the value, null to send an explicit {@code null}
@@ -165,6 +312,66 @@ public final class UpdateFeatureRequest {
          */
         public Builder name(String name) {
             this.name = JsonField.ofNullable(name);
+            return this;
+        }
+
+        /**
+         * The {@code policy} property.
+         *
+         * @param policy the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder policy(FeaturePolicy policy) {
+            this.policy = JsonField.ofNullable(policy);
+            return this;
+        }
+
+        /**
+         * Selects only. An option a row still uses can't be removed.
+         *
+         * @param selectOptions the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder selectOptions(List<String> selectOptions) {
+            this.selectOptions = JsonField.ofNullable(Utils.mutableList(selectOptions));
+            return this;
+        }
+
+        /**
+         * Adds an item to {@code select_options}.
+         *
+         * @param item the item
+         * @return this builder
+         */
+        public Builder addSelectOptionsItem(String item) {
+            List<String> items = this.selectOptions.orNull();
+            if (items == null) {
+                items = new ArrayList<>();
+                this.selectOptions = JsonField.ofNullable(items);
+            }
+            items.add(item);
+            return this;
+        }
+
+        /**
+         * The {@code select_ordered} property.
+         *
+         * @param selectOrdered the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder selectOrdered(Boolean selectOrdered) {
+            this.selectOrdered = JsonField.ofNullable(selectOrdered);
+            return this;
+        }
+
+        /**
+         * The {@code unit} property.
+         *
+         * @param unit the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder unit(String unit) {
+            this.unit = JsonField.ofNullable(unit);
             return this;
         }
 

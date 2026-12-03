@@ -321,7 +321,7 @@ public final class Invoice {
     }
 
     /**
-     * The {@code child_invoice_id} property.
+     * Set on a cancelled invoice that has been reissued: the corrective invoice replacing it.
      *
      * @return the value, empty when unset or null
      */
@@ -393,7 +393,7 @@ public final class Invoice {
     }
 
     /**
-     * The {@code einvoicing_status} property.
+     * Absent when the invoicing entity had not opted in to e-invoicing.
      *
      * @return the value, empty when unset or null
      */
@@ -492,7 +492,8 @@ public final class Invoice {
     }
 
     /**
-     * The {@code parent_invoice_id} property.
+     * Set on a corrective invoice: the cancelled invoice this one replaces ("cancels and
+     * replaces"). The original is credited in full by a credit note.
      *
      * @return the value, empty when unset or null
      */
@@ -588,7 +589,7 @@ public final class Invoice {
     }
 
     /**
-     * The {@code subtotal_recurring} property.
+     * The part of <code>subtotal</code> billing no metered usage.
      *
      * @return the value, never null
      */
@@ -967,7 +968,7 @@ public final class Invoice {
         }
 
         /**
-         * The {@code child_invoice_id} property.
+         * Set on a cancelled invoice that has been reissued: the corrective invoice replacing it.
          *
          * @param childInvoiceId the value, null to send an explicit {@code null}
          * @return this builder
@@ -1069,7 +1070,7 @@ public final class Invoice {
         }
 
         /**
-         * The {@code einvoicing_status} property.
+         * Absent when the invoicing entity had not opted in to e-invoicing.
          *
          * @param einvoicingStatus the value, null to send an explicit {@code null}
          * @return this builder
@@ -1204,7 +1205,8 @@ public final class Invoice {
         }
 
         /**
-         * The {@code parent_invoice_id} property.
+         * Set on a corrective invoice: the cancelled invoice this one replaces ("cancels and
+         * replaces"). The original is credited in full by a credit note.
          *
          * @param parentInvoiceId the value, null to send an explicit {@code null}
          * @return this builder
@@ -1320,7 +1322,7 @@ public final class Invoice {
         }
 
         /**
-         * The {@code subtotal_recurring} property.
+         * The part of <code>subtotal</code> billing no metered usage.
          *
          * @param subtotalRecurring the value
          * @return this builder

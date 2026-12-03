@@ -45,7 +45,8 @@ public final class CustomerUpdateRequest {
     private JsonField<String> buyerReference = JsonField.missing();
 
     @JsonProperty("currency")
-    private Currency currency;
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<Currency> currency = JsonField.missing();
 
     @JsonProperty("custom_properties")
     private Object customProperties;
@@ -56,6 +57,10 @@ public final class CustomerUpdateRequest {
     @JsonProperty("customer_type")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<CustomerType> customerType = JsonField.missing();
+
+    @JsonProperty("electronic_address")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<ElectronicAddress> electronicAddress = JsonField.missing();
 
     @JsonProperty("exemption_reason")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -119,6 +124,7 @@ public final class CustomerUpdateRequest {
         this.customProperties = builder.customProperties;
         this.customTaxes = Utils.copyList(builder.customTaxes);
         this.customerType = builder.customerType;
+        this.electronicAddress = builder.electronicAddress;
         this.exemptionReason = builder.exemptionReason;
         this.firstName = builder.firstName;
         this.invoicingEmails = Utils.copyList(builder.invoicingEmails);
@@ -159,6 +165,7 @@ public final class CustomerUpdateRequest {
         builder.customProperties = customProperties;
         builder.customTaxes = Utils.mutableList(customTaxes);
         builder.customerType = customerType;
+        builder.electronicAddress = electronicAddress;
         builder.exemptionReason = exemptionReason;
         builder.firstName = firstName;
         builder.invoicingEmails = Utils.mutableList(invoicingEmails);
@@ -214,12 +221,13 @@ public final class CustomerUpdateRequest {
     }
 
     /**
-     * The {@code currency} property.
+     * Omit to keep the stored value. Fixed once the customer has a live subscription, a finalized
+     * invoice or credits in it; never removed.
      *
-     * @return the value, never null
+     * @return the value, empty when unset or null
      */
-    public Currency currency() {
-        return Utils.required(currency, "currency");
+    public Optional<Currency> currency() {
+        return currency.asOptional();
     }
 
     /**
@@ -241,12 +249,23 @@ public final class CustomerUpdateRequest {
     }
 
     /**
-     * The {@code customer_type} property.
+     * <code>INDIVIDUAL</code> requires <code>first_name</code>, <code>last_name</code>, and a
+     * billing-address country. Omit to keep the stored type — a full replace never silently
+     * reclassifies a customer.
      *
      * @return the value, empty when unset or null
      */
     public Optional<CustomerType> customerType() {
         return customerType.asOptional();
+    }
+
+    /**
+     * BT-49 — where the buyer receives e-invoices. A full replace: omit it to clear it.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<ElectronicAddress> electronicAddress() {
+        return electronicAddress.asOptional();
     }
 
     /**
@@ -408,6 +427,7 @@ public final class CustomerUpdateRequest {
                 && Objects.equals(customProperties, that.customProperties)
                 && Objects.equals(customTaxes, that.customTaxes)
                 && Objects.equals(customerType, that.customerType)
+                && Objects.equals(electronicAddress, that.electronicAddress)
                 && Objects.equals(exemptionReason, that.exemptionReason)
                 && Objects.equals(firstName, that.firstName)
                 && Objects.equals(invoicingEmails, that.invoicingEmails)
@@ -435,6 +455,7 @@ public final class CustomerUpdateRequest {
                 customProperties,
                 customTaxes,
                 customerType,
+                electronicAddress,
                 exemptionReason,
                 firstName,
                 invoicingEmails,
@@ -470,6 +491,8 @@ public final class CustomerUpdateRequest {
                 + customTaxes
                 + ", customerType="
                 + customerType
+                + ", electronicAddress="
+                + electronicAddress
                 + ", exemptionReason="
                 + exemptionReason
                 + ", firstName="
@@ -507,10 +530,11 @@ public final class CustomerUpdateRequest {
         private JsonField<Address> billingAddress = JsonField.missing();
         private JsonField<String> billingEmail = JsonField.missing();
         private JsonField<String> buyerReference = JsonField.missing();
-        private Currency currency;
+        private JsonField<Currency> currency = JsonField.missing();
         private Object customProperties;
         private List<CustomTaxRate> customTaxes;
         private JsonField<CustomerType> customerType = JsonField.missing();
+        private JsonField<ElectronicAddress> electronicAddress = JsonField.missing();
         private JsonField<String> exemptionReason = JsonField.missing();
         private JsonField<String> firstName = JsonField.missing();
         private List<String> invoicingEmails;
@@ -574,13 +598,14 @@ public final class CustomerUpdateRequest {
         }
 
         /**
-         * The {@code currency} property.
+         * Omit to keep the stored value. Fixed once the customer has a live subscription, a
+         * finalized invoice or credits in it; never removed.
          *
-         * @param currency the value
+         * @param currency the value, null to send an explicit {@code null}
          * @return this builder
          */
         public Builder currency(Currency currency) {
-            this.currency = currency;
+            this.currency = JsonField.ofNullable(currency);
             return this;
         }
 
@@ -621,13 +646,26 @@ public final class CustomerUpdateRequest {
         }
 
         /**
-         * The {@code customer_type} property.
+         * <code>INDIVIDUAL</code> requires <code>first_name</code>, <code>last_name</code>, and a
+         * billing-address country. Omit to keep the stored type — a full replace never silently
+         * reclassifies a customer.
          *
          * @param customerType the value, null to send an explicit {@code null}
          * @return this builder
          */
         public Builder customerType(CustomerType customerType) {
             this.customerType = JsonField.ofNullable(customerType);
+            return this;
+        }
+
+        /**
+         * BT-49 — where the buyer receives e-invoices. A full replace: omit it to clear it.
+         *
+         * @param electronicAddress the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder electronicAddress(ElectronicAddress electronicAddress) {
+            this.electronicAddress = JsonField.ofNullable(electronicAddress);
             return this;
         }
 
@@ -851,7 +889,6 @@ public final class CustomerUpdateRequest {
          * @throws IllegalStateException when a required property is not set
          */
         public CustomerUpdateRequest build() {
-            Utils.checkRequired(currency, "currency");
             Utils.checkRequired(customTaxes, "custom_taxes");
             Utils.checkRequired(invoicingEmails, "invoicing_emails");
             Utils.checkRequired(invoicingEntityId, "invoicing_entity_id");

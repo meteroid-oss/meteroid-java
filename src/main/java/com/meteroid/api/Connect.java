@@ -46,6 +46,8 @@ public final class Connect {
     /**
      * List connected accounts
      *
+     * <p>Plan feature.
+     *
      * <p>List all connected accounts for this platform.
      *
      * @return the response body
@@ -56,6 +58,8 @@ public final class Connect {
 
     /**
      * List connected accounts
+     *
+     * <p>Plan feature.
      *
      * <p>List all connected accounts for this platform.
      *
@@ -70,13 +74,15 @@ public final class Connect {
             final RequestOptions requestOptions) {
         HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/connected-accounts").build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "403", "429", "default")
                 .options(requestOptions)
                 .returning(ConnectedAccountsResponse.class);
     }
 
     /**
      * Create connected account
+     *
+     * <p>Plan feature.
      *
      * <p>Create a new pending connected account (Express flow). Returns the account and an
      * onboarding link for the user to complete setup.
@@ -91,6 +97,8 @@ public final class Connect {
 
     /**
      * Create connected account
+     *
+     * <p>Plan feature.
      *
      * <p>Create a new pending connected account (Express flow). Returns the account and an
      * onboarding link for the user to complete setup.
@@ -112,13 +120,22 @@ public final class Connect {
         HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/connected-accounts").build();
         return client.call("POST", url)
                 .json(createConnectedAccountRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "400",
+                        "401",
+                        "403",
+                        "409",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(CreateConnectedAccountResponse.class);
     }
 
     /**
      * Get connected account
+     *
+     * <p>Plan feature.
      *
      * <p>Retrieve a connected account by ID.
      *
@@ -131,6 +148,8 @@ public final class Connect {
 
     /**
      * Get connected account
+     *
+     * <p>Plan feature.
      *
      * <p>Retrieve a connected account by ID.
      *
@@ -152,13 +171,21 @@ public final class Connect {
                         .addPathSegment(Utils.pathSegment("id", id))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "403",
+                        "404",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(ConnectedAccount.class);
     }
 
     /**
      * Disconnect account
+     *
+     * <p>Plan feature.
      *
      * <p>Revoke a connected account. All associated tokens are invalidated.
      *
@@ -170,6 +197,8 @@ public final class Connect {
 
     /**
      * Disconnect account
+     *
+     * <p>Plan feature.
      *
      * <p>Revoke a connected account. All associated tokens are invalidated.
      *
@@ -189,13 +218,21 @@ public final class Connect {
                         .addPathSegment(Utils.pathSegment("id", id))
                         .build();
         return client.call("DELETE", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "403",
+                        "404",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returningNothing();
     }
 
     /**
      * Create onboarding link
+     *
+     * <p>Plan feature.
      *
      * <p>Generate a new onboarding link for a connected account. Any existing unused link is
      * invalidated. The link expires after a configured duration.
@@ -211,6 +248,8 @@ public final class Connect {
 
     /**
      * Create onboarding link
+     *
+     * <p>Plan feature.
      *
      * <p>Generate a new onboarding link for a connected account. Any existing unused link is
      * invalidated. The link expires after a configured duration.
@@ -241,7 +280,13 @@ public final class Connect {
                         .build();
         return client.call("POST", url)
                 .json(createOnboardingLinkRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "403",
+                        "404",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(OnboardingLinkResponse.class);
     }
@@ -253,6 +298,8 @@ public final class Connect {
         /**
          * List connected accounts
          *
+         * <p>Plan feature.
+         *
          * <p>List all connected accounts for this platform.
          *
          * @return the status, headers and body
@@ -263,6 +310,8 @@ public final class Connect {
 
         /**
          * List connected accounts
+         *
+         * <p>Plan feature.
          *
          * <p>List all connected accounts for this platform.
          *
@@ -277,6 +326,8 @@ public final class Connect {
         /**
          * Create connected account
          *
+         * <p>Plan feature.
+         *
          * <p>Create a new pending connected account (Express flow). Returns the account and an
          * onboarding link for the user to complete setup.
          *
@@ -290,6 +341,8 @@ public final class Connect {
 
         /**
          * Create connected account
+         *
+         * <p>Plan feature.
          *
          * <p>Create a new pending connected account (Express flow). Returns the account and an
          * onboarding link for the user to complete setup.
@@ -309,6 +362,8 @@ public final class Connect {
         /**
          * Get connected account
          *
+         * <p>Plan feature.
+         *
          * <p>Retrieve a connected account by ID.
          *
          * @param id the {@code id} path parameter
@@ -320,6 +375,8 @@ public final class Connect {
 
         /**
          * Get connected account
+         *
+         * <p>Plan feature.
          *
          * <p>Retrieve a connected account by ID.
          *
@@ -335,6 +392,8 @@ public final class Connect {
         /**
          * Disconnect account
          *
+         * <p>Plan feature.
+         *
          * <p>Revoke a connected account. All associated tokens are invalidated.
          *
          * @param id the {@code id} path parameter
@@ -346,6 +405,8 @@ public final class Connect {
 
         /**
          * Disconnect account
+         *
+         * <p>Plan feature.
          *
          * <p>Revoke a connected account. All associated tokens are invalidated.
          *
@@ -361,6 +422,8 @@ public final class Connect {
         /**
          * Create onboarding link
          *
+         * <p>Plan feature.
+         *
          * <p>Generate a new onboarding link for a connected account. Any existing unused link is
          * invalidated. The link expires after a configured duration.
          *
@@ -375,6 +438,8 @@ public final class Connect {
 
         /**
          * Create onboarding link
+         *
+         * <p>Plan feature.
          *
          * <p>Generate a new onboarding link for a connected account. Any existing unused link is
          * invalidated. The link expires after a configured duration.

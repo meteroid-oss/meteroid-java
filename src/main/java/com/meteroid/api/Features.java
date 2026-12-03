@@ -109,7 +109,7 @@ public final class Features {
             url.addQueryParameter("per_page", Utils.serializeQueryParam(value5));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "default")
                 .options(requestOptions)
                 .returning(FeatureListResponse.class);
     }
@@ -176,7 +176,14 @@ public final class Features {
         HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/features").build();
         return client.call("POST", url)
                 .json(createFeatureRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "409", "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "400",
+                        "401",
+                        "403",
+                        "409",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(Feature.class);
     }
@@ -211,7 +218,7 @@ public final class Features {
                         .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returning(Feature.class);
     }
@@ -219,7 +226,8 @@ public final class Features {
     /**
      * Update a feature
      *
-     * <p>Partially update feature fields. Code, feature type and product are immutable.
+     * <p>Partially update feature fields. Code, kind and product are immutable. Changing the level
+     * moves the rows on the feature's level with it.
      *
      * @param idOrCode the {@code id_or_code} path parameter
      * @param updateFeatureRequest the request body
@@ -232,7 +240,8 @@ public final class Features {
     /**
      * Update a feature
      *
-     * <p>Partially update feature fields. Code, feature type and product are immutable.
+     * <p>Partially update feature fields. Code, kind and product are immutable. Changing the level
+     * moves the rows on the feature's level with it.
      *
      * @param idOrCode the {@code id_or_code} path parameter
      * @param updateFeatureRequest the request body
@@ -259,7 +268,13 @@ public final class Features {
                         .build();
         return client.call("PATCH", url)
                 .json(updateFeatureRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "404", "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "400",
+                        "401",
+                        "404",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(Feature.class);
     }
@@ -299,7 +314,7 @@ public final class Features {
                         .addPathSegments("archive")
                         .build();
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returningNothing();
     }
@@ -339,7 +354,13 @@ public final class Features {
                         .addPathSegments("unarchive")
                         .build();
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "409", "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "409",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returningNothing();
     }
@@ -442,7 +463,8 @@ public final class Features {
         /**
          * Update a feature
          *
-         * <p>Partially update feature fields. Code, feature type and product are immutable.
+         * <p>Partially update feature fields. Code, kind and product are immutable. Changing the
+         * level moves the rows on the feature's level with it.
          *
          * @param idOrCode the {@code id_or_code} path parameter
          * @param updateFeatureRequest the request body
@@ -456,7 +478,8 @@ public final class Features {
         /**
          * Update a feature
          *
-         * <p>Partially update feature fields. Code, feature type and product are immutable.
+         * <p>Partially update feature fields. Code, kind and product are immutable. Changing the
+         * level moves the rows on the feature's level with it.
          *
          * @param idOrCode the {@code id_or_code} path parameter
          * @param updateFeatureRequest the request body

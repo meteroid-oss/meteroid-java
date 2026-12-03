@@ -23,7 +23,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Whether a customer may consume more of a feature now.
+ * Whether a customer may consume more of a feature now. Every level on the path must allow.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -34,8 +34,14 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class EntitlementCheck {
+    @JsonProperty("allowed")
+    private Boolean allowed;
+
     @JsonProperty("as_of")
     private OffsetDateTime asOf;
+
+    @JsonProperty("attributes_ignored")
+    private List<String> attributesIgnored;
 
     @JsonProperty("exact")
     private Boolean exact;
@@ -46,11 +52,18 @@ public final class EntitlementCheck {
     @JsonProperty("has_access")
     private Boolean hasAccess;
 
+    @JsonProperty("hint")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> hint = JsonField.missing();
+
     @JsonProperty("in_overage")
     private Boolean inOverage;
 
     @JsonProperty("lag_ms")
     private Long lagMs;
+
+    @JsonProperty("levels")
+    private List<EntitlementLevelState> levels;
 
     @JsonProperty("limit")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -69,6 +82,10 @@ public final class EntitlementCheck {
     @JsonProperty("reason")
     private EntitlementCheckReason reason;
 
+    @JsonProperty("reason_type")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<EntitlementCheckReasonType> reasonType = JsonField.missing();
+
     @JsonProperty("remaining")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<BigDecimal> remaining = JsonField.missing();
@@ -76,6 +93,9 @@ public final class EntitlementCheck {
     @JsonProperty("retry_after_ms")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<Long> retryAfterMs = JsonField.missing();
+
+    @JsonProperty("usage_source")
+    private UsageSource usageSource;
 
     @JsonProperty("used")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -85,26 +105,36 @@ public final class EntitlementCheck {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<ConfigValue> value = JsonField.missing();
 
+    @JsonProperty("warnings")
+    private List<String> warnings;
+
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private EntitlementCheck() {}
 
     private EntitlementCheck(Builder builder) {
+        this.allowed = builder.allowed;
         this.asOf = builder.asOf;
+        this.attributesIgnored = Utils.copyList(builder.attributesIgnored);
         this.exact = builder.exact;
         this.feature = builder.feature;
         this.hasAccess = builder.hasAccess;
+        this.hint = builder.hint;
         this.inOverage = builder.inOverage;
         this.lagMs = builder.lagMs;
+        this.levels = Utils.copyList(builder.levels);
         this.limit = builder.limit;
         this.limits = Utils.copyList(builder.limits);
         this.nearLimit = builder.nearLimit;
         this.period = builder.period;
         this.reason = builder.reason;
+        this.reasonType = builder.reasonType;
         this.remaining = builder.remaining;
         this.retryAfterMs = builder.retryAfterMs;
+        this.usageSource = builder.usageSource;
         this.used = builder.used;
         this.value = builder.value;
+        this.warnings = Utils.copyList(builder.warnings);
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -124,27 +154,44 @@ public final class EntitlementCheck {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
+        builder.allowed = allowed;
         builder.asOf = asOf;
+        builder.attributesIgnored = Utils.mutableList(attributesIgnored);
         builder.exact = exact;
         builder.feature = feature;
         builder.hasAccess = hasAccess;
+        builder.hint = hint;
         builder.inOverage = inOverage;
         builder.lagMs = lagMs;
+        builder.levels = Utils.mutableList(levels);
         builder.limit = limit;
         builder.limits = Utils.mutableList(limits);
         builder.nearLimit = nearLimit;
         builder.period = period;
         builder.reason = reason;
+        builder.reasonType = reasonType;
         builder.remaining = remaining;
         builder.retryAfterMs = retryAfterMs;
+        builder.usageSource = usageSource;
         builder.used = used;
         builder.value = value;
+        builder.warnings = Utils.mutableList(warnings);
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * When the usage behind the answer was measured.
+     * The {@code allowed} property.
+     *
+     * @return the value, never null
+     */
+    public Boolean allowed() {
+        return Utils.required(allowed, "allowed");
+    }
+
+    /**
+     * When the answer was given; while usage cannot be read, when the usage that answered was last
+     * counted.
      *
      * @return the value, never null
      */
@@ -153,7 +200,16 @@ public final class EntitlementCheck {
     }
 
     /**
-     * Always false: the answer reflects usage up to <code>as_of</code>.
+     * The {@code attributes_ignored} property.
+     *
+     * @return the value, never null
+     */
+    public List<String> attributesIgnored() {
+        return Utils.required(attributesIgnored, "attributes_ignored");
+    }
+
+    /**
+     * True when the usage was read when checking.
      *
      * @return the value, never null
      */
@@ -171,7 +227,7 @@ public final class EntitlementCheck {
     }
 
     /**
-     * The {@code has_access} property.
+     * Same as <code>allowed</code>.
      *
      * @return the value, never null
      */
@@ -180,8 +236,17 @@ public final class EntitlementCheck {
     }
 
     /**
-     * The entitlement allows overage (<code>ALLOW</code>) and the requested units go beyond its
-     * limit: access is granted, and the overage is billed.
+     * <code>resource_omitted</code>: customer subscriptions answered while resource ones include
+     * the feature.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> hint() {
+        return hint.asOptional();
+    }
+
+    /**
+     * A limit that allows overage is exceeded by the request: access is granted, and billed.
      *
      * @return the value, never null
      */
@@ -190,12 +255,21 @@ public final class EntitlementCheck {
     }
 
     /**
-     * Age of that usage, in milliseconds.
+     * Deprecated: always 0.
      *
      * @return the value, never null
      */
     public Long lagMs() {
         return Utils.required(lagMs, "lag_ms");
+    }
+
+    /**
+     * The {@code levels} property.
+     *
+     * @return the value, never null
+     */
+    public List<EntitlementLevelState> levels() {
+        return Utils.required(levels, "levels");
     }
 
     /**
@@ -218,9 +292,8 @@ public final class EntitlementCheck {
     }
 
     /**
-     * True when a hard limit is within 5% of being reached, reached, or refuses the request. While
-     * true, check before every request with its actual <code>requested</code>, and do not cache an
-     * answer that grants access.
+     * True when a level is within 5% of its hard limit or past it (used against the limit). While
+     * true, check before every request and do not cache an answer that grants access.
      *
      * @return the value, never null
      */
@@ -229,7 +302,7 @@ public final class EntitlementCheck {
     }
 
     /**
-     * The {@code period} property.
+     * The current period of the limit's usage; absent for a limit counted by your app.
      *
      * @return the value, empty when unset or null
      */
@@ -247,8 +320,17 @@ public final class EntitlementCheck {
     }
 
     /**
-     * Units left before the limit, grace excluded: 0 while <code>has_access</code> is true when
-     * usage is within the grace allowance.
+     * The {@code reason_type} property.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<EntitlementCheckReasonType> reasonType() {
+        return reasonType.asOptional();
+    }
+
+    /**
+     * Units left before the limit, grace excluded; for a limit counted from a credit balance, the
+     * balance (<code>requested</code> is in credits).
      *
      * @return the value, empty when unset or null
      */
@@ -257,10 +339,7 @@ public final class EntitlementCheck {
     }
 
     /**
-     * When to check again, in milliseconds. After a refusal by a limit whose period ends within 24
-     * hours: the time until it ends (a smaller <code>requested</code> may still be allowed sooner);
-     * absent after a refusal by a sliding window, whose usage leaves it gradually. While <code>
-     * near_limit</code> is true and access is granted: 1000.
+     * When to check again, in milliseconds.
      *
      * @return the value, empty when unset or null
      */
@@ -269,8 +348,17 @@ public final class EntitlementCheck {
     }
 
     /**
+     * The {@code usage_source} property.
+     *
+     * @return the value, never null
+     */
+    public UsageSource usageSource() {
+        return Utils.required(usageSource, "usage_source");
+    }
+
+    /**
      * <code>used</code>, <code>limit</code>, <code>remaining</code> and <code>period</code> report
-     * the entitlement's limit. Absent when the entitlement has no limit.
+     * the level that denies, else the feature's own. Absent without a limit.
      *
      * @return the value, empty when unset or null
      */
@@ -279,12 +367,21 @@ public final class EntitlementCheck {
     }
 
     /**
-     * The {@code value} property.
+     * The value of a <code>VALUE</code> feature.
      *
      * @return the value, empty when unset or null
      */
     public Optional<ConfigValue> value() {
         return value.asOptional();
+    }
+
+    /**
+     * The {@code warnings} property.
+     *
+     * @return the value, never null
+     */
+    public List<String> warnings() {
+        return Utils.required(warnings, "warnings");
     }
 
     /**
@@ -315,60 +412,82 @@ public final class EntitlementCheck {
             return false;
         }
         EntitlementCheck that = (EntitlementCheck) o;
-        return Objects.equals(asOf, that.asOf)
+        return Objects.equals(allowed, that.allowed)
+                && Objects.equals(asOf, that.asOf)
+                && Objects.equals(attributesIgnored, that.attributesIgnored)
                 && Objects.equals(exact, that.exact)
                 && Objects.equals(feature, that.feature)
                 && Objects.equals(hasAccess, that.hasAccess)
+                && Objects.equals(hint, that.hint)
                 && Objects.equals(inOverage, that.inOverage)
                 && Objects.equals(lagMs, that.lagMs)
+                && Objects.equals(levels, that.levels)
                 && Objects.equals(limit, that.limit)
                 && Objects.equals(limits, that.limits)
                 && Objects.equals(nearLimit, that.nearLimit)
                 && Objects.equals(period, that.period)
                 && Objects.equals(reason, that.reason)
+                && Objects.equals(reasonType, that.reasonType)
                 && Objects.equals(remaining, that.remaining)
                 && Objects.equals(retryAfterMs, that.retryAfterMs)
+                && Objects.equals(usageSource, that.usageSource)
                 && Objects.equals(used, that.used)
                 && Objects.equals(value, that.value)
+                && Objects.equals(warnings, that.warnings)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
+                allowed,
                 asOf,
+                attributesIgnored,
                 exact,
                 feature,
                 hasAccess,
+                hint,
                 inOverage,
                 lagMs,
+                levels,
                 limit,
                 limits,
                 nearLimit,
                 period,
                 reason,
+                reasonType,
                 remaining,
                 retryAfterMs,
+                usageSource,
                 used,
                 value,
+                warnings,
                 additionalProperties);
     }
 
     @Override
     public String toString() {
         return "EntitlementCheck{"
-                + "asOf="
+                + "allowed="
+                + allowed
+                + ", asOf="
                 + asOf
+                + ", attributesIgnored="
+                + attributesIgnored
                 + ", exact="
                 + exact
                 + ", feature="
                 + feature
                 + ", hasAccess="
                 + hasAccess
+                + ", hint="
+                + hint
                 + ", inOverage="
                 + inOverage
                 + ", lagMs="
                 + lagMs
+                + ", levels="
+                + levels
                 + ", limit="
                 + limit
                 + ", limits="
@@ -379,14 +498,20 @@ public final class EntitlementCheck {
                 + period
                 + ", reason="
                 + reason
+                + ", reasonType="
+                + reasonType
                 + ", remaining="
                 + remaining
                 + ", retryAfterMs="
                 + retryAfterMs
+                + ", usageSource="
+                + usageSource
                 + ", used="
                 + used
                 + ", value="
                 + value
+                + ", warnings="
+                + warnings
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -394,27 +519,46 @@ public final class EntitlementCheck {
 
     /** Builds {@link EntitlementCheck}. */
     public static final class Builder {
+        private Boolean allowed;
         private OffsetDateTime asOf;
+        private List<String> attributesIgnored;
         private Boolean exact;
         private EntitlementCheckFeature feature;
         private Boolean hasAccess;
+        private JsonField<String> hint = JsonField.missing();
         private Boolean inOverage;
         private Long lagMs;
+        private List<EntitlementLevelState> levels;
         private JsonField<BigDecimal> limit = JsonField.missing();
         private List<EntitlementCheckLimit> limits;
         private Boolean nearLimit;
         private JsonField<EntitlementCheckPeriod> period = JsonField.missing();
         private EntitlementCheckReason reason;
+        private JsonField<EntitlementCheckReasonType> reasonType = JsonField.missing();
         private JsonField<BigDecimal> remaining = JsonField.missing();
         private JsonField<Long> retryAfterMs = JsonField.missing();
+        private UsageSource usageSource;
         private JsonField<BigDecimal> used = JsonField.missing();
         private JsonField<ConfigValue> value = JsonField.missing();
+        private List<String> warnings;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * When the usage behind the answer was measured.
+         * The {@code allowed} property.
+         *
+         * @param allowed the value
+         * @return this builder
+         */
+        public Builder allowed(Boolean allowed) {
+            this.allowed = allowed;
+            return this;
+        }
+
+        /**
+         * When the answer was given; while usage cannot be read, when the usage that answered was
+         * last counted.
          *
          * @param asOf the value
          * @return this builder
@@ -425,7 +569,32 @@ public final class EntitlementCheck {
         }
 
         /**
-         * Always false: the answer reflects usage up to <code>as_of</code>.
+         * The {@code attributes_ignored} property.
+         *
+         * @param attributesIgnored the value
+         * @return this builder
+         */
+        public Builder attributesIgnored(List<String> attributesIgnored) {
+            this.attributesIgnored = Utils.mutableList(attributesIgnored);
+            return this;
+        }
+
+        /**
+         * Adds an item to {@code attributes_ignored}.
+         *
+         * @param item the item
+         * @return this builder
+         */
+        public Builder addAttributesIgnoredItem(String item) {
+            if (this.attributesIgnored == null) {
+                this.attributesIgnored = new ArrayList<>();
+            }
+            this.attributesIgnored.add(item);
+            return this;
+        }
+
+        /**
+         * True when the usage was read when checking.
          *
          * @param exact the value
          * @return this builder
@@ -447,7 +616,7 @@ public final class EntitlementCheck {
         }
 
         /**
-         * The {@code has_access} property.
+         * Same as <code>allowed</code>.
          *
          * @param hasAccess the value
          * @return this builder
@@ -458,8 +627,19 @@ public final class EntitlementCheck {
         }
 
         /**
-         * The entitlement allows overage (<code>ALLOW</code>) and the requested units go beyond its
-         * limit: access is granted, and the overage is billed.
+         * <code>resource_omitted</code>: customer subscriptions answered while resource ones
+         * include the feature.
+         *
+         * @param hint the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder hint(String hint) {
+            this.hint = JsonField.ofNullable(hint);
+            return this;
+        }
+
+        /**
+         * A limit that allows overage is exceeded by the request: access is granted, and billed.
          *
          * @param inOverage the value
          * @return this builder
@@ -470,13 +650,38 @@ public final class EntitlementCheck {
         }
 
         /**
-         * Age of that usage, in milliseconds.
+         * Deprecated: always 0.
          *
          * @param lagMs the value
          * @return this builder
          */
         public Builder lagMs(Long lagMs) {
             this.lagMs = lagMs;
+            return this;
+        }
+
+        /**
+         * The {@code levels} property.
+         *
+         * @param levels the value
+         * @return this builder
+         */
+        public Builder levels(List<EntitlementLevelState> levels) {
+            this.levels = Utils.mutableList(levels);
+            return this;
+        }
+
+        /**
+         * Adds an item to {@code levels}.
+         *
+         * @param item the item
+         * @return this builder
+         */
+        public Builder addLevelsItem(EntitlementLevelState item) {
+            if (this.levels == null) {
+                this.levels = new ArrayList<>();
+            }
+            this.levels.add(item);
             return this;
         }
 
@@ -518,9 +723,8 @@ public final class EntitlementCheck {
         }
 
         /**
-         * True when a hard limit is within 5% of being reached, reached, or refuses the request.
-         * While true, check before every request with its actual <code>requested</code>, and do not
-         * cache an answer that grants access.
+         * True when a level is within 5% of its hard limit or past it (used against the limit).
+         * While true, check before every request and do not cache an answer that grants access.
          *
          * @param nearLimit the value
          * @return this builder
@@ -531,7 +735,7 @@ public final class EntitlementCheck {
         }
 
         /**
-         * The {@code period} property.
+         * The current period of the limit's usage; absent for a limit counted by your app.
          *
          * @param period the value, null to send an explicit {@code null}
          * @return this builder
@@ -553,8 +757,19 @@ public final class EntitlementCheck {
         }
 
         /**
-         * Units left before the limit, grace excluded: 0 while <code>has_access</code> is true when
-         * usage is within the grace allowance.
+         * The {@code reason_type} property.
+         *
+         * @param reasonType the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder reasonType(EntitlementCheckReasonType reasonType) {
+            this.reasonType = JsonField.ofNullable(reasonType);
+            return this;
+        }
+
+        /**
+         * Units left before the limit, grace excluded; for a limit counted from a credit balance,
+         * the balance (<code>requested</code> is in credits).
          *
          * @param remaining the value, null to send an explicit {@code null}
          * @return this builder
@@ -565,10 +780,7 @@ public final class EntitlementCheck {
         }
 
         /**
-         * When to check again, in milliseconds. After a refusal by a limit whose period ends within
-         * 24 hours: the time until it ends (a smaller <code>requested</code> may still be allowed
-         * sooner); absent after a refusal by a sliding window, whose usage leaves it gradually.
-         * While <code>near_limit</code> is true and access is granted: 1000.
+         * When to check again, in milliseconds.
          *
          * @param retryAfterMs the value, null to send an explicit {@code null}
          * @return this builder
@@ -579,8 +791,19 @@ public final class EntitlementCheck {
         }
 
         /**
+         * The {@code usage_source} property.
+         *
+         * @param usageSource the value
+         * @return this builder
+         */
+        public Builder usageSource(UsageSource usageSource) {
+            this.usageSource = usageSource;
+            return this;
+        }
+
+        /**
          * <code>used</code>, <code>limit</code>, <code>remaining</code> and <code>period</code>
-         * report the entitlement's limit. Absent when the entitlement has no limit.
+         * report the level that denies, else the feature's own. Absent without a limit.
          *
          * @param used the value, null to send an explicit {@code null}
          * @return this builder
@@ -591,13 +814,38 @@ public final class EntitlementCheck {
         }
 
         /**
-         * The {@code value} property.
+         * The value of a <code>VALUE</code> feature.
          *
          * @param value the value, null to send an explicit {@code null}
          * @return this builder
          */
         public Builder value(ConfigValue value) {
             this.value = JsonField.ofNullable(value);
+            return this;
+        }
+
+        /**
+         * The {@code warnings} property.
+         *
+         * @param warnings the value
+         * @return this builder
+         */
+        public Builder warnings(List<String> warnings) {
+            this.warnings = Utils.mutableList(warnings);
+            return this;
+        }
+
+        /**
+         * Adds an item to {@code warnings}.
+         *
+         * @param item the item
+         * @return this builder
+         */
+        public Builder addWarningsItem(String item) {
+            if (this.warnings == null) {
+                this.warnings = new ArrayList<>();
+            }
+            this.warnings.add(item);
             return this;
         }
 
@@ -642,15 +890,20 @@ public final class EntitlementCheck {
          * @throws IllegalStateException when a required property is not set
          */
         public EntitlementCheck build() {
+            Utils.checkRequired(allowed, "allowed");
             Utils.checkRequired(asOf, "as_of");
+            Utils.checkRequired(attributesIgnored, "attributes_ignored");
             Utils.checkRequired(exact, "exact");
             Utils.checkRequired(feature, "feature");
             Utils.checkRequired(hasAccess, "has_access");
             Utils.checkRequired(inOverage, "in_overage");
             Utils.checkRequired(lagMs, "lag_ms");
+            Utils.checkRequired(levels, "levels");
             Utils.checkRequired(limits, "limits");
             Utils.checkRequired(nearLimit, "near_limit");
             Utils.checkRequired(reason, "reason");
+            Utils.checkRequired(usageSource, "usage_source");
+            Utils.checkRequired(warnings, "warnings");
             return new EntitlementCheck(this);
         }
     }

@@ -41,6 +41,8 @@ public final class OauthAsync {
     /**
      * Introspect token
      *
+     * <p>Plan feature.
+     *
      * <p>Token introspection endpoint (RFC 7662). Requires client credentials via HTTP Basic auth.
      *
      * @param introspectionRequest the request body
@@ -53,6 +55,8 @@ public final class OauthAsync {
 
     /**
      * Introspect token
+     *
+     * <p>Plan feature.
      *
      * <p>Token introspection endpoint (RFC 7662). Requires client credentials via HTTP Basic auth.
      *
@@ -68,6 +72,8 @@ public final class OauthAsync {
     /**
      * Revoke token
      *
+     * <p>Plan feature.
+     *
      * <p>Token revocation endpoint (RFC 7009). Always returns 200 per spec. Requires client
      * credentials via HTTP Basic auth.
      *
@@ -80,6 +86,8 @@ public final class OauthAsync {
 
     /**
      * Revoke token
+     *
+     * <p>Plan feature.
      *
      * <p>Token revocation endpoint (RFC 7009). Always returns 200 per spec. Requires client
      * credentials via HTTP Basic auth.
@@ -95,6 +103,8 @@ public final class OauthAsync {
 
     /**
      * Exchange tokens
+     *
+     * <p>Plan feature.
      *
      * <p>OAuth 2.0 token endpoint. Supports two grant types: - <code>authorization_code</code>:
      * Exchange an authorization code for tokens - <code>refresh_token</code>: Refresh an access
@@ -112,6 +122,8 @@ public final class OauthAsync {
 
     /**
      * Exchange tokens
+     *
+     * <p>Plan feature.
      *
      * <p>OAuth 2.0 token endpoint. Supports two grant types: - <code>authorization_code</code>:
      * Exchange an authorization code for tokens - <code>refresh_token</code>: Refresh an access
@@ -136,6 +148,8 @@ public final class OauthAsync {
         /**
          * Introspect token
          *
+         * <p>Plan feature.
+         *
          * <p>Token introspection endpoint (RFC 7662). Requires client credentials via HTTP Basic
          * auth.
          *
@@ -149,6 +163,8 @@ public final class OauthAsync {
 
         /**
          * Introspect token
+         *
+         * <p>Plan feature.
          *
          * <p>Token introspection endpoint (RFC 7662). Requires client credentials via HTTP Basic
          * auth.
@@ -166,6 +182,8 @@ public final class OauthAsync {
         /**
          * Revoke token
          *
+         * <p>Plan feature.
+         *
          * <p>Token revocation endpoint (RFC 7009). Always returns 200 per spec. Requires client
          * credentials via HTTP Basic auth.
          *
@@ -179,6 +197,8 @@ public final class OauthAsync {
 
         /**
          * Revoke token
+         *
+         * <p>Plan feature.
          *
          * <p>Token revocation endpoint (RFC 7009). Always returns 200 per spec. Requires client
          * credentials via HTTP Basic auth.
@@ -194,6 +214,8 @@ public final class OauthAsync {
 
         /**
          * Exchange tokens
+         *
+         * <p>Plan feature.
          *
          * <p>OAuth 2.0 token endpoint. Supports two grant types: - <code>authorization_code</code>:
          * Exchange an authorization code for tokens - <code>refresh_token</code>: Refresh an access
@@ -212,6 +234,8 @@ public final class OauthAsync {
 
         /**
          * Exchange tokens
+         *
+         * <p>Plan feature.
          *
          * <p>OAuth 2.0 token endpoint. Supports two grant types: - <code>authorization_code</code>:
          * Exchange an authorization code for tokens - <code>refresh_token</code>: Refresh an access

@@ -131,7 +131,8 @@ public final class InvoiceLineItem {
     }
 
     /**
-     * The {@code credit_unit} property.
+     * Usage priced in a credit unit. The line's money amounts then only carry the credits the
+     * customer's balance in that unit did not cover, billed at <code>rate</code>.
      *
      * @return the value, empty when unset or null
      */
@@ -167,7 +168,7 @@ public final class InvoiceLineItem {
     }
 
     /**
-     * The {@code quantity} property.
+     * Absent on a line whose sub-lines carry its quantities.
      *
      * @return the value, empty when unset
      */
@@ -213,7 +214,7 @@ public final class InvoiceLineItem {
     }
 
     /**
-     * The {@code unit_price} property.
+     * Absent on a line whose sub-lines carry its prices.
      *
      * @return the value, empty when unset
      */
@@ -222,7 +223,8 @@ public final class InvoiceLineItem {
     }
 
     /**
-     * The {@code usage_breakdown} property.
+     * The line broken down by its metric's <code>usage_breakdown_key</code>: each value's quantity
+     * and its part of the line's amount. Together they add up to the line's quantity and amount.
      *
      * @return the value, empty when unset or null
      */
@@ -353,7 +355,8 @@ public final class InvoiceLineItem {
         }
 
         /**
-         * The {@code credit_unit} property.
+         * Usage priced in a credit unit. The line's money amounts then only carry the credits the
+         * customer's balance in that unit did not cover, billed at <code>rate</code>.
          *
          * @param creditUnit the value, null to send an explicit {@code null}
          * @return this builder
@@ -397,7 +400,7 @@ public final class InvoiceLineItem {
         }
 
         /**
-         * The {@code quantity} property.
+         * Absent on a line whose sub-lines carry its quantities.
          *
          * @param quantity the value
          * @return this builder
@@ -467,7 +470,7 @@ public final class InvoiceLineItem {
         }
 
         /**
-         * The {@code unit_price} property.
+         * Absent on a line whose sub-lines carry its prices.
          *
          * @param unitPrice the value
          * @return this builder
@@ -478,7 +481,9 @@ public final class InvoiceLineItem {
         }
 
         /**
-         * The {@code usage_breakdown} property.
+         * The line broken down by its metric's <code>usage_breakdown_key</code>: each value's
+         * quantity and its part of the line's amount. Together they add up to the line's quantity
+         * and amount.
          *
          * @param usageBreakdown the value, null to send an explicit {@code null}
          * @return this builder

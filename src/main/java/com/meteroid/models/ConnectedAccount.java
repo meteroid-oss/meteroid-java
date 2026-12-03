@@ -32,12 +32,12 @@ import java.util.Optional;
         setterVisibility = Visibility.NONE)
 public final class ConnectedAccount {
     @JsonProperty("connected_organization_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> connectedOrganizationId = JsonField.missing();
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private String connectedOrganizationId;
 
     @JsonProperty("connected_tenant_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> connectedTenantId = JsonField.missing();
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private String connectedTenantId;
 
     @JsonProperty("connection_type")
     private ConnectionType connectionType;
@@ -71,8 +71,8 @@ public final class ConnectedAccount {
     private JsonField<String> pendingOrganizationName = JsonField.missing();
 
     @JsonProperty("platform_customer_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> platformCustomerId = JsonField.missing();
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private String platformCustomerId;
 
     @JsonProperty("platform_organization_id")
     private String platformOrganizationId;
@@ -143,21 +143,22 @@ public final class ConnectedAccount {
     }
 
     /**
-     * The {@code connected_organization_id} property.
+     * For express accounts in pending status, this may be None until onboarding completes
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
     public Optional<String> connectedOrganizationId() {
-        return connectedOrganizationId.asOptional();
+        return Optional.ofNullable(connectedOrganizationId);
     }
 
     /**
-     * The {@code connected_tenant_id} property.
+     * Tenant ID for express accounts (single-tenant). None for standard accounts (use tenant
+     * header).
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
     public Optional<String> connectedTenantId() {
-        return connectedTenantId.asOptional();
+        return Optional.ofNullable(connectedTenantId);
     }
 
     /**
@@ -215,7 +216,7 @@ public final class ConnectedAccount {
     }
 
     /**
-     * The {@code pending_country} property.
+     * Country code for the organization to be created (express flow only)
      *
      * @return the value, empty when unset or null
      */
@@ -244,10 +245,10 @@ public final class ConnectedAccount {
     /**
      * The {@code platform_customer_id} property.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
     public Optional<String> platformCustomerId() {
-        return platformCustomerId.asOptional();
+        return Optional.ofNullable(platformCustomerId);
     }
 
     /**
@@ -384,8 +385,8 @@ public final class ConnectedAccount {
 
     /** Builds {@link ConnectedAccount}. */
     public static final class Builder {
-        private JsonField<String> connectedOrganizationId = JsonField.missing();
-        private JsonField<String> connectedTenantId = JsonField.missing();
+        private String connectedOrganizationId;
+        private String connectedTenantId;
         private ConnectionType connectionType;
         private OffsetDateTime createdAt;
         private String id;
@@ -395,7 +396,7 @@ public final class ConnectedAccount {
         private JsonField<String> pendingCountry = JsonField.missing();
         private JsonField<String> pendingEmail = JsonField.missing();
         private JsonField<String> pendingOrganizationName = JsonField.missing();
-        private JsonField<String> platformCustomerId = JsonField.missing();
+        private String platformCustomerId;
         private String platformOrganizationId;
         private JsonField<OffsetDateTime> revokedAt = JsonField.missing();
         private ConnectionStatus status;
@@ -404,24 +405,25 @@ public final class ConnectedAccount {
         private Builder() {}
 
         /**
-         * The {@code connected_organization_id} property.
+         * For express accounts in pending status, this may be None until onboarding completes
          *
-         * @param connectedOrganizationId the value, null to send an explicit {@code null}
+         * @param connectedOrganizationId the value
          * @return this builder
          */
         public Builder connectedOrganizationId(String connectedOrganizationId) {
-            this.connectedOrganizationId = JsonField.ofNullable(connectedOrganizationId);
+            this.connectedOrganizationId = connectedOrganizationId;
             return this;
         }
 
         /**
-         * The {@code connected_tenant_id} property.
+         * Tenant ID for express accounts (single-tenant). None for standard accounts (use tenant
+         * header).
          *
-         * @param connectedTenantId the value, null to send an explicit {@code null}
+         * @param connectedTenantId the value
          * @return this builder
          */
         public Builder connectedTenantId(String connectedTenantId) {
-            this.connectedTenantId = JsonField.ofNullable(connectedTenantId);
+            this.connectedTenantId = connectedTenantId;
             return this;
         }
 
@@ -492,7 +494,7 @@ public final class ConnectedAccount {
         }
 
         /**
-         * The {@code pending_country} property.
+         * Country code for the organization to be created (express flow only)
          *
          * @param pendingCountry the value, null to send an explicit {@code null}
          * @return this builder
@@ -527,11 +529,11 @@ public final class ConnectedAccount {
         /**
          * The {@code platform_customer_id} property.
          *
-         * @param platformCustomerId the value, null to send an explicit {@code null}
+         * @param platformCustomerId the value
          * @return this builder
          */
         public Builder platformCustomerId(String platformCustomerId) {
-            this.platformCustomerId = JsonField.ofNullable(platformCustomerId);
+            this.platformCustomerId = platformCustomerId;
             return this;
         }
 

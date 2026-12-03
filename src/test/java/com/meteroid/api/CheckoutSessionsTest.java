@@ -15,7 +15,7 @@ class CheckoutSessionsTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"sessions\":[{\"checkout_type\":\"PLAN_CHANGE\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"customer_id\":\"customer_id_47\",\"id\":\"checkout_session_id_39\",\"plan_version_id\":\"plan_version_id_67\",\"status\":\"AWAITING_PAYMENT\"}]}");
+                        "{\"sessions\":[{\"checkout_type\":\"PLAN_CHANGE\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"customer_id\":\"customer_id_47\",\"id\":\"checkout_session_id_39\",\"plan_version_id\":\"plan_version_id_94\",\"status\":\"COMPLETED\"}]}");
         mock.client.checkoutSessions().list();
         assertEquals(List.of("GET /api/v1/checkout-sessions"), mock.requests);
     }
@@ -26,13 +26,13 @@ class CheckoutSessionsTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"session\":{\"checkout_type\":\"PLAN_CHANGE\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"customer_id\":\"customer_id_47\",\"id\":\"checkout_session_id_39\",\"plan_version_id\":\"plan_version_id_67\",\"status\":\"AWAITING_PAYMENT\"}}");
+                        "{\"session\":{\"checkout_type\":\"PLAN_CHANGE\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"customer_id\":\"customer_id_47\",\"id\":\"checkout_session_id_39\",\"plan_version_id\":\"plan_version_id_94\",\"status\":\"COMPLETED\"}}");
         mock.client
                 .checkoutSessions()
                 .create(
                         PerseidMock.decode(
                                 com.meteroid.models.CreateCheckoutSessionRequest.class,
-                                "{\"customer_id\":\"sample\",\"plan_version_id\":\"plan_version_id_2\"}"));
+                                "{\"customer_id\":\"sample\",\"plan_version_id\":\"plan_version_id_92\"}"));
         assertEquals(List.of("POST /api/v1/checkout-sessions"), mock.requests);
     }
 
@@ -42,7 +42,7 @@ class CheckoutSessionsTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"session\":{\"checkout_type\":\"PLAN_CHANGE\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"customer_id\":\"customer_id_47\",\"id\":\"checkout_session_id_39\",\"plan_version_id\":\"plan_version_id_67\",\"status\":\"AWAITING_PAYMENT\"}}");
+                        "{\"session\":{\"checkout_type\":\"PLAN_CHANGE\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"customer_id\":\"customer_id_47\",\"id\":\"checkout_session_id_39\",\"plan_version_id\":\"plan_version_id_94\",\"status\":\"COMPLETED\"}}");
         mock.client.checkoutSessions().retrieve("id");
         assertEquals(List.of("GET /api/v1/checkout-sessions/id"), mock.requests);
     }
@@ -53,7 +53,7 @@ class CheckoutSessionsTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"session\":{\"checkout_type\":\"PLAN_CHANGE\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"customer_id\":\"customer_id_47\",\"id\":\"checkout_session_id_39\",\"plan_version_id\":\"plan_version_id_67\",\"status\":\"AWAITING_PAYMENT\"}}");
+                        "{\"session\":{\"checkout_type\":\"PLAN_CHANGE\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"customer_id\":\"customer_id_47\",\"id\":\"checkout_session_id_39\",\"plan_version_id\":\"plan_version_id_94\",\"status\":\"COMPLETED\"}}");
         mock.client.checkoutSessions().cancel("id");
         assertEquals(List.of("POST /api/v1/checkout-sessions/id/cancel"), mock.requests);
     }

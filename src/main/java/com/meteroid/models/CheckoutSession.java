@@ -14,8 +14,10 @@ import com.meteroid.internal.Utils;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -68,9 +70,16 @@ public final class CheckoutSession {
     @JsonProperty("id")
     private String id;
 
+    @JsonProperty("metrics_not_attributed")
+    private List<String> metricsNotAttributed;
+
     @JsonProperty("net_terms")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<Integer> netTerms = JsonField.missing();
+
+    @JsonProperty("option")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> option = JsonField.missing();
 
     @JsonProperty("payment_methods_config")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -78,6 +87,10 @@ public final class CheckoutSession {
 
     @JsonProperty("plan_version_id")
     private String planVersionId;
+
+    @JsonProperty("resource_id")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> resourceId = JsonField.missing();
 
     @JsonProperty("status")
     private CheckoutSessionStatus status;
@@ -93,6 +106,9 @@ public final class CheckoutSession {
     @JsonProperty("trial_duration_days")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<Integer> trialDurationDays = JsonField.missing();
+
+    @JsonProperty("warnings")
+    private List<String> warnings;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -110,13 +126,17 @@ public final class CheckoutSession {
         this.customerId = builder.customerId;
         this.expiresAt = builder.expiresAt;
         this.id = builder.id;
+        this.metricsNotAttributed = Utils.copyList(builder.metricsNotAttributed);
         this.netTerms = builder.netTerms;
+        this.option = builder.option;
         this.paymentMethodsConfig = builder.paymentMethodsConfig;
         this.planVersionId = builder.planVersionId;
+        this.resourceId = builder.resourceId;
         this.status = builder.status;
         this.subscriptionId = builder.subscriptionId;
         this.successUrl = builder.successUrl;
         this.trialDurationDays = builder.trialDurationDays;
+        this.warnings = Utils.copyList(builder.warnings);
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -147,13 +167,17 @@ public final class CheckoutSession {
         builder.customerId = customerId;
         builder.expiresAt = expiresAt;
         builder.id = id;
+        builder.metricsNotAttributed = Utils.mutableList(metricsNotAttributed);
         builder.netTerms = netTerms;
+        builder.option = option;
         builder.paymentMethodsConfig = paymentMethodsConfig;
         builder.planVersionId = planVersionId;
+        builder.resourceId = resourceId;
         builder.status = status;
         builder.subscriptionId = subscriptionId;
         builder.successUrl = successUrl;
         builder.trialDurationDays = trialDurationDays;
+        builder.warnings = Utils.mutableList(warnings);
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
@@ -258,12 +282,31 @@ public final class CheckoutSession {
     }
 
     /**
+     * With <code>metric_not_attributed</code>: the codes of the metrics it prices that are not
+     * attributed to its resource's type, so its subscription would bill none of their usage.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<List<String>> metricsNotAttributed() {
+        return Optional.ofNullable(metricsNotAttributed);
+    }
+
+    /**
      * The {@code net_terms} property.
      *
      * @return the value, empty when unset or null
      */
     public Optional<Integer> netTerms() {
         return netTerms.asOptional();
+    }
+
+    /**
+     * The alias of the plan option bought.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> option() {
+        return option.asOptional();
     }
 
     /**
@@ -282,6 +325,15 @@ public final class CheckoutSession {
      */
     public String planVersionId() {
         return Utils.required(planVersionId, "plan_version_id");
+    }
+
+    /**
+     * The stored resource the subscription is for; absent for the customer.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> resourceId() {
+        return resourceId.asOptional();
     }
 
     /**
@@ -318,6 +370,18 @@ public final class CheckoutSession {
      */
     public Optional<Integer> trialDurationDays() {
         return trialDurationDays.asOptional();
+    }
+
+    /**
+     * On creation, what its subscription would be accepted with: <code>plan_sold_for_mismatch
+     * </code> (the plan is sold for another target), <code>metric_not_attributed</code> (its
+     * resource would never bill some metrics it prices, listed in <code>metrics_not_attributed
+     * </code>).
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<List<String>> warnings() {
+        return Optional.ofNullable(warnings);
     }
 
     /**
@@ -359,13 +423,17 @@ public final class CheckoutSession {
                 && Objects.equals(customerId, that.customerId)
                 && Objects.equals(expiresAt, that.expiresAt)
                 && Objects.equals(id, that.id)
+                && Objects.equals(metricsNotAttributed, that.metricsNotAttributed)
                 && Objects.equals(netTerms, that.netTerms)
+                && Objects.equals(option, that.option)
                 && Objects.equals(paymentMethodsConfig, that.paymentMethodsConfig)
                 && Objects.equals(planVersionId, that.planVersionId)
+                && Objects.equals(resourceId, that.resourceId)
                 && Objects.equals(status, that.status)
                 && Objects.equals(subscriptionId, that.subscriptionId)
                 && Objects.equals(successUrl, that.successUrl)
                 && Objects.equals(trialDurationDays, that.trialDurationDays)
+                && Objects.equals(warnings, that.warnings)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
@@ -383,13 +451,17 @@ public final class CheckoutSession {
                 customerId,
                 expiresAt,
                 id,
+                metricsNotAttributed,
                 netTerms,
+                option,
                 paymentMethodsConfig,
                 planVersionId,
+                resourceId,
                 status,
                 subscriptionId,
                 successUrl,
                 trialDurationDays,
+                warnings,
                 additionalProperties);
     }
 
@@ -418,12 +490,18 @@ public final class CheckoutSession {
                 + expiresAt
                 + ", id="
                 + id
+                + ", metricsNotAttributed="
+                + metricsNotAttributed
                 + ", netTerms="
                 + netTerms
+                + ", option="
+                + option
                 + ", paymentMethodsConfig="
                 + paymentMethodsConfig
                 + ", planVersionId="
                 + planVersionId
+                + ", resourceId="
+                + resourceId
                 + ", status="
                 + status
                 + ", subscriptionId="
@@ -432,6 +510,8 @@ public final class CheckoutSession {
                 + successUrl
                 + ", trialDurationDays="
                 + trialDurationDays
+                + ", warnings="
+                + warnings
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -450,13 +530,17 @@ public final class CheckoutSession {
         private String customerId;
         private JsonField<OffsetDateTime> expiresAt = JsonField.missing();
         private String id;
+        private List<String> metricsNotAttributed;
         private JsonField<Integer> netTerms = JsonField.missing();
+        private JsonField<String> option = JsonField.missing();
         private JsonField<PaymentMethodsConfig> paymentMethodsConfig = JsonField.missing();
         private String planVersionId;
+        private JsonField<String> resourceId = JsonField.missing();
         private CheckoutSessionStatus status;
         private JsonField<String> subscriptionId = JsonField.missing();
         private JsonField<String> successUrl = JsonField.missing();
         private JsonField<Integer> trialDurationDays = JsonField.missing();
+        private List<String> warnings;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
@@ -583,6 +667,32 @@ public final class CheckoutSession {
         }
 
         /**
+         * With <code>metric_not_attributed</code>: the codes of the metrics it prices that are not
+         * attributed to its resource's type, so its subscription would bill none of their usage.
+         *
+         * @param metricsNotAttributed the value
+         * @return this builder
+         */
+        public Builder metricsNotAttributed(List<String> metricsNotAttributed) {
+            this.metricsNotAttributed = Utils.mutableList(metricsNotAttributed);
+            return this;
+        }
+
+        /**
+         * Adds an item to {@code metrics_not_attributed}.
+         *
+         * @param item the item
+         * @return this builder
+         */
+        public Builder addMetricsNotAttributedItem(String item) {
+            if (this.metricsNotAttributed == null) {
+                this.metricsNotAttributed = new ArrayList<>();
+            }
+            this.metricsNotAttributed.add(item);
+            return this;
+        }
+
+        /**
          * The {@code net_terms} property.
          *
          * @param netTerms the value, null to send an explicit {@code null}
@@ -590,6 +700,17 @@ public final class CheckoutSession {
          */
         public Builder netTerms(Integer netTerms) {
             this.netTerms = JsonField.ofNullable(netTerms);
+            return this;
+        }
+
+        /**
+         * The alias of the plan option bought.
+         *
+         * @param option the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder option(String option) {
+            this.option = JsonField.ofNullable(option);
             return this;
         }
 
@@ -612,6 +733,17 @@ public final class CheckoutSession {
          */
         public Builder planVersionId(String planVersionId) {
             this.planVersionId = planVersionId;
+            return this;
+        }
+
+        /**
+         * The stored resource the subscription is for; absent for the customer.
+         *
+         * @param resourceId the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder resourceId(String resourceId) {
+            this.resourceId = JsonField.ofNullable(resourceId);
             return this;
         }
 
@@ -656,6 +788,34 @@ public final class CheckoutSession {
          */
         public Builder trialDurationDays(Integer trialDurationDays) {
             this.trialDurationDays = JsonField.ofNullable(trialDurationDays);
+            return this;
+        }
+
+        /**
+         * On creation, what its subscription would be accepted with: <code>plan_sold_for_mismatch
+         * </code> (the plan is sold for another target), <code>metric_not_attributed</code> (its
+         * resource would never bill some metrics it prices, listed in <code>metrics_not_attributed
+         * </code>).
+         *
+         * @param warnings the value
+         * @return this builder
+         */
+        public Builder warnings(List<String> warnings) {
+            this.warnings = Utils.mutableList(warnings);
+            return this;
+        }
+
+        /**
+         * Adds an item to {@code warnings}.
+         *
+         * @param item the item
+         * @return this builder
+         */
+        public Builder addWarningsItem(String item) {
+            if (this.warnings == null) {
+                this.warnings = new ArrayList<>();
+            }
+            this.warnings.add(item);
             return this;
         }
 

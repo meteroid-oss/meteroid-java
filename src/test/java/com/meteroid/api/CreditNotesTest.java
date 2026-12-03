@@ -53,14 +53,22 @@ class CreditNotesTest {
     @Test
     void download() throws Exception {
         PerseidMock mock = new PerseidMock(200, "application/octet-stream", "sample");
-        mock.client.creditNotes().download("credit_note_id");
+        assertEquals(
+                "sample",
+                new String(
+                        mock.client.creditNotes().download("credit_note_id").bytes(),
+                        java.nio.charset.StandardCharsets.UTF_8));
         assertEquals(List.of("GET /api/v1/credit-notes/credit_note_id/download"), mock.requests);
     }
 
     @Test
     void downloadXml() throws Exception {
         PerseidMock mock = new PerseidMock(200, "application/octet-stream", "sample");
-        mock.client.creditNotes().downloadXml("credit_note_id");
+        assertEquals(
+                "sample",
+                new String(
+                        mock.client.creditNotes().downloadXml("credit_note_id").bytes(),
+                        java.nio.charset.StandardCharsets.UTF_8));
         assertEquals(List.of("GET /api/v1/credit-notes/credit_note_id/xml"), mock.requests);
     }
 }

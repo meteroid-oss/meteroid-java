@@ -175,7 +175,9 @@ public final class Credits {
                         "401",
                         "404",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(LedgerListResponse.class);
     }
@@ -295,7 +297,9 @@ public final class Credits {
                         "404",
                         "409",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(TopUpResponse.class);
     }

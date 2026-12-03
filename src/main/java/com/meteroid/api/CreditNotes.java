@@ -9,6 +9,7 @@ import com.meteroid.models.CreditNote;
 import com.meteroid.models.CreditNoteCustomPropertiesRequest;
 import com.meteroid.models.CreditNoteListResponse;
 import com.meteroid.models.CreditNoteStatus;
+import com.meteroid.streaming.BinaryResponse;
 
 import okhttp3.HttpUrl;
 
@@ -124,7 +125,13 @@ public final class CreditNotes {
             url.addQueryParameter("per_page", Utils.serializeQueryParam(value7));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(CreditNoteListResponse.class);
     }
@@ -198,7 +205,14 @@ public final class CreditNotes {
                         .addPathSegment(Utils.pathSegment("credit_note_id", creditNoteId))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(CreditNote.class);
     }
@@ -264,7 +278,9 @@ public final class CreditNotes {
                         "401",
                         "404",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(CreditNote.class);
     }
@@ -273,9 +289,9 @@ public final class CreditNotes {
      * {@code GET /api/v1/credit-notes/{credit_note_id}/download}.
      *
      * @param creditNoteId the {@code credit_note_id} path parameter
-     * @return the response body
+     * @return the response body, streamed as it arrives: close it
      */
-    public byte[] download(final String creditNoteId) {
+    public BinaryResponse download(final String creditNoteId) {
         return download(creditNoteId, RequestOptions.none());
     }
 
@@ -284,13 +300,13 @@ public final class CreditNotes {
      *
      * @param creditNoteId the {@code credit_note_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
-     * @return the response body
+     * @return the response body, streamed as it arrives: close it
      */
-    public byte[] download(final String creditNoteId, final RequestOptions requestOptions) {
+    public BinaryResponse download(final String creditNoteId, final RequestOptions requestOptions) {
         return exchangeDownload(creditNoteId, requestOptions).send();
     }
 
-    MeteroidHttpClient.Exchange<byte[]> exchangeDownload(
+    MeteroidHttpClient.Exchange<BinaryResponse> exchangeDownload(
             final String creditNoteId, final RequestOptions requestOptions) {
         Objects.requireNonNull(creditNoteId, "credit_note_id");
         HttpUrl url =
@@ -300,9 +316,16 @@ public final class CreditNotes {
                         .addPathSegments("download")
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
-                .returningBytes();
+                .returningBinary();
     }
 
     /**
@@ -312,9 +335,9 @@ public final class CreditNotes {
      * the same XML is also embedded in the PDF.
      *
      * @param creditNoteId the {@code credit_note_id} path parameter
-     * @return the response body
+     * @return the response body, streamed as it arrives: close it
      */
-    public byte[] downloadXml(final String creditNoteId) {
+    public BinaryResponse downloadXml(final String creditNoteId) {
         return downloadXml(creditNoteId, RequestOptions.none());
     }
 
@@ -326,13 +349,14 @@ public final class CreditNotes {
      *
      * @param creditNoteId the {@code credit_note_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
-     * @return the response body
+     * @return the response body, streamed as it arrives: close it
      */
-    public byte[] downloadXml(final String creditNoteId, final RequestOptions requestOptions) {
+    public BinaryResponse downloadXml(
+            final String creditNoteId, final RequestOptions requestOptions) {
         return exchangeDownloadXml(creditNoteId, requestOptions).send();
     }
 
-    MeteroidHttpClient.Exchange<byte[]> exchangeDownloadXml(
+    MeteroidHttpClient.Exchange<BinaryResponse> exchangeDownloadXml(
             final String creditNoteId, final RequestOptions requestOptions) {
         Objects.requireNonNull(creditNoteId, "credit_note_id");
         HttpUrl url =
@@ -342,9 +366,16 @@ public final class CreditNotes {
                         .addPathSegments("xml")
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
-                .returningBytes();
+                .returningBinary();
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -479,7 +510,7 @@ public final class CreditNotes {
          * @param creditNoteId the {@code credit_note_id} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<byte[]> download(final String creditNoteId) {
+        public ApiResponse<BinaryResponse> download(final String creditNoteId) {
             return download(creditNoteId, RequestOptions.none());
         }
 
@@ -490,7 +521,7 @@ public final class CreditNotes {
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<byte[]> download(
+        public ApiResponse<BinaryResponse> download(
                 final String creditNoteId, final RequestOptions requestOptions) {
             return CreditNotes.this.exchangeDownload(creditNoteId, requestOptions).sendRaw();
         }
@@ -504,7 +535,7 @@ public final class CreditNotes {
          * @param creditNoteId the {@code credit_note_id} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<byte[]> downloadXml(final String creditNoteId) {
+        public ApiResponse<BinaryResponse> downloadXml(final String creditNoteId) {
             return downloadXml(creditNoteId, RequestOptions.none());
         }
 
@@ -518,7 +549,7 @@ public final class CreditNotes {
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<byte[]> downloadXml(
+        public ApiResponse<BinaryResponse> downloadXml(
                 final String creditNoteId, final RequestOptions requestOptions) {
             return CreditNotes.this.exchangeDownloadXml(creditNoteId, requestOptions).sendRaw();
         }

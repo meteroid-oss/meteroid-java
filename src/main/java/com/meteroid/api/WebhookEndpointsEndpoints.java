@@ -70,7 +70,7 @@ public final class WebhookEndpointsEndpoints {
             final RequestOptions requestOptions) {
         HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/webhooks/endpoints").build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "default")
                 .options(requestOptions)
                 .returning(WebhookEndpointListResponse.class);
     }
@@ -110,7 +110,13 @@ public final class WebhookEndpointsEndpoints {
         HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/webhooks/endpoints").build();
         return client.call("POST", url)
                 .json(createWebhookEndpointRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "409", "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "400",
+                        "401",
+                        "409",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(CreatedWebhookEndpoint.class);
     }
@@ -145,7 +151,7 @@ public final class WebhookEndpointsEndpoints {
                         .addPathSegment(Utils.pathSegment("endpoint_id", endpointId))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returning(WebhookEndpoint.class);
     }
@@ -182,7 +188,7 @@ public final class WebhookEndpointsEndpoints {
                         .addPathSegment(Utils.pathSegment("endpoint_id", endpointId))
                         .build();
         return client.call("DELETE", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returningNothing();
     }
@@ -234,7 +240,13 @@ public final class WebhookEndpointsEndpoints {
                         .build();
         return client.call("PATCH", url)
                 .json(updateWebhookEndpointRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "404", "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "400",
+                        "401",
+                        "404",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(WebhookEndpoint.class);
     }
@@ -320,7 +332,7 @@ public final class WebhookEndpointsEndpoints {
             url.addQueryParameter("per_page", Utils.serializeQueryParam(value3));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returning(WebhookDeliveryListResponse.class);
     }
@@ -403,7 +415,7 @@ public final class WebhookEndpointsEndpoints {
                         .addPathSegments("rotate-secret")
                         .build();
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returning(WebhookEndpointSecret.class);
     }
@@ -440,7 +452,7 @@ public final class WebhookEndpointsEndpoints {
                         .addPathSegments("secret")
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returning(WebhookEndpointSecret.class);
     }

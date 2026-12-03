@@ -134,7 +134,7 @@ public final class CreateTopUpRequest {
     }
 
     /**
-     * The {@code currency} property.
+     * Defaults to the customer's currency. SEND_INVOICE sells only in the customer's currency.
      *
      * @return the value, empty when unset or null
      */
@@ -300,7 +300,7 @@ public final class CreateTopUpRequest {
         }
 
         /**
-         * The {@code currency} property.
+         * Defaults to the customer's currency. SEND_INVOICE sells only in the customer's currency.
          *
          * @param currency the value, null to send an explicit {@code null}
          * @return this builder

@@ -90,6 +90,10 @@ public final class SubscriptionEventData {
     @JsonProperty("net_terms")
     private Integer netTerms;
 
+    @JsonProperty("origin")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<SubscriptionOrigin> origin = JsonField.missing();
+
     @JsonProperty("period")
     private BillingPeriodEnum period;
 
@@ -139,6 +143,7 @@ public final class SubscriptionEventData {
         this.invoiceThreshold = builder.invoiceThreshold;
         this.mrrCents = builder.mrrCents;
         this.netTerms = builder.netTerms;
+        this.origin = builder.origin;
         this.period = builder.period;
         this.planName = builder.planName;
         this.purchaseOrder = builder.purchaseOrder;
@@ -184,6 +189,7 @@ public final class SubscriptionEventData {
         builder.invoiceThreshold = invoiceThreshold;
         builder.mrrCents = mrrCents;
         builder.netTerms = netTerms;
+        builder.origin = origin;
         builder.period = period;
         builder.planName = planName;
         builder.purchaseOrder = purchaseOrder;
@@ -242,7 +248,7 @@ public final class SubscriptionEventData {
     }
 
     /**
-     * The {@code change_type} property.
+     * Present on <code>subscription.updated</code>: which mutation fired the event.
      *
      * @return the value, empty when unset or null
      */
@@ -356,6 +362,16 @@ public final class SubscriptionEventData {
      */
     public Integer netTerms() {
         return Utils.required(netTerms, "net_terms");
+    }
+
+    /**
+     * Present on <code>subscription.created</code> when no request for this subscription alone
+     * created it.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<SubscriptionOrigin> origin() {
+        return origin.asOptional();
     }
 
     /**
@@ -476,6 +492,7 @@ public final class SubscriptionEventData {
                 && Objects.equals(invoiceThreshold, that.invoiceThreshold)
                 && Objects.equals(mrrCents, that.mrrCents)
                 && Objects.equals(netTerms, that.netTerms)
+                && Objects.equals(origin, that.origin)
                 && Objects.equals(period, that.period)
                 && Objects.equals(planName, that.planName)
                 && Objects.equals(purchaseOrder, that.purchaseOrder)
@@ -508,6 +525,7 @@ public final class SubscriptionEventData {
                 invoiceThreshold,
                 mrrCents,
                 netTerms,
+                origin,
                 period,
                 planName,
                 purchaseOrder,
@@ -558,6 +576,8 @@ public final class SubscriptionEventData {
                 + mrrCents
                 + ", netTerms="
                 + netTerms
+                + ", origin="
+                + origin
                 + ", period="
                 + period
                 + ", planName="
@@ -599,6 +619,7 @@ public final class SubscriptionEventData {
         private JsonField<String> invoiceThreshold = JsonField.missing();
         private Long mrrCents;
         private Integer netTerms;
+        private JsonField<SubscriptionOrigin> origin = JsonField.missing();
         private BillingPeriodEnum period;
         private String planName;
         private JsonField<String> purchaseOrder = JsonField.missing();
@@ -667,7 +688,7 @@ public final class SubscriptionEventData {
         }
 
         /**
-         * The {@code change_type} property.
+         * Present on <code>subscription.updated</code>: which mutation fired the event.
          *
          * @param changeType the value, null to send an explicit {@code null}
          * @return this builder
@@ -806,6 +827,18 @@ public final class SubscriptionEventData {
          */
         public Builder netTerms(Integer netTerms) {
             this.netTerms = netTerms;
+            return this;
+        }
+
+        /**
+         * Present on <code>subscription.created</code> when no request for this subscription alone
+         * created it.
+         *
+         * @param origin the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder origin(SubscriptionOrigin origin) {
+            this.origin = JsonField.ofNullable(origin);
             return this;
         }
 

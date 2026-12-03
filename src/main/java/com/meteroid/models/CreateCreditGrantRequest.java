@@ -160,7 +160,11 @@ public final class CreateCreditGrantRequest {
     }
 
     /**
-     * The {@code cost} property.
+     * What the customer paid for the credit, net of tax. Required for PAID credit in a credit unit;
+     * defaults to zero for PROMOTIONAL credit and to <code>amount</code> for PAID currency credit.
+     * PAID currency credit cannot cost more than <code>amount</code>. When it costs less, the cost
+     * is granted as PAID credit and the rest as a separate PROMOTIONAL bonus grant with the same
+     * expiry, which applies before tax; PAID credit that cost nothing is granted as PROMOTIONAL.
      *
      * @return the value, empty when unset or null
      */
@@ -180,7 +184,7 @@ public final class CreateCreditGrantRequest {
     }
 
     /**
-     * The {@code currency} property.
+     * Defaults to the customer's currency.
      *
      * @return the value, empty when unset or null
      */
@@ -418,7 +422,12 @@ public final class CreateCreditGrantRequest {
         }
 
         /**
-         * The {@code cost} property.
+         * What the customer paid for the credit, net of tax. Required for PAID credit in a credit
+         * unit; defaults to zero for PROMOTIONAL credit and to <code>amount</code> for PAID
+         * currency credit. PAID currency credit cannot cost more than <code>amount</code>. When it
+         * costs less, the cost is granted as PAID credit and the rest as a separate PROMOTIONAL
+         * bonus grant with the same expiry, which applies before tax; PAID credit that cost nothing
+         * is granted as PROMOTIONAL.
          *
          * @param cost the value, null to send an explicit {@code null}
          * @return this builder
@@ -442,7 +451,7 @@ public final class CreateCreditGrantRequest {
         }
 
         /**
-         * The {@code currency} property.
+         * Defaults to the customer's currency.
          *
          * @param currency the value, null to send an explicit {@code null}
          * @return this builder

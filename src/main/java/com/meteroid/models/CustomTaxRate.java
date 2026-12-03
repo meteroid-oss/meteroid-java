@@ -77,7 +77,7 @@ public final class CustomTaxRate {
     }
 
     /**
-     * The {@code rate} property.
+     * A decimal string; a JSON number is read too.
      *
      * @return the value, never null
      */
@@ -168,7 +168,7 @@ public final class CustomTaxRate {
         }
 
         /**
-         * The {@code rate} property.
+         * A decimal string; a JSON number is read too.
          *
          * @param rate the value
          * @return this builder

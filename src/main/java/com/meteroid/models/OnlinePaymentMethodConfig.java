@@ -66,7 +66,7 @@ public final class OnlinePaymentMethodConfig {
     }
 
     /**
-     * The {@code config} property.
+     * If None, inherits all online providers from invoicing entity.
      *
      * @return the value, empty when unset or null
      */
@@ -142,7 +142,7 @@ public final class OnlinePaymentMethodConfig {
         private Builder() {}
 
         /**
-         * The {@code config} property.
+         * If None, inherits all online providers from invoicing entity.
          *
          * @param config the value, null to send an explicit {@code null}
          * @return this builder

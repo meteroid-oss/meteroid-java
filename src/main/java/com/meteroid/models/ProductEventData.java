@@ -35,7 +35,8 @@ public final class ProductEventData {
     private JsonField<String> description = JsonField.missing();
 
     @JsonProperty("fee_type")
-    private ProductFeeTypeEnum feeType;
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<ProductFeeTypeEnum> feeType = JsonField.missing();
 
     @JsonProperty("name")
     private String name;
@@ -105,12 +106,13 @@ public final class ProductEventData {
     }
 
     /**
-     * The {@code fee_type} property.
+     * As REST v1 shows the product: its charges' fee type when they bill it one way, else the one
+     * it kept; unset otherwise.
      *
-     * @return the value, never null
+     * @return the value, empty when unset or null
      */
-    public ProductFeeTypeEnum feeType() {
-        return Utils.required(feeType, "fee_type");
+    public Optional<ProductFeeTypeEnum> feeType() {
+        return feeType.asOptional();
     }
 
     /**
@@ -213,7 +215,7 @@ public final class ProductEventData {
     public static final class Builder {
         private OffsetDateTime createdAt;
         private JsonField<String> description = JsonField.missing();
-        private ProductFeeTypeEnum feeType;
+        private JsonField<ProductFeeTypeEnum> feeType = JsonField.missing();
         private String name;
         private String productFamilyId;
         private String productId;
@@ -244,13 +246,14 @@ public final class ProductEventData {
         }
 
         /**
-         * The {@code fee_type} property.
+         * As REST v1 shows the product: its charges' fee type when they bill it one way, else the
+         * one it kept; unset otherwise.
          *
-         * @param feeType the value
+         * @param feeType the value, null to send an explicit {@code null}
          * @return this builder
          */
         public Builder feeType(ProductFeeTypeEnum feeType) {
-            this.feeType = feeType;
+            this.feeType = JsonField.ofNullable(feeType);
             return this;
         }
 
@@ -329,7 +332,6 @@ public final class ProductEventData {
          */
         public ProductEventData build() {
             Utils.checkRequired(createdAt, "created_at");
-            Utils.checkRequired(feeType, "fee_type");
             Utils.checkRequired(name, "name");
             Utils.checkRequired(productFamilyId, "product_family_id");
             Utils.checkRequired(productId, "product_id");
