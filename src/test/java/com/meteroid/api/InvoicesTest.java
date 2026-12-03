@@ -51,7 +51,11 @@ class InvoicesTest {
     @Test
     void download() throws Exception {
         PerseidMock mock = new PerseidMock(200, "application/octet-stream", "sample");
-        mock.client.invoices().download("invoice_id");
+        assertEquals(
+                "sample",
+                new String(
+                        mock.client.invoices().download("invoice_id").bytes(),
+                        java.nio.charset.StandardCharsets.UTF_8));
         assertEquals(List.of("GET /api/v1/invoices/invoice_id/download"), mock.requests);
     }
 
@@ -69,7 +73,11 @@ class InvoicesTest {
     @Test
     void downloadXml() throws Exception {
         PerseidMock mock = new PerseidMock(200, "application/octet-stream", "sample");
-        mock.client.invoices().downloadXml("invoice_id");
+        assertEquals(
+                "sample",
+                new String(
+                        mock.client.invoices().downloadXml("invoice_id").bytes(),
+                        java.nio.charset.StandardCharsets.UTF_8));
         assertEquals(List.of("GET /api/v1/invoices/invoice_id/xml"), mock.requests);
     }
 }

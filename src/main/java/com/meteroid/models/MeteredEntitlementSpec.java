@@ -156,7 +156,7 @@ public final class MeteredEntitlementSpec {
     }
 
     /**
-     * The {@code overage_behavior} property.
+     * What happens at the limit.
      *
      * @return the value, empty when unset or null
      */
@@ -345,7 +345,7 @@ public final class MeteredEntitlementSpec {
         }
 
         /**
-         * The {@code overage_behavior} property.
+         * What happens at the limit.
          *
          * @param overageBehavior the value, null to send an explicit {@code null}
          * @return this builder

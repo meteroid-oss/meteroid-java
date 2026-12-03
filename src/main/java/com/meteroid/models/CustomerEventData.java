@@ -37,7 +37,8 @@ public final class CustomerEventData {
     private JsonField<String> billingEmail = JsonField.missing();
 
     @JsonProperty("currency")
-    private String currency;
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> currency = JsonField.missing();
 
     @JsonProperty("custom_properties")
     private Object customProperties;
@@ -118,12 +119,12 @@ public final class CustomerEventData {
     }
 
     /**
-     * The {@code currency} property.
+     * Absent until the customer's first subscription, invoice or wallet credit.
      *
-     * @return the value, never null
+     * @return the value, empty when unset or null
      */
-    public String currency() {
-        return Utils.required(currency, "currency");
+    public Optional<String> currency() {
+        return currency.asOptional();
     }
 
     /**
@@ -252,7 +253,7 @@ public final class CustomerEventData {
     public static final class Builder {
         private JsonField<String> alias = JsonField.missing();
         private JsonField<String> billingEmail = JsonField.missing();
-        private String currency;
+        private JsonField<String> currency = JsonField.missing();
         private Object customProperties;
         private String customerId;
         private List<String> invoicingEmails;
@@ -285,13 +286,13 @@ public final class CustomerEventData {
         }
 
         /**
-         * The {@code currency} property.
+         * Absent until the customer's first subscription, invoice or wallet credit.
          *
-         * @param currency the value
+         * @param currency the value, null to send an explicit {@code null}
          * @return this builder
          */
         public Builder currency(String currency) {
-            this.currency = currency;
+            this.currency = JsonField.ofNullable(currency);
             return this;
         }
 
@@ -405,7 +406,6 @@ public final class CustomerEventData {
          * @throws IllegalStateException when a required property is not set
          */
         public CustomerEventData build() {
-            Utils.checkRequired(currency, "currency");
             Utils.checkRequired(customProperties, "custom_properties");
             Utils.checkRequired(customerId, "customer_id");
             Utils.checkRequired(invoicingEmails, "invoicing_emails");

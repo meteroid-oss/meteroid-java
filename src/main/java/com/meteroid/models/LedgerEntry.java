@@ -48,8 +48,8 @@ public final class LedgerEntry {
     private String creditGrantId;
 
     @JsonProperty("credit_note_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> creditNoteId = JsonField.missing();
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private String creditNoteId;
 
     @JsonProperty("credit_unit")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -70,8 +70,8 @@ public final class LedgerEntry {
     private String id;
 
     @JsonProperty("invoice_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> invoiceId = JsonField.missing();
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private String invoiceId;
 
     @JsonProperty("reason")
     private String reason;
@@ -87,8 +87,8 @@ public final class LedgerEntry {
     private Long sequence;
 
     @JsonProperty("subscription_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> subscriptionId = JsonField.missing();
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private String subscriptionId;
 
     @JsonProperty("type")
     private LedgerEntryType type;
@@ -185,7 +185,9 @@ public final class LedgerEntry {
     }
 
     /**
-     * The {@code cost} property.
+     * The share of its grant's cost this entry moved, signed like <code>amount</code>: for credit
+     * applied to an invoice it is recognized revenue, for expired credit breakage, for a reversal a
+     * refund. Absent when the grant has no cost.
      *
      * @return the value, empty when unset or null
      */
@@ -205,10 +207,10 @@ public final class LedgerEntry {
     /**
      * The credit note that gave the credit back or took it back.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
     public Optional<String> creditNoteId() {
-        return creditNoteId.asOptional();
+        return Optional.ofNullable(creditNoteId);
     }
 
     /**
@@ -230,7 +232,7 @@ public final class LedgerEntry {
     }
 
     /**
-     * The {@code currency} property.
+     * Absent in a credit unit ledger.
      *
      * @return the value, empty when unset or null
      */
@@ -259,10 +261,10 @@ public final class LedgerEntry {
     /**
      * The invoice the credit was applied to, bought on, or given back by.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
     public Optional<String> invoiceId() {
-        return invoiceId.asOptional();
+        return Optional.ofNullable(invoiceId);
     }
 
     /**
@@ -307,10 +309,10 @@ public final class LedgerEntry {
      * The subscription the moved credit's grant belongs to; null when it pays any of the customer's
      * subscriptions.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
     public Optional<String> subscriptionId() {
-        return subscriptionId.asOptional();
+        return Optional.ofNullable(subscriptionId);
     }
 
     /**
@@ -446,18 +448,18 @@ public final class LedgerEntry {
         private Long balanceAfter;
         private JsonField<CreditCost> cost = JsonField.missing();
         private String creditGrantId;
-        private JsonField<String> creditNoteId = JsonField.missing();
+        private String creditNoteId;
         private JsonField<String> creditUnit = JsonField.missing();
         private JsonField<Integer> creditUnitPrecision = JsonField.missing();
         private JsonField<Currency> currency = JsonField.missing();
         private OffsetDateTime effectiveAt;
         private String id;
-        private JsonField<String> invoiceId = JsonField.missing();
+        private String invoiceId;
         private String reason;
         private OffsetDateTime recordedAt;
         private JsonField<String> reference = JsonField.missing();
         private Long sequence;
-        private JsonField<String> subscriptionId = JsonField.missing();
+        private String subscriptionId;
         private LedgerEntryType type;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -497,7 +499,9 @@ public final class LedgerEntry {
         }
 
         /**
-         * The {@code cost} property.
+         * The share of its grant's cost this entry moved, signed like <code>amount</code>: for
+         * credit applied to an invoice it is recognized revenue, for expired credit breakage, for a
+         * reversal a refund. Absent when the grant has no cost.
          *
          * @param cost the value, null to send an explicit {@code null}
          * @return this builder
@@ -521,11 +525,11 @@ public final class LedgerEntry {
         /**
          * The credit note that gave the credit back or took it back.
          *
-         * @param creditNoteId the value, null to send an explicit {@code null}
+         * @param creditNoteId the value
          * @return this builder
          */
         public Builder creditNoteId(String creditNoteId) {
-            this.creditNoteId = JsonField.ofNullable(creditNoteId);
+            this.creditNoteId = creditNoteId;
             return this;
         }
 
@@ -552,7 +556,7 @@ public final class LedgerEntry {
         }
 
         /**
-         * The {@code currency} property.
+         * Absent in a credit unit ledger.
          *
          * @param currency the value, null to send an explicit {@code null}
          * @return this builder
@@ -587,11 +591,11 @@ public final class LedgerEntry {
         /**
          * The invoice the credit was applied to, bought on, or given back by.
          *
-         * @param invoiceId the value, null to send an explicit {@code null}
+         * @param invoiceId the value
          * @return this builder
          */
         public Builder invoiceId(String invoiceId) {
-            this.invoiceId = JsonField.ofNullable(invoiceId);
+            this.invoiceId = invoiceId;
             return this;
         }
 
@@ -645,11 +649,11 @@ public final class LedgerEntry {
          * The subscription the moved credit's grant belongs to; null when it pays any of the
          * customer's subscriptions.
          *
-         * @param subscriptionId the value, null to send an explicit {@code null}
+         * @param subscriptionId the value
          * @return this builder
          */
         public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = JsonField.ofNullable(subscriptionId);
+            this.subscriptionId = subscriptionId;
             return this;
         }
 

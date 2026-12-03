@@ -62,8 +62,8 @@ public final class CreditGrant {
     private OffsetDateTime createdAt;
 
     @JsonProperty("credit_note_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> creditNoteId = JsonField.missing();
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private String creditNoteId;
 
     @JsonProperty("credit_unit")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -96,8 +96,8 @@ public final class CreditGrant {
     private String id;
 
     @JsonProperty("invoice_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> invoiceId = JsonField.missing();
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private String invoiceId;
 
     @JsonProperty("kind")
     private CreditGrantKind kind;
@@ -125,8 +125,8 @@ public final class CreditGrant {
     private CreditGrantStatus status;
 
     @JsonProperty("subscription_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> subscriptionId = JsonField.missing();
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private String subscriptionId;
 
     @JsonProperty("type")
     private CreditGrantType type;
@@ -253,7 +253,9 @@ public final class CreditGrant {
     }
 
     /**
-     * The {@code cost} property.
+     * What the whole grant was paid, net of tax: zero for promotional or included credit. A PAID
+     * grant created through the API without an invoice ("Paid outside Meteroid") carries the cost
+     * it was given. Absent for credit granted before costs were recorded.
      *
      * @return the value, empty when unset or null
      */
@@ -283,10 +285,10 @@ public final class CreditGrant {
     /**
      * The credit note that gave the credit back.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
     public Optional<String> creditNoteId() {
-        return creditNoteId.asOptional();
+        return Optional.ofNullable(creditNoteId);
     }
 
     /**
@@ -308,7 +310,7 @@ public final class CreditGrant {
     }
 
     /**
-     * The {@code currency} property.
+     * Absent when the grant is in a credit unit.
      *
      * @return the value, empty when unset or null
      */
@@ -365,10 +367,10 @@ public final class CreditGrant {
     /**
      * The invoice that sold the credit, or whose void or negative total gave it back.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
     public Optional<String> invoiceId() {
-        return invoiceId.asOptional();
+        return Optional.ofNullable(invoiceId);
     }
 
     /**
@@ -450,10 +452,10 @@ public final class CreditGrant {
      * charges, and lapses when the subscription ends. Null when it pays any of the customer's
      * subscriptions.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
     public Optional<String> subscriptionId() {
-        return subscriptionId.asOptional();
+        return Optional.ofNullable(subscriptionId);
     }
 
     /**
@@ -627,7 +629,7 @@ public final class CreditGrant {
         private JsonField<CreditCost> cost = JsonField.missing();
         private JsonField<String> costBasis = JsonField.missing();
         private OffsetDateTime createdAt;
-        private JsonField<String> creditNoteId = JsonField.missing();
+        private String creditNoteId;
         private JsonField<String> creditUnit = JsonField.missing();
         private JsonField<Integer> creditUnitPrecision = JsonField.missing();
         private JsonField<Currency> currency = JsonField.missing();
@@ -636,7 +638,7 @@ public final class CreditGrant {
         private JsonField<Long> expiredAmount = JsonField.missing();
         private JsonField<OffsetDateTime> expiresAt = JsonField.missing();
         private String id;
-        private JsonField<String> invoiceId = JsonField.missing();
+        private String invoiceId;
         private CreditGrantKind kind;
         private String kindLabel;
         private Integer priority;
@@ -645,7 +647,7 @@ public final class CreditGrant {
         private Long remaining;
         private CreditGrantSource source;
         private CreditGrantStatus status;
-        private JsonField<String> subscriptionId = JsonField.missing();
+        private String subscriptionId;
         private CreditGrantType type;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -713,7 +715,9 @@ public final class CreditGrant {
         }
 
         /**
-         * The {@code cost} property.
+         * What the whole grant was paid, net of tax: zero for promotional or included credit. A
+         * PAID grant created through the API without an invoice ("Paid outside Meteroid") carries
+         * the cost it was given. Absent for credit granted before costs were recorded.
          *
          * @param cost the value, null to send an explicit {@code null}
          * @return this builder
@@ -749,11 +753,11 @@ public final class CreditGrant {
         /**
          * The credit note that gave the credit back.
          *
-         * @param creditNoteId the value, null to send an explicit {@code null}
+         * @param creditNoteId the value
          * @return this builder
          */
         public Builder creditNoteId(String creditNoteId) {
-            this.creditNoteId = JsonField.ofNullable(creditNoteId);
+            this.creditNoteId = creditNoteId;
             return this;
         }
 
@@ -780,7 +784,7 @@ public final class CreditGrant {
         }
 
         /**
-         * The {@code currency} property.
+         * Absent when the grant is in a credit unit.
          *
          * @param currency the value, null to send an explicit {@code null}
          * @return this builder
@@ -849,11 +853,11 @@ public final class CreditGrant {
         /**
          * The invoice that sold the credit, or whose void or negative total gave it back.
          *
-         * @param invoiceId the value, null to send an explicit {@code null}
+         * @param invoiceId the value
          * @return this builder
          */
         public Builder invoiceId(String invoiceId) {
-            this.invoiceId = JsonField.ofNullable(invoiceId);
+            this.invoiceId = invoiceId;
             return this;
         }
 
@@ -952,11 +956,11 @@ public final class CreditGrant {
          * subscription's charges, and lapses when the subscription ends. Null when it pays any of
          * the customer's subscriptions.
          *
-         * @param subscriptionId the value, null to send an explicit {@code null}
+         * @param subscriptionId the value
          * @return this builder
          */
         public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = JsonField.ofNullable(subscriptionId);
+            this.subscriptionId = subscriptionId;
             return this;
         }
 

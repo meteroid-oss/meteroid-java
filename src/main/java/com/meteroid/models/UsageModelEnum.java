@@ -28,13 +28,31 @@ public final class UsageModelEnum implements ToQueryParam {
     /** The value {@code "MATRIX"}. */
     public static final UsageModelEnum MATRIX = new UsageModelEnum("MATRIX", Value.MATRIX);
 
+    /** The value {@code "RATE_CARD"}. */
+    public static final UsageModelEnum RATE_CARD = new UsageModelEnum("RATE_CARD", Value.RATE_CARD);
+
+    /** The value {@code "DIMENSION_RATES"}. */
+    public static final UsageModelEnum DIMENSION_RATES =
+            new UsageModelEnum("DIMENSION_RATES", Value.DIMENSION_RATES);
+
+    /** The value {@code "PERCENTAGE"}. */
+    public static final UsageModelEnum PERCENTAGE =
+            new UsageModelEnum("PERCENTAGE", Value.PERCENTAGE);
+
+    /** The value {@code "DYNAMIC"}. */
+    public static final UsageModelEnum DYNAMIC = new UsageModelEnum("DYNAMIC", Value.DYNAMIC);
+
     private static final Map<String, UsageModelEnum> constants =
             Map.ofEntries(
                     Map.entry("PER_UNIT", PER_UNIT),
                     Map.entry("TIERED", TIERED),
                     Map.entry("VOLUME", VOLUME),
                     Map.entry("PACKAGE", PACKAGE),
-                    Map.entry("MATRIX", MATRIX));
+                    Map.entry("MATRIX", MATRIX),
+                    Map.entry("RATE_CARD", RATE_CARD),
+                    Map.entry("DIMENSION_RATES", DIMENSION_RATES),
+                    Map.entry("PERCENTAGE", PERCENTAGE),
+                    Map.entry("DYNAMIC", DYNAMIC));
 
     private final String value;
     private final Value variant;
@@ -130,7 +148,15 @@ public final class UsageModelEnum implements ToQueryParam {
         /** The {@code PACKAGE} constant. */
         PACKAGE,
         /** The {@code MATRIX} constant. */
-        MATRIX
+        MATRIX,
+        /** The {@code RATE_CARD} constant. */
+        RATE_CARD,
+        /** The {@code DIMENSION_RATES} constant. */
+        DIMENSION_RATES,
+        /** The {@code PERCENTAGE} constant. */
+        PERCENTAGE,
+        /** The {@code DYNAMIC} constant. */
+        DYNAMIC
     }
 
     /** The values this version of the SDK knows, and {@code _UNKNOWN} for the others. */
@@ -145,6 +171,14 @@ public final class UsageModelEnum implements ToQueryParam {
         PACKAGE,
         /** The {@code MATRIX} constant. */
         MATRIX,
+        /** The {@code RATE_CARD} constant. */
+        RATE_CARD,
+        /** The {@code DIMENSION_RATES} constant. */
+        DIMENSION_RATES,
+        /** The {@code PERCENTAGE} constant. */
+        PERCENTAGE,
+        /** The {@code DYNAMIC} constant. */
+        DYNAMIC,
         /** A value this version of the SDK does not know. */
         _UNKNOWN
     }

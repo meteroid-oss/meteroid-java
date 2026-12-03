@@ -69,13 +69,15 @@ public final class Entitlements {
                         .addPathSegment(Utils.pathSegment("entitlement_id", entitlementId))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returning(Entitlement.class);
     }
 
     /**
      * Delete an entitlement
+     *
+     * <p>Revokes the row; its history stays readable.
      *
      * @param entitlementId the {@code entitlement_id} path parameter
      */
@@ -85,6 +87,8 @@ public final class Entitlements {
 
     /**
      * Delete an entitlement
+     *
+     * <p>Revokes the row; its history stays readable.
      *
      * @param entitlementId the {@code entitlement_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
@@ -102,7 +106,13 @@ public final class Entitlements {
                         .addPathSegment(Utils.pathSegment("entitlement_id", entitlementId))
                         .build();
         return client.call("DELETE", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "409",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returningNothing();
     }
@@ -110,7 +120,8 @@ public final class Entitlements {
     /**
      * Update an entitlement
      *
-     * <p>The new value must match the feature's declared type.
+     * <p>Revokes the row and writes a successor under the same id, carrying the changes; the
+     * history keeps both. The new value must match the feature's kind.
      *
      * @param entitlementId the {@code entitlement_id} path parameter
      * @param updateEntitlementRequest the request body
@@ -124,7 +135,8 @@ public final class Entitlements {
     /**
      * Update an entitlement
      *
-     * <p>The new value must match the feature's declared type.
+     * <p>Revokes the row and writes a successor under the same id, carrying the changes; the
+     * history keeps both. The new value must match the feature's kind.
      *
      * @param entitlementId the {@code entitlement_id} path parameter
      * @param updateEntitlementRequest the request body
@@ -151,7 +163,14 @@ public final class Entitlements {
                         .build();
         return client.call("PATCH", url)
                 .json(updateEntitlementRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "404", "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "400",
+                        "401",
+                        "404",
+                        "409",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(Entitlement.class);
     }
@@ -185,6 +204,8 @@ public final class Entitlements {
         /**
          * Delete an entitlement
          *
+         * <p>Revokes the row; its history stays readable.
+         *
          * @param entitlementId the {@code entitlement_id} path parameter
          * @return the status, headers and body
          */
@@ -194,6 +215,8 @@ public final class Entitlements {
 
         /**
          * Delete an entitlement
+         *
+         * <p>Revokes the row; its history stays readable.
          *
          * @param entitlementId the {@code entitlement_id} path parameter
          * @param requestOptions headers, timeout and retries of this call
@@ -207,7 +230,8 @@ public final class Entitlements {
         /**
          * Update an entitlement
          *
-         * <p>The new value must match the feature's declared type.
+         * <p>Revokes the row and writes a successor under the same id, carrying the changes; the
+         * history keeps both. The new value must match the feature's kind.
          *
          * @param entitlementId the {@code entitlement_id} path parameter
          * @param updateEntitlementRequest the request body
@@ -222,7 +246,8 @@ public final class Entitlements {
         /**
          * Update an entitlement
          *
-         * <p>The new value must match the feature's declared type.
+         * <p>Revokes the row and writes a successor under the same id, carrying the changes; the
+         * history keeps both. The new value must match the feature's kind.
          *
          * @param entitlementId the {@code entitlement_id} path parameter
          * @param updateEntitlementRequest the request body

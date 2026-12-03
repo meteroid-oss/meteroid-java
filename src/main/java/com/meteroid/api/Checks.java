@@ -43,21 +43,19 @@ public final class Checks {
     /**
      * Check customer entitlement
      *
-     * <p>Whether the customer may consume <code>requested</code> more of a feature right now, given
-     * their entitlement, the hard budgets that count the feature's usage, and their prepaid credit.
-     * Boolean features answer from their enabled state; config features grant access and return
-     * their <code>value</code>. An <code>ALLOW</code> limit never refuses: <code>in_overage</code>
-     * tells when the requested units go beyond it. Sliding windows send no threshold webhooks. Pass
-     * the group as <code>group[&lt;property&gt;]=&lt;value&gt;</code>: it is required when the
-     * entitlement is grouped. Pass <code>subscription_id</code> when the usage belongs to one
-     * subscription, so that a hard budget on another subscription does not refuse it.
+     * <p>Beta: this operation may change in a minor release.
      *
-     * <p>The answer reflects usage up to <code>as_of</code>: typically less than a minute old, and
-     * less than 10 seconds old once <code>near_limit</code> is true. A hard limit can therefore be
-     * exceeded by the usage of those few seconds. While <code>near_limit</code> is true, check
-     * before every request with its actual <code>requested</code> and do not cache the answer;
-     * <code>retry_after_ms</code> says when to check again. Use the check to gate access, not to
-     * bill.
+     * <p>Plan feature.
+     *
+     * <p>Whether the customer may consume <code>requested</code> more of a feature right now, at
+     * every level of the path: the customer, and the resource named by <code>
+     * resources[&lt;key&gt;]=&lt;value&gt;</code>, with asserted attributes as <code>
+     * attributes[&lt;type&gt;.&lt;attribute&gt;]=&lt;value&gt;</code>. Each level answers from its
+     * own value and usage, and all must allow. A limit that allows overage never refuses: <code>
+     * in_overage</code> tells when the request goes beyond it. Usage that cannot be read refuses a
+     * limit that denies with <code>USAGE_UNAVAILABLE</code> (<code>reason_type: unavailable</code>
+     * ), and warns <code>usage_unavailable</code>. <code>explain</code> and <code>current_count
+     * </code> take a server key.
      *
      * <p>Beta: the request and response shapes of this endpoint may change before general
      * availability.
@@ -77,21 +75,19 @@ public final class Checks {
     /**
      * Check customer entitlement
      *
-     * <p>Whether the customer may consume <code>requested</code> more of a feature right now, given
-     * their entitlement, the hard budgets that count the feature's usage, and their prepaid credit.
-     * Boolean features answer from their enabled state; config features grant access and return
-     * their <code>value</code>. An <code>ALLOW</code> limit never refuses: <code>in_overage</code>
-     * tells when the requested units go beyond it. Sliding windows send no threshold webhooks. Pass
-     * the group as <code>group[&lt;property&gt;]=&lt;value&gt;</code>: it is required when the
-     * entitlement is grouped. Pass <code>subscription_id</code> when the usage belongs to one
-     * subscription, so that a hard budget on another subscription does not refuse it.
+     * <p>Beta: this operation may change in a minor release.
      *
-     * <p>The answer reflects usage up to <code>as_of</code>: typically less than a minute old, and
-     * less than 10 seconds old once <code>near_limit</code> is true. A hard limit can therefore be
-     * exceeded by the usage of those few seconds. While <code>near_limit</code> is true, check
-     * before every request with its actual <code>requested</code> and do not cache the answer;
-     * <code>retry_after_ms</code> says when to check again. Use the check to gate access, not to
-     * bill.
+     * <p>Plan feature.
+     *
+     * <p>Whether the customer may consume <code>requested</code> more of a feature right now, at
+     * every level of the path: the customer, and the resource named by <code>
+     * resources[&lt;key&gt;]=&lt;value&gt;</code>, with asserted attributes as <code>
+     * attributes[&lt;type&gt;.&lt;attribute&gt;]=&lt;value&gt;</code>. Each level answers from its
+     * own value and usage, and all must allow. A limit that allows overage never refuses: <code>
+     * in_overage</code> tells when the request goes beyond it. Usage that cannot be read refuses a
+     * limit that denies with <code>USAGE_UNAVAILABLE</code> (<code>reason_type: unavailable</code>
+     * ), and warns <code>usage_unavailable</code>. <code>explain</code> and <code>current_count
+     * </code> take a server key.
      *
      * <p>Beta: the request and response shapes of this endpoint may change before general
      * availability.
@@ -111,21 +107,19 @@ public final class Checks {
     /**
      * Check customer entitlement
      *
-     * <p>Whether the customer may consume <code>requested</code> more of a feature right now, given
-     * their entitlement, the hard budgets that count the feature's usage, and their prepaid credit.
-     * Boolean features answer from their enabled state; config features grant access and return
-     * their <code>value</code>. An <code>ALLOW</code> limit never refuses: <code>in_overage</code>
-     * tells when the requested units go beyond it. Sliding windows send no threshold webhooks. Pass
-     * the group as <code>group[&lt;property&gt;]=&lt;value&gt;</code>: it is required when the
-     * entitlement is grouped. Pass <code>subscription_id</code> when the usage belongs to one
-     * subscription, so that a hard budget on another subscription does not refuse it.
+     * <p>Beta: this operation may change in a minor release.
      *
-     * <p>The answer reflects usage up to <code>as_of</code>: typically less than a minute old, and
-     * less than 10 seconds old once <code>near_limit</code> is true. A hard limit can therefore be
-     * exceeded by the usage of those few seconds. While <code>near_limit</code> is true, check
-     * before every request with its actual <code>requested</code> and do not cache the answer;
-     * <code>retry_after_ms</code> says when to check again. Use the check to gate access, not to
-     * bill.
+     * <p>Plan feature.
+     *
+     * <p>Whether the customer may consume <code>requested</code> more of a feature right now, at
+     * every level of the path: the customer, and the resource named by <code>
+     * resources[&lt;key&gt;]=&lt;value&gt;</code>, with asserted attributes as <code>
+     * attributes[&lt;type&gt;.&lt;attribute&gt;]=&lt;value&gt;</code>. Each level answers from its
+     * own value and usage, and all must allow. A limit that allows overage never refuses: <code>
+     * in_overage</code> tells when the request goes beyond it. Usage that cannot be read refuses a
+     * limit that denies with <code>USAGE_UNAVAILABLE</code> (<code>reason_type: unavailable</code>
+     * ), and warns <code>usage_unavailable</code>. <code>explain</code> and <code>current_count
+     * </code> take a server key.
      *
      * <p>Beta: the request and response shapes of this endpoint may change before general
      * availability.
@@ -146,21 +140,19 @@ public final class Checks {
     /**
      * Check customer entitlement
      *
-     * <p>Whether the customer may consume <code>requested</code> more of a feature right now, given
-     * their entitlement, the hard budgets that count the feature's usage, and their prepaid credit.
-     * Boolean features answer from their enabled state; config features grant access and return
-     * their <code>value</code>. An <code>ALLOW</code> limit never refuses: <code>in_overage</code>
-     * tells when the requested units go beyond it. Sliding windows send no threshold webhooks. Pass
-     * the group as <code>group[&lt;property&gt;]=&lt;value&gt;</code>: it is required when the
-     * entitlement is grouped. Pass <code>subscription_id</code> when the usage belongs to one
-     * subscription, so that a hard budget on another subscription does not refuse it.
+     * <p>Beta: this operation may change in a minor release.
      *
-     * <p>The answer reflects usage up to <code>as_of</code>: typically less than a minute old, and
-     * less than 10 seconds old once <code>near_limit</code> is true. A hard limit can therefore be
-     * exceeded by the usage of those few seconds. While <code>near_limit</code> is true, check
-     * before every request with its actual <code>requested</code> and do not cache the answer;
-     * <code>retry_after_ms</code> says when to check again. Use the check to gate access, not to
-     * bill.
+     * <p>Plan feature.
+     *
+     * <p>Whether the customer may consume <code>requested</code> more of a feature right now, at
+     * every level of the path: the customer, and the resource named by <code>
+     * resources[&lt;key&gt;]=&lt;value&gt;</code>, with asserted attributes as <code>
+     * attributes[&lt;type&gt;.&lt;attribute&gt;]=&lt;value&gt;</code>. Each level answers from its
+     * own value and usage, and all must allow. A limit that allows overage never refuses: <code>
+     * in_overage</code> tells when the request goes beyond it. Usage that cannot be read refuses a
+     * limit that denies with <code>USAGE_UNAVAILABLE</code> (<code>reason_type: unavailable</code>
+     * ), and warns <code>usage_unavailable</code>. <code>explain</code> and <code>current_count
+     * </code> take a server key.
      *
      * <p>Beta: the request and response shapes of this endpoint may change before general
      * availability.
@@ -198,13 +190,29 @@ public final class Checks {
         if (value1 != null) {
             url.addQueryParameter("requested", Utils.serializeQueryParam(value1));
         }
-        String value2 = options.subscriptionId().orElse(null);
+        BigDecimal value2 = options.currentCount().orElse(null);
         if (value2 != null) {
-            url.addQueryParameter("subscription_id", value2);
+            url.addQueryParameter("current_count", Utils.serializeQueryParam(value2));
         }
-        Map<String, String> value3 = options.group().orElse(null);
+        Boolean value3 = options.explain().orElse(null);
         if (value3 != null) {
-            Utils.addStructuredQueryParameter(url, "group", value3, true, true);
+            url.addQueryParameter("explain", Utils.serializeQueryParam(value3));
+        }
+        String value4 = options.subscriptionId().orElse(null);
+        if (value4 != null) {
+            url.addQueryParameter("subscription_id", value4);
+        }
+        Map<String, String> value5 = options.resources().orElse(null);
+        if (value5 != null) {
+            Utils.addStructuredQueryParameter(url, "resources", value5, true, true);
+        }
+        Map<String, String> value6 = options.attributes().orElse(null);
+        if (value6 != null) {
+            Utils.addStructuredQueryParameter(url, "attributes", value6, true, true);
+        }
+        Map<String, String> value7 = options.group().orElse(null);
+        if (value7 != null) {
+            Utils.addStructuredQueryParameter(url, "group", value7, true, true);
         }
         return client.call("GET", url.build())
                 .errors(
@@ -214,7 +222,8 @@ public final class Checks {
                         "404",
                         "429",
                         "500",
-                        "503")
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(EntitlementCheck.class);
     }
@@ -226,22 +235,19 @@ public final class Checks {
         /**
          * Check customer entitlement
          *
-         * <p>Whether the customer may consume <code>requested</code> more of a feature right now,
-         * given their entitlement, the hard budgets that count the feature's usage, and their
-         * prepaid credit. Boolean features answer from their enabled state; config features grant
-         * access and return their <code>value</code>. An <code>ALLOW</code> limit never refuses:
-         * <code>in_overage</code> tells when the requested units go beyond it. Sliding windows send
-         * no threshold webhooks. Pass the group as <code>group[&lt;property&gt;]=&lt;value&gt;
-         * </code>: it is required when the entitlement is grouped. Pass <code>subscription_id
-         * </code> when the usage belongs to one subscription, so that a hard budget on another
-         * subscription does not refuse it.
+         * <p>Beta: this operation may change in a minor release.
          *
-         * <p>The answer reflects usage up to <code>as_of</code>: typically less than a minute old,
-         * and less than 10 seconds old once <code>near_limit</code> is true. A hard limit can
-         * therefore be exceeded by the usage of those few seconds. While <code>near_limit</code> is
-         * true, check before every request with its actual <code>requested</code> and do not cache
-         * the answer; <code>retry_after_ms</code> says when to check again. Use the check to gate
-         * access, not to bill.
+         * <p>Plan feature.
+         *
+         * <p>Whether the customer may consume <code>requested</code> more of a feature right now,
+         * at every level of the path: the customer, and the resource named by <code>
+         * resources[&lt;key&gt;]=&lt;value&gt;</code>, with asserted attributes as <code>
+         * attributes[&lt;type&gt;.&lt;attribute&gt;]=&lt;value&gt;</code>. Each level answers from
+         * its own value and usage, and all must allow. A limit that allows overage never refuses:
+         * <code>in_overage</code> tells when the request goes beyond it. Usage that cannot be read
+         * refuses a limit that denies with <code>USAGE_UNAVAILABLE</code> (<code>
+         * reason_type: unavailable</code>), and warns <code>usage_unavailable</code>. <code>explain
+         * </code> and <code>current_count</code> take a server key.
          *
          * <p>Beta: the request and response shapes of this endpoint may change before general
          * availability.
@@ -262,22 +268,19 @@ public final class Checks {
         /**
          * Check customer entitlement
          *
-         * <p>Whether the customer may consume <code>requested</code> more of a feature right now,
-         * given their entitlement, the hard budgets that count the feature's usage, and their
-         * prepaid credit. Boolean features answer from their enabled state; config features grant
-         * access and return their <code>value</code>. An <code>ALLOW</code> limit never refuses:
-         * <code>in_overage</code> tells when the requested units go beyond it. Sliding windows send
-         * no threshold webhooks. Pass the group as <code>group[&lt;property&gt;]=&lt;value&gt;
-         * </code>: it is required when the entitlement is grouped. Pass <code>subscription_id
-         * </code> when the usage belongs to one subscription, so that a hard budget on another
-         * subscription does not refuse it.
+         * <p>Beta: this operation may change in a minor release.
          *
-         * <p>The answer reflects usage up to <code>as_of</code>: typically less than a minute old,
-         * and less than 10 seconds old once <code>near_limit</code> is true. A hard limit can
-         * therefore be exceeded by the usage of those few seconds. While <code>near_limit</code> is
-         * true, check before every request with its actual <code>requested</code> and do not cache
-         * the answer; <code>retry_after_ms</code> says when to check again. Use the check to gate
-         * access, not to bill.
+         * <p>Plan feature.
+         *
+         * <p>Whether the customer may consume <code>requested</code> more of a feature right now,
+         * at every level of the path: the customer, and the resource named by <code>
+         * resources[&lt;key&gt;]=&lt;value&gt;</code>, with asserted attributes as <code>
+         * attributes[&lt;type&gt;.&lt;attribute&gt;]=&lt;value&gt;</code>. Each level answers from
+         * its own value and usage, and all must allow. A limit that allows overage never refuses:
+         * <code>in_overage</code> tells when the request goes beyond it. Usage that cannot be read
+         * refuses a limit that denies with <code>USAGE_UNAVAILABLE</code> (<code>
+         * reason_type: unavailable</code>), and warns <code>usage_unavailable</code>. <code>explain
+         * </code> and <code>current_count</code> take a server key.
          *
          * <p>Beta: the request and response shapes of this endpoint may change before general
          * availability.
@@ -297,22 +300,19 @@ public final class Checks {
         /**
          * Check customer entitlement
          *
-         * <p>Whether the customer may consume <code>requested</code> more of a feature right now,
-         * given their entitlement, the hard budgets that count the feature's usage, and their
-         * prepaid credit. Boolean features answer from their enabled state; config features grant
-         * access and return their <code>value</code>. An <code>ALLOW</code> limit never refuses:
-         * <code>in_overage</code> tells when the requested units go beyond it. Sliding windows send
-         * no threshold webhooks. Pass the group as <code>group[&lt;property&gt;]=&lt;value&gt;
-         * </code>: it is required when the entitlement is grouped. Pass <code>subscription_id
-         * </code> when the usage belongs to one subscription, so that a hard budget on another
-         * subscription does not refuse it.
+         * <p>Beta: this operation may change in a minor release.
          *
-         * <p>The answer reflects usage up to <code>as_of</code>: typically less than a minute old,
-         * and less than 10 seconds old once <code>near_limit</code> is true. A hard limit can
-         * therefore be exceeded by the usage of those few seconds. While <code>near_limit</code> is
-         * true, check before every request with its actual <code>requested</code> and do not cache
-         * the answer; <code>retry_after_ms</code> says when to check again. Use the check to gate
-         * access, not to bill.
+         * <p>Plan feature.
+         *
+         * <p>Whether the customer may consume <code>requested</code> more of a feature right now,
+         * at every level of the path: the customer, and the resource named by <code>
+         * resources[&lt;key&gt;]=&lt;value&gt;</code>, with asserted attributes as <code>
+         * attributes[&lt;type&gt;.&lt;attribute&gt;]=&lt;value&gt;</code>. Each level answers from
+         * its own value and usage, and all must allow. A limit that allows overage never refuses:
+         * <code>in_overage</code> tells when the request goes beyond it. Usage that cannot be read
+         * refuses a limit that denies with <code>USAGE_UNAVAILABLE</code> (<code>
+         * reason_type: unavailable</code>), and warns <code>usage_unavailable</code>. <code>explain
+         * </code> and <code>current_count</code> take a server key.
          *
          * <p>Beta: the request and response shapes of this endpoint may change before general
          * availability.
@@ -336,22 +336,19 @@ public final class Checks {
         /**
          * Check customer entitlement
          *
-         * <p>Whether the customer may consume <code>requested</code> more of a feature right now,
-         * given their entitlement, the hard budgets that count the feature's usage, and their
-         * prepaid credit. Boolean features answer from their enabled state; config features grant
-         * access and return their <code>value</code>. An <code>ALLOW</code> limit never refuses:
-         * <code>in_overage</code> tells when the requested units go beyond it. Sliding windows send
-         * no threshold webhooks. Pass the group as <code>group[&lt;property&gt;]=&lt;value&gt;
-         * </code>: it is required when the entitlement is grouped. Pass <code>subscription_id
-         * </code> when the usage belongs to one subscription, so that a hard budget on another
-         * subscription does not refuse it.
+         * <p>Beta: this operation may change in a minor release.
          *
-         * <p>The answer reflects usage up to <code>as_of</code>: typically less than a minute old,
-         * and less than 10 seconds old once <code>near_limit</code> is true. A hard limit can
-         * therefore be exceeded by the usage of those few seconds. While <code>near_limit</code> is
-         * true, check before every request with its actual <code>requested</code> and do not cache
-         * the answer; <code>retry_after_ms</code> says when to check again. Use the check to gate
-         * access, not to bill.
+         * <p>Plan feature.
+         *
+         * <p>Whether the customer may consume <code>requested</code> more of a feature right now,
+         * at every level of the path: the customer, and the resource named by <code>
+         * resources[&lt;key&gt;]=&lt;value&gt;</code>, with asserted attributes as <code>
+         * attributes[&lt;type&gt;.&lt;attribute&gt;]=&lt;value&gt;</code>. Each level answers from
+         * its own value and usage, and all must allow. A limit that allows overage never refuses:
+         * <code>in_overage</code> tells when the request goes beyond it. Usage that cannot be read
+         * refuses a limit that denies with <code>USAGE_UNAVAILABLE</code> (<code>
+         * reason_type: unavailable</code>), and warns <code>usage_unavailable</code>. <code>explain
+         * </code> and <code>current_count</code> take a server key.
          *
          * <p>Beta: the request and response shapes of this endpoint may change before general
          * availability.

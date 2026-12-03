@@ -109,6 +109,8 @@ public final class CreditsWalletsAsync {
     /**
      * Check wallet access
      *
+     * <p>Plan feature.
+     *
      * <p>Whether the customer's prepaid credit in a currency or credit unit still covers them, net
      * of usage not invoiced yet. Denies only when the wallet blocks usage once its credit is used
      * up; otherwise access stays allowed and <code>exhausted</code> signals the empty balance on
@@ -127,6 +129,8 @@ public final class CreditsWalletsAsync {
 
     /**
      * Check wallet access
+     *
+     * <p>Plan feature.
      *
      * <p>Whether the customer's prepaid credit in a currency or credit unit still covers them, net
      * of usage not invoiced yet. Denies only when the wallet blocks usage once its credit is used
@@ -149,6 +153,8 @@ public final class CreditsWalletsAsync {
     /**
      * Check wallet access
      *
+     * <p>Plan feature.
+     *
      * <p>Whether the customer's prepaid credit in a currency or credit unit still covers them, net
      * of usage not invoiced yet. Denies only when the wallet blocks usage once its credit is used
      * up; otherwise access stays allowed and <code>exhausted</code> signals the empty balance on
@@ -169,6 +175,8 @@ public final class CreditsWalletsAsync {
 
     /**
      * Check wallet access
+     *
+     * <p>Plan feature.
      *
      * <p>Whether the customer's prepaid credit in a currency or credit unit still covers them, net
      * of usage not invoiced yet. Denies only when the wallet blocks usage once its credit is used
@@ -316,6 +324,8 @@ public final class CreditsWalletsAsync {
         /**
          * Check wallet access
          *
+         * <p>Plan feature.
+         *
          * <p>Whether the customer's prepaid credit in a currency or credit unit still covers them,
          * net of usage not invoiced yet. Denies only when the wallet blocks usage once its credit
          * is used up; otherwise access stays allowed and <code>exhausted</code> signals the empty
@@ -334,6 +344,8 @@ public final class CreditsWalletsAsync {
 
         /**
          * Check wallet access
+         *
+         * <p>Plan feature.
          *
          * <p>Whether the customer's prepaid credit in a currency or credit unit still covers them,
          * net of usage not invoiced yet. Denies only when the wallet blocks usage once its credit
@@ -356,6 +368,8 @@ public final class CreditsWalletsAsync {
         /**
          * Check wallet access
          *
+         * <p>Plan feature.
+         *
          * <p>Whether the customer's prepaid credit in a currency or credit unit still covers them,
          * net of usage not invoiced yet. Denies only when the wallet blocks usage once its credit
          * is used up; otherwise access stays allowed and <code>exhausted</code> signals the empty
@@ -376,6 +390,8 @@ public final class CreditsWalletsAsync {
 
         /**
          * Check wallet access
+         *
+         * <p>Plan feature.
          *
          * <p>Whether the customer's prepaid credit in a currency or credit unit still covers them,
          * net of usage not invoiced yet. Denies only when the wallet blocks usage once its credit

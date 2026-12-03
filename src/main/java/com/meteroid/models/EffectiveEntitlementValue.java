@@ -21,8 +21,10 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * One of the variants below, told apart by {@code type}. A value this version of the SDK does not
- * know parses as {@link Unrecognized}, which keeps its properties.
+ * SDKs that predate a variant read it as an unknown value rather than failing the response.
+ *
+ * <p>One of the variants below, told apart by {@code type}. A value this version of the SDK does
+ * not know parses as {@link Unrecognized}, which keeps its properties.
  */
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
@@ -33,7 +35,12 @@ import java.util.Objects;
 @JsonSubTypes({
     @JsonSubTypes.Type(value = EffectiveEntitlementValue.Boolean.class, name = "BOOLEAN"),
     @JsonSubTypes.Type(value = EffectiveEntitlementValue.Metered.class, name = "METERED"),
-    @JsonSubTypes.Type(value = EffectiveEntitlementValue.Config.class, name = "CONFIG")
+    @JsonSubTypes.Type(value = EffectiveEntitlementValue.Config.class, name = "CONFIG"),
+    @JsonSubTypes.Type(value = EffectiveEntitlementValue.AppCounted.class, name = "APP_COUNTED"),
+    @JsonSubTypes.Type(
+            value = EffectiveEntitlementValue.CreditBalance.class,
+            name = "CREDIT_BALANCE"),
+    @JsonSubTypes.Type(value = EffectiveEntitlementValue.NotEntitled.class, name = "NOT_ENTITLED")
 })
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -120,6 +127,72 @@ public abstract class EffectiveEntitlementValue {
     }
 
     /**
+     * Whether this is the {@code APP_COUNTED} variant.
+     *
+     * @return whether it is
+     */
+    public final boolean isAppCounted() {
+        return this instanceof AppCounted;
+    }
+
+    /**
+     * This value as the {@code APP_COUNTED} variant.
+     *
+     * @return the variant
+     * @throws IllegalStateException if this is another variant
+     */
+    public final AppCounted asAppCounted() {
+        if (this instanceof AppCounted) {
+            return (AppCounted) this;
+        }
+        throw new IllegalStateException("not the APP_COUNTED variant: " + type());
+    }
+
+    /**
+     * Whether this is the {@code CREDIT_BALANCE} variant.
+     *
+     * @return whether it is
+     */
+    public final boolean isCreditBalance() {
+        return this instanceof CreditBalance;
+    }
+
+    /**
+     * This value as the {@code CREDIT_BALANCE} variant.
+     *
+     * @return the variant
+     * @throws IllegalStateException if this is another variant
+     */
+    public final CreditBalance asCreditBalance() {
+        if (this instanceof CreditBalance) {
+            return (CreditBalance) this;
+        }
+        throw new IllegalStateException("not the CREDIT_BALANCE variant: " + type());
+    }
+
+    /**
+     * Whether this is the {@code NOT_ENTITLED} variant.
+     *
+     * @return whether it is
+     */
+    public final boolean isNotEntitled() {
+        return this instanceof NotEntitled;
+    }
+
+    /**
+     * This value as the {@code NOT_ENTITLED} variant.
+     *
+     * @return the variant
+     * @throws IllegalStateException if this is another variant
+     */
+    public final NotEntitled asNotEntitled() {
+        if (this instanceof NotEntitled) {
+            return (NotEntitled) this;
+        }
+        throw new IllegalStateException("not the NOT_ENTITLED variant: " + type());
+    }
+
+    /**
      * Whether this is a variant this version of the SDK does not know.
      *
      * @return whether it is
@@ -179,6 +252,30 @@ public abstract class EffectiveEntitlementValue {
          * @return the result
          */
         R visitConfig(ConfigEffectiveEntitlementValue value);
+
+        /**
+         * Visits the {@code APP_COUNTED} variant.
+         *
+         * @param value the variant
+         * @return the result
+         */
+        R visitAppCounted(AppCountedEffectiveEntitlementValue value);
+
+        /**
+         * Visits the {@code CREDIT_BALANCE} variant.
+         *
+         * @param value the variant
+         * @return the result
+         */
+        R visitCreditBalance(CreditBalanceEffectiveEntitlementValue value);
+
+        /**
+         * Visits the {@code NOT_ENTITLED} variant.
+         *
+         * @param value the variant
+         * @return the result
+         */
+        R visitNotEntitled(NotEntitledEffectiveEntitlementValue value);
 
         /**
          * Visits a variant this version of the SDK does not know.
@@ -423,6 +520,219 @@ public abstract class EffectiveEntitlementValue {
         @Override
         public <R> R accept(Visitor<R> visitor) {
             return visitor.visitConfig(data);
+        }
+    }
+
+    /** The {@code APP_COUNTED} variant. */
+    @JsonTypeName("APP_COUNTED")
+    public static final class AppCounted extends EffectiveEntitlementValue {
+        @JsonUnwrapped
+        @JsonIgnoreProperties(value = "type", allowSetters = true)
+        private AppCountedEffectiveEntitlementValue data;
+
+        private AppCounted() {}
+
+        /**
+         * The variant holding {@code data}.
+         *
+         * @param data the value of the variant
+         */
+        public AppCounted(AppCountedEffectiveEntitlementValue data) {
+            this.data = Objects.requireNonNull(data, "data");
+        }
+
+        /**
+         * The variant holding {@code data}.
+         *
+         * @param data the value of the variant
+         * @return the variant
+         */
+        public static AppCounted of(AppCountedEffectiveEntitlementValue data) {
+            return new AppCounted(data);
+        }
+
+        @Override
+        @JsonProperty("type")
+        public String type() {
+            return "APP_COUNTED";
+        }
+
+        /**
+         * The value of the variant.
+         *
+         * @return the value
+         */
+        public AppCountedEffectiveEntitlementValue data() {
+            return data;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (o == null || getClass() != o.getClass()) {
+                return false;
+            }
+            AppCounted that = (AppCounted) o;
+            return Objects.equals(data, that.data);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(data);
+        }
+
+        @Override
+        public String toString() {
+            return "AppCounted{" + "data=" + data + "}";
+        }
+
+        @Override
+        public <R> R accept(Visitor<R> visitor) {
+            return visitor.visitAppCounted(data);
+        }
+    }
+
+    /** The {@code CREDIT_BALANCE} variant. */
+    @JsonTypeName("CREDIT_BALANCE")
+    public static final class CreditBalance extends EffectiveEntitlementValue {
+        @JsonUnwrapped
+        @JsonIgnoreProperties(value = "type", allowSetters = true)
+        private CreditBalanceEffectiveEntitlementValue data;
+
+        private CreditBalance() {}
+
+        /**
+         * The variant holding {@code data}.
+         *
+         * @param data the value of the variant
+         */
+        public CreditBalance(CreditBalanceEffectiveEntitlementValue data) {
+            this.data = Objects.requireNonNull(data, "data");
+        }
+
+        /**
+         * The variant holding {@code data}.
+         *
+         * @param data the value of the variant
+         * @return the variant
+         */
+        public static CreditBalance of(CreditBalanceEffectiveEntitlementValue data) {
+            return new CreditBalance(data);
+        }
+
+        @Override
+        @JsonProperty("type")
+        public String type() {
+            return "CREDIT_BALANCE";
+        }
+
+        /**
+         * The value of the variant.
+         *
+         * @return the value
+         */
+        public CreditBalanceEffectiveEntitlementValue data() {
+            return data;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (o == null || getClass() != o.getClass()) {
+                return false;
+            }
+            CreditBalance that = (CreditBalance) o;
+            return Objects.equals(data, that.data);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(data);
+        }
+
+        @Override
+        public String toString() {
+            return "CreditBalance{" + "data=" + data + "}";
+        }
+
+        @Override
+        public <R> R accept(Visitor<R> visitor) {
+            return visitor.visitCreditBalance(data);
+        }
+    }
+
+    /** The {@code NOT_ENTITLED} variant. */
+    @JsonTypeName("NOT_ENTITLED")
+    public static final class NotEntitled extends EffectiveEntitlementValue {
+        @JsonUnwrapped
+        @JsonIgnoreProperties(value = "type", allowSetters = true)
+        private NotEntitledEffectiveEntitlementValue data;
+
+        private NotEntitled() {}
+
+        /**
+         * The variant holding {@code data}.
+         *
+         * @param data the value of the variant
+         */
+        public NotEntitled(NotEntitledEffectiveEntitlementValue data) {
+            this.data = Objects.requireNonNull(data, "data");
+        }
+
+        /**
+         * The variant holding {@code data}.
+         *
+         * @param data the value of the variant
+         * @return the variant
+         */
+        public static NotEntitled of(NotEntitledEffectiveEntitlementValue data) {
+            return new NotEntitled(data);
+        }
+
+        @Override
+        @JsonProperty("type")
+        public String type() {
+            return "NOT_ENTITLED";
+        }
+
+        /**
+         * The value of the variant.
+         *
+         * @return the value
+         */
+        public NotEntitledEffectiveEntitlementValue data() {
+            return data;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (o == null || getClass() != o.getClass()) {
+                return false;
+            }
+            NotEntitled that = (NotEntitled) o;
+            return Objects.equals(data, that.data);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(data);
+        }
+
+        @Override
+        public String toString() {
+            return "NotEntitled{" + "data=" + data + "}";
+        }
+
+        @Override
+        public <R> R accept(Visitor<R> visitor) {
+            return visitor.visitNotEntitled(data);
         }
     }
 

@@ -21,7 +21,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A limit: no <code>limit</code> is unlimited, <code>enabled: false</code> is off. Resets, behavior
+ * at the limit and thresholds are the feature's <code>policy</code> or a Set to row's <code>
+ * policy_override</code>. The deprecated terms are read on writes: a Set to row takes them as its
+ * override, others refuse them unless equal.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -49,7 +56,8 @@ public final class MeteredEntitlementValue {
     private JsonField<EntitlementOverageBehavior> overageBehavior = JsonField.missing();
 
     @JsonProperty("reset_period")
-    private ResetPeriod resetPeriod;
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<ResetPeriod> resetPeriod = JsonField.missing();
 
     @JsonProperty("thresholds")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -109,7 +117,7 @@ public final class MeteredEntitlementValue {
     }
 
     /**
-     * Per-entitlement kill switch. <code>false</code> means disabled.
+     * The {@code enabled} property.
      *
      * @return the value, empty when unset
      */
@@ -118,27 +126,30 @@ public final class MeteredEntitlementValue {
     }
 
     /**
-     * <code>BLOCK</code> only: usage allowed beyond the limit before it is refused, in percent of
-     * the limit (1 to 1000).
+     * Deprecated: the policy's <code>grace_pct</code>.
      *
      * @return the value, empty when unset or null
+     * @deprecated the API deprecates this property.
      */
+    @Deprecated
     public Optional<Integer> gracePct() {
         return gracePct.asOptional();
     }
 
     /**
-     * Event property the limit applies to separately, one limit per value (e.g. <code>user_id
-     * </code>).
+     * Deprecated: no longer supported, a limit applies per resource instead (<code>level</code>).
+     * Only <code>null</code> is accepted.
      *
      * @return the value, empty when unset or null
+     * @deprecated the API deprecates this property.
      */
+    @Deprecated
     public Optional<String> groupBy() {
         return groupBy.asOptional();
     }
 
     /**
-     * Cap on usage. Null means unlimited.
+     * The {@code limit} property.
      *
      * @return the value, empty when unset or null
      */
@@ -147,7 +158,8 @@ public final class MeteredEntitlementValue {
     }
 
     /**
-     * The {@code overage_behavior} property.
+     * Deprecated: the policy's <code>at_limit</code> (<code>ALLOW</code> is <code>ALLOW_AND_BILL
+     * </code>, <code>BLOCK</code> is <code>DENY</code>).
      *
      * @return the value, empty when unset or null
      */
@@ -156,21 +168,23 @@ public final class MeteredEntitlementValue {
     }
 
     /**
-     * The {@code reset_period} property.
-     *
-     * @return the value, empty when unset
-     */
-    public Optional<ResetPeriod> resetPeriod() {
-        return Optional.ofNullable(resetPeriod);
-    }
-
-    /**
-     * Percents of the limit (1 to 100, at most 10) at which an alert is sent, once per period:
-     * <code>entitlement.usage_threshold_reached</code>, or <code>entitlement.limit_reached</code>
-     * at 100. Requires a limit and a window that is not sliding.
+     * Deprecated: the policy's <code>resets</code> and <code>period</code>. Write-only, like the
+     * terms below: one omitted keeps the policy in effect; <code>null</code> sets the others to
+     * their default.
      *
      * @return the value, empty when unset or null
      */
+    public Optional<ResetPeriod> resetPeriod() {
+        return resetPeriod.asOptional();
+    }
+
+    /**
+     * Deprecated: the policy's <code>thresholds</code>.
+     *
+     * @return the value, empty when unset or null
+     * @deprecated the API deprecates this property.
+     */
+    @Deprecated
     public Optional<List<Integer>> thresholds() {
         return thresholds.asOptional();
     }
@@ -185,11 +199,12 @@ public final class MeteredEntitlementValue {
     }
 
     /**
-     * Deprecated: use <code>thresholds</code>. A single alert threshold, read only when <code>
-     * thresholds</code> is omitted; returned as the lowest of <code>thresholds</code>.
+     * Deprecated: a single threshold, read only when <code>thresholds</code> is omitted or empty.
      *
      * @return the value, empty when unset or null
+     * @deprecated the API deprecates this property.
      */
+    @Deprecated
     public Optional<Integer> warningThresholdPct() {
         return warningThresholdPct.asOptional();
     }
@@ -282,7 +297,7 @@ public final class MeteredEntitlementValue {
         private JsonField<String> groupBy = JsonField.missing();
         private JsonField<BigDecimal> limit = JsonField.missing();
         private JsonField<EntitlementOverageBehavior> overageBehavior = JsonField.missing();
-        private ResetPeriod resetPeriod;
+        private JsonField<ResetPeriod> resetPeriod = JsonField.missing();
         private JsonField<List<Integer>> thresholds = JsonField.missing();
         private String type = "METERED";
         private JsonField<Integer> warningThresholdPct = JsonField.missing();
@@ -291,7 +306,7 @@ public final class MeteredEntitlementValue {
         private Builder() {}
 
         /**
-         * Per-entitlement kill switch. <code>false</code> means disabled.
+         * The {@code enabled} property.
          *
          * @param enabled the value
          * @return this builder
@@ -302,31 +317,34 @@ public final class MeteredEntitlementValue {
         }
 
         /**
-         * <code>BLOCK</code> only: usage allowed beyond the limit before it is refused, in percent
-         * of the limit (1 to 1000).
+         * Deprecated: the policy's <code>grace_pct</code>.
          *
          * @param gracePct the value, null to send an explicit {@code null}
          * @return this builder
+         * @deprecated the API deprecates this property.
          */
+        @Deprecated
         public Builder gracePct(Integer gracePct) {
             this.gracePct = JsonField.ofNullable(gracePct);
             return this;
         }
 
         /**
-         * Event property the limit applies to separately, one limit per value (e.g. <code>user_id
-         * </code>).
+         * Deprecated: no longer supported, a limit applies per resource instead (<code>level</code>
+         * ). Only <code>null</code> is accepted.
          *
          * @param groupBy the value, null to send an explicit {@code null}
          * @return this builder
+         * @deprecated the API deprecates this property.
          */
+        @Deprecated
         public Builder groupBy(String groupBy) {
             this.groupBy = JsonField.ofNullable(groupBy);
             return this;
         }
 
         /**
-         * Cap on usage. Null means unlimited.
+         * The {@code limit} property.
          *
          * @param limit the value, null to send an explicit {@code null}
          * @return this builder
@@ -337,7 +355,8 @@ public final class MeteredEntitlementValue {
         }
 
         /**
-         * The {@code overage_behavior} property.
+         * Deprecated: the policy's <code>at_limit</code> (<code>ALLOW</code> is <code>
+         * ALLOW_AND_BILL</code>, <code>BLOCK</code> is <code>DENY</code>).
          *
          * @param overageBehavior the value, null to send an explicit {@code null}
          * @return this builder
@@ -348,24 +367,26 @@ public final class MeteredEntitlementValue {
         }
 
         /**
-         * The {@code reset_period} property.
+         * Deprecated: the policy's <code>resets</code> and <code>period</code>. Write-only, like
+         * the terms below: one omitted keeps the policy in effect; <code>null</code> sets the
+         * others to their default.
          *
-         * @param resetPeriod the value
+         * @param resetPeriod the value, null to send an explicit {@code null}
          * @return this builder
          */
         public Builder resetPeriod(ResetPeriod resetPeriod) {
-            this.resetPeriod = resetPeriod;
+            this.resetPeriod = JsonField.ofNullable(resetPeriod);
             return this;
         }
 
         /**
-         * Percents of the limit (1 to 100, at most 10) at which an alert is sent, once per period:
-         * <code>entitlement.usage_threshold_reached</code>, or <code>entitlement.limit_reached
-         * </code> at 100. Requires a limit and a window that is not sliding.
+         * Deprecated: the policy's <code>thresholds</code>.
          *
          * @param thresholds the value, null to send an explicit {@code null}
          * @return this builder
+         * @deprecated the API deprecates this property.
          */
+        @Deprecated
         public Builder thresholds(List<Integer> thresholds) {
             this.thresholds = JsonField.ofNullable(Utils.mutableList(thresholds));
             return this;
@@ -376,7 +397,9 @@ public final class MeteredEntitlementValue {
          *
          * @param item the item
          * @return this builder
+         * @deprecated the API deprecates this property.
          */
+        @Deprecated
         public Builder addThresholdsItem(Integer item) {
             List<Integer> items = this.thresholds.orNull();
             if (items == null) {
@@ -399,12 +422,14 @@ public final class MeteredEntitlementValue {
         }
 
         /**
-         * Deprecated: use <code>thresholds</code>. A single alert threshold, read only when <code>
-         * thresholds</code> is omitted; returned as the lowest of <code>thresholds</code>.
+         * Deprecated: a single threshold, read only when <code>thresholds</code> is omitted or
+         * empty.
          *
          * @param warningThresholdPct the value, null to send an explicit {@code null}
          * @return this builder
+         * @deprecated the API deprecates this property.
          */
+        @Deprecated
         public Builder warningThresholdPct(Integer warningThresholdPct) {
             this.warningThresholdPct = JsonField.ofNullable(warningThresholdPct);
             return this;

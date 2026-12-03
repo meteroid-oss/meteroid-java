@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.math.BigDecimal;
@@ -16,6 +17,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 /** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -25,6 +27,10 @@ import java.util.Objects;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class OneTimeFee {
+    @JsonProperty("model")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<UsagePricingModel> model = JsonField.missing();
+
     @JsonProperty("quantity")
     private Integer quantity;
 
@@ -39,6 +45,7 @@ public final class OneTimeFee {
     private OneTimeFee() {}
 
     private OneTimeFee(Builder builder) {
+        this.model = builder.model;
         this.quantity = builder.quantity;
         this.rate = builder.rate;
         this.type = builder.type;
@@ -61,11 +68,21 @@ public final class OneTimeFee {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
+        builder.model = model;
         builder.quantity = quantity;
         builder.rate = rate;
         builder.type = type;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
+    }
+
+    /**
+     * Tiered, volume or package pricing of the quantity; <code>rate</code> per unit when absent.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<UsagePricingModel> model() {
+        return model.asOptional();
     }
 
     /**
@@ -123,7 +140,8 @@ public final class OneTimeFee {
             return false;
         }
         OneTimeFee that = (OneTimeFee) o;
-        return Objects.equals(quantity, that.quantity)
+        return Objects.equals(model, that.model)
+                && Objects.equals(quantity, that.quantity)
                 && Objects.equals(rate, that.rate)
                 && Objects.equals(type, that.type)
                 && Objects.equals(additionalProperties, that.additionalProperties);
@@ -131,13 +149,15 @@ public final class OneTimeFee {
 
     @Override
     public int hashCode() {
-        return Objects.hash(quantity, rate, type, additionalProperties);
+        return Objects.hash(model, quantity, rate, type, additionalProperties);
     }
 
     @Override
     public String toString() {
         return "OneTimeFee{"
-                + "quantity="
+                + "model="
+                + model
+                + ", quantity="
                 + quantity
                 + ", rate="
                 + rate
@@ -150,12 +170,25 @@ public final class OneTimeFee {
 
     /** Builds {@link OneTimeFee}. */
     public static final class Builder {
+        private JsonField<UsagePricingModel> model = JsonField.missing();
         private Integer quantity;
         private BigDecimal rate;
         private String type = "ONE_TIME";
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
+
+        /**
+         * Tiered, volume or package pricing of the quantity; <code>rate</code> per unit when
+         * absent.
+         *
+         * @param model the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder model(UsagePricingModel model) {
+            this.model = JsonField.ofNullable(model);
+            return this;
+        }
 
         /**
          * The {@code quantity} property.

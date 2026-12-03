@@ -154,7 +154,9 @@ public final class CreditsGrants {
                         "401",
                         "404",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(CreditGrantListResponse.class);
     }
@@ -274,7 +276,9 @@ public final class CreditsGrants {
                         "404",
                         "409",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(CreditGrant.class);
     }

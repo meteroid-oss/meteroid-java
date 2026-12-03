@@ -85,7 +85,15 @@ public final class PatchWalletRequest {
     }
 
     /**
-     * The {@code auto_top_up} property.
+     * Omit to leave the automatic top-up unchanged; <code>null</code> turns it off and removes its
+     * terms and the customer's confirmation; an object replaces the terms. Sending the stored terms
+     * unchanged changes nothing: a stopped rule stays stopped. Terms the customer confirmed in
+     * their portal and that this request changes stop until the customer confirms them again. Terms
+     * you created run as sent, and changing them lifts a stop caused by failed or reversed
+     * payments; otherwise such a stop lifts when the customer confirms the terms in their portal.
+     * Terms sent after a <code>null</code> are yours: an earlier confirmation does not carry over.
+     * Terms that turn automatic top-up on, or change what it charges, without the customer's
+     * confirmation need <code>customer_consent_attested</code>.
      *
      * @return the value, empty when unset or null
      */
@@ -118,7 +126,7 @@ public final class PatchWalletRequest {
     }
 
     /**
-     * The {@code usage_at_zero} property.
+     * See <code>Wallet.usage_at_zero</code>. Omit to leave unchanged.
      *
      * @return the value, empty when unset or null
      */
@@ -194,7 +202,15 @@ public final class PatchWalletRequest {
         private Builder() {}
 
         /**
-         * The {@code auto_top_up} property.
+         * Omit to leave the automatic top-up unchanged; <code>null</code> turns it off and removes
+         * its terms and the customer's confirmation; an object replaces the terms. Sending the
+         * stored terms unchanged changes nothing: a stopped rule stays stopped. Terms the customer
+         * confirmed in their portal and that this request changes stop until the customer confirms
+         * them again. Terms you created run as sent, and changing them lifts a stop caused by
+         * failed or reversed payments; otherwise such a stop lifts when the customer confirms the
+         * terms in their portal. Terms sent after a <code>null</code> are yours: an earlier
+         * confirmation does not carry over. Terms that turn automatic top-up on, or change what it
+         * charges, without the customer's confirmation need <code>customer_consent_attested</code>.
          *
          * @param autoTopUp the value, null to send an explicit {@code null}
          * @return this builder
@@ -251,7 +267,7 @@ public final class PatchWalletRequest {
         }
 
         /**
-         * The {@code usage_at_zero} property.
+         * See <code>Wallet.usage_at_zero</code>. Omit to leave unchanged.
          *
          * @param usageAtZero the value, null to send an explicit {@code null}
          * @return this builder

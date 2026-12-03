@@ -3,7 +3,6 @@ package com.meteroid;
 
 import com.meteroid.api.AddOnsAsync;
 import com.meteroid.api.BatchJobsAsync;
-import com.meteroid.api.BudgetsAsync;
 import com.meteroid.api.CheckoutSessionsAsync;
 import com.meteroid.api.ChecksAsync;
 import com.meteroid.api.ConnectAsync;
@@ -39,7 +38,6 @@ public final class MeteroidAsync implements AutoCloseable {
     private final WithRawResponse withRawResponse;
     private final AddOnsAsync addOns;
     private final BatchJobsAsync batchJobs;
-    private final BudgetsAsync budgets;
     private final CheckoutSessionsAsync checkoutSessions;
     private final ChecksAsync checks;
     private final ConnectAsync connect;
@@ -69,7 +67,6 @@ public final class MeteroidAsync implements AutoCloseable {
         this.sync = sync;
         this.addOns = new AddOnsAsync(sync.addOns());
         this.batchJobs = new BatchJobsAsync(sync.batchJobs());
-        this.budgets = new BudgetsAsync(sync.budgets());
         this.checkoutSessions = new CheckoutSessionsAsync(sync.checkoutSessions());
         this.checks = new ChecksAsync(sync.checks());
         this.connect = new ConnectAsync(sync.connect());
@@ -131,15 +128,6 @@ public final class MeteroidAsync implements AutoCloseable {
      */
     public BatchJobsAsync batchJobs() {
         return batchJobs;
-    }
-
-    /**
-     * The {@code budgets} operations.
-     *
-     * @return the operations
-     */
-    public BudgetsAsync budgets() {
-        return budgets;
     }
 
     /**
@@ -384,15 +372,6 @@ public final class MeteroidAsync implements AutoCloseable {
          */
         public BatchJobsAsync.WithRawResponse batchJobs() {
             return batchJobs.withRawResponse();
-        }
-
-        /**
-         * The {@code budgets} operations.
-         *
-         * @return the operations
-         */
-        public BudgetsAsync.WithRawResponse budgets() {
-            return budgets.withRawResponse();
         }
 
         /**

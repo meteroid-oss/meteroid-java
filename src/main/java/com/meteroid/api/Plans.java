@@ -94,7 +94,7 @@ public final class Plans {
                         .addPathSegments("entitlements")
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returning(ResolvedEntitlementListResponse.class);
     }
@@ -147,7 +147,14 @@ public final class Plans {
                         .build();
         return client.call("POST", url)
                 .json(createEntitlementsRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "404", "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "400",
+                        "401",
+                        "404",
+                        "409",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(EntitlementListResponse.class);
     }
@@ -225,7 +232,7 @@ public final class Plans {
             url.addQueryParameter("per_page", Utils.serializeQueryParam(value7));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "default")
                 .options(requestOptions)
                 .returning(PlanListResponse.class);
     }
@@ -298,7 +305,14 @@ public final class Plans {
         HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/plans").build();
         return client.call("POST", url)
                 .json(createPlanRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "409", "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "400",
+                        "401",
+                        "409",
+                        "422",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(Plan.class);
     }
@@ -377,7 +391,7 @@ public final class Plans {
             url.addQueryParameter("version", value1);
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returning(Plan.class);
     }
@@ -439,7 +453,9 @@ public final class Plans {
                         "401",
                         "403",
                         "404",
-                        "429")
+                        "422",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(Plan.class);
     }
@@ -447,8 +463,8 @@ public final class Plans {
     /**
      * Update plan metadata
      *
-     * <p>Partially update plan-level fields (name, description, self_service_rank). Does not modify
-     * version-level configuration or components.
+     * <p>Partially update plan-level fields (name, description, self_service_rank, sold for). Does
+     * not modify version-level configuration or components.
      *
      * @param planId the {@code plan_id} path parameter
      * @param patchPlanRequest the request body
@@ -461,8 +477,8 @@ public final class Plans {
     /**
      * Update plan metadata
      *
-     * <p>Partially update plan-level fields (name, description, self_service_rank). Does not modify
-     * version-level configuration or components.
+     * <p>Partially update plan-level fields (name, description, self_service_rank, sold for). Does
+     * not modify version-level configuration or components.
      *
      * @param planId the {@code plan_id} path parameter
      * @param patchPlanRequest the request body
@@ -489,7 +505,13 @@ public final class Plans {
                         .build();
         return client.call("PATCH", url)
                 .json(patchPlanRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "404", "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "400",
+                        "401",
+                        "404",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(Plan.class);
     }
@@ -523,7 +545,7 @@ public final class Plans {
                         .addPathSegments("archive")
                         .build();
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returningNothing();
     }
@@ -563,7 +585,13 @@ public final class Plans {
                         .addPathSegments("publish")
                         .build();
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "409", "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "409",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(Plan.class);
     }
@@ -597,7 +625,7 @@ public final class Plans {
                         .addPathSegments("unarchive")
                         .build();
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returningNothing();
     }
@@ -852,8 +880,8 @@ public final class Plans {
         /**
          * Update plan metadata
          *
-         * <p>Partially update plan-level fields (name, description, self_service_rank). Does not
-         * modify version-level configuration or components.
+         * <p>Partially update plan-level fields (name, description, self_service_rank, sold for).
+         * Does not modify version-level configuration or components.
          *
          * @param planId the {@code plan_id} path parameter
          * @param patchPlanRequest the request body
@@ -867,8 +895,8 @@ public final class Plans {
         /**
          * Update plan metadata
          *
-         * <p>Partially update plan-level fields (name, description, self_service_rank). Does not
-         * modify version-level configuration or components.
+         * <p>Partially update plan-level fields (name, description, self_service_rank, sold for).
+         * Does not modify version-level configuration or components.
          *
          * @param planId the {@code plan_id} path parameter
          * @param patchPlanRequest the request body

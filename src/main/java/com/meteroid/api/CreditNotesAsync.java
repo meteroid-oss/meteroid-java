@@ -6,6 +6,7 @@ import com.meteroid.RequestOptions;
 import com.meteroid.models.CreditNote;
 import com.meteroid.models.CreditNoteCustomPropertiesRequest;
 import com.meteroid.models.CreditNoteListResponse;
+import com.meteroid.streaming.BinaryResponse;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -173,9 +174,9 @@ public final class CreditNotesAsync {
      * {@code GET /api/v1/credit-notes/{credit_note_id}/download}.
      *
      * @param creditNoteId the {@code credit_note_id} path parameter
-     * @return the response body, once received
+     * @return the response body, streamed as it arrives: close it, once received
      */
-    public CompletableFuture<byte[]> download(final String creditNoteId) {
+    public CompletableFuture<BinaryResponse> download(final String creditNoteId) {
         return download(creditNoteId, RequestOptions.none());
     }
 
@@ -184,9 +185,9 @@ public final class CreditNotesAsync {
      *
      * @param creditNoteId the {@code credit_note_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
-     * @return the response body, once received
+     * @return the response body, streamed as it arrives: close it, once received
      */
-    public CompletableFuture<byte[]> download(
+    public CompletableFuture<BinaryResponse> download(
             final String creditNoteId, final RequestOptions requestOptions) {
         return sync.exchangeDownload(creditNoteId, requestOptions).sendAsync();
     }
@@ -198,9 +199,9 @@ public final class CreditNotesAsync {
      * the same XML is also embedded in the PDF.
      *
      * @param creditNoteId the {@code credit_note_id} path parameter
-     * @return the response body, once received
+     * @return the response body, streamed as it arrives: close it, once received
      */
-    public CompletableFuture<byte[]> downloadXml(final String creditNoteId) {
+    public CompletableFuture<BinaryResponse> downloadXml(final String creditNoteId) {
         return downloadXml(creditNoteId, RequestOptions.none());
     }
 
@@ -212,9 +213,9 @@ public final class CreditNotesAsync {
      *
      * @param creditNoteId the {@code credit_note_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
-     * @return the response body, once received
+     * @return the response body, streamed as it arrives: close it, once received
      */
-    public CompletableFuture<byte[]> downloadXml(
+    public CompletableFuture<BinaryResponse> downloadXml(
             final String creditNoteId, final RequestOptions requestOptions) {
         return sync.exchangeDownloadXml(creditNoteId, requestOptions).sendAsync();
     }
@@ -354,7 +355,7 @@ public final class CreditNotesAsync {
          * @param creditNoteId the {@code credit_note_id} path parameter
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<byte[]>> download(final String creditNoteId) {
+        public CompletableFuture<ApiResponse<BinaryResponse>> download(final String creditNoteId) {
             return download(creditNoteId, RequestOptions.none());
         }
 
@@ -365,7 +366,7 @@ public final class CreditNotesAsync {
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<byte[]>> download(
+        public CompletableFuture<ApiResponse<BinaryResponse>> download(
                 final String creditNoteId, final RequestOptions requestOptions) {
             return sync.exchangeDownload(creditNoteId, requestOptions).sendRawAsync();
         }
@@ -379,7 +380,8 @@ public final class CreditNotesAsync {
          * @param creditNoteId the {@code credit_note_id} path parameter
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<byte[]>> downloadXml(final String creditNoteId) {
+        public CompletableFuture<ApiResponse<BinaryResponse>> downloadXml(
+                final String creditNoteId) {
             return downloadXml(creditNoteId, RequestOptions.none());
         }
 
@@ -393,7 +395,7 @@ public final class CreditNotesAsync {
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<byte[]>> downloadXml(
+        public CompletableFuture<ApiResponse<BinaryResponse>> downloadXml(
                 final String creditNoteId, final RequestOptions requestOptions) {
             return sync.exchangeDownloadXml(creditNoteId, requestOptions).sendRawAsync();
         }

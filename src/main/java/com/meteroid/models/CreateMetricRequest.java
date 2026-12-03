@@ -35,6 +35,9 @@ public final class CreateMetricRequest {
     @JsonProperty("aggregation_type")
     private BillingMetricAggregateEnum aggregationType;
 
+    @JsonProperty("attributed_to")
+    private AttributedTo attributedTo;
+
     @JsonProperty("code")
     private String code;
 
@@ -87,6 +90,7 @@ public final class CreateMetricRequest {
     private CreateMetricRequest(Builder builder) {
         this.aggregationKey = builder.aggregationKey;
         this.aggregationType = builder.aggregationType;
+        this.attributedTo = builder.attributedTo;
         this.code = builder.code;
         this.description = builder.description;
         this.filters = builder.filters.map(Utils::copyList);
@@ -120,6 +124,7 @@ public final class CreateMetricRequest {
         Builder builder = new Builder();
         builder.aggregationKey = aggregationKey;
         builder.aggregationType = aggregationType;
+        builder.attributedTo = attributedTo;
         builder.code = code;
         builder.description = description;
         builder.filters = filters.map(Utils::mutableList);
@@ -152,6 +157,15 @@ public final class CreateMetricRequest {
      */
     public BillingMetricAggregateEnum aggregationType() {
         return Utils.required(aggregationType, "aggregation_type");
+    }
+
+    /**
+     * The {@code attributed_to} property.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<AttributedTo> attributedTo() {
+        return Optional.ofNullable(attributedTo);
     }
 
     /**
@@ -298,6 +312,7 @@ public final class CreateMetricRequest {
         CreateMetricRequest that = (CreateMetricRequest) o;
         return Objects.equals(aggregationKey, that.aggregationKey)
                 && Objects.equals(aggregationType, that.aggregationType)
+                && Objects.equals(attributedTo, that.attributedTo)
                 && Objects.equals(code, that.code)
                 && Objects.equals(description, that.description)
                 && Objects.equals(filters, that.filters)
@@ -318,6 +333,7 @@ public final class CreateMetricRequest {
         return Objects.hash(
                 aggregationKey,
                 aggregationType,
+                attributedTo,
                 code,
                 description,
                 filters,
@@ -340,6 +356,8 @@ public final class CreateMetricRequest {
                 + aggregationKey
                 + ", aggregationType="
                 + aggregationType
+                + ", attributedTo="
+                + attributedTo
                 + ", code="
                 + code
                 + ", description="
@@ -373,6 +391,7 @@ public final class CreateMetricRequest {
     public static final class Builder {
         private JsonField<String> aggregationKey = JsonField.missing();
         private BillingMetricAggregateEnum aggregationType;
+        private AttributedTo attributedTo;
         private String code;
         private JsonField<String> description = JsonField.missing();
         private JsonField<List<MetricFilter>> filters = JsonField.missing();
@@ -408,6 +427,17 @@ public final class CreateMetricRequest {
          */
         public Builder aggregationType(BillingMetricAggregateEnum aggregationType) {
             this.aggregationType = aggregationType;
+            return this;
+        }
+
+        /**
+         * The {@code attributed_to} property.
+         *
+         * @param attributedTo the value
+         * @return this builder
+         */
+        public Builder attributedTo(AttributedTo attributedTo) {
+            this.attributedTo = attributedTo;
             return this;
         }
 

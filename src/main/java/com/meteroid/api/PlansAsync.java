@@ -300,8 +300,8 @@ public final class PlansAsync {
     /**
      * Update plan metadata
      *
-     * <p>Partially update plan-level fields (name, description, self_service_rank). Does not modify
-     * version-level configuration or components.
+     * <p>Partially update plan-level fields (name, description, self_service_rank, sold for). Does
+     * not modify version-level configuration or components.
      *
      * @param planId the {@code plan_id} path parameter
      * @param patchPlanRequest the request body
@@ -315,8 +315,8 @@ public final class PlansAsync {
     /**
      * Update plan metadata
      *
-     * <p>Partially update plan-level fields (name, description, self_service_rank). Does not modify
-     * version-level configuration or components.
+     * <p>Partially update plan-level fields (name, description, self_service_rank, sold for). Does
+     * not modify version-level configuration or components.
      *
      * @param planId the {@code plan_id} path parameter
      * @param patchPlanRequest the request body
@@ -655,8 +655,8 @@ public final class PlansAsync {
         /**
          * Update plan metadata
          *
-         * <p>Partially update plan-level fields (name, description, self_service_rank). Does not
-         * modify version-level configuration or components.
+         * <p>Partially update plan-level fields (name, description, self_service_rank, sold for).
+         * Does not modify version-level configuration or components.
          *
          * @param planId the {@code plan_id} path parameter
          * @param patchPlanRequest the request body
@@ -670,8 +670,8 @@ public final class PlansAsync {
         /**
          * Update plan metadata
          *
-         * <p>Partially update plan-level fields (name, description, self_service_rank). Does not
-         * modify version-level configuration or components.
+         * <p>Partially update plan-level fields (name, description, self_service_rank, sold for).
+         * Does not modify version-level configuration or components.
          *
          * @param planId the {@code plan_id} path parameter
          * @param patchPlanRequest the request body

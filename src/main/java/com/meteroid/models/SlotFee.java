@@ -38,6 +38,10 @@ public final class SlotFee {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<Integer> minSlots = JsonField.missing();
 
+    @JsonProperty("model")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<UsagePricingModel> model = JsonField.missing();
+
     @JsonProperty("type")
     private String type = "SLOT";
 
@@ -55,6 +59,7 @@ public final class SlotFee {
         this.initialSlots = builder.initialSlots;
         this.maxSlots = builder.maxSlots;
         this.minSlots = builder.minSlots;
+        this.model = builder.model;
         this.type = builder.type;
         this.unit = builder.unit;
         this.unitRate = builder.unitRate;
@@ -80,6 +85,7 @@ public final class SlotFee {
         builder.initialSlots = initialSlots;
         builder.maxSlots = maxSlots;
         builder.minSlots = minSlots;
+        builder.model = model;
         builder.type = type;
         builder.unit = unit;
         builder.unitRate = unitRate;
@@ -115,6 +121,16 @@ public final class SlotFee {
     }
 
     /**
+     * Tiered, volume or package pricing of the seat count; per seat at <code>unit_rate</code> when
+     * absent.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<UsagePricingModel> model() {
+        return model.asOptional();
+    }
+
+    /**
      * The {@code type} property.
      *
      * @return the value, never null
@@ -133,7 +149,8 @@ public final class SlotFee {
     }
 
     /**
-     * The {@code unit_rate} property.
+     * The price of each seat, or of the first tier or package when <code>model</code> prices the
+     * count.
      *
      * @return the value, never null
      */
@@ -172,6 +189,7 @@ public final class SlotFee {
         return Objects.equals(initialSlots, that.initialSlots)
                 && Objects.equals(maxSlots, that.maxSlots)
                 && Objects.equals(minSlots, that.minSlots)
+                && Objects.equals(model, that.model)
                 && Objects.equals(type, that.type)
                 && Objects.equals(unit, that.unit)
                 && Objects.equals(unitRate, that.unitRate)
@@ -181,7 +199,14 @@ public final class SlotFee {
     @Override
     public int hashCode() {
         return Objects.hash(
-                initialSlots, maxSlots, minSlots, type, unit, unitRate, additionalProperties);
+                initialSlots,
+                maxSlots,
+                minSlots,
+                model,
+                type,
+                unit,
+                unitRate,
+                additionalProperties);
     }
 
     @Override
@@ -193,6 +218,8 @@ public final class SlotFee {
                 + maxSlots
                 + ", minSlots="
                 + minSlots
+                + ", model="
+                + model
                 + ", type="
                 + type
                 + ", unit="
@@ -209,6 +236,7 @@ public final class SlotFee {
         private Integer initialSlots;
         private JsonField<Integer> maxSlots = JsonField.missing();
         private JsonField<Integer> minSlots = JsonField.missing();
+        private JsonField<UsagePricingModel> model = JsonField.missing();
         private String type = "SLOT";
         private String unit;
         private BigDecimal unitRate;
@@ -250,6 +278,18 @@ public final class SlotFee {
         }
 
         /**
+         * Tiered, volume or package pricing of the seat count; per seat at <code>unit_rate</code>
+         * when absent.
+         *
+         * @param model the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder model(UsagePricingModel model) {
+            this.model = JsonField.ofNullable(model);
+            return this;
+        }
+
+        /**
          * The {@code type} property.
          *
          * @param type the value
@@ -272,7 +312,8 @@ public final class SlotFee {
         }
 
         /**
-         * The {@code unit_rate} property.
+         * The price of each seat, or of the first tier or package when <code>model</code> prices
+         * the count.
          *
          * @param unitRate the value
          * @return this builder

@@ -35,7 +35,13 @@ import java.util.Objects;
     @JsonSubTypes.Type(value = PlanUsagePricingModel.Tiered.class, name = "TIERED"),
     @JsonSubTypes.Type(value = PlanUsagePricingModel.Volume.class, name = "VOLUME"),
     @JsonSubTypes.Type(value = PlanUsagePricingModel.Package.class, name = "PACKAGE"),
-    @JsonSubTypes.Type(value = PlanUsagePricingModel.Matrix.class, name = "MATRIX")
+    @JsonSubTypes.Type(value = PlanUsagePricingModel.Matrix.class, name = "MATRIX"),
+    @JsonSubTypes.Type(value = PlanUsagePricingModel.RateCard.class, name = "RATE_CARD"),
+    @JsonSubTypes.Type(
+            value = PlanUsagePricingModel.DimensionRates.class,
+            name = "DIMENSION_RATES"),
+    @JsonSubTypes.Type(value = PlanUsagePricingModel.Percentage.class, name = "PERCENTAGE"),
+    @JsonSubTypes.Type(value = PlanUsagePricingModel.Dynamic.class, name = "DYNAMIC")
 })
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -166,6 +172,94 @@ public abstract class PlanUsagePricingModel {
     }
 
     /**
+     * Whether this is the {@code RATE_CARD} variant.
+     *
+     * @return whether it is
+     */
+    public final boolean isRateCard() {
+        return this instanceof RateCard;
+    }
+
+    /**
+     * This value as the {@code RATE_CARD} variant.
+     *
+     * @return the variant
+     * @throws IllegalStateException if this is another variant
+     */
+    public final RateCard asRateCard() {
+        if (this instanceof RateCard) {
+            return (RateCard) this;
+        }
+        throw new IllegalStateException("not the RATE_CARD variant: " + type());
+    }
+
+    /**
+     * Whether this is the {@code DIMENSION_RATES} variant.
+     *
+     * @return whether it is
+     */
+    public final boolean isDimensionRates() {
+        return this instanceof DimensionRates;
+    }
+
+    /**
+     * This value as the {@code DIMENSION_RATES} variant.
+     *
+     * @return the variant
+     * @throws IllegalStateException if this is another variant
+     */
+    public final DimensionRates asDimensionRates() {
+        if (this instanceof DimensionRates) {
+            return (DimensionRates) this;
+        }
+        throw new IllegalStateException("not the DIMENSION_RATES variant: " + type());
+    }
+
+    /**
+     * Whether this is the {@code PERCENTAGE} variant.
+     *
+     * @return whether it is
+     */
+    public final boolean isPercentage() {
+        return this instanceof Percentage;
+    }
+
+    /**
+     * This value as the {@code PERCENTAGE} variant.
+     *
+     * @return the variant
+     * @throws IllegalStateException if this is another variant
+     */
+    public final Percentage asPercentage() {
+        if (this instanceof Percentage) {
+            return (Percentage) this;
+        }
+        throw new IllegalStateException("not the PERCENTAGE variant: " + type());
+    }
+
+    /**
+     * Whether this is the {@code DYNAMIC} variant.
+     *
+     * @return whether it is
+     */
+    public final boolean isDynamic() {
+        return this instanceof Dynamic;
+    }
+
+    /**
+     * This value as the {@code DYNAMIC} variant.
+     *
+     * @return the variant
+     * @throws IllegalStateException if this is another variant
+     */
+    public final Dynamic asDynamic() {
+        if (this instanceof Dynamic) {
+            return (Dynamic) this;
+        }
+        throw new IllegalStateException("not the DYNAMIC variant: " + type());
+    }
+
+    /**
      * Whether this is a variant this version of the SDK does not know.
      *
      * @return whether it is
@@ -241,6 +335,38 @@ public abstract class PlanUsagePricingModel {
          * @return the result
          */
         R visitMatrix(MatrixPlanPricing value);
+
+        /**
+         * Visits the {@code RATE_CARD} variant.
+         *
+         * @param value the variant
+         * @return the result
+         */
+        R visitRateCard(RateCardPlanPricing value);
+
+        /**
+         * Visits the {@code DIMENSION_RATES} variant.
+         *
+         * @param value the variant
+         * @return the result
+         */
+        R visitDimensionRates(DimensionRatesPlanPricing value);
+
+        /**
+         * Visits the {@code PERCENTAGE} variant.
+         *
+         * @param value the variant
+         * @return the result
+         */
+        R visitPercentage(PercentagePricing value);
+
+        /**
+         * Visits the {@code DYNAMIC} variant.
+         *
+         * @param value the variant
+         * @return the result
+         */
+        R visitDynamic(PlanUsagePricingModelDynamic value);
 
         /**
          * Visits a variant this version of the SDK does not know.
@@ -627,6 +753,290 @@ public abstract class PlanUsagePricingModel {
         @Override
         public <R> R accept(Visitor<R> visitor) {
             return visitor.visitMatrix(data);
+        }
+    }
+
+    /** The {@code RATE_CARD} variant. */
+    @JsonTypeName("RATE_CARD")
+    public static final class RateCard extends PlanUsagePricingModel {
+        @JsonUnwrapped
+        @JsonIgnoreProperties(value = "type", allowSetters = true)
+        private RateCardPlanPricing data;
+
+        private RateCard() {}
+
+        /**
+         * The variant holding {@code data}.
+         *
+         * @param data the value of the variant
+         */
+        public RateCard(RateCardPlanPricing data) {
+            this.data = Objects.requireNonNull(data, "data");
+        }
+
+        /**
+         * The variant holding {@code data}.
+         *
+         * @param data the value of the variant
+         * @return the variant
+         */
+        public static RateCard of(RateCardPlanPricing data) {
+            return new RateCard(data);
+        }
+
+        @Override
+        @JsonProperty("type")
+        public String type() {
+            return "RATE_CARD";
+        }
+
+        /**
+         * The value of the variant.
+         *
+         * @return the value
+         */
+        public RateCardPlanPricing data() {
+            return data;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (o == null || getClass() != o.getClass()) {
+                return false;
+            }
+            RateCard that = (RateCard) o;
+            return Objects.equals(data, that.data);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(data);
+        }
+
+        @Override
+        public String toString() {
+            return "RateCard{" + "data=" + data + "}";
+        }
+
+        @Override
+        public <R> R accept(Visitor<R> visitor) {
+            return visitor.visitRateCard(data);
+        }
+    }
+
+    /** The {@code DIMENSION_RATES} variant. */
+    @JsonTypeName("DIMENSION_RATES")
+    public static final class DimensionRates extends PlanUsagePricingModel {
+        @JsonUnwrapped
+        @JsonIgnoreProperties(value = "type", allowSetters = true)
+        private DimensionRatesPlanPricing data;
+
+        private DimensionRates() {}
+
+        /**
+         * The variant holding {@code data}.
+         *
+         * @param data the value of the variant
+         */
+        public DimensionRates(DimensionRatesPlanPricing data) {
+            this.data = Objects.requireNonNull(data, "data");
+        }
+
+        /**
+         * The variant holding {@code data}.
+         *
+         * @param data the value of the variant
+         * @return the variant
+         */
+        public static DimensionRates of(DimensionRatesPlanPricing data) {
+            return new DimensionRates(data);
+        }
+
+        @Override
+        @JsonProperty("type")
+        public String type() {
+            return "DIMENSION_RATES";
+        }
+
+        /**
+         * The value of the variant.
+         *
+         * @return the value
+         */
+        public DimensionRatesPlanPricing data() {
+            return data;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (o == null || getClass() != o.getClass()) {
+                return false;
+            }
+            DimensionRates that = (DimensionRates) o;
+            return Objects.equals(data, that.data);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(data);
+        }
+
+        @Override
+        public String toString() {
+            return "DimensionRates{" + "data=" + data + "}";
+        }
+
+        @Override
+        public <R> R accept(Visitor<R> visitor) {
+            return visitor.visitDimensionRates(data);
+        }
+    }
+
+    /** The {@code PERCENTAGE} variant. */
+    @JsonTypeName("PERCENTAGE")
+    public static final class Percentage extends PlanUsagePricingModel {
+        @JsonUnwrapped
+        @JsonIgnoreProperties(value = "type", allowSetters = true)
+        private PercentagePricing data;
+
+        private Percentage() {}
+
+        /**
+         * The variant holding {@code data}.
+         *
+         * @param data the value of the variant
+         */
+        public Percentage(PercentagePricing data) {
+            this.data = Objects.requireNonNull(data, "data");
+        }
+
+        /**
+         * The variant holding {@code data}.
+         *
+         * @param data the value of the variant
+         * @return the variant
+         */
+        public static Percentage of(PercentagePricing data) {
+            return new Percentage(data);
+        }
+
+        @Override
+        @JsonProperty("type")
+        public String type() {
+            return "PERCENTAGE";
+        }
+
+        /**
+         * The value of the variant.
+         *
+         * @return the value
+         */
+        public PercentagePricing data() {
+            return data;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (o == null || getClass() != o.getClass()) {
+                return false;
+            }
+            Percentage that = (Percentage) o;
+            return Objects.equals(data, that.data);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(data);
+        }
+
+        @Override
+        public String toString() {
+            return "Percentage{" + "data=" + data + "}";
+        }
+
+        @Override
+        public <R> R accept(Visitor<R> visitor) {
+            return visitor.visitPercentage(data);
+        }
+    }
+
+    /** The {@code DYNAMIC} variant. */
+    @JsonTypeName("DYNAMIC")
+    public static final class Dynamic extends PlanUsagePricingModel {
+        @JsonUnwrapped
+        @JsonIgnoreProperties(value = "type", allowSetters = true)
+        private PlanUsagePricingModelDynamic data;
+
+        private Dynamic() {}
+
+        /**
+         * The variant holding {@code data}.
+         *
+         * @param data the value of the variant
+         */
+        public Dynamic(PlanUsagePricingModelDynamic data) {
+            this.data = Objects.requireNonNull(data, "data");
+        }
+
+        /**
+         * The variant holding {@code data}.
+         *
+         * @param data the value of the variant
+         * @return the variant
+         */
+        public static Dynamic of(PlanUsagePricingModelDynamic data) {
+            return new Dynamic(data);
+        }
+
+        @Override
+        @JsonProperty("type")
+        public String type() {
+            return "DYNAMIC";
+        }
+
+        /**
+         * The value of the variant.
+         *
+         * @return the value
+         */
+        public PlanUsagePricingModelDynamic data() {
+            return data;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (o == null || getClass() != o.getClass()) {
+                return false;
+            }
+            Dynamic that = (Dynamic) o;
+            return Objects.equals(data, that.data);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(data);
+        }
+
+        @Override
+        public String toString() {
+            return "Dynamic{" + "data=" + data + "}";
+        }
+
+        @Override
+        public <R> R accept(Visitor<R> visitor) {
+            return visitor.visitDynamic(data);
         }
     }
 

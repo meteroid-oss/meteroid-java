@@ -109,7 +109,7 @@ public final class Coupons {
             url.addQueryParameter("per_page", Utils.serializeQueryParam(value5));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "default")
                 .options(requestOptions)
                 .returning(CouponListResponse.class);
     }
@@ -176,7 +176,7 @@ public final class Coupons {
         HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/coupons").build();
         return client.call("POST", url)
                 .json(createCouponRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "429", "default")
                 .options(requestOptions)
                 .returning(Coupon.class);
     }
@@ -211,7 +211,7 @@ public final class Coupons {
                         .addPathSegment(Utils.pathSegment("coupon_id", couponId))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returning(Coupon.class);
     }
@@ -255,7 +255,13 @@ public final class Coupons {
                         .build();
         return client.call("PATCH", url)
                 .json(updateCouponRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "404", "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "400",
+                        "401",
+                        "404",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(Coupon.class);
     }
@@ -289,7 +295,7 @@ public final class Coupons {
                         .addPathSegments("archive")
                         .build();
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returningNothing();
     }
@@ -323,7 +329,7 @@ public final class Coupons {
                         .addPathSegments("disable")
                         .build();
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returningNothing();
     }
@@ -357,7 +363,7 @@ public final class Coupons {
                         .addPathSegments("enable")
                         .build();
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returningNothing();
     }
@@ -391,7 +397,7 @@ public final class Coupons {
                         .addPathSegments("unarchive")
                         .build();
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returningNothing();
     }

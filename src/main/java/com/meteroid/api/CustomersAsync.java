@@ -10,7 +10,7 @@ import com.meteroid.models.CustomerPatchRequest;
 import com.meteroid.models.CustomerPortalTokenRequest;
 import com.meteroid.models.CustomerPortalTokenResponse;
 import com.meteroid.models.CustomerUpdateRequest;
-import com.meteroid.models.EffectiveEntitlementListResponse;
+import com.meteroid.models.EntitlementSnapshot;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -237,24 +237,75 @@ public final class CustomersAsync {
     /**
      * List customer entitlements
      *
+     * <p>Every feature with a row in force, with its levels: the customer, and the resource named
+     * by <code>resources</code>, each with its value, usage and policy. The <code>ETag</code>
+     * header changes with the values, not the usage: send it back as <code>If-None-Match</code> to
+     * get a 304 while nothing changed. A level whose usage cannot be read has no <code>used</code>,
+     * and the warning <code>usage_unavailable</code>.
+     *
      * @param idOrAlias the {@code id_or_alias} path parameter
      * @return the response body, once received
      */
-    public CompletableFuture<EffectiveEntitlementListResponse> listEntitlements(
-            final String idOrAlias) {
-        return listEntitlements(idOrAlias, RequestOptions.none());
+    public CompletableFuture<EntitlementSnapshot> listEntitlements(final String idOrAlias) {
+        return listEntitlements(
+                idOrAlias, CustomersListEntitlementsOptions.none(), RequestOptions.none());
     }
 
     /**
      * List customer entitlements
      *
+     * <p>Every feature with a row in force, with its levels: the customer, and the resource named
+     * by <code>resources</code>, each with its value, usage and policy. The <code>ETag</code>
+     * header changes with the values, not the usage: send it back as <code>If-None-Match</code> to
+     * get a 304 while nothing changed. A level whose usage cannot be read has no <code>used</code>,
+     * and the warning <code>usage_unavailable</code>.
+     *
+     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<EntitlementSnapshot> listEntitlements(
+            final String idOrAlias, final CustomersListEntitlementsOptions options) {
+        return listEntitlements(idOrAlias, options, RequestOptions.none());
+    }
+
+    /**
+     * List customer entitlements
+     *
+     * <p>Every feature with a row in force, with its levels: the customer, and the resource named
+     * by <code>resources</code>, each with its value, usage and policy. The <code>ETag</code>
+     * header changes with the values, not the usage: send it back as <code>If-None-Match</code> to
+     * get a 304 while nothing changed. A level whose usage cannot be read has no <code>used</code>,
+     * and the warning <code>usage_unavailable</code>.
+     *
      * @param idOrAlias the {@code id_or_alias} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<EffectiveEntitlementListResponse> listEntitlements(
+    public CompletableFuture<EntitlementSnapshot> listEntitlements(
             final String idOrAlias, final RequestOptions requestOptions) {
-        return sync.exchangeListEntitlements(idOrAlias, requestOptions).sendAsync();
+        return listEntitlements(idOrAlias, CustomersListEntitlementsOptions.none(), requestOptions);
+    }
+
+    /**
+     * List customer entitlements
+     *
+     * <p>Every feature with a row in force, with its levels: the customer, and the resource named
+     * by <code>resources</code>, each with its value, usage and policy. The <code>ETag</code>
+     * header changes with the values, not the usage: send it back as <code>If-None-Match</code> to
+     * get a 304 while nothing changed. A level whose usage cannot be read has no <code>used</code>,
+     * and the warning <code>usage_unavailable</code>.
+     *
+     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<EntitlementSnapshot> listEntitlements(
+            final String idOrAlias,
+            final CustomersListEntitlementsOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeListEntitlements(idOrAlias, options, requestOptions).sendAsync();
     }
 
     /**
@@ -512,24 +563,77 @@ public final class CustomersAsync {
         /**
          * List customer entitlements
          *
+         * <p>Every feature with a row in force, with its levels: the customer, and the resource
+         * named by <code>resources</code>, each with its value, usage and policy. The <code>ETag
+         * </code> header changes with the values, not the usage: send it back as <code>
+         * If-None-Match</code> to get a 304 while nothing changed. A level whose usage cannot be
+         * read has no <code>used</code>, and the warning <code>usage_unavailable</code>.
+         *
          * @param idOrAlias the {@code id_or_alias} path parameter
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<EffectiveEntitlementListResponse>> listEntitlements(
+        public CompletableFuture<ApiResponse<EntitlementSnapshot>> listEntitlements(
                 final String idOrAlias) {
-            return listEntitlements(idOrAlias, RequestOptions.none());
+            return listEntitlements(
+                    idOrAlias, CustomersListEntitlementsOptions.none(), RequestOptions.none());
         }
 
         /**
          * List customer entitlements
          *
+         * <p>Every feature with a row in force, with its levels: the customer, and the resource
+         * named by <code>resources</code>, each with its value, usage and policy. The <code>ETag
+         * </code> header changes with the values, not the usage: send it back as <code>
+         * If-None-Match</code> to get a 304 while nothing changed. A level whose usage cannot be
+         * read has no <code>used</code>, and the warning <code>usage_unavailable</code>.
+         *
+         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<EntitlementSnapshot>> listEntitlements(
+                final String idOrAlias, final CustomersListEntitlementsOptions options) {
+            return listEntitlements(idOrAlias, options, RequestOptions.none());
+        }
+
+        /**
+         * List customer entitlements
+         *
+         * <p>Every feature with a row in force, with its levels: the customer, and the resource
+         * named by <code>resources</code>, each with its value, usage and policy. The <code>ETag
+         * </code> header changes with the values, not the usage: send it back as <code>
+         * If-None-Match</code> to get a 304 while nothing changed. A level whose usage cannot be
+         * read has no <code>used</code>, and the warning <code>usage_unavailable</code>.
+         *
          * @param idOrAlias the {@code id_or_alias} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<EffectiveEntitlementListResponse>> listEntitlements(
+        public CompletableFuture<ApiResponse<EntitlementSnapshot>> listEntitlements(
                 final String idOrAlias, final RequestOptions requestOptions) {
-            return sync.exchangeListEntitlements(idOrAlias, requestOptions).sendRawAsync();
+            return listEntitlements(
+                    idOrAlias, CustomersListEntitlementsOptions.none(), requestOptions);
+        }
+
+        /**
+         * List customer entitlements
+         *
+         * <p>Every feature with a row in force, with its levels: the customer, and the resource
+         * named by <code>resources</code>, each with its value, usage and policy. The <code>ETag
+         * </code> header changes with the values, not the usage: send it back as <code>
+         * If-None-Match</code> to get a 304 while nothing changed. A level whose usage cannot be
+         * read has no <code>used</code>, and the warning <code>usage_unavailable</code>.
+         *
+         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<EntitlementSnapshot>> listEntitlements(
+                final String idOrAlias,
+                final CustomersListEntitlementsOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeListEntitlements(idOrAlias, options, requestOptions).sendRawAsync();
         }
 
         /**

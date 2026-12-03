@@ -211,7 +211,7 @@ public final class Transaction {
     }
 
     /**
-     * The {@code credit_note_id} property.
+     * Set on a REFUND drawn against a finalized Refund credit note.
      *
      * @return the value, empty when unset or null
      */
@@ -247,7 +247,7 @@ public final class Transaction {
     }
 
     /**
-     * The {@code parent_transaction_id} property.
+     * Set on a REFUND: the settled payment the money is given back from.
      *
      * @return the value, empty when unset or null
      */
@@ -543,7 +543,7 @@ public final class Transaction {
         }
 
         /**
-         * The {@code credit_note_id} property.
+         * Set on a REFUND drawn against a finalized Refund credit note.
          *
          * @param creditNoteId the value, null to send an explicit {@code null}
          * @return this builder
@@ -587,7 +587,7 @@ public final class Transaction {
         }
 
         /**
-         * The {@code parent_transaction_id} property.
+         * Set on a REFUND: the settled payment the money is given back from.
          *
          * @param parentTransactionId the value, null to send an explicit {@code null}
          * @return this builder

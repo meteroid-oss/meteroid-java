@@ -125,7 +125,7 @@ public final class WalletCreditRecoveredEventData {
     }
 
     /**
-     * The {@code credit_note_id} property.
+     * The refund credit note behind the loss; absent for a reversed payment.
      *
      * @return the value, empty when unset or null
      */
@@ -190,7 +190,7 @@ public final class WalletCreditRecoveredEventData {
     }
 
     /**
-     * The {@code invoice_id} property.
+     * The invoice whose money bought the credit; absent for a payment no invoice took.
      *
      * @return the value, empty when unset or null
      */
@@ -199,7 +199,8 @@ public final class WalletCreditRecoveredEventData {
     }
 
     /**
-     * The {@code payment_id} property.
+     * The payment whose reinstatement recovered it, if one did; always set when <code>invoice_id
+     * </code> is absent.
      *
      * @return the value, empty when unset or null
      */
@@ -321,7 +322,7 @@ public final class WalletCreditRecoveredEventData {
         }
 
         /**
-         * The {@code credit_note_id} property.
+         * The refund credit note behind the loss; absent for a reversed payment.
          *
          * @param creditNoteId the value, null to send an explicit {@code null}
          * @return this builder
@@ -400,7 +401,7 @@ public final class WalletCreditRecoveredEventData {
         }
 
         /**
-         * The {@code invoice_id} property.
+         * The invoice whose money bought the credit; absent for a payment no invoice took.
          *
          * @param invoiceId the value, null to send an explicit {@code null}
          * @return this builder
@@ -411,7 +412,8 @@ public final class WalletCreditRecoveredEventData {
         }
 
         /**
-         * The {@code payment_id} property.
+         * The payment whose reinstatement recovered it, if one did; always set when <code>
+         * invoice_id</code> is absent.
          *
          * @param paymentId the value, null to send an explicit {@code null}
          * @return this builder

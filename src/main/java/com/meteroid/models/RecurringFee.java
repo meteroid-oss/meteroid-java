@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.math.BigDecimal;
@@ -16,6 +17,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 /** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
 @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -27,6 +29,10 @@ import java.util.Objects;
 public final class RecurringFee {
     @JsonProperty("billing_type")
     private BillingTypeEnum billingType;
+
+    @JsonProperty("model")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<UsagePricingModel> model = JsonField.missing();
 
     @JsonProperty("quantity")
     private Integer quantity;
@@ -43,6 +49,7 @@ public final class RecurringFee {
 
     private RecurringFee(Builder builder) {
         this.billingType = builder.billingType;
+        this.model = builder.model;
         this.quantity = builder.quantity;
         this.rate = builder.rate;
         this.type = builder.type;
@@ -66,6 +73,7 @@ public final class RecurringFee {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.billingType = billingType;
+        builder.model = model;
         builder.quantity = quantity;
         builder.rate = rate;
         builder.type = type;
@@ -80,6 +88,15 @@ public final class RecurringFee {
      */
     public BillingTypeEnum billingType() {
         return Utils.required(billingType, "billing_type");
+    }
+
+    /**
+     * Tiered, volume or package pricing of the quantity; <code>rate</code> per unit when absent.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<UsagePricingModel> model() {
+        return model.asOptional();
     }
 
     /**
@@ -138,6 +155,7 @@ public final class RecurringFee {
         }
         RecurringFee that = (RecurringFee) o;
         return Objects.equals(billingType, that.billingType)
+                && Objects.equals(model, that.model)
                 && Objects.equals(quantity, that.quantity)
                 && Objects.equals(rate, that.rate)
                 && Objects.equals(type, that.type)
@@ -146,7 +164,7 @@ public final class RecurringFee {
 
     @Override
     public int hashCode() {
-        return Objects.hash(billingType, quantity, rate, type, additionalProperties);
+        return Objects.hash(billingType, model, quantity, rate, type, additionalProperties);
     }
 
     @Override
@@ -154,6 +172,8 @@ public final class RecurringFee {
         return "RecurringFee{"
                 + "billingType="
                 + billingType
+                + ", model="
+                + model
                 + ", quantity="
                 + quantity
                 + ", rate="
@@ -168,6 +188,7 @@ public final class RecurringFee {
     /** Builds {@link RecurringFee}. */
     public static final class Builder {
         private BillingTypeEnum billingType;
+        private JsonField<UsagePricingModel> model = JsonField.missing();
         private Integer quantity;
         private BigDecimal rate;
         private String type = "RECURRING";
@@ -183,6 +204,18 @@ public final class RecurringFee {
          */
         public Builder billingType(BillingTypeEnum billingType) {
             this.billingType = billingType;
+            return this;
+        }
+
+        /**
+         * Tiered, volume or package pricing of the quantity; <code>rate</code> per unit when
+         * absent.
+         *
+         * @param model the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder model(UsagePricingModel model) {
+            this.model = JsonField.ofNullable(model);
             return this;
         }
 

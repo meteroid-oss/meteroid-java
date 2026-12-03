@@ -53,6 +53,10 @@ public final class SubscriptionUpdateRequest {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> purchaseOrder = JsonField.missing();
 
+    @JsonProperty("resource_id")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> resourceId = JsonField.missing();
+
     @JsonProperty("usage_filter")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<UsageFilter> usageFilter = JsonField.missing();
@@ -69,6 +73,7 @@ public final class SubscriptionUpdateRequest {
         this.netTerms = builder.netTerms;
         this.paymentMethodsConfig = builder.paymentMethodsConfig;
         this.purchaseOrder = builder.purchaseOrder;
+        this.resourceId = builder.resourceId;
         this.usageFilter = builder.usageFilter;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
@@ -96,6 +101,7 @@ public final class SubscriptionUpdateRequest {
         builder.netTerms = netTerms;
         builder.paymentMethodsConfig = paymentMethodsConfig;
         builder.purchaseOrder = purchaseOrder;
+        builder.resourceId = resourceId;
         builder.usageFilter = usageFilter;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
@@ -149,7 +155,7 @@ public final class SubscriptionUpdateRequest {
     }
 
     /**
-     * The {@code payment_methods_config} property.
+     * Payment methods configuration (Online, BankTransfer, or External)
      *
      * @return the value, empty when unset or null
      */
@@ -167,7 +173,18 @@ public final class SubscriptionUpdateRequest {
     }
 
     /**
-     * The {@code usage_filter} property.
+     * Omit to leave the resource unchanged; <code>null</code> subscribes for the whole customer.
+     * Only before the subscription is active.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> resourceId() {
+        return resourceId.asOptional();
+    }
+
+    /**
+     * Deprecated, use <code>resource_id</code>: the resource as a filter, as on create; <code>null
+     * </code> for the whole customer. Only changed before the subscription is active.
      *
      * @return the value, empty when unset or null
      */
@@ -210,6 +227,7 @@ public final class SubscriptionUpdateRequest {
                 && Objects.equals(netTerms, that.netTerms)
                 && Objects.equals(paymentMethodsConfig, that.paymentMethodsConfig)
                 && Objects.equals(purchaseOrder, that.purchaseOrder)
+                && Objects.equals(resourceId, that.resourceId)
                 && Objects.equals(usageFilter, that.usageFilter)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
@@ -224,6 +242,7 @@ public final class SubscriptionUpdateRequest {
                 netTerms,
                 paymentMethodsConfig,
                 purchaseOrder,
+                resourceId,
                 usageFilter,
                 additionalProperties);
     }
@@ -245,6 +264,8 @@ public final class SubscriptionUpdateRequest {
                 + paymentMethodsConfig
                 + ", purchaseOrder="
                 + purchaseOrder
+                + ", resourceId="
+                + resourceId
                 + ", usageFilter="
                 + usageFilter
                 + ", additionalProperties="
@@ -261,6 +282,7 @@ public final class SubscriptionUpdateRequest {
         private JsonField<Integer> netTerms = JsonField.missing();
         private JsonField<PaymentMethodsConfig> paymentMethodsConfig = JsonField.missing();
         private JsonField<String> purchaseOrder = JsonField.missing();
+        private JsonField<String> resourceId = JsonField.missing();
         private JsonField<UsageFilter> usageFilter = JsonField.missing();
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -324,7 +346,7 @@ public final class SubscriptionUpdateRequest {
         }
 
         /**
-         * The {@code payment_methods_config} property.
+         * Payment methods configuration (Online, BankTransfer, or External)
          *
          * @param paymentMethodsConfig the value, null to send an explicit {@code null}
          * @return this builder
@@ -346,7 +368,20 @@ public final class SubscriptionUpdateRequest {
         }
 
         /**
-         * The {@code usage_filter} property.
+         * Omit to leave the resource unchanged; <code>null</code> subscribes for the whole
+         * customer. Only before the subscription is active.
+         *
+         * @param resourceId the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder resourceId(String resourceId) {
+            this.resourceId = JsonField.ofNullable(resourceId);
+            return this;
+        }
+
+        /**
+         * Deprecated, use <code>resource_id</code>: the resource as a filter, as on create; <code>
+         * null</code> for the whole customer. Only changed before the subscription is active.
          *
          * @param usageFilter the value, null to send an explicit {@code null}
          * @return this builder

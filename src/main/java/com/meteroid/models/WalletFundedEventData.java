@@ -173,7 +173,7 @@ public final class WalletFundedEventData {
     }
 
     /**
-     * The {@code credit_note_id} property.
+     * The credit note that gave the credit back.
      *
      * @return the value, empty when unset or null
      */
@@ -227,7 +227,7 @@ public final class WalletFundedEventData {
     }
 
     /**
-     * The {@code invoice_id} property.
+     * The invoice that bought the credit, or whose void gave it back.
      *
      * @return the value, empty when unset or null
      */
@@ -443,7 +443,7 @@ public final class WalletFundedEventData {
         }
 
         /**
-         * The {@code credit_note_id} property.
+         * The credit note that gave the credit back.
          *
          * @param creditNoteId the value, null to send an explicit {@code null}
          * @return this builder
@@ -509,7 +509,7 @@ public final class WalletFundedEventData {
         }
 
         /**
-         * The {@code invoice_id} property.
+         * The invoice that bought the credit, or whose void gave it back.
          *
          * @param invoiceId the value, null to send an explicit {@code null}
          * @return this builder

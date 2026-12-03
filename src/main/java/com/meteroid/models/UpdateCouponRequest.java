@@ -28,6 +28,9 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class UpdateCouponRequest {
+    @JsonProperty("clear_duration_months")
+    private Boolean clearDurationMonths;
+
     @JsonProperty("description")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> description = JsonField.missing();
@@ -35,6 +38,10 @@ public final class UpdateCouponRequest {
     @JsonProperty("discount")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<CouponDiscount> discount = JsonField.missing();
+
+    @JsonProperty("duration_months")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<Integer> durationMonths = JsonField.missing();
 
     @JsonProperty("plan_ids")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -45,8 +52,10 @@ public final class UpdateCouponRequest {
     private UpdateCouponRequest() {}
 
     private UpdateCouponRequest(Builder builder) {
+        this.clearDurationMonths = builder.clearDurationMonths;
         this.description = builder.description;
         this.discount = builder.discount;
+        this.durationMonths = builder.durationMonths;
         this.planIds = builder.planIds.map(Utils::copyList);
         this.additionalProperties.putAll(builder.additionalProperties);
     }
@@ -67,11 +76,22 @@ public final class UpdateCouponRequest {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
+        builder.clearDurationMonths = clearDurationMonths;
         builder.description = description;
         builder.discount = discount;
+        builder.durationMonths = durationMonths;
         builder.planIds = planIds.map(Utils::mutableList);
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
+    }
+
+    /**
+     * Makes it last forever instead of a number of months. Not with <code>duration_months</code>.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Boolean> clearDurationMonths() {
+        return Optional.ofNullable(clearDurationMonths);
     }
 
     /**
@@ -90,6 +110,17 @@ public final class UpdateCouponRequest {
      */
     public Optional<CouponDiscount> discount() {
         return discount.asOptional();
+    }
+
+    /**
+     * 1 to 120: applies to billing periods starting within this many months of the first paid
+     * period (see <code>Coupon.duration_months</code>). Not on a coupon counting invoices or a
+     * credit. Existing redemptions keep the months they were made with.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<Integer> durationMonths() {
+        return durationMonths.asOptional();
     }
 
     /**
@@ -129,24 +160,36 @@ public final class UpdateCouponRequest {
             return false;
         }
         UpdateCouponRequest that = (UpdateCouponRequest) o;
-        return Objects.equals(description, that.description)
+        return Objects.equals(clearDurationMonths, that.clearDurationMonths)
+                && Objects.equals(description, that.description)
                 && Objects.equals(discount, that.discount)
+                && Objects.equals(durationMonths, that.durationMonths)
                 && Objects.equals(planIds, that.planIds)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(description, discount, planIds, additionalProperties);
+        return Objects.hash(
+                clearDurationMonths,
+                description,
+                discount,
+                durationMonths,
+                planIds,
+                additionalProperties);
     }
 
     @Override
     public String toString() {
         return "UpdateCouponRequest{"
-                + "description="
+                + "clearDurationMonths="
+                + clearDurationMonths
+                + ", description="
                 + description
                 + ", discount="
                 + discount
+                + ", durationMonths="
+                + durationMonths
                 + ", planIds="
                 + planIds
                 + ", additionalProperties="
@@ -156,12 +199,26 @@ public final class UpdateCouponRequest {
 
     /** Builds {@link UpdateCouponRequest}. */
     public static final class Builder {
+        private Boolean clearDurationMonths;
         private JsonField<String> description = JsonField.missing();
         private JsonField<CouponDiscount> discount = JsonField.missing();
+        private JsonField<Integer> durationMonths = JsonField.missing();
         private JsonField<List<String>> planIds = JsonField.missing();
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
+
+        /**
+         * Makes it last forever instead of a number of months. Not with <code>duration_months
+         * </code>.
+         *
+         * @param clearDurationMonths the value
+         * @return this builder
+         */
+        public Builder clearDurationMonths(Boolean clearDurationMonths) {
+            this.clearDurationMonths = clearDurationMonths;
+            return this;
+        }
 
         /**
          * The {@code description} property.
@@ -182,6 +239,19 @@ public final class UpdateCouponRequest {
          */
         public Builder discount(CouponDiscount discount) {
             this.discount = JsonField.ofNullable(discount);
+            return this;
+        }
+
+        /**
+         * 1 to 120: applies to billing periods starting within this many months of the first paid
+         * period (see <code>Coupon.duration_months</code>). Not on a coupon counting invoices or a
+         * credit. Existing redemptions keep the months they were made with.
+         *
+         * @param durationMonths the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder durationMonths(Integer durationMonths) {
+            this.durationMonths = JsonField.ofNullable(durationMonths);
             return this;
         }
 

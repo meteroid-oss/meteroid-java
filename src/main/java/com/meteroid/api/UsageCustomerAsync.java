@@ -124,10 +124,10 @@ public final class UsageCustomerAsync {
     /**
      * Get unattributed usage
      *
-     * <p>Retrieve a customer's usage that no subscription bills. When subscriptions of the customer
-     * pricing a metric set a usage filter, events matching none of the filters are billed by a
-     * subscription without one; when every such subscription has a filter, those events are kept
-     * and reported here instead of being billed.
+     * <p>Retrieve a customer's usage that no subscription bills. A subscription for a resource
+     * bills the events attributed to its resource, and a subscription for the customer the rest;
+     * while only subscriptions for resources price a metric, the events attributed to none of their
+     * resources are kept and reported here instead of being billed.
      *
      * @param customerId the {@code customer_id} path parameter
      * @return the response body, once received
@@ -141,10 +141,10 @@ public final class UsageCustomerAsync {
     /**
      * Get unattributed usage
      *
-     * <p>Retrieve a customer's usage that no subscription bills. When subscriptions of the customer
-     * pricing a metric set a usage filter, events matching none of the filters are billed by a
-     * subscription without one; when every such subscription has a filter, those events are kept
-     * and reported here instead of being billed.
+     * <p>Retrieve a customer's usage that no subscription bills. A subscription for a resource
+     * bills the events attributed to its resource, and a subscription for the customer the rest;
+     * while only subscriptions for resources price a metric, the events attributed to none of their
+     * resources are kept and reported here instead of being billed.
      *
      * @param customerId the {@code customer_id} path parameter
      * @param options the optional parameters
@@ -158,10 +158,10 @@ public final class UsageCustomerAsync {
     /**
      * Get unattributed usage
      *
-     * <p>Retrieve a customer's usage that no subscription bills. When subscriptions of the customer
-     * pricing a metric set a usage filter, events matching none of the filters are billed by a
-     * subscription without one; when every such subscription has a filter, those events are kept
-     * and reported here instead of being billed.
+     * <p>Retrieve a customer's usage that no subscription bills. A subscription for a resource
+     * bills the events attributed to its resource, and a subscription for the customer the rest;
+     * while only subscriptions for resources price a metric, the events attributed to none of their
+     * resources are kept and reported here instead of being billed.
      *
      * @param customerId the {@code customer_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
@@ -176,10 +176,10 @@ public final class UsageCustomerAsync {
     /**
      * Get unattributed usage
      *
-     * <p>Retrieve a customer's usage that no subscription bills. When subscriptions of the customer
-     * pricing a metric set a usage filter, events matching none of the filters are billed by a
-     * subscription without one; when every such subscription has a filter, those events are kept
-     * and reported here instead of being billed.
+     * <p>Retrieve a customer's usage that no subscription bills. A subscription for a resource
+     * bills the events attributed to its resource, and a subscription for the customer the rest;
+     * while only subscriptions for resources price a metric, the events attributed to none of their
+     * resources are kept and reported here instead of being billed.
      *
      * @param customerId the {@code customer_id} path parameter
      * @param options the optional parameters
@@ -285,10 +285,10 @@ public final class UsageCustomerAsync {
         /**
          * Get unattributed usage
          *
-         * <p>Retrieve a customer's usage that no subscription bills. When subscriptions of the
-         * customer pricing a metric set a usage filter, events matching none of the filters are
-         * billed by a subscription without one; when every such subscription has a filter, those
-         * events are kept and reported here instead of being billed.
+         * <p>Retrieve a customer's usage that no subscription bills. A subscription for a resource
+         * bills the events attributed to its resource, and a subscription for the customer the
+         * rest; while only subscriptions for resources price a metric, the events attributed to
+         * none of their resources are kept and reported here instead of being billed.
          *
          * @param customerId the {@code customer_id} path parameter
          * @return the status, headers and body, once received
@@ -304,10 +304,10 @@ public final class UsageCustomerAsync {
         /**
          * Get unattributed usage
          *
-         * <p>Retrieve a customer's usage that no subscription bills. When subscriptions of the
-         * customer pricing a metric set a usage filter, events matching none of the filters are
-         * billed by a subscription without one; when every such subscription has a filter, those
-         * events are kept and reported here instead of being billed.
+         * <p>Retrieve a customer's usage that no subscription bills. A subscription for a resource
+         * bills the events attributed to its resource, and a subscription for the customer the
+         * rest; while only subscriptions for resources price a metric, the events attributed to
+         * none of their resources are kept and reported here instead of being billed.
          *
          * @param customerId the {@code customer_id} path parameter
          * @param options the optional parameters
@@ -321,10 +321,10 @@ public final class UsageCustomerAsync {
         /**
          * Get unattributed usage
          *
-         * <p>Retrieve a customer's usage that no subscription bills. When subscriptions of the
-         * customer pricing a metric set a usage filter, events matching none of the filters are
-         * billed by a subscription without one; when every such subscription has a filter, those
-         * events are kept and reported here instead of being billed.
+         * <p>Retrieve a customer's usage that no subscription bills. A subscription for a resource
+         * bills the events attributed to its resource, and a subscription for the customer the
+         * rest; while only subscriptions for resources price a metric, the events attributed to
+         * none of their resources are kept and reported here instead of being billed.
          *
          * @param customerId the {@code customer_id} path parameter
          * @param requestOptions headers, timeout and retries of this call
@@ -339,10 +339,10 @@ public final class UsageCustomerAsync {
         /**
          * Get unattributed usage
          *
-         * <p>Retrieve a customer's usage that no subscription bills. When subscriptions of the
-         * customer pricing a metric set a usage filter, events matching none of the filters are
-         * billed by a subscription without one; when every such subscription has a filter, those
-         * events are kept and reported here instead of being billed.
+         * <p>Retrieve a customer's usage that no subscription bills. A subscription for a resource
+         * bills the events attributed to its resource, and a subscription for the customer the
+         * rest; while only subscriptions for resources price a metric, the events attributed to
+         * none of their resources are kept and reported here instead of being billed.
          *
          * @param customerId the {@code customer_id} path parameter
          * @param options the optional parameters

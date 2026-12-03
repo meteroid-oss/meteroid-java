@@ -89,8 +89,9 @@ public final class MetricUsage {
     }
 
     /**
-     * Beta: what the metric's usage adds so far to the subscription's next invoice, per currency or
-     * credit unit; empty while it bills nothing, as during a free trial or once cancelled.
+     * Beta: what the metric's usage adds so far to the subscription's next invoice, before
+     * discounts and credits, per currency or credit unit; empty while it bills nothing, as during a
+     * free trial or once cancelled.
      *
      * @return the value, empty when unset or null
      */
@@ -225,9 +226,9 @@ public final class MetricUsage {
         private Builder() {}
 
         /**
-         * Beta: what the metric's usage adds so far to the subscription's next invoice, per
-         * currency or credit unit; empty while it bills nothing, as during a free trial or once
-         * cancelled.
+         * Beta: what the metric's usage adds so far to the subscription's next invoice, before
+         * discounts and credits, per currency or credit unit; empty while it bills nothing, as
+         * during a free trial or once cancelled.
          *
          * @param costs the value, null to send an explicit {@code null}
          * @return this builder

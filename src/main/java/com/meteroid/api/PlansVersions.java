@@ -88,7 +88,8 @@ public final class PlansVersions {
                         "401",
                         "403",
                         "404",
-                        "429")
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(MinimumCommitment.class);
     }
@@ -122,7 +123,7 @@ public final class PlansVersions {
                         .addPathSegments("minimum")
                         .build();
         return client.call("DELETE", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returningNothing();
     }
@@ -198,7 +199,7 @@ public final class PlansVersions {
             url.addQueryParameter("per_page", Utils.serializeQueryParam(value2));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returning(PlanVersionListResponse.class);
     }

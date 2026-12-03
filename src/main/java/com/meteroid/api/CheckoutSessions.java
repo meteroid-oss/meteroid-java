@@ -97,7 +97,13 @@ public final class CheckoutSessions {
             url.addQueryParameter("status", Utils.serializeQueryParam(value2));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(ListCheckoutSessionsResponse.class);
     }
@@ -133,7 +139,14 @@ public final class CheckoutSessions {
         HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/checkout-sessions").build();
         return client.call("POST", url)
                 .json(createCheckoutSessionRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "400",
+                        "401",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(CreateCheckoutSessionResponse.class);
     }
@@ -169,7 +182,14 @@ public final class CheckoutSessions {
                         .addPathSegment(Utils.pathSegment("id", id))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(GetCheckoutSessionResponse.class);
     }
@@ -212,7 +232,9 @@ public final class CheckoutSessions {
                         "401",
                         "404",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(CancelCheckoutSessionResponse.class);
     }

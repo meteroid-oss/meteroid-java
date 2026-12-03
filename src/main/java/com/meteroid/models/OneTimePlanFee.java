@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.math.BigDecimal;
@@ -16,6 +17,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * One-time fee
@@ -29,6 +31,10 @@ import java.util.Objects;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class OneTimePlanFee {
+    @JsonProperty("model")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<PlanUsagePricingModel> model = JsonField.missing();
+
     @JsonProperty("quantity")
     private Integer quantity;
 
@@ -43,6 +49,7 @@ public final class OneTimePlanFee {
     private OneTimePlanFee() {}
 
     private OneTimePlanFee(Builder builder) {
+        this.model = builder.model;
         this.quantity = builder.quantity;
         this.type = builder.type;
         this.unitPrice = builder.unitPrice;
@@ -65,11 +72,22 @@ public final class OneTimePlanFee {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
+        builder.model = model;
         builder.quantity = quantity;
         builder.type = type;
         builder.unitPrice = unitPrice;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
+    }
+
+    /**
+     * Per unit, tiered, volume or package pricing of <code>quantity</code>; <code>unit_price</code>
+     * × <code>quantity</code> when absent. When set, <code>unit_price</code> is ignored on input.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<PlanUsagePricingModel> model() {
+        return model.asOptional();
     }
 
     /**
@@ -91,7 +109,8 @@ public final class OneTimePlanFee {
     }
 
     /**
-     * The {@code unit_price} property.
+     * The price of each unit, or of the first tier or package when <code>model</code> prices the
+     * quantity.
      *
      * @return the value, never null
      */
@@ -127,7 +146,8 @@ public final class OneTimePlanFee {
             return false;
         }
         OneTimePlanFee that = (OneTimePlanFee) o;
-        return Objects.equals(quantity, that.quantity)
+        return Objects.equals(model, that.model)
+                && Objects.equals(quantity, that.quantity)
                 && Objects.equals(type, that.type)
                 && Objects.equals(unitPrice, that.unitPrice)
                 && Objects.equals(additionalProperties, that.additionalProperties);
@@ -135,13 +155,15 @@ public final class OneTimePlanFee {
 
     @Override
     public int hashCode() {
-        return Objects.hash(quantity, type, unitPrice, additionalProperties);
+        return Objects.hash(model, quantity, type, unitPrice, additionalProperties);
     }
 
     @Override
     public String toString() {
         return "OneTimePlanFee{"
-                + "quantity="
+                + "model="
+                + model
+                + ", quantity="
                 + quantity
                 + ", type="
                 + type
@@ -154,12 +176,26 @@ public final class OneTimePlanFee {
 
     /** Builds {@link OneTimePlanFee}. */
     public static final class Builder {
+        private JsonField<PlanUsagePricingModel> model = JsonField.missing();
         private Integer quantity;
         private String type = "ONE_TIME";
         private BigDecimal unitPrice;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
+
+        /**
+         * Per unit, tiered, volume or package pricing of <code>quantity</code>; <code>unit_price
+         * </code> × <code>quantity</code> when absent. When set, <code>unit_price</code> is ignored
+         * on input.
+         *
+         * @param model the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder model(PlanUsagePricingModel model) {
+            this.model = JsonField.ofNullable(model);
+            return this;
+        }
 
         /**
          * The {@code quantity} property.
@@ -184,7 +220,8 @@ public final class OneTimePlanFee {
         }
 
         /**
-         * The {@code unit_price} property.
+         * The price of each unit, or of the first tier or package when <code>model</code> prices
+         * the quantity.
          *
          * @param unitPrice the value
          * @return this builder

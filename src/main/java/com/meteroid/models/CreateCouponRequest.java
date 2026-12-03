@@ -39,6 +39,10 @@ public final class CreateCouponRequest {
     @JsonProperty("discount")
     private CouponDiscount discount;
 
+    @JsonProperty("duration_months")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<Integer> durationMonths = JsonField.missing();
+
     @JsonProperty("expires_at")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<OffsetDateTime> expiresAt = JsonField.missing();
@@ -65,6 +69,7 @@ public final class CreateCouponRequest {
         this.code = builder.code;
         this.description = builder.description;
         this.discount = builder.discount;
+        this.durationMonths = builder.durationMonths;
         this.expiresAt = builder.expiresAt;
         this.planIds = Utils.copyList(builder.planIds);
         this.recurringValue = builder.recurringValue;
@@ -92,6 +97,7 @@ public final class CreateCouponRequest {
         builder.code = code;
         builder.description = description;
         builder.discount = discount;
+        builder.durationMonths = durationMonths;
         builder.expiresAt = expiresAt;
         builder.planIds = Utils.mutableList(planIds);
         builder.recurringValue = recurringValue;
@@ -131,6 +137,16 @@ public final class CreateCouponRequest {
     }
 
     /**
+     * 1 to 120: applies to billing periods starting within this many months of the first paid
+     * period (see <code>Coupon.duration_months</code>). Not with <code>recurring_value</code>.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<Integer> durationMonths() {
+        return durationMonths.asOptional();
+    }
+
+    /**
      * The {@code expires_at} property.
      *
      * @return the value, empty when unset or null
@@ -149,7 +165,7 @@ public final class CreateCouponRequest {
     }
 
     /**
-     * The {@code recurring_value} property.
+     * Invoices it discounts on a subscription. Not with <code>duration_months</code>.
      *
      * @return the value, empty when unset or null
      */
@@ -207,6 +223,7 @@ public final class CreateCouponRequest {
         return Objects.equals(code, that.code)
                 && Objects.equals(description, that.description)
                 && Objects.equals(discount, that.discount)
+                && Objects.equals(durationMonths, that.durationMonths)
                 && Objects.equals(expiresAt, that.expiresAt)
                 && Objects.equals(planIds, that.planIds)
                 && Objects.equals(recurringValue, that.recurringValue)
@@ -221,6 +238,7 @@ public final class CreateCouponRequest {
                 code,
                 description,
                 discount,
+                durationMonths,
                 expiresAt,
                 planIds,
                 recurringValue,
@@ -238,6 +256,8 @@ public final class CreateCouponRequest {
                 + description
                 + ", discount="
                 + discount
+                + ", durationMonths="
+                + durationMonths
                 + ", expiresAt="
                 + expiresAt
                 + ", planIds="
@@ -258,6 +278,7 @@ public final class CreateCouponRequest {
         private String code;
         private JsonField<String> description = JsonField.missing();
         private CouponDiscount discount;
+        private JsonField<Integer> durationMonths = JsonField.missing();
         private JsonField<OffsetDateTime> expiresAt = JsonField.missing();
         private List<String> planIds;
         private JsonField<Integer> recurringValue = JsonField.missing();
@@ -303,6 +324,18 @@ public final class CreateCouponRequest {
         }
 
         /**
+         * 1 to 120: applies to billing periods starting within this many months of the first paid
+         * period (see <code>Coupon.duration_months</code>). Not with <code>recurring_value</code>.
+         *
+         * @param durationMonths the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder durationMonths(Integer durationMonths) {
+            this.durationMonths = JsonField.ofNullable(durationMonths);
+            return this;
+        }
+
+        /**
          * The {@code expires_at} property.
          *
          * @param expiresAt the value, null to send an explicit {@code null}
@@ -339,7 +372,7 @@ public final class CreateCouponRequest {
         }
 
         /**
-         * The {@code recurring_value} property.
+         * Invoices it discounts on a subscription. Not with <code>duration_months</code>.
          *
          * @param recurringValue the value, null to send an explicit {@code null}
          * @return this builder

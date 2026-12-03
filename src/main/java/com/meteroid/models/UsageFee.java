@@ -76,7 +76,9 @@ public final class UsageFee {
     }
 
     /**
-     * The {@code credit_unit} property.
+     * Set when the usage is priced in a credit unit: the model's amounts are then numbers of
+     * credits, drawn from the customer's balance in that unit before anything is billed in money.
+     * Taken from the plan; read-only here.
      *
      * @return the value, empty when unset or null
      */
@@ -178,7 +180,9 @@ public final class UsageFee {
         private Builder() {}
 
         /**
-         * The {@code credit_unit} property.
+         * Set when the usage is priced in a credit unit: the model's amounts are then numbers of
+         * credits, drawn from the customer's balance in that unit before anything is billed in
+         * money. Taken from the plan; read-only here.
          *
          * @param creditUnit the value, null to send an explicit {@code null}
          * @return this builder

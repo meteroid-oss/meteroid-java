@@ -87,7 +87,9 @@ public final class CapacityFee {
     }
 
     /**
-     * The {@code credit_unit} property.
+     * Set when the overage is priced in a credit unit: <code>overage_rate</code> is then a number
+     * of credits, drawn from the customer's balance in that unit before anything is billed in
+     * money. Taken from the plan; read-only here.
      *
      * @return the value, empty when unset or null
      */
@@ -216,7 +218,9 @@ public final class CapacityFee {
         private Builder() {}
 
         /**
-         * The {@code credit_unit} property.
+         * Set when the overage is priced in a credit unit: <code>overage_rate</code> is then a
+         * number of credits, drawn from the customer's balance in that unit before anything is
+         * billed in money. Taken from the plan; read-only here.
          *
          * @param creditUnit the value, null to send an explicit {@code null}
          * @return this builder

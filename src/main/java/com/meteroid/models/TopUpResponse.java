@@ -50,12 +50,12 @@ public final class TopUpResponse {
     private Currency currency;
 
     @JsonProperty("invoice_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> invoiceId = JsonField.missing();
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private String invoiceId;
 
     @JsonProperty("payment_transaction_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> paymentTransactionId = JsonField.missing();
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private String paymentTransactionId;
 
     @JsonProperty("status")
     private TopUpStatus status;
@@ -154,19 +154,19 @@ public final class TopUpResponse {
     /**
      * The invoice documenting the purchase.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
     public Optional<String> invoiceId() {
-        return invoiceId.asOptional();
+        return Optional.ofNullable(invoiceId);
     }
 
     /**
      * The charge made on the payment method; absent until a charge is made.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
     public Optional<String> paymentTransactionId() {
-        return paymentTransactionId.asOptional();
+        return Optional.ofNullable(paymentTransactionId);
     }
 
     /**
@@ -262,8 +262,8 @@ public final class TopUpResponse {
         private JsonField<String> checkoutUrl = JsonField.missing();
         private JsonField<String> creditUnit = JsonField.missing();
         private Currency currency;
-        private JsonField<String> invoiceId = JsonField.missing();
-        private JsonField<String> paymentTransactionId = JsonField.missing();
+        private String invoiceId;
+        private String paymentTransactionId;
         private TopUpStatus status;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -330,22 +330,22 @@ public final class TopUpResponse {
         /**
          * The invoice documenting the purchase.
          *
-         * @param invoiceId the value, null to send an explicit {@code null}
+         * @param invoiceId the value
          * @return this builder
          */
         public Builder invoiceId(String invoiceId) {
-            this.invoiceId = JsonField.ofNullable(invoiceId);
+            this.invoiceId = invoiceId;
             return this;
         }
 
         /**
          * The charge made on the payment method; absent until a charge is made.
          *
-         * @param paymentTransactionId the value, null to send an explicit {@code null}
+         * @param paymentTransactionId the value
          * @return this builder
          */
         public Builder paymentTransactionId(String paymentTransactionId) {
-            this.paymentTransactionId = JsonField.ofNullable(paymentTransactionId);
+            this.paymentTransactionId = paymentTransactionId;
             return this;
         }
 

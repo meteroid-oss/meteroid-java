@@ -9,12 +9,14 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Merged entitlement value for a feature for a specific customer, enriched with live usage data.
@@ -31,6 +33,10 @@ public final class EffectiveEntitlement {
     @JsonProperty("feature")
     private FeatureRef feature;
 
+    @JsonProperty("own_grant")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<SubscriptionGrant> ownGrant = JsonField.missing();
+
     @JsonProperty("value")
     private EffectiveEntitlementValue value;
 
@@ -40,6 +46,7 @@ public final class EffectiveEntitlement {
 
     private EffectiveEntitlement(Builder builder) {
         this.feature = builder.feature;
+        this.ownGrant = builder.ownGrant;
         this.value = builder.value;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
@@ -61,6 +68,7 @@ public final class EffectiveEntitlement {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.feature = feature;
+        builder.ownGrant = ownGrant;
         builder.value = value;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
@@ -73,6 +81,15 @@ public final class EffectiveEntitlement {
      */
     public FeatureRef feature() {
         return Utils.required(feature, "feature");
+    }
+
+    /**
+     * On a subscription's entitlements, when another subscription decides the value.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<SubscriptionGrant> ownGrant() {
+        return ownGrant.asOptional();
     }
 
     /**
@@ -113,13 +130,14 @@ public final class EffectiveEntitlement {
         }
         EffectiveEntitlement that = (EffectiveEntitlement) o;
         return Objects.equals(feature, that.feature)
+                && Objects.equals(ownGrant, that.ownGrant)
                 && Objects.equals(value, that.value)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(feature, value, additionalProperties);
+        return Objects.hash(feature, ownGrant, value, additionalProperties);
     }
 
     @Override
@@ -127,6 +145,8 @@ public final class EffectiveEntitlement {
         return "EffectiveEntitlement{"
                 + "feature="
                 + feature
+                + ", ownGrant="
+                + ownGrant
                 + ", value="
                 + value
                 + ", additionalProperties="
@@ -137,6 +157,7 @@ public final class EffectiveEntitlement {
     /** Builds {@link EffectiveEntitlement}. */
     public static final class Builder {
         private FeatureRef feature;
+        private JsonField<SubscriptionGrant> ownGrant = JsonField.missing();
         private EffectiveEntitlementValue value;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -150,6 +171,17 @@ public final class EffectiveEntitlement {
          */
         public Builder feature(FeatureRef feature) {
             this.feature = feature;
+            return this;
+        }
+
+        /**
+         * On a subscription's entitlements, when another subscription decides the value.
+         *
+         * @param ownGrant the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder ownGrant(SubscriptionGrant ownGrant) {
+            this.ownGrant = JsonField.ofNullable(ownGrant);
             return this;
         }
 

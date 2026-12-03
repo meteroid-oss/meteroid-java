@@ -155,7 +155,8 @@ public final class ProductsAsync {
     /**
      * Update a product
      *
-     * <p>Partially update product fields. The fee_type is immutable and cannot be changed.
+     * <p>Partially update product fields. A <code>fee_structure</code> is ignored: the charges
+     * using the product own how it is billed.
      *
      * @param productId the {@code product_id} path parameter
      * @param updateProductRequest the request body
@@ -169,7 +170,8 @@ public final class ProductsAsync {
     /**
      * Update a product
      *
-     * <p>Partially update product fields. The fee_type is immutable and cannot be changed.
+     * <p>Partially update product fields. A <code>fee_structure</code> is ignored: the charges
+     * using the product own how it is billed.
      *
      * @param productId the {@code product_id} path parameter
      * @param updateProductRequest the request body
@@ -339,7 +341,8 @@ public final class ProductsAsync {
         /**
          * Update a product
          *
-         * <p>Partially update product fields. The fee_type is immutable and cannot be changed.
+         * <p>Partially update product fields. A <code>fee_structure</code> is ignored: the charges
+         * using the product own how it is billed.
          *
          * @param productId the {@code product_id} path parameter
          * @param updateProductRequest the request body
@@ -353,7 +356,8 @@ public final class ProductsAsync {
         /**
          * Update a product
          *
-         * <p>Partially update product fields. The fee_type is immutable and cannot be changed.
+         * <p>Partially update product fields. A <code>fee_structure</code> is ignored: the charges
+         * using the product own how it is billed.
          *
          * @param productId the {@code product_id} path parameter
          * @param updateProductRequest the request body

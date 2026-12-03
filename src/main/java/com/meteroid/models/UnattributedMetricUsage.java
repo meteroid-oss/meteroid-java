@@ -19,8 +19,8 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * A metric's usage over <code>[from, until)</code> that no subscription bills: it matches none of
- * the usage filters of the subscriptions pricing the metric, and none of them bills without one.
+ * A metric's usage over <code>[from, until)</code> that no subscription bills: only subscriptions
+ * for resources price the metric, and the usage is attributed to none of their resources.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */

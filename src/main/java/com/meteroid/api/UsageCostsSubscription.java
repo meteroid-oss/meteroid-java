@@ -7,11 +7,13 @@ import com.meteroid.internal.MeteroidHttpClient;
 import com.meteroid.internal.Utils;
 import com.meteroid.models.ListSubscriptionUsageCostsGranularity;
 import com.meteroid.models.UsageCostListResponse;
+import com.meteroid.models.UsageEvent;
 import com.meteroid.models.UsageEventListResponse;
 
 import okhttp3.HttpUrl;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -44,9 +46,11 @@ public final class UsageCostsSubscription {
     /**
      * List a subscription's usage costs over time
      *
+     * <p>Beta: this operation may change in a minor release.
+     *
      * <p>The subscription's usage of one billable metric and what it costs, as for a customer but
-     * counting only the events the subscription bills (see its usage filter) and only its own
-     * billing periods. The range is at most 93 days.
+     * counting only the events the subscription bills (for a subscription for a resource, those
+     * attributed to it) and only its own billing periods. The range is at most 93 days.
      *
      * <p>Beta: the request and response shapes of this endpoint may change before general
      * availability.
@@ -77,9 +81,11 @@ public final class UsageCostsSubscription {
     /**
      * List a subscription's usage costs over time
      *
+     * <p>Beta: this operation may change in a minor release.
+     *
      * <p>The subscription's usage of one billable metric and what it costs, as for a customer but
-     * counting only the events the subscription bills (see its usage filter) and only its own
-     * billing periods. The range is at most 93 days.
+     * counting only the events the subscription bills (for a subscription for a resource, those
+     * attributed to it) and only its own billing periods. The range is at most 93 days.
      *
      * <p>Beta: the request and response shapes of this endpoint may change before general
      * availability.
@@ -106,9 +112,11 @@ public final class UsageCostsSubscription {
     /**
      * List a subscription's usage costs over time
      *
+     * <p>Beta: this operation may change in a minor release.
+     *
      * <p>The subscription's usage of one billable metric and what it costs, as for a customer but
-     * counting only the events the subscription bills (see its usage filter) and only its own
-     * billing periods. The range is at most 93 days.
+     * counting only the events the subscription bills (for a subscription for a resource, those
+     * attributed to it) and only its own billing periods. The range is at most 93 days.
      *
      * <p>Beta: the request and response shapes of this endpoint may change before general
      * availability.
@@ -141,9 +149,11 @@ public final class UsageCostsSubscription {
     /**
      * List a subscription's usage costs over time
      *
+     * <p>Beta: this operation may change in a minor release.
+     *
      * <p>The subscription's usage of one billable metric and what it costs, as for a customer but
-     * counting only the events the subscription bills (see its usage filter) and only its own
-     * billing periods. The range is at most 93 days.
+     * counting only the events the subscription bills (for a subscription for a resource, those
+     * attributed to it) and only its own billing periods. The range is at most 93 days.
      *
      * <p>Beta: the request and response shapes of this endpoint may change before general
      * availability.
@@ -205,13 +215,17 @@ public final class UsageCostsSubscription {
                         "403",
                         "404",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(UsageCostListResponse.class);
     }
 
     /**
      * List a subscription's usage events with their cost
+     *
+     * <p>Beta: this operation may change in a minor release.
      *
      * <p>The events of one billable metric that the subscription bills, oldest first: with a usage
      * filter, only the customer's events matching it; without, those no other subscription's filter
@@ -224,9 +238,9 @@ public final class UsageCostsSubscription {
      * @param metric the {@code metric} required parameter
      * @param from the {@code from} required parameter
      * @param to the {@code to} required parameter
-     * @return the response body
+     * @return the page: the response body, its items and the way to the next pages
      */
-    public UsageEventListResponse listEvents(
+    public UsageCostsSubscriptionListEventsPage listEvents(
             final String subscriptionId,
             final String metric,
             final OffsetDateTime from,
@@ -243,6 +257,8 @@ public final class UsageCostsSubscription {
     /**
      * List a subscription's usage events with their cost
      *
+     * <p>Beta: this operation may change in a minor release.
+     *
      * <p>The events of one billable metric that the subscription bills, oldest first: with a usage
      * filter, only the customer's events matching it; without, those no other subscription's filter
      * claims. Costs are as for the customer's events. The range is at most 93 days.
@@ -255,9 +271,9 @@ public final class UsageCostsSubscription {
      * @param from the {@code from} required parameter
      * @param to the {@code to} required parameter
      * @param options the optional parameters
-     * @return the response body
+     * @return the page: the response body, its items and the way to the next pages
      */
-    public UsageEventListResponse listEvents(
+    public UsageCostsSubscriptionListEventsPage listEvents(
             final String subscriptionId,
             final String metric,
             final OffsetDateTime from,
@@ -268,6 +284,8 @@ public final class UsageCostsSubscription {
 
     /**
      * List a subscription's usage events with their cost
+     *
+     * <p>Beta: this operation may change in a minor release.
      *
      * <p>The events of one billable metric that the subscription bills, oldest first: with a usage
      * filter, only the customer's events matching it; without, those no other subscription's filter
@@ -281,9 +299,9 @@ public final class UsageCostsSubscription {
      * @param from the {@code from} required parameter
      * @param to the {@code to} required parameter
      * @param requestOptions headers, timeout and retries of this call
-     * @return the response body
+     * @return the page: the response body, its items and the way to the next pages
      */
-    public UsageEventListResponse listEvents(
+    public UsageCostsSubscriptionListEventsPage listEvents(
             final String subscriptionId,
             final String metric,
             final OffsetDateTime from,
@@ -301,6 +319,8 @@ public final class UsageCostsSubscription {
     /**
      * List a subscription's usage events with their cost
      *
+     * <p>Beta: this operation may change in a minor release.
+     *
      * <p>The events of one billable metric that the subscription bills, oldest first: with a usage
      * filter, only the customer's events matching it; without, those no other subscription's filter
      * claims. Costs are as for the customer's events. The range is at most 93 days.
@@ -314,16 +334,24 @@ public final class UsageCostsSubscription {
      * @param to the {@code to} required parameter
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
-     * @return the response body
+     * @return the page: the response body, its items and the way to the next pages
      */
-    public UsageEventListResponse listEvents(
+    public UsageCostsSubscriptionListEventsPage listEvents(
             final String subscriptionId,
             final String metric,
             final OffsetDateTime from,
             final OffsetDateTime to,
             final UsageCostsSubscriptionListEventsOptions options,
             final RequestOptions requestOptions) {
-        return exchangeListEvents(subscriptionId, metric, from, to, options, requestOptions).send();
+        return pageOfListEvents(
+                exchangeListEvents(subscriptionId, metric, from, to, options, requestOptions)
+                        .send(),
+                subscriptionId,
+                metric,
+                from,
+                to,
+                options,
+                requestOptions);
     }
 
     MeteroidHttpClient.Exchange<UsageEventListResponse> exchangeListEvents(
@@ -362,9 +390,50 @@ public final class UsageCostsSubscription {
                         "403",
                         "404",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(UsageEventListResponse.class);
+    }
+
+    private UsageCostsSubscriptionListEventsPage pageOfListEvents(
+            UsageEventListResponse response,
+            final String subscriptionId,
+            final String metric,
+            final OffsetDateTime from,
+            final OffsetDateTime to,
+            final UsageCostsSubscriptionListEventsOptions options,
+            final RequestOptions requestOptions) {
+        List<UsageEvent> items = itemsOfListEvents(response);
+        String next = nextOfListEvents(response, items, options.cursor().orElse(null));
+        return new UsageCostsSubscriptionListEventsPage(
+                response,
+                items,
+                next == null
+                        ? null
+                        : () ->
+                                listEvents(
+                                        subscriptionId,
+                                        metric,
+                                        from,
+                                        to,
+                                        options.toBuilder().cursor(next).build(),
+                                        requestOptions));
+    }
+
+    static List<UsageEvent> itemsOfListEvents(UsageEventListResponse response) {
+        return Utils.optional(response.data()).orElse(List.of());
+    }
+
+    /** The parameter of the page after {@code response}, null after the last one. */
+    static String nextOfListEvents(
+            UsageEventListResponse response, List<UsageEvent> items, String current) {
+        if (items.isEmpty()) {
+            return null;
+        }
+        String next = Utils.optional(response.nextCursor()).map(Object::toString).orElse(null);
+        return next == null || next.isEmpty() || next.equals(current) ? null : next;
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -374,9 +443,11 @@ public final class UsageCostsSubscription {
         /**
          * List a subscription's usage costs over time
          *
+         * <p>Beta: this operation may change in a minor release.
+         *
          * <p>The subscription's usage of one billable metric and what it costs, as for a customer
-         * but counting only the events the subscription bills (see its usage filter) and only its
-         * own billing periods. The range is at most 93 days.
+         * but counting only the events the subscription bills (for a subscription for a resource,
+         * those attributed to it) and only its own billing periods. The range is at most 93 days.
          *
          * <p>Beta: the request and response shapes of this endpoint may change before general
          * availability.
@@ -407,9 +478,11 @@ public final class UsageCostsSubscription {
         /**
          * List a subscription's usage costs over time
          *
+         * <p>Beta: this operation may change in a minor release.
+         *
          * <p>The subscription's usage of one billable metric and what it costs, as for a customer
-         * but counting only the events the subscription bills (see its usage filter) and only its
-         * own billing periods. The range is at most 93 days.
+         * but counting only the events the subscription bills (for a subscription for a resource,
+         * those attributed to it) and only its own billing periods. The range is at most 93 days.
          *
          * <p>Beta: the request and response shapes of this endpoint may change before general
          * availability.
@@ -436,9 +509,11 @@ public final class UsageCostsSubscription {
         /**
          * List a subscription's usage costs over time
          *
+         * <p>Beta: this operation may change in a minor release.
+         *
          * <p>The subscription's usage of one billable metric and what it costs, as for a customer
-         * but counting only the events the subscription bills (see its usage filter) and only its
-         * own billing periods. The range is at most 93 days.
+         * but counting only the events the subscription bills (for a subscription for a resource,
+         * those attributed to it) and only its own billing periods. The range is at most 93 days.
          *
          * <p>Beta: the request and response shapes of this endpoint may change before general
          * availability.
@@ -471,9 +546,11 @@ public final class UsageCostsSubscription {
         /**
          * List a subscription's usage costs over time
          *
+         * <p>Beta: this operation may change in a minor release.
+         *
          * <p>The subscription's usage of one billable metric and what it costs, as for a customer
-         * but counting only the events the subscription bills (see its usage filter) and only its
-         * own billing periods. The range is at most 93 days.
+         * but counting only the events the subscription bills (for a subscription for a resource,
+         * those attributed to it) and only its own billing periods. The range is at most 93 days.
          *
          * <p>Beta: the request and response shapes of this endpoint may change before general
          * availability.
@@ -504,6 +581,8 @@ public final class UsageCostsSubscription {
         /**
          * List a subscription's usage events with their cost
          *
+         * <p>Beta: this operation may change in a minor release.
+         *
          * <p>The events of one billable metric that the subscription bills, oldest first: with a
          * usage filter, only the customer's events matching it; without, those no other
          * subscription's filter claims. Costs are as for the customer's events. The range is at
@@ -516,9 +595,9 @@ public final class UsageCostsSubscription {
          * @param metric the {@code metric} required parameter
          * @param from the {@code from} required parameter
          * @param to the {@code to} required parameter
-         * @return the status, headers and body
+         * @return the status, headers and page
          */
-        public ApiResponse<UsageEventListResponse> listEvents(
+        public ApiResponse<UsageCostsSubscriptionListEventsPage> listEvents(
                 final String subscriptionId,
                 final String metric,
                 final OffsetDateTime from,
@@ -535,6 +614,8 @@ public final class UsageCostsSubscription {
         /**
          * List a subscription's usage events with their cost
          *
+         * <p>Beta: this operation may change in a minor release.
+         *
          * <p>The events of one billable metric that the subscription bills, oldest first: with a
          * usage filter, only the customer's events matching it; without, those no other
          * subscription's filter claims. Costs are as for the customer's events. The range is at
@@ -548,9 +629,9 @@ public final class UsageCostsSubscription {
          * @param from the {@code from} required parameter
          * @param to the {@code to} required parameter
          * @param options the optional parameters
-         * @return the status, headers and body
+         * @return the status, headers and page
          */
-        public ApiResponse<UsageEventListResponse> listEvents(
+        public ApiResponse<UsageCostsSubscriptionListEventsPage> listEvents(
                 final String subscriptionId,
                 final String metric,
                 final OffsetDateTime from,
@@ -561,6 +642,8 @@ public final class UsageCostsSubscription {
 
         /**
          * List a subscription's usage events with their cost
+         *
+         * <p>Beta: this operation may change in a minor release.
          *
          * <p>The events of one billable metric that the subscription bills, oldest first: with a
          * usage filter, only the customer's events matching it; without, those no other
@@ -575,9 +658,9 @@ public final class UsageCostsSubscription {
          * @param from the {@code from} required parameter
          * @param to the {@code to} required parameter
          * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body
+         * @return the status, headers and page
          */
-        public ApiResponse<UsageEventListResponse> listEvents(
+        public ApiResponse<UsageCostsSubscriptionListEventsPage> listEvents(
                 final String subscriptionId,
                 final String metric,
                 final OffsetDateTime from,
@@ -595,6 +678,8 @@ public final class UsageCostsSubscription {
         /**
          * List a subscription's usage events with their cost
          *
+         * <p>Beta: this operation may change in a minor release.
+         *
          * <p>The events of one billable metric that the subscription bills, oldest first: with a
          * usage filter, only the customer's events matching it; without, those no other
          * subscription's filter claims. Costs are as for the customer's events. The range is at
@@ -609,18 +694,29 @@ public final class UsageCostsSubscription {
          * @param to the {@code to} required parameter
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body
+         * @return the status, headers and page
          */
-        public ApiResponse<UsageEventListResponse> listEvents(
+        public ApiResponse<UsageCostsSubscriptionListEventsPage> listEvents(
                 final String subscriptionId,
                 final String metric,
                 final OffsetDateTime from,
                 final OffsetDateTime to,
                 final UsageCostsSubscriptionListEventsOptions options,
                 final RequestOptions requestOptions) {
-            return UsageCostsSubscription.this
-                    .exchangeListEvents(subscriptionId, metric, from, to, options, requestOptions)
-                    .sendRaw();
+            ApiResponse<UsageEventListResponse> response =
+                    exchangeListEvents(subscriptionId, metric, from, to, options, requestOptions)
+                            .sendRaw();
+            return new ApiResponse<>(
+                    response.statusCode(),
+                    response.headers(),
+                    pageOfListEvents(
+                            response.body(),
+                            subscriptionId,
+                            metric,
+                            from,
+                            to,
+                            options,
+                            requestOptions));
         }
     }
 }

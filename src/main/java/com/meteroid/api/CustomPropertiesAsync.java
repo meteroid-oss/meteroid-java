@@ -115,6 +115,8 @@ public final class CustomPropertiesAsync {
     /**
      * Create a custom property definition
      *
+     * <p>Plan feature.
+     *
      * @param customPropertyDefinitionCreateRequest the request body
      * @return the response body, once received
      */
@@ -126,6 +128,8 @@ public final class CustomPropertiesAsync {
 
     /**
      * Create a custom property definition
+     *
+     * <p>Plan feature.
      *
      * @param customPropertyDefinitionCreateRequest the request body
      * @param requestOptions headers, timeout and retries of this call
@@ -165,6 +169,8 @@ public final class CustomPropertiesAsync {
     /**
      * Update a custom property definition
      *
+     * <p>Plan feature.
+     *
      * @param id the {@code id} path parameter
      * @param customPropertyDefinitionUpdateRequest the request body
      * @return the response body, once received
@@ -178,6 +184,8 @@ public final class CustomPropertiesAsync {
 
     /**
      * Update a custom property definition
+     *
+     * <p>Plan feature.
      *
      * @param id the {@code id} path parameter
      * @param customPropertyDefinitionUpdateRequest the request body
@@ -196,6 +204,8 @@ public final class CustomPropertiesAsync {
     /**
      * Archive a custom property definition
      *
+     * <p>Plan feature.
+     *
      * <p>Soft-deletes the definition. Existing property values on entities are preserved; the
      * definition simply stops being enforced on new writes.
      *
@@ -208,6 +218,8 @@ public final class CustomPropertiesAsync {
 
     /**
      * Archive a custom property definition
+     *
+     * <p>Plan feature.
      *
      * <p>Soft-deletes the definition. Existing property values on entities are preserved; the
      * definition simply stops being enforced on new writes.
@@ -290,6 +302,8 @@ public final class CustomPropertiesAsync {
         /**
          * Create a custom property definition
          *
+         * <p>Plan feature.
+         *
          * @param customPropertyDefinitionCreateRequest the request body
          * @return the status, headers and body, once received
          */
@@ -303,6 +317,8 @@ public final class CustomPropertiesAsync {
 
         /**
          * Create a custom property definition
+         *
+         * <p>Plan feature.
          *
          * @param customPropertyDefinitionCreateRequest the request body
          * @param requestOptions headers, timeout and retries of this call
@@ -345,6 +361,8 @@ public final class CustomPropertiesAsync {
         /**
          * Update a custom property definition
          *
+         * <p>Plan feature.
+         *
          * @param id the {@code id} path parameter
          * @param customPropertyDefinitionUpdateRequest the request body
          * @return the status, headers and body, once received
@@ -360,6 +378,8 @@ public final class CustomPropertiesAsync {
 
         /**
          * Update a custom property definition
+         *
+         * <p>Plan feature.
          *
          * @param id the {@code id} path parameter
          * @param customPropertyDefinitionUpdateRequest the request body
@@ -380,6 +400,8 @@ public final class CustomPropertiesAsync {
         /**
          * Archive a custom property definition
          *
+         * <p>Plan feature.
+         *
          * <p>Soft-deletes the definition. Existing property values on entities are preserved; the
          * definition simply stops being enforced on new writes.
          *
@@ -393,6 +415,8 @@ public final class CustomPropertiesAsync {
 
         /**
          * Archive a custom property definition
+         *
+         * <p>Plan feature.
          *
          * <p>Soft-deletes the definition. Existing property values on entities are preserved; the
          * definition simply stops being enforced on new writes.

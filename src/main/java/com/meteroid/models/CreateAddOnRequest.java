@@ -30,6 +30,10 @@ public final class CreateAddOnRequest {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> description = JsonField.missing();
 
+    @JsonProperty("fee_structure")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<ProductFeeStructure> feeStructure = JsonField.missing();
+
     @JsonProperty("max_instances_per_subscription")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<Integer> maxInstancesPerSubscription = JsonField.missing();
@@ -52,6 +56,7 @@ public final class CreateAddOnRequest {
 
     private CreateAddOnRequest(Builder builder) {
         this.description = builder.description;
+        this.feeStructure = builder.feeStructure;
         this.maxInstancesPerSubscription = builder.maxInstancesPerSubscription;
         this.name = builder.name;
         this.priceId = builder.priceId;
@@ -77,6 +82,7 @@ public final class CreateAddOnRequest {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.description = description;
+        builder.feeStructure = feeStructure;
         builder.maxInstancesPerSubscription = maxInstancesPerSubscription;
         builder.name = name;
         builder.priceId = priceId;
@@ -93,6 +99,18 @@ public final class CreateAddOnRequest {
      */
     public Optional<String> description() {
         return description.asOptional();
+    }
+
+    /**
+     * How the add-on bills its product. When absent, as the charges its price or product is linked
+     * to bill it, else as its pricing tells (a rate, a one-time fee, a credit pack, seats of the
+     * quantity the product names); required when that stays ambiguous. An add-on charging per seat
+     * has one instance at most.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<ProductFeeStructure> feeStructure() {
+        return feeStructure.asOptional();
     }
 
     /**
@@ -169,6 +187,7 @@ public final class CreateAddOnRequest {
         }
         CreateAddOnRequest that = (CreateAddOnRequest) o;
         return Objects.equals(description, that.description)
+                && Objects.equals(feeStructure, that.feeStructure)
                 && Objects.equals(maxInstancesPerSubscription, that.maxInstancesPerSubscription)
                 && Objects.equals(name, that.name)
                 && Objects.equals(priceId, that.priceId)
@@ -181,6 +200,7 @@ public final class CreateAddOnRequest {
     public int hashCode() {
         return Objects.hash(
                 description,
+                feeStructure,
                 maxInstancesPerSubscription,
                 name,
                 priceId,
@@ -194,6 +214,8 @@ public final class CreateAddOnRequest {
         return "CreateAddOnRequest{"
                 + "description="
                 + description
+                + ", feeStructure="
+                + feeStructure
                 + ", maxInstancesPerSubscription="
                 + maxInstancesPerSubscription
                 + ", name="
@@ -212,6 +234,7 @@ public final class CreateAddOnRequest {
     /** Builds {@link CreateAddOnRequest}. */
     public static final class Builder {
         private JsonField<String> description = JsonField.missing();
+        private JsonField<ProductFeeStructure> feeStructure = JsonField.missing();
         private JsonField<Integer> maxInstancesPerSubscription = JsonField.missing();
         private String name;
         private String priceId;
@@ -229,6 +252,20 @@ public final class CreateAddOnRequest {
          */
         public Builder description(String description) {
             this.description = JsonField.ofNullable(description);
+            return this;
+        }
+
+        /**
+         * How the add-on bills its product. When absent, as the charges its price or product is
+         * linked to bill it, else as its pricing tells (a rate, a one-time fee, a credit pack,
+         * seats of the quantity the product names); required when that stays ambiguous. An add-on
+         * charging per seat has one instance at most.
+         *
+         * @param feeStructure the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder feeStructure(ProductFeeStructure feeStructure) {
+            this.feeStructure = JsonField.ofNullable(feeStructure);
             return this;
         }
 

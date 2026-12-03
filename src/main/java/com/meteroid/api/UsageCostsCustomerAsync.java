@@ -5,9 +5,11 @@ import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
 import com.meteroid.models.ListCustomerUsageCostsGranularity;
 import com.meteroid.models.UsageCostListResponse;
+import com.meteroid.models.UsageEvent;
 import com.meteroid.models.UsageEventListResponse;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -39,6 +41,8 @@ public final class UsageCostsCustomerAsync {
 
     /**
      * List a customer's usage costs over time
+     *
+     * <p>Beta: this operation may change in a minor release.
      *
      * <p>A customer's usage of one billable metric and what it costs, per hour, day or month,
      * optionally split by an event property, summed across the subscriptions that bill it. Buckets
@@ -76,6 +80,8 @@ public final class UsageCostsCustomerAsync {
     /**
      * List a customer's usage costs over time
      *
+     * <p>Beta: this operation may change in a minor release.
+     *
      * <p>A customer's usage of one billable metric and what it costs, per hour, day or month,
      * optionally split by an event property, summed across the subscriptions that bill it. Buckets
      * are cut at UTC boundaries and only cover the customer's billing periods. Per-unit and matrix
@@ -106,6 +112,8 @@ public final class UsageCostsCustomerAsync {
 
     /**
      * List a customer's usage costs over time
+     *
+     * <p>Beta: this operation may change in a minor release.
      *
      * <p>A customer's usage of one billable metric and what it costs, per hour, day or month,
      * optionally split by an event property, summed across the subscriptions that bill it. Buckets
@@ -144,6 +152,8 @@ public final class UsageCostsCustomerAsync {
 
     /**
      * List a customer's usage costs over time
+     *
+     * <p>Beta: this operation may change in a minor release.
      *
      * <p>A customer's usage of one billable metric and what it costs, per hour, day or month,
      * optionally split by an event property, summed across the subscriptions that bill it. Buckets
@@ -180,6 +190,8 @@ public final class UsageCostsCustomerAsync {
     /**
      * List a customer's usage events with their cost
      *
+     * <p>Beta: this operation may change in a minor release.
+     *
      * <p>A customer's events for one billable metric, oldest first, each with the units it adds and
      * what they cost at the price in force. The cost is exact for per-unit and matrix pricing and
      * absent for pricing that depends on the whole period's usage (tiered, volume, package,
@@ -192,9 +204,9 @@ public final class UsageCostsCustomerAsync {
      * @param metric the {@code metric} required parameter
      * @param from the {@code from} required parameter
      * @param to the {@code to} required parameter
-     * @return the response body, once received
+     * @return the page, once received
      */
-    public CompletableFuture<UsageEventListResponse> listEvents(
+    public CompletableFuture<UsageCostsCustomerListEventsAsyncPage> listEvents(
             final String customerId,
             final String metric,
             final OffsetDateTime from,
@@ -211,6 +223,8 @@ public final class UsageCostsCustomerAsync {
     /**
      * List a customer's usage events with their cost
      *
+     * <p>Beta: this operation may change in a minor release.
+     *
      * <p>A customer's events for one billable metric, oldest first, each with the units it adds and
      * what they cost at the price in force. The cost is exact for per-unit and matrix pricing and
      * absent for pricing that depends on the whole period's usage (tiered, volume, package,
@@ -224,9 +238,9 @@ public final class UsageCostsCustomerAsync {
      * @param from the {@code from} required parameter
      * @param to the {@code to} required parameter
      * @param options the optional parameters
-     * @return the response body, once received
+     * @return the page, once received
      */
-    public CompletableFuture<UsageEventListResponse> listEvents(
+    public CompletableFuture<UsageCostsCustomerListEventsAsyncPage> listEvents(
             final String customerId,
             final String metric,
             final OffsetDateTime from,
@@ -237,6 +251,8 @@ public final class UsageCostsCustomerAsync {
 
     /**
      * List a customer's usage events with their cost
+     *
+     * <p>Beta: this operation may change in a minor release.
      *
      * <p>A customer's events for one billable metric, oldest first, each with the units it adds and
      * what they cost at the price in force. The cost is exact for per-unit and matrix pricing and
@@ -251,9 +267,9 @@ public final class UsageCostsCustomerAsync {
      * @param from the {@code from} required parameter
      * @param to the {@code to} required parameter
      * @param requestOptions headers, timeout and retries of this call
-     * @return the response body, once received
+     * @return the page, once received
      */
-    public CompletableFuture<UsageEventListResponse> listEvents(
+    public CompletableFuture<UsageCostsCustomerListEventsAsyncPage> listEvents(
             final String customerId,
             final String metric,
             final OffsetDateTime from,
@@ -271,6 +287,8 @@ public final class UsageCostsCustomerAsync {
     /**
      * List a customer's usage events with their cost
      *
+     * <p>Beta: this operation may change in a minor release.
+     *
      * <p>A customer's events for one billable metric, oldest first, each with the units it adds and
      * what they cost at the price in force. The cost is exact for per-unit and matrix pricing and
      * absent for pricing that depends on the whole period's usage (tiered, volume, package,
@@ -285,9 +303,9 @@ public final class UsageCostsCustomerAsync {
      * @param to the {@code to} required parameter
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
-     * @return the response body, once received
+     * @return the page, once received
      */
-    public CompletableFuture<UsageEventListResponse> listEvents(
+    public CompletableFuture<UsageCostsCustomerListEventsAsyncPage> listEvents(
             final String customerId,
             final String metric,
             final OffsetDateTime from,
@@ -295,7 +313,43 @@ public final class UsageCostsCustomerAsync {
             final UsageCostsCustomerListEventsOptions options,
             final RequestOptions requestOptions) {
         return sync.exchangeListEvents(customerId, metric, from, to, options, requestOptions)
-                .sendAsync();
+                .sendAsync()
+                .thenApply(
+                        response ->
+                                pageOfListEvents(
+                                        response,
+                                        customerId,
+                                        metric,
+                                        from,
+                                        to,
+                                        options,
+                                        requestOptions));
+    }
+
+    private UsageCostsCustomerListEventsAsyncPage pageOfListEvents(
+            UsageEventListResponse response,
+            final String customerId,
+            final String metric,
+            final OffsetDateTime from,
+            final OffsetDateTime to,
+            final UsageCostsCustomerListEventsOptions options,
+            final RequestOptions requestOptions) {
+        List<UsageEvent> items = UsageCostsCustomer.itemsOfListEvents(response);
+        String next =
+                UsageCostsCustomer.nextOfListEvents(response, items, options.cursor().orElse(null));
+        return new UsageCostsCustomerListEventsAsyncPage(
+                response,
+                items,
+                next == null
+                        ? null
+                        : () ->
+                                listEvents(
+                                        customerId,
+                                        metric,
+                                        from,
+                                        to,
+                                        options.toBuilder().cursor(next).build(),
+                                        requestOptions));
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -304,6 +358,8 @@ public final class UsageCostsCustomerAsync {
 
         /**
          * List a customer's usage costs over time
+         *
+         * <p>Beta: this operation may change in a minor release.
          *
          * <p>A customer's usage of one billable metric and what it costs, per hour, day or month,
          * optionally split by an event property, summed across the subscriptions that bill it.
@@ -341,6 +397,8 @@ public final class UsageCostsCustomerAsync {
         /**
          * List a customer's usage costs over time
          *
+         * <p>Beta: this operation may change in a minor release.
+         *
          * <p>A customer's usage of one billable metric and what it costs, per hour, day or month,
          * optionally split by an event property, summed across the subscriptions that bill it.
          * Buckets are cut at UTC boundaries and only cover the customer's billing periods. Per-unit
@@ -372,6 +430,8 @@ public final class UsageCostsCustomerAsync {
 
         /**
          * List a customer's usage costs over time
+         *
+         * <p>Beta: this operation may change in a minor release.
          *
          * <p>A customer's usage of one billable metric and what it costs, per hour, day or month,
          * optionally split by an event property, summed across the subscriptions that bill it.
@@ -410,6 +470,8 @@ public final class UsageCostsCustomerAsync {
 
         /**
          * List a customer's usage costs over time
+         *
+         * <p>Beta: this operation may change in a minor release.
          *
          * <p>A customer's usage of one billable metric and what it costs, per hour, day or month,
          * optionally split by an event property, summed across the subscriptions that bill it.
@@ -446,6 +508,8 @@ public final class UsageCostsCustomerAsync {
         /**
          * List a customer's usage events with their cost
          *
+         * <p>Beta: this operation may change in a minor release.
+         *
          * <p>A customer's events for one billable metric, oldest first, each with the units it adds
          * and what they cost at the price in force. The cost is exact for per-unit and matrix
          * pricing and absent for pricing that depends on the whole period's usage (tiered, volume,
@@ -459,9 +523,9 @@ public final class UsageCostsCustomerAsync {
          * @param metric the {@code metric} required parameter
          * @param from the {@code from} required parameter
          * @param to the {@code to} required parameter
-         * @return the status, headers and body, once received
+         * @return the status, headers and page, once received
          */
-        public CompletableFuture<ApiResponse<UsageEventListResponse>> listEvents(
+        public CompletableFuture<ApiResponse<UsageCostsCustomerListEventsAsyncPage>> listEvents(
                 final String customerId,
                 final String metric,
                 final OffsetDateTime from,
@@ -478,6 +542,8 @@ public final class UsageCostsCustomerAsync {
         /**
          * List a customer's usage events with their cost
          *
+         * <p>Beta: this operation may change in a minor release.
+         *
          * <p>A customer's events for one billable metric, oldest first, each with the units it adds
          * and what they cost at the price in force. The cost is exact for per-unit and matrix
          * pricing and absent for pricing that depends on the whole period's usage (tiered, volume,
@@ -492,9 +558,9 @@ public final class UsageCostsCustomerAsync {
          * @param from the {@code from} required parameter
          * @param to the {@code to} required parameter
          * @param options the optional parameters
-         * @return the status, headers and body, once received
+         * @return the status, headers and page, once received
          */
-        public CompletableFuture<ApiResponse<UsageEventListResponse>> listEvents(
+        public CompletableFuture<ApiResponse<UsageCostsCustomerListEventsAsyncPage>> listEvents(
                 final String customerId,
                 final String metric,
                 final OffsetDateTime from,
@@ -505,6 +571,8 @@ public final class UsageCostsCustomerAsync {
 
         /**
          * List a customer's usage events with their cost
+         *
+         * <p>Beta: this operation may change in a minor release.
          *
          * <p>A customer's events for one billable metric, oldest first, each with the units it adds
          * and what they cost at the price in force. The cost is exact for per-unit and matrix
@@ -520,9 +588,9 @@ public final class UsageCostsCustomerAsync {
          * @param from the {@code from} required parameter
          * @param to the {@code to} required parameter
          * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body, once received
+         * @return the status, headers and page, once received
          */
-        public CompletableFuture<ApiResponse<UsageEventListResponse>> listEvents(
+        public CompletableFuture<ApiResponse<UsageCostsCustomerListEventsAsyncPage>> listEvents(
                 final String customerId,
                 final String metric,
                 final OffsetDateTime from,
@@ -540,6 +608,8 @@ public final class UsageCostsCustomerAsync {
         /**
          * List a customer's usage events with their cost
          *
+         * <p>Beta: this operation may change in a minor release.
+         *
          * <p>A customer's events for one billable metric, oldest first, each with the units it adds
          * and what they cost at the price in force. The cost is exact for per-unit and matrix
          * pricing and absent for pricing that depends on the whole period's usage (tiered, volume,
@@ -555,9 +625,9 @@ public final class UsageCostsCustomerAsync {
          * @param to the {@code to} required parameter
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body, once received
+         * @return the status, headers and page, once received
          */
-        public CompletableFuture<ApiResponse<UsageEventListResponse>> listEvents(
+        public CompletableFuture<ApiResponse<UsageCostsCustomerListEventsAsyncPage>> listEvents(
                 final String customerId,
                 final String metric,
                 final OffsetDateTime from,
@@ -565,7 +635,20 @@ public final class UsageCostsCustomerAsync {
                 final UsageCostsCustomerListEventsOptions options,
                 final RequestOptions requestOptions) {
             return sync.exchangeListEvents(customerId, metric, from, to, options, requestOptions)
-                    .sendRawAsync();
+                    .sendRawAsync()
+                    .thenApply(
+                            response ->
+                                    new ApiResponse<>(
+                                            response.statusCode(),
+                                            response.headers(),
+                                            pageOfListEvents(
+                                                    response.body(),
+                                                    customerId,
+                                                    metric,
+                                                    from,
+                                                    to,
+                                                    options,
+                                                    requestOptions)));
         }
     }
 }

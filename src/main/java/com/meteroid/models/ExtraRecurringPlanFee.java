@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.math.BigDecimal;
@@ -16,6 +17,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Extra recurring fee
@@ -35,6 +37,10 @@ public final class ExtraRecurringPlanFee {
     @JsonProperty("cadence")
     private BillingPeriodEnum cadence;
 
+    @JsonProperty("model")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<PlanUsagePricingModel> model = JsonField.missing();
+
     @JsonProperty("quantity")
     private Integer quantity;
 
@@ -51,6 +57,7 @@ public final class ExtraRecurringPlanFee {
     private ExtraRecurringPlanFee(Builder builder) {
         this.billingType = builder.billingType;
         this.cadence = builder.cadence;
+        this.model = builder.model;
         this.quantity = builder.quantity;
         this.type = builder.type;
         this.unitPrice = builder.unitPrice;
@@ -75,6 +82,7 @@ public final class ExtraRecurringPlanFee {
         Builder builder = new Builder();
         builder.billingType = billingType;
         builder.cadence = cadence;
+        builder.model = model;
         builder.quantity = quantity;
         builder.type = type;
         builder.unitPrice = unitPrice;
@@ -101,6 +109,16 @@ public final class ExtraRecurringPlanFee {
     }
 
     /**
+     * Per unit, tiered, volume or package pricing of <code>quantity</code>; <code>unit_price</code>
+     * × <code>quantity</code> when absent. When set, <code>unit_price</code> is ignored on input.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<PlanUsagePricingModel> model() {
+        return model.asOptional();
+    }
+
+    /**
      * The {@code quantity} property.
      *
      * @return the value, never null
@@ -119,7 +137,8 @@ public final class ExtraRecurringPlanFee {
     }
 
     /**
-     * The {@code unit_price} property.
+     * The price of each unit, or of the first tier or package when <code>model</code> prices the
+     * quantity.
      *
      * @return the value, never null
      */
@@ -157,6 +176,7 @@ public final class ExtraRecurringPlanFee {
         ExtraRecurringPlanFee that = (ExtraRecurringPlanFee) o;
         return Objects.equals(billingType, that.billingType)
                 && Objects.equals(cadence, that.cadence)
+                && Objects.equals(model, that.model)
                 && Objects.equals(quantity, that.quantity)
                 && Objects.equals(type, that.type)
                 && Objects.equals(unitPrice, that.unitPrice)
@@ -165,7 +185,8 @@ public final class ExtraRecurringPlanFee {
 
     @Override
     public int hashCode() {
-        return Objects.hash(billingType, cadence, quantity, type, unitPrice, additionalProperties);
+        return Objects.hash(
+                billingType, cadence, model, quantity, type, unitPrice, additionalProperties);
     }
 
     @Override
@@ -175,6 +196,8 @@ public final class ExtraRecurringPlanFee {
                 + billingType
                 + ", cadence="
                 + cadence
+                + ", model="
+                + model
                 + ", quantity="
                 + quantity
                 + ", type="
@@ -190,6 +213,7 @@ public final class ExtraRecurringPlanFee {
     public static final class Builder {
         private BillingType billingType;
         private BillingPeriodEnum cadence;
+        private JsonField<PlanUsagePricingModel> model = JsonField.missing();
         private Integer quantity;
         private String type = "EXTRA_RECURRING";
         private BigDecimal unitPrice;
@@ -220,6 +244,19 @@ public final class ExtraRecurringPlanFee {
         }
 
         /**
+         * Per unit, tiered, volume or package pricing of <code>quantity</code>; <code>unit_price
+         * </code> × <code>quantity</code> when absent. When set, <code>unit_price</code> is ignored
+         * on input.
+         *
+         * @param model the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder model(PlanUsagePricingModel model) {
+            this.model = JsonField.ofNullable(model);
+            return this;
+        }
+
+        /**
          * The {@code quantity} property.
          *
          * @param quantity the value
@@ -242,7 +279,8 @@ public final class ExtraRecurringPlanFee {
         }
 
         /**
-         * The {@code unit_price} property.
+         * The price of each unit, or of the first tier or package when <code>model</code> prices
+         * the quantity.
          *
          * @param unitPrice the value
          * @return this builder

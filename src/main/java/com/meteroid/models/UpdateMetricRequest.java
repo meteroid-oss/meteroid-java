@@ -28,6 +28,10 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class UpdateMetricRequest {
+    @JsonProperty("attributed_to")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<AttributedTo> attributedTo = JsonField.missing();
+
     @JsonProperty("description")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> description = JsonField.missing();
@@ -65,6 +69,7 @@ public final class UpdateMetricRequest {
     private UpdateMetricRequest() {}
 
     private UpdateMetricRequest(Builder builder) {
+        this.attributedTo = builder.attributedTo;
         this.description = builder.description;
         this.filters = builder.filters.map(Utils::copyList);
         this.name = builder.name;
@@ -92,6 +97,7 @@ public final class UpdateMetricRequest {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
+        builder.attributedTo = attributedTo;
         builder.description = description;
         builder.filters = filters.map(Utils::mutableList);
         builder.name = name;
@@ -102,6 +108,17 @@ public final class UpdateMetricRequest {
         builder.usageBreakdownKey = usageBreakdownKey;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
+    }
+
+    /**
+     * Absent = unchanged. Refused with 400 once a subscription for a resource prices the metric and
+     * is not terminated, or has an invoice that is not void, a draft included: create a new metric
+     * instead. Otherwise the customers' drafts are recomputed; finalized invoices stay.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<AttributedTo> attributedTo() {
+        return attributedTo.asOptional();
     }
 
     /**
@@ -207,7 +224,8 @@ public final class UpdateMetricRequest {
             return false;
         }
         UpdateMetricRequest that = (UpdateMetricRequest) o;
-        return Objects.equals(description, that.description)
+        return Objects.equals(attributedTo, that.attributedTo)
+                && Objects.equals(description, that.description)
                 && Objects.equals(filters, that.filters)
                 && Objects.equals(name, that.name)
                 && Objects.equals(segmentationMatrix, that.segmentationMatrix)
@@ -221,6 +239,7 @@ public final class UpdateMetricRequest {
     @Override
     public int hashCode() {
         return Objects.hash(
+                attributedTo,
                 description,
                 filters,
                 name,
@@ -235,7 +254,9 @@ public final class UpdateMetricRequest {
     @Override
     public String toString() {
         return "UpdateMetricRequest{"
-                + "description="
+                + "attributedTo="
+                + attributedTo
+                + ", description="
                 + description
                 + ", filters="
                 + filters
@@ -258,6 +279,7 @@ public final class UpdateMetricRequest {
 
     /** Builds {@link UpdateMetricRequest}. */
     public static final class Builder {
+        private JsonField<AttributedTo> attributedTo = JsonField.missing();
         private JsonField<String> description = JsonField.missing();
         private JsonField<List<MetricFilter>> filters = JsonField.missing();
         private JsonField<String> name = JsonField.missing();
@@ -269,6 +291,19 @@ public final class UpdateMetricRequest {
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
+
+        /**
+         * Absent = unchanged. Refused with 400 once a subscription for a resource prices the metric
+         * and is not terminated, or has an invoice that is not void, a draft included: create a new
+         * metric instead. Otherwise the customers' drafts are recomputed; finalized invoices stay.
+         *
+         * @param attributedTo the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder attributedTo(AttributedTo attributedTo) {
+            this.attributedTo = JsonField.ofNullable(attributedTo);
+            return this;
+        }
 
         /**
          * The {@code description} property.

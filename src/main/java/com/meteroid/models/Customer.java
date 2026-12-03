@@ -60,6 +60,10 @@ public final class Customer {
     @JsonProperty("customer_type")
     private CustomerType customerType;
 
+    @JsonProperty("electronic_address")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<ElectronicAddress> electronicAddress = JsonField.missing();
+
     @JsonProperty("first_name")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> firstName = JsonField.missing();
@@ -117,6 +121,7 @@ public final class Customer {
         this.customProperties = builder.customProperties;
         this.customTaxes = Utils.copyList(builder.customTaxes);
         this.customerType = builder.customerType;
+        this.electronicAddress = builder.electronicAddress;
         this.firstName = builder.firstName;
         this.id = builder.id;
         this.invoicingEmails = Utils.copyList(builder.invoicingEmails);
@@ -157,6 +162,7 @@ public final class Customer {
         builder.customProperties = customProperties;
         builder.customTaxes = Utils.mutableList(customTaxes);
         builder.customerType = customerType;
+        builder.electronicAddress = electronicAddress;
         builder.firstName = firstName;
         builder.id = id;
         builder.invoicingEmails = Utils.mutableList(invoicingEmails);
@@ -220,7 +226,8 @@ public final class Customer {
     }
 
     /**
-     * The {@code currency} property.
+     * The customer's currency; the tenant's reporting currency until its first subscription,
+     * invoice or wallet credit sets one.
      *
      * @return the value, never null
      */
@@ -253,6 +260,15 @@ public final class Customer {
      */
     public Optional<CustomerType> customerType() {
         return Optional.ofNullable(customerType);
+    }
+
+    /**
+     * BT-49 — where the buyer receives e-invoices.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<ElectronicAddress> electronicAddress() {
+        return electronicAddress.asOptional();
     }
 
     /**
@@ -403,6 +419,7 @@ public final class Customer {
                 && Objects.equals(customProperties, that.customProperties)
                 && Objects.equals(customTaxes, that.customTaxes)
                 && Objects.equals(customerType, that.customerType)
+                && Objects.equals(electronicAddress, that.electronicAddress)
                 && Objects.equals(firstName, that.firstName)
                 && Objects.equals(id, that.id)
                 && Objects.equals(invoicingEmails, that.invoicingEmails)
@@ -430,6 +447,7 @@ public final class Customer {
                 customProperties,
                 customTaxes,
                 customerType,
+                electronicAddress,
                 firstName,
                 id,
                 invoicingEmails,
@@ -466,6 +484,8 @@ public final class Customer {
                 + customTaxes
                 + ", customerType="
                 + customerType
+                + ", electronicAddress="
+                + electronicAddress
                 + ", firstName="
                 + firstName
                 + ", id="
@@ -506,6 +526,7 @@ public final class Customer {
         private Object customProperties;
         private List<CustomTaxRate> customTaxes;
         private CustomerType customerType;
+        private JsonField<ElectronicAddress> electronicAddress = JsonField.missing();
         private JsonField<String> firstName = JsonField.missing();
         private String id;
         private List<String> invoicingEmails;
@@ -579,7 +600,8 @@ public final class Customer {
         }
 
         /**
-         * The {@code currency} property.
+         * The customer's currency; the tenant's reporting currency until its first subscription,
+         * invoice or wallet credit sets one.
          *
          * @param currency the value
          * @return this builder
@@ -633,6 +655,17 @@ public final class Customer {
          */
         public Builder customerType(CustomerType customerType) {
             this.customerType = customerType;
+            return this;
+        }
+
+        /**
+         * BT-49 — where the buyer receives e-invoices.
+         *
+         * @param electronicAddress the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder electronicAddress(ElectronicAddress electronicAddress) {
+            this.electronicAddress = JsonField.ofNullable(electronicAddress);
             return this;
         }
 

@@ -40,6 +40,37 @@ public final class ErrorCode implements ToQueryParam {
     public static final ErrorCode INTERNAL_SERVER_ERROR =
             new ErrorCode("INTERNAL_SERVER_ERROR", Value.INTERNAL_SERVER_ERROR);
 
+    /** The value {@code "RESOURCE_REQUIRED"}. */
+    public static final ErrorCode RESOURCE_REQUIRED =
+            new ErrorCode("RESOURCE_REQUIRED", Value.RESOURCE_REQUIRED);
+
+    /** The value {@code "NOT_SUBSCRIBED"}. */
+    public static final ErrorCode NOT_SUBSCRIBED =
+            new ErrorCode("NOT_SUBSCRIBED", Value.NOT_SUBSCRIBED);
+
+    /** The value {@code "RESOURCE_TYPE_ARCHIVED"}. */
+    public static final ErrorCode RESOURCE_TYPE_ARCHIVED =
+            new ErrorCode("RESOURCE_TYPE_ARCHIVED", Value.RESOURCE_TYPE_ARCHIVED);
+
+    /** The value {@code "RESOURCE_LIMIT_REACHED"}. */
+    public static final ErrorCode RESOURCE_LIMIT_REACHED =
+            new ErrorCode("RESOURCE_LIMIT_REACHED", Value.RESOURCE_LIMIT_REACHED);
+
+    /** The value {@code "RESOURCE_HIERARCHY_UNSUPPORTED"}. */
+    public static final ErrorCode RESOURCE_HIERARCHY_UNSUPPORTED =
+            new ErrorCode("RESOURCE_HIERARCHY_UNSUPPORTED", Value.RESOURCE_HIERARCHY_UNSUPPORTED);
+
+    /** The value {@code "IDEMPOTENCY_KEY_REUSED"}. */
+    public static final ErrorCode IDEMPOTENCY_KEY_REUSED =
+            new ErrorCode("IDEMPOTENCY_KEY_REUSED", Value.IDEMPOTENCY_KEY_REUSED);
+
+    /** The value {@code "STALE_SET"}. */
+    public static final ErrorCode STALE_SET = new ErrorCode("STALE_SET", Value.STALE_SET);
+
+    /** The value {@code "RESOURCE_KEY_CLASH"}. */
+    public static final ErrorCode RESOURCE_KEY_CLASH =
+            new ErrorCode("RESOURCE_KEY_CLASH", Value.RESOURCE_KEY_CLASH);
+
     private static final Map<String, ErrorCode> constants =
             Map.ofEntries(
                     Map.entry("BAD_REQUEST", BAD_REQUEST),
@@ -49,7 +80,15 @@ public final class ErrorCode implements ToQueryParam {
                     Map.entry("UNAUTHORIZED", UNAUTHORIZED),
                     Map.entry("TOKEN_EXPIRED", TOKEN_EXPIRED),
                     Map.entry("TOO_MANY_REQUESTS", TOO_MANY_REQUESTS),
-                    Map.entry("INTERNAL_SERVER_ERROR", INTERNAL_SERVER_ERROR));
+                    Map.entry("INTERNAL_SERVER_ERROR", INTERNAL_SERVER_ERROR),
+                    Map.entry("RESOURCE_REQUIRED", RESOURCE_REQUIRED),
+                    Map.entry("NOT_SUBSCRIBED", NOT_SUBSCRIBED),
+                    Map.entry("RESOURCE_TYPE_ARCHIVED", RESOURCE_TYPE_ARCHIVED),
+                    Map.entry("RESOURCE_LIMIT_REACHED", RESOURCE_LIMIT_REACHED),
+                    Map.entry("RESOURCE_HIERARCHY_UNSUPPORTED", RESOURCE_HIERARCHY_UNSUPPORTED),
+                    Map.entry("IDEMPOTENCY_KEY_REUSED", IDEMPOTENCY_KEY_REUSED),
+                    Map.entry("STALE_SET", STALE_SET),
+                    Map.entry("RESOURCE_KEY_CLASH", RESOURCE_KEY_CLASH));
 
     private final String value;
     private final Value variant;
@@ -150,7 +189,23 @@ public final class ErrorCode implements ToQueryParam {
         /** The {@code TOO_MANY_REQUESTS} constant. */
         TOO_MANY_REQUESTS,
         /** The {@code INTERNAL_SERVER_ERROR} constant. */
-        INTERNAL_SERVER_ERROR
+        INTERNAL_SERVER_ERROR,
+        /** The {@code RESOURCE_REQUIRED} constant. */
+        RESOURCE_REQUIRED,
+        /** The {@code NOT_SUBSCRIBED} constant. */
+        NOT_SUBSCRIBED,
+        /** The {@code RESOURCE_TYPE_ARCHIVED} constant. */
+        RESOURCE_TYPE_ARCHIVED,
+        /** The {@code RESOURCE_LIMIT_REACHED} constant. */
+        RESOURCE_LIMIT_REACHED,
+        /** The {@code RESOURCE_HIERARCHY_UNSUPPORTED} constant. */
+        RESOURCE_HIERARCHY_UNSUPPORTED,
+        /** The {@code IDEMPOTENCY_KEY_REUSED} constant. */
+        IDEMPOTENCY_KEY_REUSED,
+        /** The {@code STALE_SET} constant. */
+        STALE_SET,
+        /** The {@code RESOURCE_KEY_CLASH} constant. */
+        RESOURCE_KEY_CLASH
     }
 
     /** The values this version of the SDK knows, and {@code _UNKNOWN} for the others. */
@@ -171,6 +226,22 @@ public final class ErrorCode implements ToQueryParam {
         TOO_MANY_REQUESTS,
         /** The {@code INTERNAL_SERVER_ERROR} constant. */
         INTERNAL_SERVER_ERROR,
+        /** The {@code RESOURCE_REQUIRED} constant. */
+        RESOURCE_REQUIRED,
+        /** The {@code NOT_SUBSCRIBED} constant. */
+        NOT_SUBSCRIBED,
+        /** The {@code RESOURCE_TYPE_ARCHIVED} constant. */
+        RESOURCE_TYPE_ARCHIVED,
+        /** The {@code RESOURCE_LIMIT_REACHED} constant. */
+        RESOURCE_LIMIT_REACHED,
+        /** The {@code RESOURCE_HIERARCHY_UNSUPPORTED} constant. */
+        RESOURCE_HIERARCHY_UNSUPPORTED,
+        /** The {@code IDEMPOTENCY_KEY_REUSED} constant. */
+        IDEMPOTENCY_KEY_REUSED,
+        /** The {@code STALE_SET} constant. */
+        STALE_SET,
+        /** The {@code RESOURCE_KEY_CLASH} constant. */
+        RESOURCE_KEY_CLASH,
         /** A value this version of the SDK does not know. */
         _UNKNOWN
     }

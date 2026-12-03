@@ -59,6 +59,10 @@ public final class CustomerPatchRequest {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<CustomerType> customerType = JsonField.missing();
 
+    @JsonProperty("electronic_address")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<ElectronicAddress> electronicAddress = JsonField.missing();
+
     @JsonProperty("exemption_reason")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> exemptionReason = JsonField.missing();
@@ -124,6 +128,7 @@ public final class CustomerPatchRequest {
         this.customProperties = builder.customProperties;
         this.customTaxes = builder.customTaxes.map(Utils::copyList);
         this.customerType = builder.customerType;
+        this.electronicAddress = builder.electronicAddress;
         this.exemptionReason = builder.exemptionReason;
         this.firstName = builder.firstName;
         this.invoicingEmails = builder.invoicingEmails.map(Utils::copyList);
@@ -164,6 +169,7 @@ public final class CustomerPatchRequest {
         builder.customProperties = customProperties;
         builder.customTaxes = customTaxes.map(Utils::mutableList);
         builder.customerType = customerType;
+        builder.electronicAddress = electronicAddress;
         builder.exemptionReason = exemptionReason;
         builder.firstName = firstName;
         builder.invoicingEmails = invoicingEmails.map(Utils::mutableList);
@@ -253,6 +259,16 @@ public final class CustomerPatchRequest {
      */
     public Optional<CustomerType> customerType() {
         return customerType.asOptional();
+    }
+
+    /**
+     * BT-49 — where the buyer receives e-invoices. Omit to leave it unchanged; an empty <code>
+     * scheme</code> and <code>value</code> clear it.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<ElectronicAddress> electronicAddress() {
+        return electronicAddress.asOptional();
     }
 
     /**
@@ -413,6 +429,7 @@ public final class CustomerPatchRequest {
                 && Objects.equals(customProperties, that.customProperties)
                 && Objects.equals(customTaxes, that.customTaxes)
                 && Objects.equals(customerType, that.customerType)
+                && Objects.equals(electronicAddress, that.electronicAddress)
                 && Objects.equals(exemptionReason, that.exemptionReason)
                 && Objects.equals(firstName, that.firstName)
                 && Objects.equals(invoicingEmails, that.invoicingEmails)
@@ -440,6 +457,7 @@ public final class CustomerPatchRequest {
                 customProperties,
                 customTaxes,
                 customerType,
+                electronicAddress,
                 exemptionReason,
                 firstName,
                 invoicingEmails,
@@ -475,6 +493,8 @@ public final class CustomerPatchRequest {
                 + customTaxes
                 + ", customerType="
                 + customerType
+                + ", electronicAddress="
+                + electronicAddress
                 + ", exemptionReason="
                 + exemptionReason
                 + ", firstName="
@@ -516,6 +536,7 @@ public final class CustomerPatchRequest {
         private Object customProperties;
         private JsonField<List<CustomTaxRate>> customTaxes = JsonField.missing();
         private JsonField<CustomerType> customerType = JsonField.missing();
+        private JsonField<ElectronicAddress> electronicAddress = JsonField.missing();
         private JsonField<String> exemptionReason = JsonField.missing();
         private JsonField<String> firstName = JsonField.missing();
         private JsonField<List<String>> invoicingEmails = JsonField.missing();
@@ -636,6 +657,18 @@ public final class CustomerPatchRequest {
          */
         public Builder customerType(CustomerType customerType) {
             this.customerType = JsonField.ofNullable(customerType);
+            return this;
+        }
+
+        /**
+         * BT-49 — where the buyer receives e-invoices. Omit to leave it unchanged; an empty <code>
+         * scheme</code> and <code>value</code> clear it.
+         *
+         * @param electronicAddress the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder electronicAddress(ElectronicAddress electronicAddress) {
+            this.electronicAddress = JsonField.ofNullable(electronicAddress);
             return this;
         }
 

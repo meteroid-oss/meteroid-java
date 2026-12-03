@@ -150,7 +150,9 @@ public final class ReplacePlanRequest {
     }
 
     /**
-     * The {@code credit_exhausted_rule} property.
+     * What usage does once the credit it draws on runs out. Omitted, the version takes the default
+     * when it is published: <code>pause</code> when it grants credit or prices usage in a credit
+     * unit, <code>invoice</code> otherwise.
      *
      * @return the value, empty when unset or null
      */
@@ -188,7 +190,10 @@ public final class ReplacePlanRequest {
     }
 
     /**
-     * The {@code minimum_commitment} property.
+     * Optional plan-level period minimum commitment. Component scope must reference names that
+     * exist in <code>components</code> (matched by name, not by ID, since component IDs are
+     * assigned by the server). Use <code>MinimumCommitmentInput</code> so the client can express
+     * scope by component name.
      *
      * @return the value, empty when unset or null
      */
@@ -408,7 +413,9 @@ public final class ReplacePlanRequest {
         }
 
         /**
-         * The {@code credit_exhausted_rule} property.
+         * What usage does once the credit it draws on runs out. Omitted, the version takes the
+         * default when it is published: <code>pause</code> when it grants credit or prices usage in
+         * a credit unit, <code>invoice</code> otherwise.
          *
          * @param creditExhaustedRule the value, null to send an explicit {@code null}
          * @return this builder
@@ -468,7 +475,10 @@ public final class ReplacePlanRequest {
         }
 
         /**
-         * The {@code minimum_commitment} property.
+         * Optional plan-level period minimum commitment. Component scope must reference names that
+         * exist in <code>components</code> (matched by name, not by ID, since component IDs are
+         * assigned by the server). Use <code>MinimumCommitmentInput</code> so the client can
+         * express scope by component name.
          *
          * @param minimumCommitment the value, null to send an explicit {@code null}
          * @return this builder

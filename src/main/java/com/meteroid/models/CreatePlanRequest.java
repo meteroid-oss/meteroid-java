@@ -65,6 +65,10 @@ public final class CreatePlanRequest {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<Integer> selfServiceRank = JsonField.missing();
 
+    @JsonProperty("sold_for_resource_type_id")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> soldForResourceTypeId = JsonField.missing();
+
     @JsonProperty("status")
     private PlanStatusEnum status;
 
@@ -91,6 +95,7 @@ public final class CreatePlanRequest {
         this.planType = builder.planType;
         this.productFamilyId = builder.productFamilyId;
         this.selfServiceRank = builder.selfServiceRank;
+        this.soldForResourceTypeId = builder.soldForResourceTypeId;
         this.status = builder.status;
         this.taxInclusive = builder.taxInclusive;
         this.trial = builder.trial;
@@ -124,6 +129,7 @@ public final class CreatePlanRequest {
         builder.planType = planType;
         builder.productFamilyId = productFamilyId;
         builder.selfServiceRank = selfServiceRank;
+        builder.soldForResourceTypeId = soldForResourceTypeId;
         builder.status = status;
         builder.taxInclusive = taxInclusive;
         builder.trial = trial;
@@ -159,7 +165,9 @@ public final class CreatePlanRequest {
     }
 
     /**
-     * The {@code credit_exhausted_rule} property.
+     * What usage does once the credit it draws on runs out. Omitted, the version takes the default
+     * when it is published: <code>pause</code> when it grants credit or prices usage in a credit
+     * unit, <code>invoice</code> otherwise.
      *
      * @return the value, empty when unset or null
      */
@@ -233,6 +241,15 @@ public final class CreatePlanRequest {
     }
 
     /**
+     * The resource type its subscriptions are for; omit for the customer.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> soldForResourceTypeId() {
+        return soldForResourceTypeId.asOptional();
+    }
+
+    /**
      * The {@code status} property.
      *
      * @return the value, never null
@@ -301,6 +318,7 @@ public final class CreatePlanRequest {
                 && Objects.equals(planType, that.planType)
                 && Objects.equals(productFamilyId, that.productFamilyId)
                 && Objects.equals(selfServiceRank, that.selfServiceRank)
+                && Objects.equals(soldForResourceTypeId, that.soldForResourceTypeId)
                 && Objects.equals(status, that.status)
                 && Objects.equals(taxInclusive, that.taxInclusive)
                 && Objects.equals(trial, that.trial)
@@ -321,6 +339,7 @@ public final class CreatePlanRequest {
                 planType,
                 productFamilyId,
                 selfServiceRank,
+                soldForResourceTypeId,
                 status,
                 taxInclusive,
                 trial,
@@ -352,6 +371,8 @@ public final class CreatePlanRequest {
                 + productFamilyId
                 + ", selfServiceRank="
                 + selfServiceRank
+                + ", soldForResourceTypeId="
+                + soldForResourceTypeId
                 + ", status="
                 + status
                 + ", taxInclusive="
@@ -376,6 +397,7 @@ public final class CreatePlanRequest {
         private PlanTypeEnum planType;
         private String productFamilyId;
         private JsonField<Integer> selfServiceRank = JsonField.missing();
+        private JsonField<String> soldForResourceTypeId = JsonField.missing();
         private PlanStatusEnum status;
         private Boolean taxInclusive;
         private JsonField<TrialConfig> trial = JsonField.missing();
@@ -445,7 +467,9 @@ public final class CreatePlanRequest {
         }
 
         /**
-         * The {@code credit_exhausted_rule} property.
+         * What usage does once the credit it draws on runs out. Omitted, the version takes the
+         * default when it is published: <code>pause</code> when it grants credit or prices usage in
+         * a credit unit, <code>invoice</code> otherwise.
          *
          * @param creditExhaustedRule the value, null to send an explicit {@code null}
          * @return this builder
@@ -545,6 +569,17 @@ public final class CreatePlanRequest {
          */
         public Builder selfServiceRank(Integer selfServiceRank) {
             this.selfServiceRank = JsonField.ofNullable(selfServiceRank);
+            return this;
+        }
+
+        /**
+         * The resource type its subscriptions are for; omit for the customer.
+         *
+         * @param soldForResourceTypeId the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder soldForResourceTypeId(String soldForResourceTypeId) {
+            this.soldForResourceTypeId = JsonField.ofNullable(soldForResourceTypeId);
             return this;
         }
 

@@ -125,7 +125,7 @@ public final class AddOns {
             url.addQueryParameter("per_page", Utils.serializeQueryParam(value6));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "default")
                 .options(requestOptions)
                 .returning(AddOnListResponse.class);
     }
@@ -192,7 +192,7 @@ public final class AddOns {
         HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/addons").build();
         return client.call("POST", url)
                 .json(createAddOnRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "429", "default")
                 .options(requestOptions)
                 .returning(AddOn.class);
     }
@@ -227,7 +227,7 @@ public final class AddOns {
                         .addPathSegment(Utils.pathSegment("addon_id", addonId))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returning(AddOn.class);
     }
@@ -271,7 +271,13 @@ public final class AddOns {
                         .build();
         return client.call("PATCH", url)
                 .json(updateAddOnRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "404", "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "400",
+                        "401",
+                        "404",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(AddOn.class);
     }
@@ -305,7 +311,7 @@ public final class AddOns {
                         .addPathSegments("archive")
                         .build();
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returningNothing();
     }
@@ -339,7 +345,7 @@ public final class AddOns {
                         .addPathSegments("unarchive")
                         .build();
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returningNothing();
     }

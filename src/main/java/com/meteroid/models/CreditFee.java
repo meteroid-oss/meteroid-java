@@ -117,7 +117,7 @@ public final class CreditFee {
     }
 
     /**
-     * The {@code credit_unit} property.
+     * The credit unit the pack grants; absent grants the subscription currency.
      *
      * @return the value, empty when unset or null
      */
@@ -126,7 +126,8 @@ public final class CreditFee {
     }
 
     /**
-     * The {@code expiry} property.
+     * How long the granted credit stays spendable; absent never expires. DAY and MONTH run from
+     * payment; BILLING_PERIOD ends with the invoiced period.
      *
      * @return the value, empty when unset or null
      */
@@ -154,7 +155,7 @@ public final class CreditFee {
     }
 
     /**
-     * The {@code rollover} property.
+     * Included packs only: unspent credit carried once into a new grant when it expires.
      *
      * @return the value, empty when unset or null
      */
@@ -284,7 +285,7 @@ public final class CreditFee {
         }
 
         /**
-         * The {@code credit_unit} property.
+         * The credit unit the pack grants; absent grants the subscription currency.
          *
          * @param creditUnit the value, null to send an explicit {@code null}
          * @return this builder
@@ -295,7 +296,8 @@ public final class CreditFee {
         }
 
         /**
-         * The {@code expiry} property.
+         * How long the granted credit stays spendable; absent never expires. DAY and MONTH run from
+         * payment; BILLING_PERIOD ends with the invoiced period.
          *
          * @param expiry the value, null to send an explicit {@code null}
          * @return this builder
@@ -329,7 +331,7 @@ public final class CreditFee {
         }
 
         /**
-         * The {@code rollover} property.
+         * Included packs only: unspent credit carried once into a new grant when it expires.
          *
          * @param rollover the value, null to send an explicit {@code null}
          * @return this builder

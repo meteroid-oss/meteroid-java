@@ -103,7 +103,14 @@ public final class ProductFamilies {
             url.addQueryParameter("search", value4);
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "400",
+                        "401",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(ProductFamilyListResponse.class);
     }
@@ -173,7 +180,14 @@ public final class ProductFamilies {
         HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/product_families").build();
         return client.call("POST", url)
                 .json(productFamilyCreateRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "400",
+                        "401",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(ProductFamily.class);
     }
@@ -212,7 +226,14 @@ public final class ProductFamilies {
                         .addPathSegment(Utils.pathSegment("id_or_alias", idOrAlias))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "400",
+                        "401",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(ProductFamily.class);
     }

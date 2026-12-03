@@ -112,7 +112,14 @@ public final class CreditUnitsPrices {
             url.addQueryParameter("include_archived", Utils.serializeQueryParam(value1));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(CreditUnitPriceListResponse.class);
     }
@@ -181,7 +188,9 @@ public final class CreditUnitsPrices {
                         "404",
                         "409",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(CreditUnitPrice.class);
     }
@@ -228,7 +237,14 @@ public final class CreditUnitsPrices {
                         .addPathSegment(Utils.pathSegment("currency", currency))
                         .build();
         return client.call("DELETE", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(CreditUnitPrice.class);
     }

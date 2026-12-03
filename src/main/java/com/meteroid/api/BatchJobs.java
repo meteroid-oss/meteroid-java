@@ -107,7 +107,13 @@ public final class BatchJobs {
             url.addQueryParameter("per_page", Utils.serializeQueryParam(value4));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(BatchJobListResponse.class);
     }
@@ -182,7 +188,14 @@ public final class BatchJobs {
                         .addPathSegment(Utils.pathSegment("batch_job_id", batchJobId))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(BatchJobDetailResponse.class);
     }
@@ -272,7 +285,14 @@ public final class BatchJobs {
             url.addQueryParameter("offset", Utils.serializeQueryParam(value3));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(BatchJobFailuresResponse.class);
     }

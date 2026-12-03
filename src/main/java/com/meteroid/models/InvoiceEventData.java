@@ -119,7 +119,7 @@ public final class InvoiceEventData {
     }
 
     /**
-     * The {@code consolidated_into_invoice_id} property.
+     * Set on <code>invoice.consolidated</code>: the parent invoice this one was merged into.
      *
      * @return the value, empty when unset or null
      */
@@ -182,7 +182,8 @@ public final class InvoiceEventData {
     }
 
     /**
-     * The {@code parent_invoice_id} property.
+     * Set on a corrective invoice: the cancelled invoice this one replaces ("cancels and
+     * replaces"). The original is credited in full by a credit note.
      *
      * @return the value, empty when unset or null
      */
@@ -340,7 +341,7 @@ public final class InvoiceEventData {
         private Builder() {}
 
         /**
-         * The {@code consolidated_into_invoice_id} property.
+         * Set on <code>invoice.consolidated</code>: the parent invoice this one was merged into.
          *
          * @param consolidatedIntoInvoiceId the value, null to send an explicit {@code null}
          * @return this builder
@@ -417,7 +418,8 @@ public final class InvoiceEventData {
         }
 
         /**
-         * The {@code parent_invoice_id} property.
+         * Set on a corrective invoice: the cancelled invoice this one replaces ("cancels and
+         * replaces"). The original is credited in full by a credit note.
          *
          * @param parentInvoiceId the value, null to send an explicit {@code null}
          * @return this builder

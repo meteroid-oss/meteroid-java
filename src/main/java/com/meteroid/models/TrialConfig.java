@@ -18,7 +18,12 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * The plan's trial, the same on every version: a create or replace sets it at once (a replace sent
+ * without one removes it), a read shows the plan's trial whatever version it reads.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -80,7 +85,9 @@ public final class TrialConfig {
     }
 
     /**
-     * The {@code is_free} property.
+     * Nothing is billed during it: <code>true</code> for every trial written now. A trial recorded
+     * billed before reads <code>false</code>, accepted back unchanged on a replace; any other
+     * <code>false</code> is refused (<code>422</code>).
      *
      * @return the value, never null
      */
@@ -171,7 +178,9 @@ public final class TrialConfig {
         }
 
         /**
-         * The {@code is_free} property.
+         * Nothing is billed during it: <code>true</code> for every trial written now. A trial
+         * recorded billed before reads <code>false</code>, accepted back unchanged on a replace;
+         * any other <code>false</code> is refused (<code>422</code>).
          *
          * @param isFree the value
          * @return this builder

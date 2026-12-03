@@ -165,7 +165,7 @@ public abstract class CreditExhaustedRule {
          * @param value the variant
          * @return the result
          */
-        R visitInvoice(CreditExhaustedRuleInvoiceVariant value);
+        R visitInvoice(CreditExhaustedRuleInvoice value);
 
         /**
          * Visits the {@code pause} variant.
@@ -173,7 +173,7 @@ public abstract class CreditExhaustedRule {
          * @param value the variant
          * @return the result
          */
-        R visitPause(CreditExhaustedRulePauseVariant value);
+        R visitPause(CreditExhaustedRulePause value);
 
         /**
          * Visits the {@code invoice_up_to} variant.
@@ -221,7 +221,7 @@ public abstract class CreditExhaustedRule {
     public static final class Invoice extends CreditExhaustedRule {
         @JsonUnwrapped
         @JsonIgnoreProperties(value = "type", allowSetters = true)
-        private CreditExhaustedRuleInvoiceVariant data;
+        private CreditExhaustedRuleInvoice data;
 
         private Invoice() {}
 
@@ -230,7 +230,7 @@ public abstract class CreditExhaustedRule {
          *
          * @param data the value of the variant
          */
-        public Invoice(CreditExhaustedRuleInvoiceVariant data) {
+        public Invoice(CreditExhaustedRuleInvoice data) {
             this.data = Objects.requireNonNull(data, "data");
         }
 
@@ -240,7 +240,7 @@ public abstract class CreditExhaustedRule {
          * @param data the value of the variant
          * @return the variant
          */
-        public static Invoice of(CreditExhaustedRuleInvoiceVariant data) {
+        public static Invoice of(CreditExhaustedRuleInvoice data) {
             return new Invoice(data);
         }
 
@@ -255,7 +255,7 @@ public abstract class CreditExhaustedRule {
          *
          * @return the value
          */
-        public CreditExhaustedRuleInvoiceVariant data() {
+        public CreditExhaustedRuleInvoice data() {
             return data;
         }
 
@@ -292,7 +292,7 @@ public abstract class CreditExhaustedRule {
     public static final class Pause extends CreditExhaustedRule {
         @JsonUnwrapped
         @JsonIgnoreProperties(value = "type", allowSetters = true)
-        private CreditExhaustedRulePauseVariant data;
+        private CreditExhaustedRulePause data;
 
         private Pause() {}
 
@@ -301,7 +301,7 @@ public abstract class CreditExhaustedRule {
          *
          * @param data the value of the variant
          */
-        public Pause(CreditExhaustedRulePauseVariant data) {
+        public Pause(CreditExhaustedRulePause data) {
             this.data = Objects.requireNonNull(data, "data");
         }
 
@@ -311,7 +311,7 @@ public abstract class CreditExhaustedRule {
          * @param data the value of the variant
          * @return the variant
          */
-        public static Pause of(CreditExhaustedRulePauseVariant data) {
+        public static Pause of(CreditExhaustedRulePause data) {
             return new Pause(data);
         }
 
@@ -326,7 +326,7 @@ public abstract class CreditExhaustedRule {
          *
          * @return the value
          */
-        public CreditExhaustedRulePauseVariant data() {
+        public CreditExhaustedRulePause data() {
             return data;
         }
 

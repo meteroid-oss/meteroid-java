@@ -85,7 +85,7 @@ public final class CreditUnitCreateRequest {
     }
 
     /**
-     * Immutable once created: 4 to 16 characters, A-Z/0-9/_, starting with a letter. Never an ISO
+     * Immutable once created: 4 to 64 characters, A-Z/0-9/_, starting with a letter. Never an ISO
      * currency code (those are always 3 letters).
      *
      * @return the value, never null
@@ -201,7 +201,7 @@ public final class CreditUnitCreateRequest {
         private Builder() {}
 
         /**
-         * Immutable once created: 4 to 16 characters, A-Z/0-9/_, starting with a letter. Never an
+         * Immutable once created: 4 to 64 characters, A-Z/0-9/_, starting with a letter. Never an
          * ISO currency code (those are always 3 letters).
          *
          * @param code the value

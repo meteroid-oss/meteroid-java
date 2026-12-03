@@ -118,7 +118,13 @@ public final class Subscriptions {
             url.addQueryParameter("per_page", Utils.serializeQueryParam(value6));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(SubscriptionListResponse.class);
     }
@@ -192,7 +198,14 @@ public final class Subscriptions {
         HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/subscriptions").build();
         return client.call("POST", url)
                 .json(subscriptionCreateRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "400",
+                        "401",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(SubscriptionDetails.class);
     }
@@ -234,7 +247,14 @@ public final class Subscriptions {
                         .addPathSegment(Utils.pathSegment("subscription_id", subscriptionId))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(SubscriptionDetails.class);
     }
@@ -286,7 +306,9 @@ public final class Subscriptions {
                         "401",
                         "404",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(SubscriptionUpdateResponse.class);
     }
@@ -337,7 +359,14 @@ public final class Subscriptions {
                         .build();
         return client.call("POST", url)
                 .json(cancelSubscriptionRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(CancelSubscriptionResponse.class);
     }
@@ -374,7 +403,7 @@ public final class Subscriptions {
                         .addPathSegments("entitlements")
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returning(EffectiveEntitlementListResponse.class);
     }
@@ -417,7 +446,14 @@ public final class Subscriptions {
                         .addPathSegments("summary")
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(Subscription.class);
     }

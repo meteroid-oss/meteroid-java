@@ -18,7 +18,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * Rates by dimension a matrix can hold: per unit, one or two dimensions, each key of exact values,
+ * <code>*</code> only as the second for a cell of one dimension. Returned for such rates, as before
+ * DIMENSION_RATES; other rates are returned as DIMENSION_RATES. Deprecated as input: read as
+ * DIMENSION_RATES of exact values.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(

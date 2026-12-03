@@ -116,7 +116,13 @@ public final class CreditUnits {
             url.addQueryParameter("include_archived", Utils.serializeQueryParam(value1));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(CreditUnitListResponse.class);
     }
@@ -163,7 +169,9 @@ public final class CreditUnits {
                         "401",
                         "409",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(CreditUnit.class);
     }
@@ -202,7 +210,14 @@ public final class CreditUnits {
                         .addPathSegment(Utils.pathSegment("id", id))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "500")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "401",
+                        "404",
+                        "429",
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(CreditUnit.class);
     }
@@ -262,7 +277,9 @@ public final class CreditUnits {
                         "404",
                         "409",
                         "429",
-                        "500")
+                        "500",
+                        "503",
+                        "default")
                 .options(requestOptions)
                 .returning(CreditUnit.class);
     }

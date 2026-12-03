@@ -105,6 +105,10 @@ public final class Subscription {
     @JsonProperty("plan_name")
     private String planName;
 
+    @JsonProperty("plan_option_id")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> planOptionId = JsonField.missing();
+
     @JsonProperty("plan_version")
     private Integer planVersion;
 
@@ -114,6 +118,10 @@ public final class Subscription {
     @JsonProperty("purchase_order")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> purchaseOrder = JsonField.missing();
+
+    @JsonProperty("resource_id")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> resourceId = JsonField.missing();
 
     @JsonProperty("start_date")
     private LocalDate startDate;
@@ -164,9 +172,11 @@ public final class Subscription {
         this.planDescription = builder.planDescription;
         this.planId = builder.planId;
         this.planName = builder.planName;
+        this.planOptionId = builder.planOptionId;
         this.planVersion = builder.planVersion;
         this.planVersionId = builder.planVersionId;
         this.purchaseOrder = builder.purchaseOrder;
+        this.resourceId = builder.resourceId;
         this.startDate = builder.startDate;
         this.status = builder.status;
         this.taxInclusive = builder.taxInclusive;
@@ -215,9 +225,11 @@ public final class Subscription {
         builder.planDescription = planDescription;
         builder.planId = planId;
         builder.planName = planName;
+        builder.planOptionId = planOptionId;
         builder.planVersion = planVersion;
         builder.planVersionId = planVersionId;
         builder.purchaseOrder = purchaseOrder;
+        builder.resourceId = resourceId;
         builder.startDate = startDate;
         builder.status = status;
         builder.taxInclusive = taxInclusive;
@@ -391,7 +403,7 @@ public final class Subscription {
     }
 
     /**
-     * The {@code payment_methods_config} property.
+     * Payment methods configuration (Online, BankTransfer, or External)
      *
      * @return the value, empty when unset or null
      */
@@ -436,6 +448,15 @@ public final class Subscription {
     }
 
     /**
+     * The plan option it bought; absent for a subscription made before plan options.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> planOptionId() {
+        return planOptionId.asOptional();
+    }
+
+    /**
      * The {@code plan_version} property.
      *
      * @return the value, never null
@@ -460,6 +481,15 @@ public final class Subscription {
      */
     public Optional<String> purchaseOrder() {
         return purchaseOrder.asOptional();
+    }
+
+    /**
+     * The stored resource it is for, fixed once active; absent for the whole customer.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> resourceId() {
+        return resourceId.asOptional();
     }
 
     /**
@@ -499,7 +529,8 @@ public final class Subscription {
     }
 
     /**
-     * The {@code usage_filter} property.
+     * Deprecated, use <code>resource_id</code>: the resource as a filter, when its type has a
+     * single key (the key as <code>property</code>, its key value as <code>value</code>).
      *
      * @return the value, empty when unset or null
      */
@@ -508,11 +539,12 @@ public final class Subscription {
     }
 
     /**
-     * When the current usage filter, or its removal, started to apply: the start of the usage
-     * neither this subscription nor the customer's others had invoiced when it was set.
+     * Deprecated: with <code>usage_filter</code>, the start date.
      *
      * @return the value, empty when unset or null
+     * @deprecated the API deprecates this property.
      */
+    @Deprecated
     public Optional<OffsetDateTime> usageFilterEffectiveFrom() {
         return usageFilterEffectiveFrom.asOptional();
     }
@@ -568,9 +600,11 @@ public final class Subscription {
                 && Objects.equals(planDescription, that.planDescription)
                 && Objects.equals(planId, that.planId)
                 && Objects.equals(planName, that.planName)
+                && Objects.equals(planOptionId, that.planOptionId)
                 && Objects.equals(planVersion, that.planVersion)
                 && Objects.equals(planVersionId, that.planVersionId)
                 && Objects.equals(purchaseOrder, that.purchaseOrder)
+                && Objects.equals(resourceId, that.resourceId)
                 && Objects.equals(startDate, that.startDate)
                 && Objects.equals(status, that.status)
                 && Objects.equals(taxInclusive, that.taxInclusive)
@@ -606,9 +640,11 @@ public final class Subscription {
                 planDescription,
                 planId,
                 planName,
+                planOptionId,
                 planVersion,
                 planVersionId,
                 purchaseOrder,
+                resourceId,
                 startDate,
                 status,
                 taxInclusive,
@@ -667,12 +703,16 @@ public final class Subscription {
                 + planId
                 + ", planName="
                 + planName
+                + ", planOptionId="
+                + planOptionId
                 + ", planVersion="
                 + planVersion
                 + ", planVersionId="
                 + planVersionId
                 + ", purchaseOrder="
                 + purchaseOrder
+                + ", resourceId="
+                + resourceId
                 + ", startDate="
                 + startDate
                 + ", status="
@@ -715,9 +755,11 @@ public final class Subscription {
         private JsonField<String> planDescription = JsonField.missing();
         private String planId;
         private String planName;
+        private JsonField<String> planOptionId = JsonField.missing();
         private Integer planVersion;
         private String planVersionId;
         private JsonField<String> purchaseOrder = JsonField.missing();
+        private JsonField<String> resourceId = JsonField.missing();
         private LocalDate startDate;
         private SubscriptionStatusEnum status;
         private Boolean taxInclusive;
@@ -928,7 +970,7 @@ public final class Subscription {
         }
 
         /**
-         * The {@code payment_methods_config} property.
+         * Payment methods configuration (Online, BankTransfer, or External)
          *
          * @param paymentMethodsConfig the value, null to send an explicit {@code null}
          * @return this builder
@@ -983,6 +1025,17 @@ public final class Subscription {
         }
 
         /**
+         * The plan option it bought; absent for a subscription made before plan options.
+         *
+         * @param planOptionId the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder planOptionId(String planOptionId) {
+            this.planOptionId = JsonField.ofNullable(planOptionId);
+            return this;
+        }
+
+        /**
          * The {@code plan_version} property.
          *
          * @param planVersion the value
@@ -1012,6 +1065,17 @@ public final class Subscription {
          */
         public Builder purchaseOrder(String purchaseOrder) {
             this.purchaseOrder = JsonField.ofNullable(purchaseOrder);
+            return this;
+        }
+
+        /**
+         * The stored resource it is for, fixed once active; absent for the whole customer.
+         *
+         * @param resourceId the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder resourceId(String resourceId) {
+            this.resourceId = JsonField.ofNullable(resourceId);
             return this;
         }
 
@@ -1060,7 +1124,8 @@ public final class Subscription {
         }
 
         /**
-         * The {@code usage_filter} property.
+         * Deprecated, use <code>resource_id</code>: the resource as a filter, when its type has a
+         * single key (the key as <code>property</code>, its key value as <code>value</code>).
          *
          * @param usageFilter the value, null to send an explicit {@code null}
          * @return this builder
@@ -1071,12 +1136,13 @@ public final class Subscription {
         }
 
         /**
-         * When the current usage filter, or its removal, started to apply: the start of the usage
-         * neither this subscription nor the customer's others had invoiced when it was set.
+         * Deprecated: with <code>usage_filter</code>, the start date.
          *
          * @param usageFilterEffectiveFrom the value, null to send an explicit {@code null}
          * @return this builder
+         * @deprecated the API deprecates this property.
          */
+        @Deprecated
         public Builder usageFilterEffectiveFrom(OffsetDateTime usageFilterEffectiveFrom) {
             this.usageFilterEffectiveFrom = JsonField.ofNullable(usageFilterEffectiveFrom);
             return this;

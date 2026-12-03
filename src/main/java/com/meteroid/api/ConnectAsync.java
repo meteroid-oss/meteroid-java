@@ -42,6 +42,8 @@ public final class ConnectAsync {
     /**
      * List connected accounts
      *
+     * <p>Plan feature.
+     *
      * <p>List all connected accounts for this platform.
      *
      * @return the response body, once received
@@ -52,6 +54,8 @@ public final class ConnectAsync {
 
     /**
      * List connected accounts
+     *
+     * <p>Plan feature.
      *
      * <p>List all connected accounts for this platform.
      *
@@ -66,6 +70,8 @@ public final class ConnectAsync {
     /**
      * Create connected account
      *
+     * <p>Plan feature.
+     *
      * <p>Create a new pending connected account (Express flow). Returns the account and an
      * onboarding link for the user to complete setup.
      *
@@ -79,6 +85,8 @@ public final class ConnectAsync {
 
     /**
      * Create connected account
+     *
+     * <p>Plan feature.
      *
      * <p>Create a new pending connected account (Express flow). Returns the account and an
      * onboarding link for the user to complete setup.
@@ -97,6 +105,8 @@ public final class ConnectAsync {
     /**
      * Get connected account
      *
+     * <p>Plan feature.
+     *
      * <p>Retrieve a connected account by ID.
      *
      * @param id the {@code id} path parameter
@@ -108,6 +118,8 @@ public final class ConnectAsync {
 
     /**
      * Get connected account
+     *
+     * <p>Plan feature.
      *
      * <p>Retrieve a connected account by ID.
      *
@@ -123,6 +135,8 @@ public final class ConnectAsync {
     /**
      * Disconnect account
      *
+     * <p>Plan feature.
+     *
      * <p>Revoke a connected account. All associated tokens are invalidated.
      *
      * @param id the {@code id} path parameter
@@ -134,6 +148,8 @@ public final class ConnectAsync {
 
     /**
      * Disconnect account
+     *
+     * <p>Plan feature.
      *
      * <p>Revoke a connected account. All associated tokens are invalidated.
      *
@@ -149,6 +165,8 @@ public final class ConnectAsync {
     /**
      * Create onboarding link
      *
+     * <p>Plan feature.
+     *
      * <p>Generate a new onboarding link for a connected account. Any existing unused link is
      * invalidated. The link expires after a configured duration.
      *
@@ -163,6 +181,8 @@ public final class ConnectAsync {
 
     /**
      * Create onboarding link
+     *
+     * <p>Plan feature.
      *
      * <p>Generate a new onboarding link for a connected account. Any existing unused link is
      * invalidated. The link expires after a configured duration.
@@ -187,6 +207,8 @@ public final class ConnectAsync {
         /**
          * List connected accounts
          *
+         * <p>Plan feature.
+         *
          * <p>List all connected accounts for this platform.
          *
          * @return the status, headers and body, once received
@@ -197,6 +219,8 @@ public final class ConnectAsync {
 
         /**
          * List connected accounts
+         *
+         * <p>Plan feature.
          *
          * <p>List all connected accounts for this platform.
          *
@@ -210,6 +234,8 @@ public final class ConnectAsync {
 
         /**
          * Create connected account
+         *
+         * <p>Plan feature.
          *
          * <p>Create a new pending connected account (Express flow). Returns the account and an
          * onboarding link for the user to complete setup.
@@ -225,6 +251,8 @@ public final class ConnectAsync {
 
         /**
          * Create connected account
+         *
+         * <p>Plan feature.
          *
          * <p>Create a new pending connected account (Express flow). Returns the account and an
          * onboarding link for the user to complete setup.
@@ -245,6 +273,8 @@ public final class ConnectAsync {
         /**
          * Get connected account
          *
+         * <p>Plan feature.
+         *
          * <p>Retrieve a connected account by ID.
          *
          * @param id the {@code id} path parameter
@@ -257,6 +287,8 @@ public final class ConnectAsync {
 
         /**
          * Get connected account
+         *
+         * <p>Plan feature.
          *
          * <p>Retrieve a connected account by ID.
          *
@@ -272,6 +304,8 @@ public final class ConnectAsync {
         /**
          * Disconnect account
          *
+         * <p>Plan feature.
+         *
          * <p>Revoke a connected account. All associated tokens are invalidated.
          *
          * @param id the {@code id} path parameter
@@ -283,6 +317,8 @@ public final class ConnectAsync {
 
         /**
          * Disconnect account
+         *
+         * <p>Plan feature.
          *
          * <p>Revoke a connected account. All associated tokens are invalidated.
          *
@@ -298,6 +334,8 @@ public final class ConnectAsync {
         /**
          * Create onboarding link
          *
+         * <p>Plan feature.
+         *
          * <p>Generate a new onboarding link for a connected account. Any existing unused link is
          * invalidated. The link expires after a configured duration.
          *
@@ -312,6 +350,8 @@ public final class ConnectAsync {
 
         /**
          * Create onboarding link
+         *
+         * <p>Plan feature.
          *
          * <p>Generate a new onboarding link for a connected account. Any existing unused link is
          * invalidated. The link expires after a configured duration.

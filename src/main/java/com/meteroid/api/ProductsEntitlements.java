@@ -72,7 +72,7 @@ public final class ProductsEntitlements {
                         .addPathSegments("entitlements")
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
                 .options(requestOptions)
                 .returning(ResolvedEntitlementListResponse.class);
     }
@@ -134,7 +134,13 @@ public final class ProductsEntitlements {
                         .build();
         return client.call("POST", url)
                 .json(createEntitlementsRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "404", "429")
+                .errors(
+                        com.meteroid.models.RestErrorResponse.class,
+                        "400",
+                        "401",
+                        "404",
+                        "429",
+                        "default")
                 .options(requestOptions)
                 .returning(EntitlementListResponse.class);
     }

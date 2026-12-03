@@ -45,6 +45,8 @@ public final class Oauth {
     /**
      * Introspect token
      *
+     * <p>Plan feature.
+     *
      * <p>Token introspection endpoint (RFC 7662). Requires client credentials via HTTP Basic auth.
      *
      * @param introspectionRequest the request body
@@ -56,6 +58,8 @@ public final class Oauth {
 
     /**
      * Introspect token
+     *
+     * <p>Plan feature.
      *
      * <p>Token introspection endpoint (RFC 7662). Requires client credentials via HTTP Basic auth.
      *
@@ -76,13 +80,15 @@ public final class Oauth {
                 .call("POST", url)
                 .form(introspectionRequest, List.of(), List.of())
                 .errors(com.meteroid.models.OAuthErrorResponse.class, "401")
-                .errors(com.meteroid.models.RestErrorResponse.class, "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "429", "default")
                 .options(requestOptions)
                 .returning(TokenIntrospectionResponse.class);
     }
 
     /**
      * Revoke token
+     *
+     * <p>Plan feature.
      *
      * <p>Token revocation endpoint (RFC 7009). Always returns 200 per spec. Requires client
      * credentials via HTTP Basic auth.
@@ -95,6 +101,8 @@ public final class Oauth {
 
     /**
      * Revoke token
+     *
+     * <p>Plan feature.
      *
      * <p>Token revocation endpoint (RFC 7009). Always returns 200 per spec. Requires client
      * credentials via HTTP Basic auth.
@@ -115,13 +123,15 @@ public final class Oauth {
                 .call("POST", url)
                 .form(revocationRequest, List.of(), List.of())
                 .errors(com.meteroid.models.OAuthErrorResponse.class, "401")
-                .errors(com.meteroid.models.RestErrorResponse.class, "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "429", "default")
                 .options(requestOptions)
                 .returningNothing();
     }
 
     /**
      * Exchange tokens
+     *
+     * <p>Plan feature.
      *
      * <p>OAuth 2.0 token endpoint. Supports two grant types: - <code>authorization_code</code>:
      * Exchange an authorization code for tokens - <code>refresh_token</code>: Refresh an access
@@ -139,6 +149,8 @@ public final class Oauth {
 
     /**
      * Exchange tokens
+     *
+     * <p>Plan feature.
      *
      * <p>OAuth 2.0 token endpoint. Supports two grant types: - <code>authorization_code</code>:
      * Exchange an authorization code for tokens - <code>refresh_token</code>: Refresh an access
@@ -164,7 +176,7 @@ public final class Oauth {
                 .call("POST", url)
                 .form(tokenRequest, List.of(), List.of())
                 .errors(com.meteroid.models.OAuthErrorResponse.class, "400", "401")
-                .errors(com.meteroid.models.RestErrorResponse.class, "429")
+                .errors(com.meteroid.models.RestErrorResponse.class, "429", "default")
                 .options(requestOptions)
                 .returning(TokenResponse.class);
     }
@@ -175,6 +187,8 @@ public final class Oauth {
 
         /**
          * Introspect token
+         *
+         * <p>Plan feature.
          *
          * <p>Token introspection endpoint (RFC 7662). Requires client credentials via HTTP Basic
          * auth.
@@ -189,6 +203,8 @@ public final class Oauth {
 
         /**
          * Introspect token
+         *
+         * <p>Plan feature.
          *
          * <p>Token introspection endpoint (RFC 7662). Requires client credentials via HTTP Basic
          * auth.
@@ -206,6 +222,8 @@ public final class Oauth {
         /**
          * Revoke token
          *
+         * <p>Plan feature.
+         *
          * <p>Token revocation endpoint (RFC 7009). Always returns 200 per spec. Requires client
          * credentials via HTTP Basic auth.
          *
@@ -218,6 +236,8 @@ public final class Oauth {
 
         /**
          * Revoke token
+         *
+         * <p>Plan feature.
          *
          * <p>Token revocation endpoint (RFC 7009). Always returns 200 per spec. Requires client
          * credentials via HTTP Basic auth.
@@ -233,6 +253,8 @@ public final class Oauth {
 
         /**
          * Exchange tokens
+         *
+         * <p>Plan feature.
          *
          * <p>OAuth 2.0 token endpoint. Supports two grant types: - <code>authorization_code</code>:
          * Exchange an authorization code for tokens - <code>refresh_token</code>: Refresh an access
@@ -250,6 +272,8 @@ public final class Oauth {
 
         /**
          * Exchange tokens
+         *
+         * <p>Plan feature.
          *
          * <p>OAuth 2.0 token endpoint. Supports two grant types: - <code>authorization_code</code>:
          * Exchange an authorization code for tokens - <code>refresh_token</code>: Refresh an access

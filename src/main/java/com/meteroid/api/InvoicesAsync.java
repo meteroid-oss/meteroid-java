@@ -8,6 +8,7 @@ import com.meteroid.models.InvoiceCustomPropertiesRequest;
 import com.meteroid.models.InvoiceListResponse;
 import com.meteroid.models.RecordInvoicePaymentRequest;
 import com.meteroid.models.Transaction;
+import com.meteroid.streaming.BinaryResponse;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -182,9 +183,9 @@ public final class InvoicesAsync {
      * <p>Download the PDF document for an invoice.
      *
      * @param invoiceId the {@code invoice_id} path parameter
-     * @return the response body, once received
+     * @return the response body, streamed as it arrives: close it, once received
      */
-    public CompletableFuture<byte[]> download(final String invoiceId) {
+    public CompletableFuture<BinaryResponse> download(final String invoiceId) {
         return download(invoiceId, RequestOptions.none());
     }
 
@@ -195,9 +196,9 @@ public final class InvoicesAsync {
      *
      * @param invoiceId the {@code invoice_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
-     * @return the response body, once received
+     * @return the response body, streamed as it arrives: close it, once received
      */
-    public CompletableFuture<byte[]> download(
+    public CompletableFuture<BinaryResponse> download(
             final String invoiceId, final RequestOptions requestOptions) {
         return sync.exchangeDownload(invoiceId, requestOptions).sendAsync();
     }
@@ -314,9 +315,9 @@ public final class InvoicesAsync {
      * same XML is also embedded in the PDF.
      *
      * @param invoiceId the {@code invoice_id} path parameter
-     * @return the response body, once received
+     * @return the response body, streamed as it arrives: close it, once received
      */
-    public CompletableFuture<byte[]> downloadXml(final String invoiceId) {
+    public CompletableFuture<BinaryResponse> downloadXml(final String invoiceId) {
         return downloadXml(invoiceId, RequestOptions.none());
     }
 
@@ -328,9 +329,9 @@ public final class InvoicesAsync {
      *
      * @param invoiceId the {@code invoice_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
-     * @return the response body, once received
+     * @return the response body, streamed as it arrives: close it, once received
      */
-    public CompletableFuture<byte[]> downloadXml(
+    public CompletableFuture<BinaryResponse> downloadXml(
             final String invoiceId, final RequestOptions requestOptions) {
         return sync.exchangeDownloadXml(invoiceId, requestOptions).sendAsync();
     }
@@ -473,7 +474,7 @@ public final class InvoicesAsync {
          * @param invoiceId the {@code invoice_id} path parameter
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<byte[]>> download(final String invoiceId) {
+        public CompletableFuture<ApiResponse<BinaryResponse>> download(final String invoiceId) {
             return download(invoiceId, RequestOptions.none());
         }
 
@@ -486,7 +487,7 @@ public final class InvoicesAsync {
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<byte[]>> download(
+        public CompletableFuture<ApiResponse<BinaryResponse>> download(
                 final String invoiceId, final RequestOptions requestOptions) {
             return sync.exchangeDownload(invoiceId, requestOptions).sendRawAsync();
         }
@@ -605,7 +606,7 @@ public final class InvoicesAsync {
          * @param invoiceId the {@code invoice_id} path parameter
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<byte[]>> downloadXml(final String invoiceId) {
+        public CompletableFuture<ApiResponse<BinaryResponse>> downloadXml(final String invoiceId) {
             return downloadXml(invoiceId, RequestOptions.none());
         }
 
@@ -619,7 +620,7 @@ public final class InvoicesAsync {
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<byte[]>> downloadXml(
+        public CompletableFuture<ApiResponse<BinaryResponse>> downloadXml(
                 final String invoiceId, final RequestOptions requestOptions) {
             return sync.exchangeDownloadXml(invoiceId, requestOptions).sendRawAsync();
         }

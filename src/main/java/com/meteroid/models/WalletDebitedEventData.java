@@ -138,7 +138,8 @@ public final class WalletDebitedEventData {
     }
 
     /**
-     * The {@code actor} property.
+     * Who removed the credit by hand. Absent when an invoice, a credit note or a reversed payment
+     * moved it.
      *
      * @return the value, empty when unset or null
      */
@@ -183,7 +184,7 @@ public final class WalletDebitedEventData {
     }
 
     /**
-     * The {@code credit_note_id} property.
+     * The credit note that took the credit back.
      *
      * @return the value, empty when unset or null
      */
@@ -228,7 +229,7 @@ public final class WalletDebitedEventData {
     }
 
     /**
-     * The {@code invoice_id} property.
+     * The invoice the credit was applied to.
      *
      * @return the value, empty when unset or null
      */
@@ -386,7 +387,8 @@ public final class WalletDebitedEventData {
         private Builder() {}
 
         /**
-         * The {@code actor} property.
+         * Who removed the credit by hand. Absent when an invoice, a credit note or a reversed
+         * payment moved it.
          *
          * @param actor the value, null to send an explicit {@code null}
          * @return this builder
@@ -455,7 +457,7 @@ public final class WalletDebitedEventData {
         }
 
         /**
-         * The {@code credit_note_id} property.
+         * The credit note that took the credit back.
          *
          * @param creditNoteId the value, null to send an explicit {@code null}
          * @return this builder
@@ -510,7 +512,7 @@ public final class WalletDebitedEventData {
         }
 
         /**
-         * The {@code invoice_id} property.
+         * The invoice the credit was applied to.
          *
          * @param invoiceId the value, null to send an explicit {@code null}
          * @return this builder

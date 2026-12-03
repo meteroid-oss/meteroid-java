@@ -132,7 +132,7 @@ public final class WalletCreditUnrecoveredEventData {
     }
 
     /**
-     * The {@code credit_note_id} property.
+     * The refund credit note that caused the loss; absent for a reversed payment.
      *
      * @return the value, empty when unset or null
      */
@@ -207,7 +207,8 @@ public final class WalletCreditUnrecoveredEventData {
     }
 
     /**
-     * The {@code invoice_id} property.
+     * The invoice whose money bought the credit; absent for a payment no invoice took (a
+     * plan-change payment kept as credit).
      *
      * @return the value, empty when unset or null
      */
@@ -216,7 +217,8 @@ public final class WalletCreditUnrecoveredEventData {
     }
 
     /**
-     * The {@code payment_id} property.
+     * The payment whose reversal or reinstatement moved the loss; always set when <code>invoice_id
+     * </code> is absent.
      *
      * @return the value, empty when unset or null
      */
@@ -345,7 +347,7 @@ public final class WalletCreditUnrecoveredEventData {
         }
 
         /**
-         * The {@code credit_note_id} property.
+         * The refund credit note that caused the loss; absent for a reversed payment.
          *
          * @param creditNoteId the value, null to send an explicit {@code null}
          * @return this builder
@@ -436,7 +438,8 @@ public final class WalletCreditUnrecoveredEventData {
         }
 
         /**
-         * The {@code invoice_id} property.
+         * The invoice whose money bought the credit; absent for a payment no invoice took (a
+         * plan-change payment kept as credit).
          *
          * @param invoiceId the value, null to send an explicit {@code null}
          * @return this builder
@@ -447,7 +450,8 @@ public final class WalletCreditUnrecoveredEventData {
         }
 
         /**
-         * The {@code payment_id} property.
+         * The payment whose reversal or reinstatement moved the loss; always set when <code>
+         * invoice_id</code> is absent.
          *
          * @param paymentId the value, null to send an explicit {@code null}
          * @return this builder

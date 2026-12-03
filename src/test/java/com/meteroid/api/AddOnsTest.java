@@ -32,7 +32,7 @@ class AddOnsTest {
                 .create(
                         PerseidMock.decode(
                                 com.meteroid.models.CreateAddOnRequest.class,
-                                "{\"name\":\"sample\",\"price_id\":\"price_id_44\",\"product_id\":\"product_id_47\"}"));
+                                "{\"name\":\"sample\",\"price_id\":\"price_id_47\",\"product_id\":\"product_id_90\"}"));
         assertEquals(List.of("POST /api/v1/addons"), mock.requests);
     }
 

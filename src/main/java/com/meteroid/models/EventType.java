@@ -9,8 +9,12 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Values this version of the SDK does not know are kept, and sent back unchanged: {@link #value()}
- * is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on them.
+ * An event type, as a payload's <code>type</code> names it: the resource and what happened to it (
+ * <code>invoice.paid</code>).
+ *
+ * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
+ * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
+ * them.
  */
 public final class EventType implements ToQueryParam {
     /** The value {@code "metric.created"}. */
@@ -20,6 +24,10 @@ public final class EventType implements ToQueryParam {
     /** The value {@code "customer.created"}. */
     public static final EventType CUSTOMER_CREATED =
             new EventType("customer.created", Value.CUSTOMER_CREATED);
+
+    /** The value {@code "customer.updated"}. */
+    public static final EventType CUSTOMER_UPDATED =
+            new EventType("customer.updated", Value.CUSTOMER_UPDATED);
 
     /** The value {@code "subscription.created"}. */
     public static final EventType SUBSCRIPTION_CREATED =
@@ -76,6 +84,25 @@ public final class EventType implements ToQueryParam {
     /** The value {@code "quote.converted"}. */
     public static final EventType QUOTE_CONVERTED =
             new EventType("quote.converted", Value.QUOTE_CONVERTED);
+
+    /** The value {@code "quote.sent"}. */
+    public static final EventType QUOTE_SENT = new EventType("quote.sent", Value.QUOTE_SENT);
+
+    /** The value {@code "quote.declined"}. */
+    public static final EventType QUOTE_DECLINED =
+            new EventType("quote.declined", Value.QUOTE_DECLINED);
+
+    /** The value {@code "quote.cancelled"}. */
+    public static final EventType QUOTE_CANCELLED =
+            new EventType("quote.cancelled", Value.QUOTE_CANCELLED);
+
+    /** The value {@code "quote.expired"}. */
+    public static final EventType QUOTE_EXPIRED =
+            new EventType("quote.expired", Value.QUOTE_EXPIRED);
+
+    /** The value {@code "quote.conversion_failed"}. */
+    public static final EventType QUOTE_CONVERSION_FAILED =
+            new EventType("quote.conversion_failed", Value.QUOTE_CONVERSION_FAILED);
 
     /** The value {@code "credit_note.created"}. */
     public static final EventType CREDIT_NOTE_CREATED =
@@ -168,6 +195,10 @@ public final class EventType implements ToQueryParam {
     public static final EventType PAYMENT_FAILED =
             new EventType("payment.failed", Value.PAYMENT_FAILED);
 
+    /** The value {@code "payment.succeeded"}. */
+    public static final EventType PAYMENT_SUCCEEDED =
+            new EventType("payment.succeeded", Value.PAYMENT_SUCCEEDED);
+
     /** The value {@code "wallet.funded"}. */
     public static final EventType WALLET_FUNDED =
             new EventType("wallet.funded", Value.WALLET_FUNDED);
@@ -217,10 +248,110 @@ public final class EventType implements ToQueryParam {
     public static final EventType CREDIT_GRANT_EXPIRED =
             new EventType("credit_grant.expired", Value.CREDIT_GRANT_EXPIRED);
 
+    /** The value {@code "credit_grant.updated"}. */
+    public static final EventType CREDIT_GRANT_UPDATED =
+            new EventType("credit_grant.updated", Value.CREDIT_GRANT_UPDATED);
+
+    /** The value {@code "spend_limit.threshold_reached"}. */
+    public static final EventType SPEND_LIMIT_THRESHOLD_REACHED =
+            new EventType("spend_limit.threshold_reached", Value.SPEND_LIMIT_THRESHOLD_REACHED);
+
+    /** The value {@code "spend_limit.reached"}. */
+    public static final EventType SPEND_LIMIT_REACHED =
+            new EventType("spend_limit.reached", Value.SPEND_LIMIT_REACHED);
+
+    /** The value {@code "spend_limit.cleared"}. */
+    public static final EventType SPEND_LIMIT_CLEARED =
+            new EventType("spend_limit.cleared", Value.SPEND_LIMIT_CLEARED);
+
+    /** The value {@code "checkout_session.payment_kept_as_credit"}. */
+    public static final EventType CHECKOUT_SESSION_PAYMENT_KEPT_AS_CREDIT =
+            new EventType(
+                    "checkout_session.payment_kept_as_credit",
+                    Value.CHECKOUT_SESSION_PAYMENT_KEPT_AS_CREDIT);
+
+    /** The value {@code "retention.session_completed"}. */
+    public static final EventType RETENTION_SESSION_COMPLETED =
+            new EventType("retention.session_completed", Value.RETENTION_SESSION_COMPLETED);
+
+    /** The value {@code "retention.contact_requested"}. */
+    public static final EventType RETENTION_CONTACT_REQUESTED =
+            new EventType("retention.contact_requested", Value.RETENTION_CONTACT_REQUESTED);
+
+    /** The value {@code "sql.scheduled_run.completed"}. */
+    public static final EventType SQL_SCHEDULED_RUN_COMPLETED =
+            new EventType("sql.scheduled_run.completed", Value.SQL_SCHEDULED_RUN_COMPLETED);
+
+    /** The value {@code "alert.triggered"}. */
+    public static final EventType ALERT_TRIGGERED =
+            new EventType("alert.triggered", Value.ALERT_TRIGGERED);
+
+    /** The value {@code "subscription.renewal_upcoming"}. */
+    public static final EventType SUBSCRIPTION_RENEWAL_UPCOMING =
+            new EventType("subscription.renewal_upcoming", Value.SUBSCRIPTION_RENEWAL_UPCOMING);
+
+    /** The value {@code "subscription.trial_ending_soon"}. */
+    public static final EventType SUBSCRIPTION_TRIAL_ENDING_SOON =
+            new EventType("subscription.trial_ending_soon", Value.SUBSCRIPTION_TRIAL_ENDING_SOON);
+
+    /** The value {@code "workflow_run.started"}. */
+    public static final EventType WORKFLOW_RUN_STARTED =
+            new EventType("workflow_run.started", Value.WORKFLOW_RUN_STARTED);
+
+    /** The value {@code "workflow_run.succeeded"}. */
+    public static final EventType WORKFLOW_RUN_SUCCEEDED =
+            new EventType("workflow_run.succeeded", Value.WORKFLOW_RUN_SUCCEEDED);
+
+    /** The value {@code "workflow_run.failed"}. */
+    public static final EventType WORKFLOW_RUN_FAILED =
+            new EventType("workflow_run.failed", Value.WORKFLOW_RUN_FAILED);
+
+    /** The value {@code "customer_signal.raised"}. */
+    public static final EventType CUSTOMER_SIGNAL_RAISED =
+            new EventType("customer_signal.raised", Value.CUSTOMER_SIGNAL_RAISED);
+
+    /** The value {@code "customer_signal.escalated"}. */
+    public static final EventType CUSTOMER_SIGNAL_ESCALATED =
+            new EventType("customer_signal.escalated", Value.CUSTOMER_SIGNAL_ESCALATED);
+
+    /** The value {@code "customer_signal.resolved"}. */
+    public static final EventType CUSTOMER_SIGNAL_RESOLVED =
+            new EventType("customer_signal.resolved", Value.CUSTOMER_SIGNAL_RESOLVED);
+
+    /** The value {@code "subscription.trial_ended"}. */
+    public static final EventType SUBSCRIPTION_TRIAL_ENDED =
+            new EventType("subscription.trial_ended", Value.SUBSCRIPTION_TRIAL_ENDED);
+
+    /** The value {@code "offer.applied"}. */
+    public static final EventType OFFER_APPLIED =
+            new EventType("offer.applied", Value.OFFER_APPLIED);
+
+    /** The value {@code "offer.grant_ended"}. */
+    public static final EventType OFFER_GRANT_ENDED =
+            new EventType("offer.grant_ended", Value.OFFER_GRANT_ENDED);
+
+    /** The value {@code "subscription.price_change.scheduled"}. */
+    public static final EventType SUBSCRIPTION_PRICE_CHANGE_SCHEDULED =
+            new EventType(
+                    "subscription.price_change.scheduled",
+                    Value.SUBSCRIPTION_PRICE_CHANGE_SCHEDULED);
+
+    /** The value {@code "subscription.price_change.applied"}. */
+    public static final EventType SUBSCRIPTION_PRICE_CHANGE_APPLIED =
+            new EventType(
+                    "subscription.price_change.applied", Value.SUBSCRIPTION_PRICE_CHANGE_APPLIED);
+
+    /** The value {@code "subscription.price_change.withdrawn"}. */
+    public static final EventType SUBSCRIPTION_PRICE_CHANGE_WITHDRAWN =
+            new EventType(
+                    "subscription.price_change.withdrawn",
+                    Value.SUBSCRIPTION_PRICE_CHANGE_WITHDRAWN);
+
     private static final Map<String, EventType> constants =
             Map.ofEntries(
                     Map.entry("metric.created", METRIC_CREATED),
                     Map.entry("customer.created", CUSTOMER_CREATED),
+                    Map.entry("customer.updated", CUSTOMER_UPDATED),
                     Map.entry("subscription.created", SUBSCRIPTION_CREATED),
                     Map.entry("subscription.updated", SUBSCRIPTION_UPDATED),
                     Map.entry("subscription.cancelled", SUBSCRIPTION_CANCELLED),
@@ -235,6 +366,11 @@ public final class EventType implements ToQueryParam {
                     Map.entry("invoice.accounting_pdf_generated", INVOICE_ACCOUNTING_PDF_GENERATED),
                     Map.entry("quote.accepted", QUOTE_ACCEPTED),
                     Map.entry("quote.converted", QUOTE_CONVERTED),
+                    Map.entry("quote.sent", QUOTE_SENT),
+                    Map.entry("quote.declined", QUOTE_DECLINED),
+                    Map.entry("quote.cancelled", QUOTE_CANCELLED),
+                    Map.entry("quote.expired", QUOTE_EXPIRED),
+                    Map.entry("quote.conversion_failed", QUOTE_CONVERSION_FAILED),
                     Map.entry("credit_note.created", CREDIT_NOTE_CREATED),
                     Map.entry("credit_note.finalized", CREDIT_NOTE_FINALIZED),
                     Map.entry("credit_note.voided", CREDIT_NOTE_VOIDED),
@@ -258,6 +394,7 @@ public final class EventType implements ToQueryParam {
                     Map.entry("payment.reversed", PAYMENT_REVERSED),
                     Map.entry("payment.reinstated", PAYMENT_REINSTATED),
                     Map.entry("payment.failed", PAYMENT_FAILED),
+                    Map.entry("payment.succeeded", PAYMENT_SUCCEEDED),
                     Map.entry("wallet.funded", WALLET_FUNDED),
                     Map.entry("wallet.debited", WALLET_DEBITED),
                     Map.entry("wallet.balance_low", WALLET_BALANCE_LOW),
@@ -271,7 +408,37 @@ public final class EventType implements ToQueryParam {
                     Map.entry("wallet.depleted", WALLET_DEPLETED),
                     Map.entry("wallet.recovered", WALLET_RECOVERED),
                     Map.entry("wallet.auto_top_up_cap_reached", WALLET_AUTO_TOP_UP_CAP_REACHED),
-                    Map.entry("credit_grant.expired", CREDIT_GRANT_EXPIRED));
+                    Map.entry("credit_grant.expired", CREDIT_GRANT_EXPIRED),
+                    Map.entry("credit_grant.updated", CREDIT_GRANT_UPDATED),
+                    Map.entry("spend_limit.threshold_reached", SPEND_LIMIT_THRESHOLD_REACHED),
+                    Map.entry("spend_limit.reached", SPEND_LIMIT_REACHED),
+                    Map.entry("spend_limit.cleared", SPEND_LIMIT_CLEARED),
+                    Map.entry(
+                            "checkout_session.payment_kept_as_credit",
+                            CHECKOUT_SESSION_PAYMENT_KEPT_AS_CREDIT),
+                    Map.entry("retention.session_completed", RETENTION_SESSION_COMPLETED),
+                    Map.entry("retention.contact_requested", RETENTION_CONTACT_REQUESTED),
+                    Map.entry("sql.scheduled_run.completed", SQL_SCHEDULED_RUN_COMPLETED),
+                    Map.entry("alert.triggered", ALERT_TRIGGERED),
+                    Map.entry("subscription.renewal_upcoming", SUBSCRIPTION_RENEWAL_UPCOMING),
+                    Map.entry("subscription.trial_ending_soon", SUBSCRIPTION_TRIAL_ENDING_SOON),
+                    Map.entry("workflow_run.started", WORKFLOW_RUN_STARTED),
+                    Map.entry("workflow_run.succeeded", WORKFLOW_RUN_SUCCEEDED),
+                    Map.entry("workflow_run.failed", WORKFLOW_RUN_FAILED),
+                    Map.entry("customer_signal.raised", CUSTOMER_SIGNAL_RAISED),
+                    Map.entry("customer_signal.escalated", CUSTOMER_SIGNAL_ESCALATED),
+                    Map.entry("customer_signal.resolved", CUSTOMER_SIGNAL_RESOLVED),
+                    Map.entry("subscription.trial_ended", SUBSCRIPTION_TRIAL_ENDED),
+                    Map.entry("offer.applied", OFFER_APPLIED),
+                    Map.entry("offer.grant_ended", OFFER_GRANT_ENDED),
+                    Map.entry(
+                            "subscription.price_change.scheduled",
+                            SUBSCRIPTION_PRICE_CHANGE_SCHEDULED),
+                    Map.entry(
+                            "subscription.price_change.applied", SUBSCRIPTION_PRICE_CHANGE_APPLIED),
+                    Map.entry(
+                            "subscription.price_change.withdrawn",
+                            SUBSCRIPTION_PRICE_CHANGE_WITHDRAWN));
 
     private final String value;
     private final Value variant;
@@ -361,6 +528,8 @@ public final class EventType implements ToQueryParam {
         METRIC_CREATED,
         /** The {@code CUSTOMER_CREATED} constant. */
         CUSTOMER_CREATED,
+        /** The {@code CUSTOMER_UPDATED} constant. */
+        CUSTOMER_UPDATED,
         /** The {@code SUBSCRIPTION_CREATED} constant. */
         SUBSCRIPTION_CREATED,
         /** The {@code SUBSCRIPTION_UPDATED} constant. */
@@ -389,6 +558,16 @@ public final class EventType implements ToQueryParam {
         QUOTE_ACCEPTED,
         /** The {@code QUOTE_CONVERTED} constant. */
         QUOTE_CONVERTED,
+        /** The {@code QUOTE_SENT} constant. */
+        QUOTE_SENT,
+        /** The {@code QUOTE_DECLINED} constant. */
+        QUOTE_DECLINED,
+        /** The {@code QUOTE_CANCELLED} constant. */
+        QUOTE_CANCELLED,
+        /** The {@code QUOTE_EXPIRED} constant. */
+        QUOTE_EXPIRED,
+        /** The {@code QUOTE_CONVERSION_FAILED} constant. */
+        QUOTE_CONVERSION_FAILED,
         /** The {@code CREDIT_NOTE_CREATED} constant. */
         CREDIT_NOTE_CREATED,
         /** The {@code CREDIT_NOTE_FINALIZED} constant. */
@@ -435,112 +614,8 @@ public final class EventType implements ToQueryParam {
         PAYMENT_REINSTATED,
         /** The {@code PAYMENT_FAILED} constant. */
         PAYMENT_FAILED,
-        /** The {@code WALLET_FUNDED} constant. */
-        WALLET_FUNDED,
-        /** The {@code WALLET_DEBITED} constant. */
-        WALLET_DEBITED,
-        /** The {@code WALLET_BALANCE_LOW} constant. */
-        WALLET_BALANCE_LOW,
-        /** The {@code WALLET_CREDIT_UNRECOVERED} constant. */
-        WALLET_CREDIT_UNRECOVERED,
-        /** The {@code WALLET_CREDIT_RECOVERED} constant. */
-        WALLET_CREDIT_RECOVERED,
-        /** The {@code WALLET_AUTO_TOP_UP_FAILED} constant. */
-        WALLET_AUTO_TOP_UP_FAILED,
-        /** The {@code WALLET_AUTO_TOP_UP_SUSPENDED} constant. */
-        WALLET_AUTO_TOP_UP_SUSPENDED,
-        /** The {@code WALLET_AUTO_TOP_UP_CONSENT_CHANGED} constant. */
-        WALLET_AUTO_TOP_UP_CONSENT_CHANGED,
-        /** The {@code WALLET_DEPLETED} constant. */
-        WALLET_DEPLETED,
-        /** The {@code WALLET_RECOVERED} constant. */
-        WALLET_RECOVERED,
-        /** The {@code WALLET_AUTO_TOP_UP_CAP_REACHED} constant. */
-        WALLET_AUTO_TOP_UP_CAP_REACHED,
-        /** The {@code CREDIT_GRANT_EXPIRED} constant. */
-        CREDIT_GRANT_EXPIRED
-    }
-
-    /** The values this version of the SDK knows, and {@code _UNKNOWN} for the others. */
-    public enum Value {
-        /** The {@code METRIC_CREATED} constant. */
-        METRIC_CREATED,
-        /** The {@code CUSTOMER_CREATED} constant. */
-        CUSTOMER_CREATED,
-        /** The {@code SUBSCRIPTION_CREATED} constant. */
-        SUBSCRIPTION_CREATED,
-        /** The {@code SUBSCRIPTION_UPDATED} constant. */
-        SUBSCRIPTION_UPDATED,
-        /** The {@code SUBSCRIPTION_CANCELLED} constant. */
-        SUBSCRIPTION_CANCELLED,
-        /** The {@code SUBSCRIPTION_ENDED} constant. */
-        SUBSCRIPTION_ENDED,
-        /** The {@code INVOICE_CREATED} constant. */
-        INVOICE_CREATED,
-        /** The {@code INVOICE_FINALIZED} constant. */
-        INVOICE_FINALIZED,
-        /** The {@code INVOICE_PAID} constant. */
-        INVOICE_PAID,
-        /** The {@code INVOICE_VOIDED} constant. */
-        INVOICE_VOIDED,
-        /** The {@code INVOICE_CLOSED} constant. */
-        INVOICE_CLOSED,
-        /** The {@code INVOICE_CONSOLIDATED} constant. */
-        INVOICE_CONSOLIDATED,
-        /** The {@code INVOICE_DELETED} constant. */
-        INVOICE_DELETED,
-        /** The {@code INVOICE_ACCOUNTING_PDF_GENERATED} constant. */
-        INVOICE_ACCOUNTING_PDF_GENERATED,
-        /** The {@code QUOTE_ACCEPTED} constant. */
-        QUOTE_ACCEPTED,
-        /** The {@code QUOTE_CONVERTED} constant. */
-        QUOTE_CONVERTED,
-        /** The {@code CREDIT_NOTE_CREATED} constant. */
-        CREDIT_NOTE_CREATED,
-        /** The {@code CREDIT_NOTE_FINALIZED} constant. */
-        CREDIT_NOTE_FINALIZED,
-        /** The {@code CREDIT_NOTE_VOIDED} constant. */
-        CREDIT_NOTE_VOIDED,
-        /** The {@code PLAN_CREATED} constant. */
-        PLAN_CREATED,
-        /** The {@code PLAN_PUBLISHED} constant. */
-        PLAN_PUBLISHED,
-        /** The {@code PLAN_ARCHIVED} constant. */
-        PLAN_ARCHIVED,
-        /** The {@code PRODUCT_CREATED} constant. */
-        PRODUCT_CREATED,
-        /** The {@code PRODUCT_UPDATED} constant. */
-        PRODUCT_UPDATED,
-        /** The {@code PRODUCT_ARCHIVED} constant. */
-        PRODUCT_ARCHIVED,
-        /** The {@code METRIC_UPDATED} constant. */
-        METRIC_UPDATED,
-        /** The {@code METRIC_ARCHIVED} constant. */
-        METRIC_ARCHIVED,
-        /** The {@code COUPON_CREATED} constant. */
-        COUPON_CREATED,
-        /** The {@code COUPON_UPDATED} constant. */
-        COUPON_UPDATED,
-        /** The {@code COUPON_ARCHIVED} constant. */
-        COUPON_ARCHIVED,
-        /** The {@code ADDON_CREATED} constant. */
-        ADDON_CREATED,
-        /** The {@code ADDON_UPDATED} constant. */
-        ADDON_UPDATED,
-        /** The {@code ADDON_ARCHIVED} constant. */
-        ADDON_ARCHIVED,
-        /** The {@code REFUND_ISSUED} constant. */
-        REFUND_ISSUED,
-        /** The {@code REFUND_SETTLED} constant. */
-        REFUND_SETTLED,
-        /** The {@code REFUND_FAILED} constant. */
-        REFUND_FAILED,
-        /** The {@code PAYMENT_REVERSED} constant. */
-        PAYMENT_REVERSED,
-        /** The {@code PAYMENT_REINSTATED} constant. */
-        PAYMENT_REINSTATED,
-        /** The {@code PAYMENT_FAILED} constant. */
-        PAYMENT_FAILED,
+        /** The {@code PAYMENT_SUCCEEDED} constant. */
+        PAYMENT_SUCCEEDED,
         /** The {@code WALLET_FUNDED} constant. */
         WALLET_FUNDED,
         /** The {@code WALLET_DEBITED} constant. */
@@ -565,6 +640,218 @@ public final class EventType implements ToQueryParam {
         WALLET_AUTO_TOP_UP_CAP_REACHED,
         /** The {@code CREDIT_GRANT_EXPIRED} constant. */
         CREDIT_GRANT_EXPIRED,
+        /** The {@code CREDIT_GRANT_UPDATED} constant. */
+        CREDIT_GRANT_UPDATED,
+        /** The {@code SPEND_LIMIT_THRESHOLD_REACHED} constant. */
+        SPEND_LIMIT_THRESHOLD_REACHED,
+        /** The {@code SPEND_LIMIT_REACHED} constant. */
+        SPEND_LIMIT_REACHED,
+        /** The {@code SPEND_LIMIT_CLEARED} constant. */
+        SPEND_LIMIT_CLEARED,
+        /** The {@code CHECKOUT_SESSION_PAYMENT_KEPT_AS_CREDIT} constant. */
+        CHECKOUT_SESSION_PAYMENT_KEPT_AS_CREDIT,
+        /** The {@code RETENTION_SESSION_COMPLETED} constant. */
+        RETENTION_SESSION_COMPLETED,
+        /** The {@code RETENTION_CONTACT_REQUESTED} constant. */
+        RETENTION_CONTACT_REQUESTED,
+        /** The {@code SQL_SCHEDULED_RUN_COMPLETED} constant. */
+        SQL_SCHEDULED_RUN_COMPLETED,
+        /** The {@code ALERT_TRIGGERED} constant. */
+        ALERT_TRIGGERED,
+        /** The {@code SUBSCRIPTION_RENEWAL_UPCOMING} constant. */
+        SUBSCRIPTION_RENEWAL_UPCOMING,
+        /** The {@code SUBSCRIPTION_TRIAL_ENDING_SOON} constant. */
+        SUBSCRIPTION_TRIAL_ENDING_SOON,
+        /** The {@code WORKFLOW_RUN_STARTED} constant. */
+        WORKFLOW_RUN_STARTED,
+        /** The {@code WORKFLOW_RUN_SUCCEEDED} constant. */
+        WORKFLOW_RUN_SUCCEEDED,
+        /** The {@code WORKFLOW_RUN_FAILED} constant. */
+        WORKFLOW_RUN_FAILED,
+        /** The {@code CUSTOMER_SIGNAL_RAISED} constant. */
+        CUSTOMER_SIGNAL_RAISED,
+        /** The {@code CUSTOMER_SIGNAL_ESCALATED} constant. */
+        CUSTOMER_SIGNAL_ESCALATED,
+        /** The {@code CUSTOMER_SIGNAL_RESOLVED} constant. */
+        CUSTOMER_SIGNAL_RESOLVED,
+        /** The {@code SUBSCRIPTION_TRIAL_ENDED} constant. */
+        SUBSCRIPTION_TRIAL_ENDED,
+        /** The {@code OFFER_APPLIED} constant. */
+        OFFER_APPLIED,
+        /** The {@code OFFER_GRANT_ENDED} constant. */
+        OFFER_GRANT_ENDED,
+        /** The {@code SUBSCRIPTION_PRICE_CHANGE_SCHEDULED} constant. */
+        SUBSCRIPTION_PRICE_CHANGE_SCHEDULED,
+        /** The {@code SUBSCRIPTION_PRICE_CHANGE_APPLIED} constant. */
+        SUBSCRIPTION_PRICE_CHANGE_APPLIED,
+        /** The {@code SUBSCRIPTION_PRICE_CHANGE_WITHDRAWN} constant. */
+        SUBSCRIPTION_PRICE_CHANGE_WITHDRAWN
+    }
+
+    /** The values this version of the SDK knows, and {@code _UNKNOWN} for the others. */
+    public enum Value {
+        /** The {@code METRIC_CREATED} constant. */
+        METRIC_CREATED,
+        /** The {@code CUSTOMER_CREATED} constant. */
+        CUSTOMER_CREATED,
+        /** The {@code CUSTOMER_UPDATED} constant. */
+        CUSTOMER_UPDATED,
+        /** The {@code SUBSCRIPTION_CREATED} constant. */
+        SUBSCRIPTION_CREATED,
+        /** The {@code SUBSCRIPTION_UPDATED} constant. */
+        SUBSCRIPTION_UPDATED,
+        /** The {@code SUBSCRIPTION_CANCELLED} constant. */
+        SUBSCRIPTION_CANCELLED,
+        /** The {@code SUBSCRIPTION_ENDED} constant. */
+        SUBSCRIPTION_ENDED,
+        /** The {@code INVOICE_CREATED} constant. */
+        INVOICE_CREATED,
+        /** The {@code INVOICE_FINALIZED} constant. */
+        INVOICE_FINALIZED,
+        /** The {@code INVOICE_PAID} constant. */
+        INVOICE_PAID,
+        /** The {@code INVOICE_VOIDED} constant. */
+        INVOICE_VOIDED,
+        /** The {@code INVOICE_CLOSED} constant. */
+        INVOICE_CLOSED,
+        /** The {@code INVOICE_CONSOLIDATED} constant. */
+        INVOICE_CONSOLIDATED,
+        /** The {@code INVOICE_DELETED} constant. */
+        INVOICE_DELETED,
+        /** The {@code INVOICE_ACCOUNTING_PDF_GENERATED} constant. */
+        INVOICE_ACCOUNTING_PDF_GENERATED,
+        /** The {@code QUOTE_ACCEPTED} constant. */
+        QUOTE_ACCEPTED,
+        /** The {@code QUOTE_CONVERTED} constant. */
+        QUOTE_CONVERTED,
+        /** The {@code QUOTE_SENT} constant. */
+        QUOTE_SENT,
+        /** The {@code QUOTE_DECLINED} constant. */
+        QUOTE_DECLINED,
+        /** The {@code QUOTE_CANCELLED} constant. */
+        QUOTE_CANCELLED,
+        /** The {@code QUOTE_EXPIRED} constant. */
+        QUOTE_EXPIRED,
+        /** The {@code QUOTE_CONVERSION_FAILED} constant. */
+        QUOTE_CONVERSION_FAILED,
+        /** The {@code CREDIT_NOTE_CREATED} constant. */
+        CREDIT_NOTE_CREATED,
+        /** The {@code CREDIT_NOTE_FINALIZED} constant. */
+        CREDIT_NOTE_FINALIZED,
+        /** The {@code CREDIT_NOTE_VOIDED} constant. */
+        CREDIT_NOTE_VOIDED,
+        /** The {@code PLAN_CREATED} constant. */
+        PLAN_CREATED,
+        /** The {@code PLAN_PUBLISHED} constant. */
+        PLAN_PUBLISHED,
+        /** The {@code PLAN_ARCHIVED} constant. */
+        PLAN_ARCHIVED,
+        /** The {@code PRODUCT_CREATED} constant. */
+        PRODUCT_CREATED,
+        /** The {@code PRODUCT_UPDATED} constant. */
+        PRODUCT_UPDATED,
+        /** The {@code PRODUCT_ARCHIVED} constant. */
+        PRODUCT_ARCHIVED,
+        /** The {@code METRIC_UPDATED} constant. */
+        METRIC_UPDATED,
+        /** The {@code METRIC_ARCHIVED} constant. */
+        METRIC_ARCHIVED,
+        /** The {@code COUPON_CREATED} constant. */
+        COUPON_CREATED,
+        /** The {@code COUPON_UPDATED} constant. */
+        COUPON_UPDATED,
+        /** The {@code COUPON_ARCHIVED} constant. */
+        COUPON_ARCHIVED,
+        /** The {@code ADDON_CREATED} constant. */
+        ADDON_CREATED,
+        /** The {@code ADDON_UPDATED} constant. */
+        ADDON_UPDATED,
+        /** The {@code ADDON_ARCHIVED} constant. */
+        ADDON_ARCHIVED,
+        /** The {@code REFUND_ISSUED} constant. */
+        REFUND_ISSUED,
+        /** The {@code REFUND_SETTLED} constant. */
+        REFUND_SETTLED,
+        /** The {@code REFUND_FAILED} constant. */
+        REFUND_FAILED,
+        /** The {@code PAYMENT_REVERSED} constant. */
+        PAYMENT_REVERSED,
+        /** The {@code PAYMENT_REINSTATED} constant. */
+        PAYMENT_REINSTATED,
+        /** The {@code PAYMENT_FAILED} constant. */
+        PAYMENT_FAILED,
+        /** The {@code PAYMENT_SUCCEEDED} constant. */
+        PAYMENT_SUCCEEDED,
+        /** The {@code WALLET_FUNDED} constant. */
+        WALLET_FUNDED,
+        /** The {@code WALLET_DEBITED} constant. */
+        WALLET_DEBITED,
+        /** The {@code WALLET_BALANCE_LOW} constant. */
+        WALLET_BALANCE_LOW,
+        /** The {@code WALLET_CREDIT_UNRECOVERED} constant. */
+        WALLET_CREDIT_UNRECOVERED,
+        /** The {@code WALLET_CREDIT_RECOVERED} constant. */
+        WALLET_CREDIT_RECOVERED,
+        /** The {@code WALLET_AUTO_TOP_UP_FAILED} constant. */
+        WALLET_AUTO_TOP_UP_FAILED,
+        /** The {@code WALLET_AUTO_TOP_UP_SUSPENDED} constant. */
+        WALLET_AUTO_TOP_UP_SUSPENDED,
+        /** The {@code WALLET_AUTO_TOP_UP_CONSENT_CHANGED} constant. */
+        WALLET_AUTO_TOP_UP_CONSENT_CHANGED,
+        /** The {@code WALLET_DEPLETED} constant. */
+        WALLET_DEPLETED,
+        /** The {@code WALLET_RECOVERED} constant. */
+        WALLET_RECOVERED,
+        /** The {@code WALLET_AUTO_TOP_UP_CAP_REACHED} constant. */
+        WALLET_AUTO_TOP_UP_CAP_REACHED,
+        /** The {@code CREDIT_GRANT_EXPIRED} constant. */
+        CREDIT_GRANT_EXPIRED,
+        /** The {@code CREDIT_GRANT_UPDATED} constant. */
+        CREDIT_GRANT_UPDATED,
+        /** The {@code SPEND_LIMIT_THRESHOLD_REACHED} constant. */
+        SPEND_LIMIT_THRESHOLD_REACHED,
+        /** The {@code SPEND_LIMIT_REACHED} constant. */
+        SPEND_LIMIT_REACHED,
+        /** The {@code SPEND_LIMIT_CLEARED} constant. */
+        SPEND_LIMIT_CLEARED,
+        /** The {@code CHECKOUT_SESSION_PAYMENT_KEPT_AS_CREDIT} constant. */
+        CHECKOUT_SESSION_PAYMENT_KEPT_AS_CREDIT,
+        /** The {@code RETENTION_SESSION_COMPLETED} constant. */
+        RETENTION_SESSION_COMPLETED,
+        /** The {@code RETENTION_CONTACT_REQUESTED} constant. */
+        RETENTION_CONTACT_REQUESTED,
+        /** The {@code SQL_SCHEDULED_RUN_COMPLETED} constant. */
+        SQL_SCHEDULED_RUN_COMPLETED,
+        /** The {@code ALERT_TRIGGERED} constant. */
+        ALERT_TRIGGERED,
+        /** The {@code SUBSCRIPTION_RENEWAL_UPCOMING} constant. */
+        SUBSCRIPTION_RENEWAL_UPCOMING,
+        /** The {@code SUBSCRIPTION_TRIAL_ENDING_SOON} constant. */
+        SUBSCRIPTION_TRIAL_ENDING_SOON,
+        /** The {@code WORKFLOW_RUN_STARTED} constant. */
+        WORKFLOW_RUN_STARTED,
+        /** The {@code WORKFLOW_RUN_SUCCEEDED} constant. */
+        WORKFLOW_RUN_SUCCEEDED,
+        /** The {@code WORKFLOW_RUN_FAILED} constant. */
+        WORKFLOW_RUN_FAILED,
+        /** The {@code CUSTOMER_SIGNAL_RAISED} constant. */
+        CUSTOMER_SIGNAL_RAISED,
+        /** The {@code CUSTOMER_SIGNAL_ESCALATED} constant. */
+        CUSTOMER_SIGNAL_ESCALATED,
+        /** The {@code CUSTOMER_SIGNAL_RESOLVED} constant. */
+        CUSTOMER_SIGNAL_RESOLVED,
+        /** The {@code SUBSCRIPTION_TRIAL_ENDED} constant. */
+        SUBSCRIPTION_TRIAL_ENDED,
+        /** The {@code OFFER_APPLIED} constant. */
+        OFFER_APPLIED,
+        /** The {@code OFFER_GRANT_ENDED} constant. */
+        OFFER_GRANT_ENDED,
+        /** The {@code SUBSCRIPTION_PRICE_CHANGE_SCHEDULED} constant. */
+        SUBSCRIPTION_PRICE_CHANGE_SCHEDULED,
+        /** The {@code SUBSCRIPTION_PRICE_CHANGE_APPLIED} constant. */
+        SUBSCRIPTION_PRICE_CHANGE_APPLIED,
+        /** The {@code SUBSCRIPTION_PRICE_CHANGE_WITHDRAWN} constant. */
+        SUBSCRIPTION_PRICE_CHANGE_WITHDRAWN,
         /** A value this version of the SDK does not know. */
         _UNKNOWN
     }

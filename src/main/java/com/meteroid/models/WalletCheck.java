@@ -163,7 +163,7 @@ public final class WalletCheck {
     }
 
     /**
-     * The {@code currency} property.
+     * Absent when a credit unit was checked.
      *
      * @return the value, empty when unset or null
      */
@@ -396,7 +396,7 @@ public final class WalletCheck {
         }
 
         /**
-         * The {@code currency} property.
+         * Absent when a credit unit was checked.
          *
          * @param currency the value, null to send an explicit {@code null}
          * @return this builder

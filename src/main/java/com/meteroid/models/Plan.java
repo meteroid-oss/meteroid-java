@@ -69,6 +69,9 @@ public final class Plan {
     @JsonProperty("net_terms")
     private Integer netTerms;
 
+    @JsonProperty("options")
+    private List<PlanOption> options;
+
     @JsonProperty("period_start_day")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<Integer> periodStartDay = JsonField.missing();
@@ -85,6 +88,10 @@ public final class Plan {
     @JsonProperty("self_service_rank")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<Integer> selfServiceRank = JsonField.missing();
+
+    @JsonProperty("sold_for_resource_type_id")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> soldForResourceTypeId = JsonField.missing();
 
     @JsonProperty("status")
     private PlanStatusEnum status;
@@ -119,11 +126,13 @@ public final class Plan {
         this.minimumCommitment = builder.minimumCommitment;
         this.name = builder.name;
         this.netTerms = builder.netTerms;
+        this.options = Utils.copyList(builder.options);
         this.periodStartDay = builder.periodStartDay;
         this.planType = builder.planType;
         this.priceComponents = Utils.copyList(builder.priceComponents);
         this.productFamily = builder.productFamily;
         this.selfServiceRank = builder.selfServiceRank;
+        this.soldForResourceTypeId = builder.soldForResourceTypeId;
         this.status = builder.status;
         this.taxInclusive = builder.taxInclusive;
         this.trial = builder.trial;
@@ -160,11 +169,13 @@ public final class Plan {
         builder.minimumCommitment = minimumCommitment;
         builder.name = name;
         builder.netTerms = netTerms;
+        builder.options = Utils.mutableList(options);
         builder.periodStartDay = periodStartDay;
         builder.planType = planType;
         builder.priceComponents = Utils.mutableList(priceComponents);
         builder.productFamily = productFamily;
         builder.selfServiceRank = selfServiceRank;
+        builder.soldForResourceTypeId = soldForResourceTypeId;
         builder.status = status;
         builder.taxInclusive = taxInclusive;
         builder.trial = trial;
@@ -202,7 +213,9 @@ public final class Plan {
     }
 
     /**
-     * The {@code credit_exhausted_rule} property.
+     * What usage does once the credit it draws on runs out. Absent on a draft whose rule was not
+     * chosen yet: publishing sets the default (<code>pause</code> when the version grants credit or
+     * prices usage in a credit unit, <code>invoice</code> otherwise).
      *
      * @return the value, empty when unset or null
      */
@@ -256,7 +269,10 @@ public final class Plan {
     }
 
     /**
-     * The {@code minimum_commitment} property.
+     * Plan-level minimum commitment. When a billing period's charges in scope, before discounts,
+     * total less than <code>minimum_commitment.amount</code>, the invoice that closes the period
+     * adds a "Minimum commitment" true-up line for the difference. A partial period is prorated by
+     * day.
      *
      * @return the value, empty when unset or null
      */
@@ -280,6 +296,17 @@ public final class Plan {
      */
     public Integer netTerms() {
         return Utils.required(netTerms, "net_terms");
+    }
+
+    /**
+     * What a buyer picks when buying the plan, e.g. "Annual"; the first is the default. Pass an
+     * option's <code>alias</code> as <code>option</code> when creating a subscription or a checkout
+     * session.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<List<PlanOption>> options() {
+        return Optional.ofNullable(options);
     }
 
     /**
@@ -325,6 +352,16 @@ public final class Plan {
      */
     public Optional<Integer> selfServiceRank() {
         return selfServiceRank.asOptional();
+    }
+
+    /**
+     * The resource type its subscriptions are for; absent for the customer. A mismatch at
+     * subscription creation is a warning, never a refusal.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> soldForResourceTypeId() {
+        return soldForResourceTypeId.asOptional();
     }
 
     /**
@@ -415,11 +452,13 @@ public final class Plan {
                 && Objects.equals(minimumCommitment, that.minimumCommitment)
                 && Objects.equals(name, that.name)
                 && Objects.equals(netTerms, that.netTerms)
+                && Objects.equals(options, that.options)
                 && Objects.equals(periodStartDay, that.periodStartDay)
                 && Objects.equals(planType, that.planType)
                 && Objects.equals(priceComponents, that.priceComponents)
                 && Objects.equals(productFamily, that.productFamily)
                 && Objects.equals(selfServiceRank, that.selfServiceRank)
+                && Objects.equals(soldForResourceTypeId, that.soldForResourceTypeId)
                 && Objects.equals(status, that.status)
                 && Objects.equals(taxInclusive, that.taxInclusive)
                 && Objects.equals(trial, that.trial)
@@ -443,11 +482,13 @@ public final class Plan {
                 minimumCommitment,
                 name,
                 netTerms,
+                options,
                 periodStartDay,
                 planType,
                 priceComponents,
                 productFamily,
                 selfServiceRank,
+                soldForResourceTypeId,
                 status,
                 taxInclusive,
                 trial,
@@ -483,6 +524,8 @@ public final class Plan {
                 + name
                 + ", netTerms="
                 + netTerms
+                + ", options="
+                + options
                 + ", periodStartDay="
                 + periodStartDay
                 + ", planType="
@@ -493,6 +536,8 @@ public final class Plan {
                 + productFamily
                 + ", selfServiceRank="
                 + selfServiceRank
+                + ", soldForResourceTypeId="
+                + soldForResourceTypeId
                 + ", status="
                 + status
                 + ", taxInclusive="
@@ -522,11 +567,13 @@ public final class Plan {
         private JsonField<MinimumCommitment> minimumCommitment = JsonField.missing();
         private String name;
         private Integer netTerms;
+        private List<PlanOption> options;
         private JsonField<Integer> periodStartDay = JsonField.missing();
         private PlanTypeEnum planType;
         private List<PriceComponent> priceComponents;
         private ProductFamily productFamily;
         private JsonField<Integer> selfServiceRank = JsonField.missing();
+        private JsonField<String> soldForResourceTypeId = JsonField.missing();
         private PlanStatusEnum status;
         private Boolean taxInclusive;
         private JsonField<TrialConfig> trial = JsonField.missing();
@@ -570,7 +617,9 @@ public final class Plan {
         }
 
         /**
-         * The {@code credit_exhausted_rule} property.
+         * What usage does once the credit it draws on runs out. Absent on a draft whose rule was
+         * not chosen yet: publishing sets the default (<code>pause</code> when the version grants
+         * credit or prices usage in a credit unit, <code>invoice</code> otherwise).
          *
          * @param creditExhaustedRule the value, null to send an explicit {@code null}
          * @return this builder
@@ -650,7 +699,10 @@ public final class Plan {
         }
 
         /**
-         * The {@code minimum_commitment} property.
+         * Plan-level minimum commitment. When a billing period's charges in scope, before
+         * discounts, total less than <code>minimum_commitment.amount</code>, the invoice that
+         * closes the period adds a "Minimum commitment" true-up line for the difference. A partial
+         * period is prorated by day.
          *
          * @param minimumCommitment the value, null to send an explicit {@code null}
          * @return this builder
@@ -679,6 +731,33 @@ public final class Plan {
          */
         public Builder netTerms(Integer netTerms) {
             this.netTerms = netTerms;
+            return this;
+        }
+
+        /**
+         * What a buyer picks when buying the plan, e.g. "Annual"; the first is the default. Pass an
+         * option's <code>alias</code> as <code>option</code> when creating a subscription or a
+         * checkout session.
+         *
+         * @param options the value
+         * @return this builder
+         */
+        public Builder options(List<PlanOption> options) {
+            this.options = Utils.mutableList(options);
+            return this;
+        }
+
+        /**
+         * Adds an item to {@code options}.
+         *
+         * @param item the item
+         * @return this builder
+         */
+        public Builder addOptionsItem(PlanOption item) {
+            if (this.options == null) {
+                this.options = new ArrayList<>();
+            }
+            this.options.add(item);
             return this;
         }
 
@@ -748,6 +827,18 @@ public final class Plan {
          */
         public Builder selfServiceRank(Integer selfServiceRank) {
             this.selfServiceRank = JsonField.ofNullable(selfServiceRank);
+            return this;
+        }
+
+        /**
+         * The resource type its subscriptions are for; absent for the customer. A mismatch at
+         * subscription creation is a warning, never a refusal.
+         *
+         * @param soldForResourceTypeId the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder soldForResourceTypeId(String soldForResourceTypeId) {
+            this.soldForResourceTypeId = JsonField.ofNullable(soldForResourceTypeId);
             return this;
         }
 

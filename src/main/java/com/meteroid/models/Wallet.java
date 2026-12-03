@@ -169,7 +169,7 @@ public final class Wallet {
     }
 
     /**
-     * The {@code auto_top_up} property.
+     * Automatic top-up of the credit that applies to ALL charges; absent when never set.
      *
      * @return the value, empty when unset or null
      */
@@ -234,7 +234,7 @@ public final class Wallet {
     }
 
     /**
-     * The {@code currency} property.
+     * Absent for a credit unit wallet.
      *
      * @return the value, empty when unset or null
      */
@@ -310,7 +310,8 @@ public final class Wallet {
     }
 
     /**
-     * The {@code unit_price_currency} property.
+     * The currency of <code>unit_price</code>: the customer's currency when it was set. Absent with
+     * it.
      *
      * @return the value, empty when unset or null
      */
@@ -489,7 +490,7 @@ public final class Wallet {
         }
 
         /**
-         * The {@code auto_top_up} property.
+         * Automatic top-up of the credit that applies to ALL charges; absent when never set.
          *
          * @param autoTopUp the value, null to send an explicit {@code null}
          * @return this builder
@@ -568,7 +569,7 @@ public final class Wallet {
         }
 
         /**
-         * The {@code currency} property.
+         * Absent for a credit unit wallet.
          *
          * @param currency the value, null to send an explicit {@code null}
          * @return this builder
@@ -687,7 +688,8 @@ public final class Wallet {
         }
 
         /**
-         * The {@code unit_price_currency} property.
+         * The currency of <code>unit_price</code>: the customer's currency when it was set. Absent
+         * with it.
          *
          * @param unitPriceCurrency the value, null to send an explicit {@code null}
          * @return this builder
