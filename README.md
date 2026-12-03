@@ -6,14 +6,14 @@ The official Java SDK for [Meteroid](https://meteroid.com), the open-source bill
 
 <!-- x-release-please-start-version -->
 ```kotlin
-implementation("com.meteroid:meteroid:0.31.8")
+implementation("com.meteroid:meteroid:0.32.0")
 ```
 
 ```xml
 <dependency>
   <groupId>com.meteroid</groupId>
   <artifactId>meteroid</artifactId>
-  <version>0.31.8</version>
+  <version>0.32.0</version>
 </dependency>
 ```
 <!-- x-release-please-end -->
