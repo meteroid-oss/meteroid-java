@@ -2,28 +2,35 @@
 package com.meteroid.api;
 
 import com.meteroid.models.CreditNoteStatus;
+import com.meteroid.models.Order;
 
+import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
 /** Optional parameters of {@code list}, immutable: build them with {@link #builder()}. */
 public final class CreditNotesListOptions {
-    private final String customerId;
-    private final String invoiceId;
-    private final CreditNoteStatus status;
-    private final String search;
-    private final String orderBy;
-    private final Integer page;
-    private final Integer perPage;
+    private final String customer;
+    private final String invoice;
+    private final String subscription;
+    private final List<CreditNoteStatus> status;
+    private final OffsetDateTime createdAfter;
+    private final OffsetDateTime createdBefore;
+    private final Integer limit;
+    private final String after;
+    private final Order order;
 
     private CreditNotesListOptions(Builder builder) {
-        this.customerId = builder.customerId;
-        this.invoiceId = builder.invoiceId;
+        this.customer = builder.customer;
+        this.invoice = builder.invoice;
+        this.subscription = builder.subscription;
         this.status = builder.status;
-        this.search = builder.search;
-        this.orderBy = builder.orderBy;
-        this.page = builder.page;
-        this.perPage = builder.perPage;
+        this.createdAfter = builder.createdAfter;
+        this.createdBefore = builder.createdBefore;
+        this.limit = builder.limit;
+        this.after = builder.after;
+        this.order = builder.order;
     }
 
     /**
@@ -51,79 +58,101 @@ public final class CreditNotesListOptions {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.customerId = customerId;
-        builder.invoiceId = invoiceId;
+        builder.customer = customer;
+        builder.invoice = invoice;
+        builder.subscription = subscription;
         builder.status = status;
-        builder.search = search;
-        builder.orderBy = orderBy;
-        builder.page = page;
-        builder.perPage = perPage;
+        builder.createdAfter = createdAfter;
+        builder.createdBefore = createdBefore;
+        builder.limit = limit;
+        builder.after = after;
+        builder.order = order;
         return builder;
     }
 
     /**
-     * Filter by customer ID
+     * Only this customer's: its id or external id.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> customerId() {
-        return Optional.ofNullable(customerId);
+    public Optional<String> customer() {
+        return Optional.ofNullable(customer);
     }
 
     /**
-     * Filter by invoice ID
+     * Only those crediting this invoice, by id.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> invoiceId() {
-        return Optional.ofNullable(invoiceId);
+    public Optional<String> invoice() {
+        return Optional.ofNullable(invoice);
     }
 
     /**
-     * The {@code status} parameter.
+     * Only this subscription's, by id or external id.
      *
      * @return the value, empty when unset
      */
-    public Optional<CreditNoteStatus> status() {
+    public Optional<String> subscription() {
+        return Optional.ofNullable(subscription);
+    }
+
+    /**
+     * Only those in one of these statuses: repeat the parameter for several (<code>
+     * ?status=draft&amp;status=finalized</code>).
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<List<CreditNoteStatus>> status() {
         return Optional.ofNullable(status);
     }
 
     /**
-     * Free-text search over credit note number.
+     * Only those created after this moment (RFC 3339).
      *
      * @return the value, empty when unset
      */
-    public Optional<String> search() {
-        return Optional.ofNullable(search);
+    public Optional<OffsetDateTime> createdAfter() {
+        return Optional.ofNullable(createdAfter);
     }
 
     /**
-     * Sort order. Format: <code>column.direction</code>. Allowed columns: <code>created_at</code>,
-     * <code>credit_note_number</code>, <code>total</code>, <code>status</code>. Direction: <code>
-     * asc</code> or <code>desc</code>. Default: <code>created_at.desc</code>.
+     * Only those created before this moment (RFC 3339).
      *
      * @return the value, empty when unset
      */
-    public Optional<String> orderBy() {
-        return Optional.ofNullable(orderBy);
+    public Optional<OffsetDateTime> createdBefore() {
+        return Optional.ofNullable(createdBefore);
     }
 
     /**
-     * Page number (0-indexed)
+     * How many items, 1 to 100; 20 by default.
      *
      * @return the value, empty when unset
      */
-    public Optional<Integer> page() {
-        return Optional.ofNullable(page);
+    public Optional<Integer> limit() {
+        return Optional.ofNullable(limit);
     }
 
     /**
-     * Number of items per page
+     * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it back
+     * as is, with the same filters and <code>order</code>: pages never repeat or skip an item as
+     * the list changes. A cursor from another list is refused (<code>422 validation_failed</code>,
+     * <code>invalid</code> at <code>after</code>).
      *
      * @return the value, empty when unset
      */
-    public Optional<Integer> perPage() {
-        return Optional.ofNullable(perPage);
+    public Optional<String> after() {
+        return Optional.ofNullable(after);
+    }
+
+    /**
+     * <code>desc</code>, newest first (the default), or <code>asc</code>, oldest first.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Order> order() {
+        return Optional.ofNullable(order);
     }
 
     @Override
@@ -135,128 +164,169 @@ public final class CreditNotesListOptions {
             return false;
         }
         CreditNotesListOptions that = (CreditNotesListOptions) o;
-        return Objects.equals(customerId, that.customerId)
-                && Objects.equals(invoiceId, that.invoiceId)
+        return Objects.equals(customer, that.customer)
+                && Objects.equals(invoice, that.invoice)
+                && Objects.equals(subscription, that.subscription)
                 && Objects.equals(status, that.status)
-                && Objects.equals(search, that.search)
-                && Objects.equals(orderBy, that.orderBy)
-                && Objects.equals(page, that.page)
-                && Objects.equals(perPage, that.perPage);
+                && Objects.equals(createdAfter, that.createdAfter)
+                && Objects.equals(createdBefore, that.createdBefore)
+                && Objects.equals(limit, that.limit)
+                && Objects.equals(after, that.after)
+                && Objects.equals(order, that.order);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(customerId, invoiceId, status, search, orderBy, page, perPage);
+        return Objects.hash(
+                customer,
+                invoice,
+                subscription,
+                status,
+                createdAfter,
+                createdBefore,
+                limit,
+                after,
+                order);
     }
 
     @Override
     public String toString() {
         return "CreditNotesListOptions{"
-                + "customerId="
-                + customerId
-                + ", invoiceId="
-                + invoiceId
+                + "customer="
+                + customer
+                + ", invoice="
+                + invoice
+                + ", subscription="
+                + subscription
                 + ", status="
                 + status
-                + ", search="
-                + search
-                + ", orderBy="
-                + orderBy
-                + ", page="
-                + page
-                + ", perPage="
-                + perPage
+                + ", createdAfter="
+                + createdAfter
+                + ", createdBefore="
+                + createdBefore
+                + ", limit="
+                + limit
+                + ", after="
+                + after
+                + ", order="
+                + order
                 + "}";
     }
 
     /** Builds {@link CreditNotesListOptions}. */
     public static final class Builder {
-        private String customerId;
-        private String invoiceId;
-        private CreditNoteStatus status;
-        private String search;
-        private String orderBy;
-        private Integer page;
-        private Integer perPage;
+        private String customer;
+        private String invoice;
+        private String subscription;
+        private List<CreditNoteStatus> status;
+        private OffsetDateTime createdAfter;
+        private OffsetDateTime createdBefore;
+        private Integer limit;
+        private String after;
+        private Order order;
 
         private Builder() {}
 
         /**
-         * Filter by customer ID
+         * Only this customer's: its id or external id.
          *
-         * @param customerId the value, null to leave it out
+         * @param customer the value, null to leave it out
          * @return this builder
          */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
+        public Builder customer(String customer) {
+            this.customer = customer;
             return this;
         }
 
         /**
-         * Filter by invoice ID
+         * Only those crediting this invoice, by id.
          *
-         * @param invoiceId the value, null to leave it out
+         * @param invoice the value, null to leave it out
          * @return this builder
          */
-        public Builder invoiceId(String invoiceId) {
-            this.invoiceId = invoiceId;
+        public Builder invoice(String invoice) {
+            this.invoice = invoice;
             return this;
         }
 
         /**
-         * The {@code status} parameter.
+         * Only this subscription's, by id or external id.
+         *
+         * @param subscription the value, null to leave it out
+         * @return this builder
+         */
+        public Builder subscription(String subscription) {
+            this.subscription = subscription;
+            return this;
+        }
+
+        /**
+         * Only those in one of these statuses: repeat the parameter for several (<code>
+         * ?status=draft&amp;status=finalized</code>).
          *
          * @param status the value, null to leave it out
          * @return this builder
          */
-        public Builder status(CreditNoteStatus status) {
+        public Builder status(List<CreditNoteStatus> status) {
             this.status = status;
             return this;
         }
 
         /**
-         * Free-text search over credit note number.
+         * Only those created after this moment (RFC 3339).
          *
-         * @param search the value, null to leave it out
+         * @param createdAfter the value, null to leave it out
          * @return this builder
          */
-        public Builder search(String search) {
-            this.search = search;
+        public Builder createdAfter(OffsetDateTime createdAfter) {
+            this.createdAfter = createdAfter;
             return this;
         }
 
         /**
-         * Sort order. Format: <code>column.direction</code>. Allowed columns: <code>created_at
-         * </code>, <code>credit_note_number</code>, <code>total</code>, <code>status</code>.
-         * Direction: <code>asc</code> or <code>desc</code>. Default: <code>created_at.desc</code>.
+         * Only those created before this moment (RFC 3339).
          *
-         * @param orderBy the value, null to leave it out
+         * @param createdBefore the value, null to leave it out
          * @return this builder
          */
-        public Builder orderBy(String orderBy) {
-            this.orderBy = orderBy;
+        public Builder createdBefore(OffsetDateTime createdBefore) {
+            this.createdBefore = createdBefore;
             return this;
         }
 
         /**
-         * Page number (0-indexed)
+         * How many items, 1 to 100; 20 by default.
          *
-         * @param page the value, null to leave it out
+         * @param limit the value, null to leave it out
          * @return this builder
          */
-        public Builder page(Integer page) {
-            this.page = page;
+        public Builder limit(Integer limit) {
+            this.limit = limit;
             return this;
         }
 
         /**
-         * Number of items per page
+         * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it
+         * back as is, with the same filters and <code>order</code>: pages never repeat or skip an
+         * item as the list changes. A cursor from another list is refused (<code>
+         * 422 validation_failed</code>, <code>invalid</code> at <code>after</code>).
          *
-         * @param perPage the value, null to leave it out
+         * @param after the value, null to leave it out
          * @return this builder
          */
-        public Builder perPage(Integer perPage) {
-            this.perPage = perPage;
+        public Builder after(String after) {
+            this.after = after;
+            return this;
+        }
+
+        /**
+         * <code>desc</code>, newest first (the default), or <code>asc</code>, oldest first.
+         *
+         * @param order the value, null to leave it out
+         * @return this builder
+         */
+        public Builder order(Order order) {
+            this.order = order;
             return this;
         }
 

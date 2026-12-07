@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.math.BigDecimal;
@@ -20,7 +19,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * One of a subscription's prices, before and after a rollout's change.
+ * One of a subscription's prices, before and after the change.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -35,15 +34,13 @@ public final class PriceChangeLine {
     private PriceLineChange change;
 
     @JsonProperty("current")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<BigDecimal> current = JsonField.missing();
+    private BigDecimal current;
 
     @JsonProperty("name")
     private String name;
 
     @JsonProperty("new")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<BigDecimal> new_ = JsonField.missing();
+    private BigDecimal new_;
 
     @JsonProperty("usage")
     private Boolean usage;
@@ -97,12 +94,12 @@ public final class PriceChangeLine {
 
     /**
      * The one amount it is priced by, in the currency's major unit; absent for tiers or packages,
-     * for a price added (<code>current</code>) or removed (<code>new</code>).
+     * and for a price added.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<BigDecimal> current() {
-        return current.asOptional();
+        return Optional.ofNullable(current);
     }
 
     /**
@@ -115,16 +112,16 @@ public final class PriceChangeLine {
     }
 
     /**
-     * The {@code new} property.
+     * The same after the change; absent for a price removed.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<BigDecimal> new_() {
-        return new_.asOptional();
+        return Optional.ofNullable(new_);
     }
 
     /**
-     * Billed by usage: its rate changes, the period amounts do not show it.
+     * Billed by usage: its rate changes, the period's amounts do not show it.
      *
      * @return the value, never null
      */
@@ -194,9 +191,9 @@ public final class PriceChangeLine {
     /** Builds {@link PriceChangeLine}. */
     public static final class Builder {
         private PriceLineChange change;
-        private JsonField<BigDecimal> current = JsonField.missing();
+        private BigDecimal current;
         private String name;
-        private JsonField<BigDecimal> new_ = JsonField.missing();
+        private BigDecimal new_;
         private Boolean usage;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -214,14 +211,24 @@ public final class PriceChangeLine {
         }
 
         /**
-         * The one amount it is priced by, in the currency's major unit; absent for tiers or
-         * packages, for a price added (<code>current</code>) or removed (<code>new</code>).
+         * The {@code change} property.
          *
-         * @param current the value, null to send an explicit {@code null}
+         * @param change the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder change(String change) {
+            return change(PriceLineChange.of(change));
+        }
+
+        /**
+         * The one amount it is priced by, in the currency's major unit; absent for tiers or
+         * packages, and for a price added.
+         *
+         * @param current the value
          * @return this builder
          */
         public Builder current(BigDecimal current) {
-            this.current = JsonField.ofNullable(current);
+            this.current = current;
             return this;
         }
 
@@ -237,18 +244,18 @@ public final class PriceChangeLine {
         }
 
         /**
-         * The {@code new} property.
+         * The same after the change; absent for a price removed.
          *
-         * @param new_ the value, null to send an explicit {@code null}
+         * @param new_ the value
          * @return this builder
          */
         public Builder new_(BigDecimal new_) {
-            this.new_ = JsonField.ofNullable(new_);
+            this.new_ = new_;
             return this;
         }
 
         /**
-         * Billed by usage: its rate changes, the period amounts do not show it.
+         * Billed by usage: its rate changes, the period's amounts do not show it.
          *
          * @param usage the value
          * @return this builder

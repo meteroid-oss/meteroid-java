@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.LocalDate;
@@ -22,7 +21,13 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A hosted checkout: the customer pays on <code>url</code>, which creates (or changes) the
+ * subscription. The quantities, levels and charges asked are the page's and the subscription's, not
+ * read back here; a list item carries no <code>url</code> (read it on the session).
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -30,82 +35,77 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class CheckoutSession {
-    @JsonProperty("billing_day_anchor")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> billingDayAnchor = JsonField.missing();
+    @JsonProperty("add_ons")
+    private List<CheckoutAddOn> addOns;
 
-    @JsonProperty("billing_start_date")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<LocalDate> billingStartDate = JsonField.missing();
+    @JsonProperty("after_trial")
+    private AfterTrial afterTrial;
+
+    @JsonProperty("billing_day_anchor")
+    private Integer billingDayAnchor;
 
     @JsonProperty("cancel_url")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> cancelUrl = JsonField.missing();
-
-    @JsonProperty("checkout_type")
-    private CheckoutType checkoutType;
-
-    @JsonProperty("checkout_url")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> checkoutUrl = JsonField.missing();
+    private String cancelUrl;
 
     @JsonProperty("completed_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> completedAt = JsonField.missing();
+    private OffsetDateTime completedAt;
 
-    @JsonProperty("coupon_code")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> couponCode = JsonField.missing();
+    @JsonProperty("coupons")
+    private List<CouponRef> coupons;
 
     @JsonProperty("created_at")
     private OffsetDateTime createdAt;
 
-    @JsonProperty("customer_id")
-    private String customerId;
+    @JsonProperty("customer")
+    private CustomerRef customer;
+
+    @JsonProperty("end_date")
+    private LocalDate endDate;
 
     @JsonProperty("expires_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> expiresAt = JsonField.missing();
+    private OffsetDateTime expiresAt;
 
     @JsonProperty("id")
     private String id;
 
+    @JsonProperty("invoicing")
+    private CheckoutInvoicing invoicing;
+
+    @JsonProperty("metadata")
+    private Map<String, Object> metadata;
+
     @JsonProperty("metrics_not_attributed")
     private List<String> metricsNotAttributed;
 
-    @JsonProperty("net_terms")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> netTerms = JsonField.missing();
+    @JsonProperty("offer")
+    private SubscriptionOfferInput offer;
 
-    @JsonProperty("option")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> option = JsonField.missing();
+    @JsonProperty("plan")
+    private PlanRef plan;
 
-    @JsonProperty("payment_methods_config")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<PaymentMethodsConfig> paymentMethodsConfig = JsonField.missing();
+    @JsonProperty("resource")
+    private ResourceRef resource;
 
-    @JsonProperty("plan_version_id")
-    private String planVersionId;
-
-    @JsonProperty("resource_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> resourceId = JsonField.missing();
+    @JsonProperty("start_date")
+    private LocalDate startDate;
 
     @JsonProperty("status")
-    private CheckoutSessionStatus status;
+    private CheckoutStatus status;
 
-    @JsonProperty("subscription_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> subscriptionId = JsonField.missing();
+    @JsonProperty("subscription")
+    private SubscriptionRef subscription;
 
     @JsonProperty("success_url")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> successUrl = JsonField.missing();
+    private String successUrl;
 
-    @JsonProperty("trial_duration_days")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> trialDurationDays = JsonField.missing();
+    @JsonProperty("trial")
+    private SubscriptionTrialInput trial;
+
+    @JsonProperty("type")
+    private CheckoutKind type;
+
+    @JsonProperty("url")
+    private String url;
 
     @JsonProperty("warnings")
     private List<String> warnings;
@@ -115,27 +115,30 @@ public final class CheckoutSession {
     private CheckoutSession() {}
 
     private CheckoutSession(Builder builder) {
+        this.addOns = Utils.copyList(builder.addOns);
+        this.afterTrial = builder.afterTrial;
         this.billingDayAnchor = builder.billingDayAnchor;
-        this.billingStartDate = builder.billingStartDate;
         this.cancelUrl = builder.cancelUrl;
-        this.checkoutType = builder.checkoutType;
-        this.checkoutUrl = builder.checkoutUrl;
         this.completedAt = builder.completedAt;
-        this.couponCode = builder.couponCode;
+        this.coupons = Utils.copyList(builder.coupons);
         this.createdAt = builder.createdAt;
-        this.customerId = builder.customerId;
+        this.customer = builder.customer;
+        this.endDate = builder.endDate;
         this.expiresAt = builder.expiresAt;
         this.id = builder.id;
+        this.invoicing = builder.invoicing;
+        this.metadata = Utils.copyMap(builder.metadata);
         this.metricsNotAttributed = Utils.copyList(builder.metricsNotAttributed);
-        this.netTerms = builder.netTerms;
-        this.option = builder.option;
-        this.paymentMethodsConfig = builder.paymentMethodsConfig;
-        this.planVersionId = builder.planVersionId;
-        this.resourceId = builder.resourceId;
+        this.offer = builder.offer;
+        this.plan = builder.plan;
+        this.resource = builder.resource;
+        this.startDate = builder.startDate;
         this.status = builder.status;
-        this.subscriptionId = builder.subscriptionId;
+        this.subscription = builder.subscription;
         this.successUrl = builder.successUrl;
-        this.trialDurationDays = builder.trialDurationDays;
+        this.trial = builder.trial;
+        this.type = builder.type;
+        this.url = builder.url;
         this.warnings = Utils.copyList(builder.warnings);
         this.additionalProperties.putAll(builder.additionalProperties);
     }
@@ -156,97 +159,92 @@ public final class CheckoutSession {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
+        builder.addOns = Utils.mutableList(addOns);
+        builder.afterTrial = afterTrial;
         builder.billingDayAnchor = billingDayAnchor;
-        builder.billingStartDate = billingStartDate;
         builder.cancelUrl = cancelUrl;
-        builder.checkoutType = checkoutType;
-        builder.checkoutUrl = checkoutUrl;
         builder.completedAt = completedAt;
-        builder.couponCode = couponCode;
+        builder.coupons = Utils.mutableList(coupons);
         builder.createdAt = createdAt;
-        builder.customerId = customerId;
+        builder.customer = customer;
+        builder.endDate = endDate;
         builder.expiresAt = expiresAt;
         builder.id = id;
+        builder.invoicing = invoicing;
+        builder.metadata = Utils.mutableMap(metadata);
         builder.metricsNotAttributed = Utils.mutableList(metricsNotAttributed);
-        builder.netTerms = netTerms;
-        builder.option = option;
-        builder.paymentMethodsConfig = paymentMethodsConfig;
-        builder.planVersionId = planVersionId;
-        builder.resourceId = resourceId;
+        builder.offer = offer;
+        builder.plan = plan;
+        builder.resource = resource;
+        builder.startDate = startDate;
         builder.status = status;
-        builder.subscriptionId = subscriptionId;
+        builder.subscription = subscription;
         builder.successUrl = successUrl;
-        builder.trialDurationDays = trialDurationDays;
+        builder.trial = trial;
+        builder.type = type;
+        builder.url = url;
         builder.warnings = Utils.mutableList(warnings);
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The {@code billing_day_anchor} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<Integer> billingDayAnchor() {
-        return billingDayAnchor.asOptional();
-    }
-
-    /**
-     * The {@code billing_start_date} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<LocalDate> billingStartDate() {
-        return billingStartDate.asOptional();
-    }
-
-    /**
-     * The {@code cancel_url} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> cancelUrl() {
-        return cancelUrl.asOptional();
-    }
-
-    /**
-     * The {@code checkout_type} property.
+     * The add-ons bought with it.
      *
      * @return the value, never null
      */
-    public CheckoutType checkoutType() {
-        return Utils.required(checkoutType, "checkout_type");
+    public List<CheckoutAddOn> addOns() {
+        return Utils.required(addOns, "add_ons");
     }
 
     /**
-     * The {@code checkout_url} property.
+     * What the subscription bills each period once its trial ends; read on a single session with a
+     * trial.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<String> checkoutUrl() {
-        return checkoutUrl.asOptional();
+    public Optional<AfterTrial> afterTrial() {
+        return Optional.ofNullable(afterTrial);
     }
 
     /**
-     * The {@code completed_at} property.
+     * The day of the month periods start on; the start date's when absent.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
+     */
+    public Optional<Integer> billingDayAnchor() {
+        return Optional.ofNullable(billingDayAnchor);
+    }
+
+    /**
+     * Where the customer may leave to without paying.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<String> cancelUrl() {
+        return Optional.ofNullable(cancelUrl);
+    }
+
+    /**
+     * When it was paid.
+     *
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> completedAt() {
-        return completedAt.asOptional();
+        return Optional.ofNullable(completedAt);
     }
 
     /**
-     * The {@code coupon_code} property.
+     * A coupon deleted since the session was created is left out.
      *
-     * @return the value, empty when unset or null
+     * @return the value, never null
      */
-    public Optional<String> couponCode() {
-        return couponCode.asOptional();
+    public List<CouponRef> coupons() {
+        return Utils.required(coupons, "coupons");
     }
 
     /**
-     * The {@code created_at} property.
+     * When it was created.
      *
      * @return the value, never null
      */
@@ -255,30 +253,57 @@ public final class CheckoutSession {
     }
 
     /**
-     * The {@code customer_id} property.
+     * The customer checking out.
      *
      * @return the value, never null
      */
-    public String customerId() {
-        return Utils.required(customerId, "customer_id");
+    public CustomerRef customer() {
+        return Utils.required(customer, "customer");
     }
 
     /**
-     * When the session expires. None means the session never expires.
+     * The day the subscription stops renewing; it renews until cancelled when absent.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
+     */
+    public Optional<LocalDate> endDate() {
+        return Optional.ofNullable(endDate);
+    }
+
+    /**
+     * Absent: it never expires.
+     *
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> expiresAt() {
-        return expiresAt.asOptional();
+        return Optional.ofNullable(expiresAt);
     }
 
     /**
-     * The {@code id} property.
+     * The session's id.
      *
      * @return the value, never null
      */
     public String id() {
         return Utils.required(id, "id");
+    }
+
+    /**
+     * The invoicing terms of the subscription it creates.
+     *
+     * @return the value, never null
+     */
+    public CheckoutInvoicing invoicing() {
+        return Utils.required(invoicing, "invoicing");
+    }
+
+    /**
+     * The integrator's own key-value data, as sent.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Map<String, Object>> metadata() {
+        return Optional.ofNullable(metadata);
     }
 
     /**
@@ -292,91 +317,101 @@ public final class CheckoutSession {
     }
 
     /**
-     * The {@code net_terms} property.
+     * What the subscription it creates is given beside its plan, as asked; absent when left out
+     * (the plan's start offer, nothing when the customer already had it).
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<Integer> netTerms() {
-        return netTerms.asOptional();
+    public Optional<SubscriptionOfferInput> offer() {
+        return Optional.ofNullable(offer);
     }
 
     /**
-     * The alias of the plan option bought.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> option() {
-        return option.asOptional();
-    }
-
-    /**
-     * The {@code payment_methods_config} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<PaymentMethodsConfig> paymentMethodsConfig() {
-        return paymentMethodsConfig.asOptional();
-    }
-
-    /**
-     * The {@code plan_version_id} property.
+     * The plan bought, with its version and option.
      *
      * @return the value, never null
      */
-    public String planVersionId() {
-        return Utils.required(planVersionId, "plan_version_id");
+    public PlanRef plan() {
+        return Utils.required(plan, "plan");
     }
 
     /**
-     * The stored resource the subscription is for; absent for the customer.
+     * The resource the subscription is for; none: the whole customer.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<String> resourceId() {
-        return resourceId.asOptional();
+    public Optional<ResourceRef> resource() {
+        return Optional.ofNullable(resource);
     }
 
     /**
-     * The {@code status} property.
+     * When billing starts; the day it is paid when absent.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<LocalDate> startDate() {
+        return Optional.ofNullable(startDate);
+    }
+
+    /**
+     * Where it stands.
      *
      * @return the value, never null
      */
-    public CheckoutSessionStatus status() {
+    public CheckoutStatus status() {
         return Utils.required(status, "status");
     }
 
     /**
-     * The {@code subscription_id} property.
+     * The subscription created (or changed) by the checkout.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<String> subscriptionId() {
-        return subscriptionId.asOptional();
+    public Optional<SubscriptionRef> subscription() {
+        return Optional.ofNullable(subscription);
     }
 
     /**
-     * The {@code success_url} property.
+     * Where the customer is sent once paid, <code>checkout_session_id</code> appended.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> successUrl() {
-        return successUrl.asOptional();
+        return Optional.ofNullable(successUrl);
     }
 
     /**
-     * The {@code trial_duration_days} property.
+     * The trial the subscription it creates asks for, as sent, its plans by code; absent when left
+     * out (the chosen offer's).
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<Integer> trialDurationDays() {
-        return trialDurationDays.asOptional();
+    public Optional<SubscriptionTrialInput> trial() {
+        return Optional.ofNullable(trial);
+    }
+
+    /**
+     * What it buys.
+     *
+     * @return the value, never null
+     */
+    public CheckoutKind type() {
+        return Utils.required(type, "type");
+    }
+
+    /**
+     * The hosted page, while the customer can pay.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<String> url() {
+        return Optional.ofNullable(url);
     }
 
     /**
      * On creation, what its subscription would be accepted with: <code>plan_sold_for_mismatch
      * </code> (the plan is sold for another target), <code>metric_not_attributed</code> (its
-     * resource would never bill some metrics it prices, listed in <code>metrics_not_attributed
-     * </code>).
+     * resource would never bill some metrics it prices).
      *
      * @return the value, empty when unset
      */
@@ -412,27 +447,30 @@ public final class CheckoutSession {
             return false;
         }
         CheckoutSession that = (CheckoutSession) o;
-        return Objects.equals(billingDayAnchor, that.billingDayAnchor)
-                && Objects.equals(billingStartDate, that.billingStartDate)
+        return Objects.equals(addOns, that.addOns)
+                && Objects.equals(afterTrial, that.afterTrial)
+                && Objects.equals(billingDayAnchor, that.billingDayAnchor)
                 && Objects.equals(cancelUrl, that.cancelUrl)
-                && Objects.equals(checkoutType, that.checkoutType)
-                && Objects.equals(checkoutUrl, that.checkoutUrl)
                 && Objects.equals(completedAt, that.completedAt)
-                && Objects.equals(couponCode, that.couponCode)
+                && Objects.equals(coupons, that.coupons)
                 && Objects.equals(createdAt, that.createdAt)
-                && Objects.equals(customerId, that.customerId)
+                && Objects.equals(customer, that.customer)
+                && Objects.equals(endDate, that.endDate)
                 && Objects.equals(expiresAt, that.expiresAt)
                 && Objects.equals(id, that.id)
+                && Objects.equals(invoicing, that.invoicing)
+                && Objects.equals(metadata, that.metadata)
                 && Objects.equals(metricsNotAttributed, that.metricsNotAttributed)
-                && Objects.equals(netTerms, that.netTerms)
-                && Objects.equals(option, that.option)
-                && Objects.equals(paymentMethodsConfig, that.paymentMethodsConfig)
-                && Objects.equals(planVersionId, that.planVersionId)
-                && Objects.equals(resourceId, that.resourceId)
+                && Objects.equals(offer, that.offer)
+                && Objects.equals(plan, that.plan)
+                && Objects.equals(resource, that.resource)
+                && Objects.equals(startDate, that.startDate)
                 && Objects.equals(status, that.status)
-                && Objects.equals(subscriptionId, that.subscriptionId)
+                && Objects.equals(subscription, that.subscription)
                 && Objects.equals(successUrl, that.successUrl)
-                && Objects.equals(trialDurationDays, that.trialDurationDays)
+                && Objects.equals(trial, that.trial)
+                && Objects.equals(type, that.type)
+                && Objects.equals(url, that.url)
                 && Objects.equals(warnings, that.warnings)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
@@ -440,27 +478,30 @@ public final class CheckoutSession {
     @Override
     public int hashCode() {
         return Objects.hash(
+                addOns,
+                afterTrial,
                 billingDayAnchor,
-                billingStartDate,
                 cancelUrl,
-                checkoutType,
-                checkoutUrl,
                 completedAt,
-                couponCode,
+                coupons,
                 createdAt,
-                customerId,
+                customer,
+                endDate,
                 expiresAt,
                 id,
+                invoicing,
+                metadata,
                 metricsNotAttributed,
-                netTerms,
-                option,
-                paymentMethodsConfig,
-                planVersionId,
-                resourceId,
+                offer,
+                plan,
+                resource,
+                startDate,
                 status,
-                subscriptionId,
+                subscription,
                 successUrl,
-                trialDurationDays,
+                trial,
+                type,
+                url,
                 warnings,
                 additionalProperties);
     }
@@ -468,48 +509,54 @@ public final class CheckoutSession {
     @Override
     public String toString() {
         return "CheckoutSession{"
-                + "billingDayAnchor="
+                + "addOns="
+                + addOns
+                + ", afterTrial="
+                + afterTrial
+                + ", billingDayAnchor="
                 + billingDayAnchor
-                + ", billingStartDate="
-                + billingStartDate
                 + ", cancelUrl="
                 + cancelUrl
-                + ", checkoutType="
-                + checkoutType
-                + ", checkoutUrl="
-                + checkoutUrl
                 + ", completedAt="
                 + completedAt
-                + ", couponCode="
-                + couponCode
+                + ", coupons="
+                + coupons
                 + ", createdAt="
                 + createdAt
-                + ", customerId="
-                + customerId
+                + ", customer="
+                + customer
+                + ", endDate="
+                + endDate
                 + ", expiresAt="
                 + expiresAt
                 + ", id="
                 + id
+                + ", invoicing="
+                + invoicing
+                + ", metadata="
+                + metadata
                 + ", metricsNotAttributed="
                 + metricsNotAttributed
-                + ", netTerms="
-                + netTerms
-                + ", option="
-                + option
-                + ", paymentMethodsConfig="
-                + paymentMethodsConfig
-                + ", planVersionId="
-                + planVersionId
-                + ", resourceId="
-                + resourceId
+                + ", offer="
+                + offer
+                + ", plan="
+                + plan
+                + ", resource="
+                + resource
+                + ", startDate="
+                + startDate
                 + ", status="
                 + status
-                + ", subscriptionId="
-                + subscriptionId
+                + ", subscription="
+                + subscription
                 + ", successUrl="
                 + successUrl
-                + ", trialDurationDays="
-                + trialDurationDays
+                + ", trial="
+                + trial
+                + ", type="
+                + type
+                + ", url="
+                + url
                 + ", warnings="
                 + warnings
                 + ", additionalProperties="
@@ -519,111 +566,132 @@ public final class CheckoutSession {
 
     /** Builds {@link CheckoutSession}. */
     public static final class Builder {
-        private JsonField<Integer> billingDayAnchor = JsonField.missing();
-        private JsonField<LocalDate> billingStartDate = JsonField.missing();
-        private JsonField<String> cancelUrl = JsonField.missing();
-        private CheckoutType checkoutType;
-        private JsonField<String> checkoutUrl = JsonField.missing();
-        private JsonField<OffsetDateTime> completedAt = JsonField.missing();
-        private JsonField<String> couponCode = JsonField.missing();
+        private List<CheckoutAddOn> addOns;
+        private AfterTrial afterTrial;
+        private Integer billingDayAnchor;
+        private String cancelUrl;
+        private OffsetDateTime completedAt;
+        private List<CouponRef> coupons;
         private OffsetDateTime createdAt;
-        private String customerId;
-        private JsonField<OffsetDateTime> expiresAt = JsonField.missing();
+        private CustomerRef customer;
+        private LocalDate endDate;
+        private OffsetDateTime expiresAt;
         private String id;
+        private CheckoutInvoicing invoicing;
+        private Map<String, Object> metadata;
         private List<String> metricsNotAttributed;
-        private JsonField<Integer> netTerms = JsonField.missing();
-        private JsonField<String> option = JsonField.missing();
-        private JsonField<PaymentMethodsConfig> paymentMethodsConfig = JsonField.missing();
-        private String planVersionId;
-        private JsonField<String> resourceId = JsonField.missing();
-        private CheckoutSessionStatus status;
-        private JsonField<String> subscriptionId = JsonField.missing();
-        private JsonField<String> successUrl = JsonField.missing();
-        private JsonField<Integer> trialDurationDays = JsonField.missing();
+        private SubscriptionOfferInput offer;
+        private PlanRef plan;
+        private ResourceRef resource;
+        private LocalDate startDate;
+        private CheckoutStatus status;
+        private SubscriptionRef subscription;
+        private String successUrl;
+        private SubscriptionTrialInput trial;
+        private CheckoutKind type;
+        private String url;
         private List<String> warnings;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code billing_day_anchor} property.
+         * The add-ons bought with it.
          *
-         * @param billingDayAnchor the value, null to send an explicit {@code null}
+         * @param addOns the value
+         * @return this builder
+         */
+        public Builder addOns(List<CheckoutAddOn> addOns) {
+            this.addOns = Utils.mutableList(addOns);
+            return this;
+        }
+
+        /**
+         * Adds an item to {@code add_ons}.
+         *
+         * @param item the item
+         * @return this builder
+         */
+        public Builder addAddOnsItem(CheckoutAddOn item) {
+            if (this.addOns == null) {
+                this.addOns = new ArrayList<>();
+            }
+            this.addOns.add(item);
+            return this;
+        }
+
+        /**
+         * What the subscription bills each period once its trial ends; read on a single session
+         * with a trial.
+         *
+         * @param afterTrial the value
+         * @return this builder
+         */
+        public Builder afterTrial(AfterTrial afterTrial) {
+            this.afterTrial = afterTrial;
+            return this;
+        }
+
+        /**
+         * The day of the month periods start on; the start date's when absent.
+         *
+         * @param billingDayAnchor the value
          * @return this builder
          */
         public Builder billingDayAnchor(Integer billingDayAnchor) {
-            this.billingDayAnchor = JsonField.ofNullable(billingDayAnchor);
+            this.billingDayAnchor = billingDayAnchor;
             return this;
         }
 
         /**
-         * The {@code billing_start_date} property.
+         * Where the customer may leave to without paying.
          *
-         * @param billingStartDate the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder billingStartDate(LocalDate billingStartDate) {
-            this.billingStartDate = JsonField.ofNullable(billingStartDate);
-            return this;
-        }
-
-        /**
-         * The {@code cancel_url} property.
-         *
-         * @param cancelUrl the value, null to send an explicit {@code null}
+         * @param cancelUrl the value
          * @return this builder
          */
         public Builder cancelUrl(String cancelUrl) {
-            this.cancelUrl = JsonField.ofNullable(cancelUrl);
+            this.cancelUrl = cancelUrl;
             return this;
         }
 
         /**
-         * The {@code checkout_type} property.
+         * When it was paid.
          *
-         * @param checkoutType the value
-         * @return this builder
-         */
-        public Builder checkoutType(CheckoutType checkoutType) {
-            this.checkoutType = checkoutType;
-            return this;
-        }
-
-        /**
-         * The {@code checkout_url} property.
-         *
-         * @param checkoutUrl the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder checkoutUrl(String checkoutUrl) {
-            this.checkoutUrl = JsonField.ofNullable(checkoutUrl);
-            return this;
-        }
-
-        /**
-         * The {@code completed_at} property.
-         *
-         * @param completedAt the value, null to send an explicit {@code null}
+         * @param completedAt the value
          * @return this builder
          */
         public Builder completedAt(OffsetDateTime completedAt) {
-            this.completedAt = JsonField.ofNullable(completedAt);
+            this.completedAt = completedAt;
             return this;
         }
 
         /**
-         * The {@code coupon_code} property.
+         * A coupon deleted since the session was created is left out.
          *
-         * @param couponCode the value, null to send an explicit {@code null}
+         * @param coupons the value
          * @return this builder
          */
-        public Builder couponCode(String couponCode) {
-            this.couponCode = JsonField.ofNullable(couponCode);
+        public Builder coupons(List<CouponRef> coupons) {
+            this.coupons = Utils.mutableList(coupons);
             return this;
         }
 
         /**
-         * The {@code created_at} property.
+         * Adds an item to {@code coupons}.
+         *
+         * @param item the item
+         * @return this builder
+         */
+        public Builder addCouponsItem(CouponRef item) {
+            if (this.coupons == null) {
+                this.coupons = new ArrayList<>();
+            }
+            this.coupons.add(item);
+            return this;
+        }
+
+        /**
+         * When it was created.
          *
          * @param createdAt the value
          * @return this builder
@@ -634,35 +702,83 @@ public final class CheckoutSession {
         }
 
         /**
-         * The {@code customer_id} property.
+         * The customer checking out.
          *
-         * @param customerId the value
+         * @param customer the value
          * @return this builder
          */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
+        public Builder customer(CustomerRef customer) {
+            this.customer = customer;
             return this;
         }
 
         /**
-         * When the session expires. None means the session never expires.
+         * The day the subscription stops renewing; it renews until cancelled when absent.
          *
-         * @param expiresAt the value, null to send an explicit {@code null}
+         * @param endDate the value
+         * @return this builder
+         */
+        public Builder endDate(LocalDate endDate) {
+            this.endDate = endDate;
+            return this;
+        }
+
+        /**
+         * Absent: it never expires.
+         *
+         * @param expiresAt the value
          * @return this builder
          */
         public Builder expiresAt(OffsetDateTime expiresAt) {
-            this.expiresAt = JsonField.ofNullable(expiresAt);
+            this.expiresAt = expiresAt;
             return this;
         }
 
         /**
-         * The {@code id} property.
+         * The session's id.
          *
          * @param id the value
          * @return this builder
          */
         public Builder id(String id) {
             this.id = id;
+            return this;
+        }
+
+        /**
+         * The invoicing terms of the subscription it creates.
+         *
+         * @param invoicing the value
+         * @return this builder
+         */
+        public Builder invoicing(CheckoutInvoicing invoicing) {
+            this.invoicing = invoicing;
+            return this;
+        }
+
+        /**
+         * The integrator's own key-value data, as sent.
+         *
+         * @param metadata the value
+         * @return this builder
+         */
+        public Builder metadata(Map<String, Object> metadata) {
+            this.metadata = Utils.mutableMap(metadata);
+            return this;
+        }
+
+        /**
+         * Puts an entry in {@code metadata}.
+         *
+         * @param key the key
+         * @param item the item
+         * @return this builder
+         */
+        public Builder putMetadataItem(String key, Object item) {
+            if (this.metadata == null) {
+                this.metadata = new LinkedHashMap<>();
+            }
+            this.metadata.put(key, item);
             return this;
         }
 
@@ -693,109 +809,141 @@ public final class CheckoutSession {
         }
 
         /**
-         * The {@code net_terms} property.
+         * What the subscription it creates is given beside its plan, as asked; absent when left out
+         * (the plan's start offer, nothing when the customer already had it).
          *
-         * @param netTerms the value, null to send an explicit {@code null}
+         * @param offer the value
          * @return this builder
          */
-        public Builder netTerms(Integer netTerms) {
-            this.netTerms = JsonField.ofNullable(netTerms);
+        public Builder offer(SubscriptionOfferInput offer) {
+            this.offer = offer;
             return this;
         }
 
         /**
-         * The alias of the plan option bought.
+         * The plan bought, with its version and option.
          *
-         * @param option the value, null to send an explicit {@code null}
+         * @param plan the value
          * @return this builder
          */
-        public Builder option(String option) {
-            this.option = JsonField.ofNullable(option);
+        public Builder plan(PlanRef plan) {
+            this.plan = plan;
             return this;
         }
 
         /**
-         * The {@code payment_methods_config} property.
+         * The resource the subscription is for; none: the whole customer.
          *
-         * @param paymentMethodsConfig the value, null to send an explicit {@code null}
+         * @param resource the value
          * @return this builder
          */
-        public Builder paymentMethodsConfig(PaymentMethodsConfig paymentMethodsConfig) {
-            this.paymentMethodsConfig = JsonField.ofNullable(paymentMethodsConfig);
+        public Builder resource(ResourceRef resource) {
+            this.resource = resource;
             return this;
         }
 
         /**
-         * The {@code plan_version_id} property.
+         * When billing starts; the day it is paid when absent.
          *
-         * @param planVersionId the value
+         * @param startDate the value
          * @return this builder
          */
-        public Builder planVersionId(String planVersionId) {
-            this.planVersionId = planVersionId;
+        public Builder startDate(LocalDate startDate) {
+            this.startDate = startDate;
             return this;
         }
 
         /**
-         * The stored resource the subscription is for; absent for the customer.
-         *
-         * @param resourceId the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder resourceId(String resourceId) {
-            this.resourceId = JsonField.ofNullable(resourceId);
-            return this;
-        }
-
-        /**
-         * The {@code status} property.
+         * Where it stands.
          *
          * @param status the value
          * @return this builder
          */
-        public Builder status(CheckoutSessionStatus status) {
+        public Builder status(CheckoutStatus status) {
             this.status = status;
             return this;
         }
 
         /**
-         * The {@code subscription_id} property.
+         * Where it stands.
          *
-         * @param subscriptionId the value, null to send an explicit {@code null}
+         * @param status the value, known to this version of the SDK or not
          * @return this builder
          */
-        public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = JsonField.ofNullable(subscriptionId);
+        public Builder status(String status) {
+            return status(CheckoutStatus.of(status));
+        }
+
+        /**
+         * The subscription created (or changed) by the checkout.
+         *
+         * @param subscription the value
+         * @return this builder
+         */
+        public Builder subscription(SubscriptionRef subscription) {
+            this.subscription = subscription;
             return this;
         }
 
         /**
-         * The {@code success_url} property.
+         * Where the customer is sent once paid, <code>checkout_session_id</code> appended.
          *
-         * @param successUrl the value, null to send an explicit {@code null}
+         * @param successUrl the value
          * @return this builder
          */
         public Builder successUrl(String successUrl) {
-            this.successUrl = JsonField.ofNullable(successUrl);
+            this.successUrl = successUrl;
             return this;
         }
 
         /**
-         * The {@code trial_duration_days} property.
+         * The trial the subscription it creates asks for, as sent, its plans by code; absent when
+         * left out (the chosen offer's).
          *
-         * @param trialDurationDays the value, null to send an explicit {@code null}
+         * @param trial the value
          * @return this builder
          */
-        public Builder trialDurationDays(Integer trialDurationDays) {
-            this.trialDurationDays = JsonField.ofNullable(trialDurationDays);
+        public Builder trial(SubscriptionTrialInput trial) {
+            this.trial = trial;
+            return this;
+        }
+
+        /**
+         * What it buys.
+         *
+         * @param type the value
+         * @return this builder
+         */
+        public Builder type(CheckoutKind type) {
+            this.type = type;
+            return this;
+        }
+
+        /**
+         * What it buys.
+         *
+         * @param type the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder type(String type) {
+            return type(CheckoutKind.of(type));
+        }
+
+        /**
+         * The hosted page, while the customer can pay.
+         *
+         * @param url the value
+         * @return this builder
+         */
+        public Builder url(String url) {
+            this.url = url;
             return this;
         }
 
         /**
          * On creation, what its subscription would be accepted with: <code>plan_sold_for_mismatch
          * </code> (the plan is sold for another target), <code>metric_not_attributed</code> (its
-         * resource would never bill some metrics it prices, listed in <code>metrics_not_attributed
-         * </code>).
+         * resource would never bill some metrics it prices).
          *
          * @param warnings the value
          * @return this builder
@@ -860,12 +1008,15 @@ public final class CheckoutSession {
          * @throws IllegalStateException when a required property is not set
          */
         public CheckoutSession build() {
-            Utils.checkRequired(checkoutType, "checkout_type");
+            Utils.checkRequired(addOns, "add_ons");
+            Utils.checkRequired(coupons, "coupons");
             Utils.checkRequired(createdAt, "created_at");
-            Utils.checkRequired(customerId, "customer_id");
+            Utils.checkRequired(customer, "customer");
             Utils.checkRequired(id, "id");
-            Utils.checkRequired(planVersionId, "plan_version_id");
+            Utils.checkRequired(invoicing, "invoicing");
+            Utils.checkRequired(plan, "plan");
             Utils.checkRequired(status, "status");
+            Utils.checkRequired(type, "type");
             return new CheckoutSession(this);
         }
     }

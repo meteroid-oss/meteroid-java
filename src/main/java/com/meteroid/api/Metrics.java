@@ -5,12 +5,15 @@ import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
 import com.meteroid.internal.MeteroidHttpClient;
 import com.meteroid.internal.Utils;
-import com.meteroid.models.CreateMetricRequest;
+import com.meteroid.models.AttributionPreview;
+import com.meteroid.models.CreateMetric;
 import com.meteroid.models.Metric;
-import com.meteroid.models.MetricListResponse;
-import com.meteroid.models.MetricSummary;
-import com.meteroid.models.UpdateMetricRequest;
+import com.meteroid.models.MetricList;
+import com.meteroid.models.Order;
+import com.meteroid.models.PreviewAttribution;
+import com.meteroid.models.UpdateMetric;
 
+import okhttp3.Headers;
 import okhttp3.HttpUrl;
 
 import java.util.List;
@@ -44,7 +47,10 @@ public final class Metrics {
     }
 
     /**
-     * List billable metrics
+     * List metrics
+     *
+     * <p>The tenant's metrics newest first unless <code>order=asc</code>, paged by cursor; archived
+     * ones only with <code>include_archived</code>.
      *
      * @return the page: the response body, its items and the way to the next pages
      */
@@ -53,7 +59,10 @@ public final class Metrics {
     }
 
     /**
-     * List billable metrics
+     * List metrics
+     *
+     * <p>The tenant's metrics newest first unless <code>order=asc</code>, paged by cursor; archived
+     * ones only with <code>include_archived</code>.
      *
      * @param options the optional parameters
      * @return the page: the response body, its items and the way to the next pages
@@ -63,7 +72,10 @@ public final class Metrics {
     }
 
     /**
-     * List billable metrics
+     * List metrics
+     *
+     * <p>The tenant's metrics newest first unless <code>order=asc</code>, paged by cursor; archived
+     * ones only with <code>include_archived</code>.
      *
      * @param requestOptions headers, timeout and retries of this call
      * @return the page: the response body, its items and the way to the next pages
@@ -73,7 +85,10 @@ public final class Metrics {
     }
 
     /**
-     * List billable metrics
+     * List metrics
+     *
+     * <p>The tenant's metrics newest first unless <code>order=asc</code>, paged by cursor; archived
+     * ones only with <code>include_archived</code>.
      *
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
@@ -84,267 +99,512 @@ public final class Metrics {
         return pageOfList(exchangeList(options, requestOptions).send(), options, requestOptions);
     }
 
-    MeteroidHttpClient.Exchange<MetricListResponse> exchangeList(
+    MeteroidHttpClient.Exchange<MetricList> exchangeList(
             final MetricsListOptions options, final RequestOptions requestOptions) {
         Objects.requireNonNull(options, "options");
-        HttpUrl.Builder url = client.newUrlBuilder().addPathSegments("api/v1/metrics");
-        String value1 = options.productFamilyId().orElse(null);
+        HttpUrl.Builder url = client.newUrlBuilder().addPathSegments("api/v2/metrics");
+        String value1 = options.family().orElse(null);
         if (value1 != null) {
-            url.addQueryParameter("product_family_id", value1);
+            url.addQueryParameter("family", value1);
         }
-        String value2 = options.search().orElse(null);
+        Boolean value2 = options.includeArchived().orElse(null);
         if (value2 != null) {
-            url.addQueryParameter("search", value2);
+            url.addQueryParameter("include_archived", Utils.serializeQueryParam(value2));
         }
-        String value3 = options.orderBy().orElse(null);
+        Integer value3 = options.limit().orElse(null);
         if (value3 != null) {
-            url.addQueryParameter("order_by", value3);
+            url.addQueryParameter("limit", Utils.serializeQueryParam(value3));
         }
-        Integer value4 = options.page().orElse(null);
+        String value4 = options.after().orElse(null);
         if (value4 != null) {
-            url.addQueryParameter("page", Utils.serializeQueryParam(value4));
+            url.addQueryParameter("after", value4);
         }
-        Integer value5 = options.perPage().orElse(null);
+        Order value5 = options.order().orElse(null);
         if (value5 != null) {
-            url.addQueryParameter("per_page", Utils.serializeQueryParam(value5));
+            url.addQueryParameter("order", Utils.serializeQueryParam(value5));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "default")
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
-                .returning(MetricListResponse.class);
+                .returning(MetricList.class);
     }
 
     private MetricsListPage pageOfList(
-            MetricListResponse response,
+            MetricList response,
             final MetricsListOptions options,
             final RequestOptions requestOptions) {
-        List<MetricSummary> items = itemsOfList(response);
-        Integer next = nextOfList(response, items, options.page().orElse(0));
+        List<Metric> items = itemsOfList(response);
+        String next = nextOfList(response, items, options.after().orElse(null));
         return new MetricsListPage(
                 response,
                 items,
                 next == null
                         ? null
-                        : () -> list(options.toBuilder().page(next).build(), requestOptions));
+                        : () -> list(options.toBuilder().after(next).build(), requestOptions));
     }
 
-    static List<MetricSummary> itemsOfList(MetricListResponse response) {
+    static List<Metric> itemsOfList(MetricList response) {
         return Utils.optional(response.data()).orElse(List.of());
     }
 
     /** The parameter of the page after {@code response}, null after the last one. */
-    static Integer nextOfList(
-            MetricListResponse response, List<MetricSummary> items, Integer current) {
-        if (items.isEmpty()) {
+    static String nextOfList(MetricList response, List<Metric> items, String current) {
+        if (items.isEmpty() || !Utils.optional(response.hasMore()).orElse(true)) {
             return null;
         }
-        long pages =
-                Utils.optional(response.paginationMeta())
-                        .flatMap(v2 -> Utils.optional(v2.totalPages()))
-                        .map(Number::longValue)
-                        .orElse(Long.MAX_VALUE);
-        if (current - 0 + 1 >= pages) {
-            return null;
-        }
-        return current + 1;
+        String next = Utils.optional(response.nextCursor()).map(Object::toString).orElse(null);
+        return next == null || next.isEmpty() || next.equals(current) ? null : next;
     }
 
     /**
-     * Create a billable metric
+     * Create a metric
      *
-     * @param createMetricRequest the request body
+     * <p>Answers the metric created. Its <code>code</code>, <code>event_code</code>, <code>
+     * aggregation</code>, <code>group_by</code>, family and product never change after. A taken
+     * <code>code</code> is refused (<code>409 code_taken</code>), as is a <code>breakdown_by</code>
+     * the organization's plan does not include (<code>403</code>).
+     *
+     * @param createMetric the request body
      * @return the response body
      */
-    public Metric create(final CreateMetricRequest createMetricRequest) {
-        return create(createMetricRequest, RequestOptions.none());
+    public Metric create(final CreateMetric createMetric) {
+        return create(createMetric, MetricsCreateOptions.none(), RequestOptions.none());
     }
 
     /**
-     * Create a billable metric
+     * Create a metric
      *
-     * @param createMetricRequest the request body
+     * <p>Answers the metric created. Its <code>code</code>, <code>event_code</code>, <code>
+     * aggregation</code>, <code>group_by</code>, family and product never change after. A taken
+     * <code>code</code> is refused (<code>409 code_taken</code>), as is a <code>breakdown_by</code>
+     * the organization's plan does not include (<code>403</code>).
+     *
+     * @param createMetric the request body
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public Metric create(final CreateMetric createMetric, final MetricsCreateOptions options) {
+        return create(createMetric, options, RequestOptions.none());
+    }
+
+    /**
+     * Create a metric
+     *
+     * <p>Answers the metric created. Its <code>code</code>, <code>event_code</code>, <code>
+     * aggregation</code>, <code>group_by</code>, family and product never change after. A taken
+     * <code>code</code> is refused (<code>409 code_taken</code>), as is a <code>breakdown_by</code>
+     * the organization's plan does not include (<code>403</code>).
+     *
+     * @param createMetric the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Metric create(final CreateMetric createMetric, final RequestOptions requestOptions) {
+        return create(createMetric, MetricsCreateOptions.none(), requestOptions);
+    }
+
+    /**
+     * Create a metric
+     *
+     * <p>Answers the metric created. Its <code>code</code>, <code>event_code</code>, <code>
+     * aggregation</code>, <code>group_by</code>, family and product never change after. A taken
+     * <code>code</code> is refused (<code>409 code_taken</code>), as is a <code>breakdown_by</code>
+     * the organization's plan does not include (<code>403</code>).
+     *
+     * @param createMetric the request body
+     * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
     public Metric create(
-            final CreateMetricRequest createMetricRequest, final RequestOptions requestOptions) {
-        return exchangeCreate(createMetricRequest, requestOptions).send();
+            final CreateMetric createMetric,
+            final MetricsCreateOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeCreate(createMetric, options, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<Metric> exchangeCreate(
-            final CreateMetricRequest createMetricRequest, final RequestOptions requestOptions) {
-        Objects.requireNonNull(createMetricRequest, "body");
-        HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/metrics").build();
+            final CreateMetric createMetric,
+            final MetricsCreateOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(options, "options");
+        Objects.requireNonNull(createMetric, "body");
+        HttpUrl url = client.newUrlBuilder().addPathSegments("api/v2/metrics").build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
         return client.call("POST", url)
-                .json(createMetricRequest)
+                .headers(headers.build())
+                .json(createMetric)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
                         "400",
                         "401",
                         "403",
+                        "409",
+                        "422",
                         "429",
-                        "default")
+                        "500",
+                        "503")
                 .options(requestOptions)
                 .returning(Metric.class);
     }
 
     /**
-     * Get metric details
+     * Get a metric
      *
-     * @param metricId the {@code metric_id} path parameter
+     * <p>By id or code (its own, not its event code).
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @return the response body
      */
-    public Metric retrieve(final String metricId) {
-        return retrieve(metricId, RequestOptions.none());
+    public Metric retrieve(final String idOrCode) {
+        return retrieve(idOrCode, RequestOptions.none());
     }
 
     /**
-     * Get metric details
+     * Get a metric
      *
-     * @param metricId the {@code metric_id} path parameter
+     * <p>By id or code (its own, not its event code).
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public Metric retrieve(final String metricId, final RequestOptions requestOptions) {
-        return exchangeRetrieve(metricId, requestOptions).send();
+    public Metric retrieve(final String idOrCode, final RequestOptions requestOptions) {
+        return exchangeRetrieve(idOrCode, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<Metric> exchangeRetrieve(
-            final String metricId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(metricId, "metric_id");
+            final String idOrCode, final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrCode, "id_or_code");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/metrics")
-                        .addPathSegment(Utils.pathSegment("metric_id", metricId))
+                        .addPathSegments("api/v2/metrics")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
                 .returning(Metric.class);
     }
 
     /**
-     * Update a billable metric
+     * Update a metric
      *
-     * <p>Partially update metric fields. Code and aggregation_type are immutable.
+     * <p>A JSON merge patch. The code, event code, aggregation, group, family and product never
+     * change; the attribution changes the periods not yet finalized.
      *
-     * @param metricId the {@code metric_id} path parameter
-     * @param updateMetricRequest the request body
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param updateMetric the request body
      * @return the response body
      */
-    public Metric update(final String metricId, final UpdateMetricRequest updateMetricRequest) {
-        return update(metricId, updateMetricRequest, RequestOptions.none());
+    public Metric update(final String idOrCode, final UpdateMetric updateMetric) {
+        return update(idOrCode, updateMetric, RequestOptions.none());
     }
 
     /**
-     * Update a billable metric
+     * Update a metric
      *
-     * <p>Partially update metric fields. Code and aggregation_type are immutable.
+     * <p>A JSON merge patch. The code, event code, aggregation, group, family and product never
+     * change; the attribution changes the periods not yet finalized.
      *
-     * @param metricId the {@code metric_id} path parameter
-     * @param updateMetricRequest the request body
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param updateMetric the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
     public Metric update(
-            final String metricId,
-            final UpdateMetricRequest updateMetricRequest,
+            final String idOrCode,
+            final UpdateMetric updateMetric,
             final RequestOptions requestOptions) {
-        return exchangeUpdate(metricId, updateMetricRequest, requestOptions).send();
+        return exchangeUpdate(idOrCode, updateMetric, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<Metric> exchangeUpdate(
-            final String metricId,
-            final UpdateMetricRequest updateMetricRequest,
+            final String idOrCode,
+            final UpdateMetric updateMetric,
             final RequestOptions requestOptions) {
-        Objects.requireNonNull(metricId, "metric_id");
-        Objects.requireNonNull(updateMetricRequest, "body");
+        Objects.requireNonNull(idOrCode, "id_or_code");
+        Objects.requireNonNull(updateMetric, "body");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/metrics")
-                        .addPathSegment(Utils.pathSegment("metric_id", metricId))
+                        .addPathSegments("api/v2/metrics")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
                         .build();
         return client.call("PATCH", url)
-                .json(updateMetricRequest)
+                .json(updateMetric)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(Metric.class);
+    }
+
+    /**
+     * Archive a metric
+     *
+     * <p>Its code stays taken. Archiving an archived metric changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @return the response body
+     */
+    public Metric archive(final String idOrCode) {
+        return archive(idOrCode, MetricsArchiveOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Archive a metric
+     *
+     * <p>Its code stays taken. Archiving an archived metric changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public Metric archive(final String idOrCode, final MetricsArchiveOptions options) {
+        return archive(idOrCode, options, RequestOptions.none());
+    }
+
+    /**
+     * Archive a metric
+     *
+     * <p>Its code stays taken. Archiving an archived metric changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Metric archive(final String idOrCode, final RequestOptions requestOptions) {
+        return archive(idOrCode, MetricsArchiveOptions.none(), requestOptions);
+    }
+
+    /**
+     * Archive a metric
+     *
+     * <p>Its code stays taken. Archiving an archived metric changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Metric archive(
+            final String idOrCode,
+            final MetricsArchiveOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeArchive(idOrCode, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<Metric> exchangeArchive(
+            final String idOrCode,
+            final MetricsArchiveOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrCode, "id_or_code");
+        Objects.requireNonNull(options, "options");
+        HttpUrl url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/metrics")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
+                        .addPathSegments("archive")
+                        .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
+        return client.call("POST", url)
+                .headers(headers.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
                         "400",
                         "401",
                         "403",
                         "404",
                         "409",
+                        "422",
                         "429",
-                        "default")
+                        "500",
+                        "503")
                 .options(requestOptions)
                 .returning(Metric.class);
     }
 
     /**
-     * Archive a billable metric
+     * Preview a metric's attribution
      *
-     * @param metricId the {@code metric_id} path parameter
+     * <p>Where the last 7 days of its usage would go under <code>attributed_to</code>, sampled over
+     * 20 customers with subscriptions for a resource, and the draft invoices the change would
+     * recompute. Nothing is written.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param previewAttribution the request body
+     * @return the response body
      */
-    public void archive(final String metricId) {
-        archive(metricId, RequestOptions.none());
+    public AttributionPreview previewAttribution(
+            final String idOrCode, final PreviewAttribution previewAttribution) {
+        return previewAttribution(idOrCode, previewAttribution, RequestOptions.none());
     }
 
     /**
-     * Archive a billable metric
+     * Preview a metric's attribution
      *
-     * @param metricId the {@code metric_id} path parameter
+     * <p>Where the last 7 days of its usage would go under <code>attributed_to</code>, sampled over
+     * 20 customers with subscriptions for a resource, and the draft invoices the change would
+     * recompute. Nothing is written.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param previewAttribution the request body
      * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
      */
-    public void archive(final String metricId, final RequestOptions requestOptions) {
-        exchangeArchive(metricId, requestOptions).send();
+    public AttributionPreview previewAttribution(
+            final String idOrCode,
+            final PreviewAttribution previewAttribution,
+            final RequestOptions requestOptions) {
+        return exchangePreviewAttribution(idOrCode, previewAttribution, requestOptions).send();
     }
 
-    MeteroidHttpClient.Exchange<Void> exchangeArchive(
-            final String metricId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(metricId, "metric_id");
+    MeteroidHttpClient.Exchange<AttributionPreview> exchangePreviewAttribution(
+            final String idOrCode,
+            final PreviewAttribution previewAttribution,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrCode, "id_or_code");
+        Objects.requireNonNull(previewAttribution, "body");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/metrics")
-                        .addPathSegment(Utils.pathSegment("metric_id", metricId))
-                        .addPathSegments("archive")
+                        .addPathSegments("api/v2/metrics")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
+                        .addPathSegments("attribution/preview")
                         .build();
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
+                .json(previewAttribution)
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
-                .returningNothing();
+                .returning(AttributionPreview.class);
     }
 
     /**
-     * Unarchive a billable metric
+     * Unarchive a metric
      *
-     * @param metricId the {@code metric_id} path parameter
+     * <p>Puts it back on the catalog for new uses. Unarchiving a live metric changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @return the response body
      */
-    public void unarchive(final String metricId) {
-        unarchive(metricId, RequestOptions.none());
+    public Metric unarchive(final String idOrCode) {
+        return unarchive(idOrCode, MetricsUnarchiveOptions.none(), RequestOptions.none());
     }
 
     /**
-     * Unarchive a billable metric
+     * Unarchive a metric
      *
-     * @param metricId the {@code metric_id} path parameter
+     * <p>Puts it back on the catalog for new uses. Unarchiving a live metric changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public Metric unarchive(final String idOrCode, final MetricsUnarchiveOptions options) {
+        return unarchive(idOrCode, options, RequestOptions.none());
+    }
+
+    /**
+     * Unarchive a metric
+     *
+     * <p>Puts it back on the catalog for new uses. Unarchiving a live metric changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
      */
-    public void unarchive(final String metricId, final RequestOptions requestOptions) {
-        exchangeUnarchive(metricId, requestOptions).send();
+    public Metric unarchive(final String idOrCode, final RequestOptions requestOptions) {
+        return unarchive(idOrCode, MetricsUnarchiveOptions.none(), requestOptions);
     }
 
-    MeteroidHttpClient.Exchange<Void> exchangeUnarchive(
-            final String metricId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(metricId, "metric_id");
+    /**
+     * Unarchive a metric
+     *
+     * <p>Puts it back on the catalog for new uses. Unarchiving a live metric changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Metric unarchive(
+            final String idOrCode,
+            final MetricsUnarchiveOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeUnarchive(idOrCode, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<Metric> exchangeUnarchive(
+            final String idOrCode,
+            final MetricsUnarchiveOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrCode, "id_or_code");
+        Objects.requireNonNull(options, "options");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/metrics")
-                        .addPathSegment(Utils.pathSegment("metric_id", metricId))
+                        .addPathSegments("api/v2/metrics")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
                         .addPathSegments("unarchive")
                         .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
+                .headers(headers.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
-                .returningNothing();
+                .returning(Metric.class);
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -352,7 +612,10 @@ public final class Metrics {
         private WithRawResponse() {}
 
         /**
-         * List billable metrics
+         * List metrics
+         *
+         * <p>The tenant's metrics newest first unless <code>order=asc</code>, paged by cursor;
+         * archived ones only with <code>include_archived</code>.
          *
          * @return the status, headers and page
          */
@@ -361,7 +624,10 @@ public final class Metrics {
         }
 
         /**
-         * List billable metrics
+         * List metrics
+         *
+         * <p>The tenant's metrics newest first unless <code>order=asc</code>, paged by cursor;
+         * archived ones only with <code>include_archived</code>.
          *
          * @param options the optional parameters
          * @return the status, headers and page
@@ -371,7 +637,10 @@ public final class Metrics {
         }
 
         /**
-         * List billable metrics
+         * List metrics
+         *
+         * <p>The tenant's metrics newest first unless <code>order=asc</code>, paged by cursor;
+         * archived ones only with <code>include_archived</code>.
          *
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page
@@ -381,7 +650,10 @@ public final class Metrics {
         }
 
         /**
-         * List billable metrics
+         * List metrics
+         *
+         * <p>The tenant's metrics newest first unless <code>order=asc</code>, paged by cursor;
+         * archived ones only with <code>include_archived</code>.
          *
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
@@ -389,8 +661,7 @@ public final class Metrics {
          */
         public ApiResponse<MetricsListPage> list(
                 final MetricsListOptions options, final RequestOptions requestOptions) {
-            ApiResponse<MetricListResponse> response =
-                    exchangeList(options, requestOptions).sendRaw();
+            ApiResponse<MetricList> response = exchangeList(options, requestOptions).sendRaw();
             return new ApiResponse<>(
                     response.statusCode(),
                     response.headers(),
@@ -398,125 +669,281 @@ public final class Metrics {
         }
 
         /**
-         * Create a billable metric
+         * Create a metric
          *
-         * @param createMetricRequest the request body
+         * <p>Answers the metric created. Its <code>code</code>, <code>event_code</code>, <code>
+         * aggregation</code>, <code>group_by</code>, family and product never change after. A taken
+         * <code>code</code> is refused (<code>409 code_taken</code>), as is a <code>breakdown_by
+         * </code> the organization's plan does not include (<code>403</code>).
+         *
+         * @param createMetric the request body
          * @return the status, headers and body
          */
-        public ApiResponse<Metric> create(final CreateMetricRequest createMetricRequest) {
-            return create(createMetricRequest, RequestOptions.none());
+        public ApiResponse<Metric> create(final CreateMetric createMetric) {
+            return create(createMetric, MetricsCreateOptions.none(), RequestOptions.none());
         }
 
         /**
-         * Create a billable metric
+         * Create a metric
          *
-         * @param createMetricRequest the request body
+         * <p>Answers the metric created. Its <code>code</code>, <code>event_code</code>, <code>
+         * aggregation</code>, <code>group_by</code>, family and product never change after. A taken
+         * <code>code</code> is refused (<code>409 code_taken</code>), as is a <code>breakdown_by
+         * </code> the organization's plan does not include (<code>403</code>).
+         *
+         * @param createMetric the request body
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<Metric> create(
+                final CreateMetric createMetric, final MetricsCreateOptions options) {
+            return create(createMetric, options, RequestOptions.none());
+        }
+
+        /**
+         * Create a metric
+         *
+         * <p>Answers the metric created. Its <code>code</code>, <code>event_code</code>, <code>
+         * aggregation</code>, <code>group_by</code>, family and product never change after. A taken
+         * <code>code</code> is refused (<code>409 code_taken</code>), as is a <code>breakdown_by
+         * </code> the organization's plan does not include (<code>403</code>).
+         *
+         * @param createMetric the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<Metric> create(
-                final CreateMetricRequest createMetricRequest,
-                final RequestOptions requestOptions) {
-            return Metrics.this.exchangeCreate(createMetricRequest, requestOptions).sendRaw();
+                final CreateMetric createMetric, final RequestOptions requestOptions) {
+            return create(createMetric, MetricsCreateOptions.none(), requestOptions);
         }
 
         /**
-         * Get metric details
+         * Create a metric
          *
-         * @param metricId the {@code metric_id} path parameter
+         * <p>Answers the metric created. Its <code>code</code>, <code>event_code</code>, <code>
+         * aggregation</code>, <code>group_by</code>, family and product never change after. A taken
+         * <code>code</code> is refused (<code>409 code_taken</code>), as is a <code>breakdown_by
+         * </code> the organization's plan does not include (<code>403</code>).
+         *
+         * @param createMetric the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Metric> retrieve(final String metricId) {
-            return retrieve(metricId, RequestOptions.none());
+        public ApiResponse<Metric> create(
+                final CreateMetric createMetric,
+                final MetricsCreateOptions options,
+                final RequestOptions requestOptions) {
+            return Metrics.this.exchangeCreate(createMetric, options, requestOptions).sendRaw();
         }
 
         /**
-         * Get metric details
+         * Get a metric
          *
-         * @param metricId the {@code metric_id} path parameter
+         * <p>By id or code (its own, not its event code).
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<Metric> retrieve(final String idOrCode) {
+            return retrieve(idOrCode, RequestOptions.none());
+        }
+
+        /**
+         * Get a metric
+         *
+         * <p>By id or code (its own, not its event code).
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<Metric> retrieve(
-                final String metricId, final RequestOptions requestOptions) {
-            return Metrics.this.exchangeRetrieve(metricId, requestOptions).sendRaw();
+                final String idOrCode, final RequestOptions requestOptions) {
+            return Metrics.this.exchangeRetrieve(idOrCode, requestOptions).sendRaw();
         }
 
         /**
-         * Update a billable metric
+         * Update a metric
          *
-         * <p>Partially update metric fields. Code and aggregation_type are immutable.
+         * <p>A JSON merge patch. The code, event code, aggregation, group, family and product never
+         * change; the attribution changes the periods not yet finalized.
          *
-         * @param metricId the {@code metric_id} path parameter
-         * @param updateMetricRequest the request body
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param updateMetric the request body
          * @return the status, headers and body
          */
-        public ApiResponse<Metric> update(
-                final String metricId, final UpdateMetricRequest updateMetricRequest) {
-            return update(metricId, updateMetricRequest, RequestOptions.none());
+        public ApiResponse<Metric> update(final String idOrCode, final UpdateMetric updateMetric) {
+            return update(idOrCode, updateMetric, RequestOptions.none());
         }
 
         /**
-         * Update a billable metric
+         * Update a metric
          *
-         * <p>Partially update metric fields. Code and aggregation_type are immutable.
+         * <p>A JSON merge patch. The code, event code, aggregation, group, family and product never
+         * change; the attribution changes the periods not yet finalized.
          *
-         * @param metricId the {@code metric_id} path parameter
-         * @param updateMetricRequest the request body
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param updateMetric the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<Metric> update(
-                final String metricId,
-                final UpdateMetricRequest updateMetricRequest,
+                final String idOrCode,
+                final UpdateMetric updateMetric,
+                final RequestOptions requestOptions) {
+            return Metrics.this.exchangeUpdate(idOrCode, updateMetric, requestOptions).sendRaw();
+        }
+
+        /**
+         * Archive a metric
+         *
+         * <p>Its code stays taken. Archiving an archived metric changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<Metric> archive(final String idOrCode) {
+            return archive(idOrCode, MetricsArchiveOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Archive a metric
+         *
+         * <p>Its code stays taken. Archiving an archived metric changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<Metric> archive(
+                final String idOrCode, final MetricsArchiveOptions options) {
+            return archive(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Archive a metric
+         *
+         * <p>Its code stays taken. Archiving an archived metric changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Metric> archive(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return archive(idOrCode, MetricsArchiveOptions.none(), requestOptions);
+        }
+
+        /**
+         * Archive a metric
+         *
+         * <p>Its code stays taken. Archiving an archived metric changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Metric> archive(
+                final String idOrCode,
+                final MetricsArchiveOptions options,
+                final RequestOptions requestOptions) {
+            return Metrics.this.exchangeArchive(idOrCode, options, requestOptions).sendRaw();
+        }
+
+        /**
+         * Preview a metric's attribution
+         *
+         * <p>Where the last 7 days of its usage would go under <code>attributed_to</code>, sampled
+         * over 20 customers with subscriptions for a resource, and the draft invoices the change
+         * would recompute. Nothing is written.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param previewAttribution the request body
+         * @return the status, headers and body
+         */
+        public ApiResponse<AttributionPreview> previewAttribution(
+                final String idOrCode, final PreviewAttribution previewAttribution) {
+            return previewAttribution(idOrCode, previewAttribution, RequestOptions.none());
+        }
+
+        /**
+         * Preview a metric's attribution
+         *
+         * <p>Where the last 7 days of its usage would go under <code>attributed_to</code>, sampled
+         * over 20 customers with subscriptions for a resource, and the draft invoices the change
+         * would recompute. Nothing is written.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param previewAttribution the request body
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<AttributionPreview> previewAttribution(
+                final String idOrCode,
+                final PreviewAttribution previewAttribution,
                 final RequestOptions requestOptions) {
             return Metrics.this
-                    .exchangeUpdate(metricId, updateMetricRequest, requestOptions)
+                    .exchangePreviewAttribution(idOrCode, previewAttribution, requestOptions)
                     .sendRaw();
         }
 
         /**
-         * Archive a billable metric
+         * Unarchive a metric
          *
-         * @param metricId the {@code metric_id} path parameter
+         * <p>Puts it back on the catalog for new uses. Unarchiving a live metric changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<Void> archive(final String metricId) {
-            return archive(metricId, RequestOptions.none());
+        public ApiResponse<Metric> unarchive(final String idOrCode) {
+            return unarchive(idOrCode, MetricsUnarchiveOptions.none(), RequestOptions.none());
         }
 
         /**
-         * Archive a billable metric
+         * Unarchive a metric
          *
-         * @param metricId the {@code metric_id} path parameter
+         * <p>Puts it back on the catalog for new uses. Unarchiving a live metric changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<Metric> unarchive(
+                final String idOrCode, final MetricsUnarchiveOptions options) {
+            return unarchive(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Unarchive a metric
+         *
+         * <p>Puts it back on the catalog for new uses. Unarchiving a live metric changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Void> archive(
-                final String metricId, final RequestOptions requestOptions) {
-            return Metrics.this.exchangeArchive(metricId, requestOptions).sendRaw();
+        public ApiResponse<Metric> unarchive(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return unarchive(idOrCode, MetricsUnarchiveOptions.none(), requestOptions);
         }
 
         /**
-         * Unarchive a billable metric
+         * Unarchive a metric
          *
-         * @param metricId the {@code metric_id} path parameter
-         * @return the status, headers and body
-         */
-        public ApiResponse<Void> unarchive(final String metricId) {
-            return unarchive(metricId, RequestOptions.none());
-        }
-
-        /**
-         * Unarchive a billable metric
+         * <p>Puts it back on the catalog for new uses. Unarchiving a live metric changes nothing.
          *
-         * @param metricId the {@code metric_id} path parameter
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Void> unarchive(
-                final String metricId, final RequestOptions requestOptions) {
-            return Metrics.this.exchangeUnarchive(metricId, requestOptions).sendRaw();
+        public ApiResponse<Metric> unarchive(
+                final String idOrCode,
+                final MetricsUnarchiveOptions options,
+                final RequestOptions requestOptions) {
+            return Metrics.this.exchangeUnarchive(idOrCode, options, requestOptions).sendRaw();
         }
     }
 }

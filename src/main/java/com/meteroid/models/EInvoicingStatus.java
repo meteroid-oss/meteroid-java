@@ -9,23 +9,23 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Whether the structured e-invoice was produced with the accounting PDF. Absent when the invoicing
- * entity had not opted in at the time the invoice was issued.
+ * Whether the structured e-invoice was produced with the PDF: <code>generated</code>, or <code>
+ * failed</code> when the document did not satisfy the standard (the PDF was issued all the same).
  *
  * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
  * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
  * them.
  */
 public final class EInvoicingStatus implements ToQueryParam {
-    /** The value {@code "GENERATED"}. */
+    /** The value {@code "generated"}. */
     public static final EInvoicingStatus GENERATED =
-            new EInvoicingStatus("GENERATED", Value.GENERATED);
+            new EInvoicingStatus("generated", Value.GENERATED);
 
-    /** The value {@code "FAILED"}. */
-    public static final EInvoicingStatus FAILED = new EInvoicingStatus("FAILED", Value.FAILED);
+    /** The value {@code "failed"}. */
+    public static final EInvoicingStatus FAILED = new EInvoicingStatus("failed", Value.FAILED);
 
     private static final Map<String, EInvoicingStatus> constants =
-            Map.ofEntries(Map.entry("GENERATED", GENERATED), Map.entry("FAILED", FAILED));
+            Map.ofEntries(Map.entry("generated", GENERATED), Map.entry("failed", FAILED));
 
     private final String value;
     private final Value variant;

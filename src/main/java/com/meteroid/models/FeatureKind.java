@@ -9,24 +9,28 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Values this version of the SDK does not know are kept, and sent back unchanged: {@link #value()}
- * is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on them.
+ * What a feature grants: <code>boolean</code> on or off, a <code>value</code>, or a <code>limit
+ * </code> on usage.
+ *
+ * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
+ * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
+ * them.
  */
 public final class FeatureKind implements ToQueryParam {
-    /** The value {@code "BOOLEAN"}. */
-    public static final FeatureKind BOOLEAN = new FeatureKind("BOOLEAN", Value.BOOLEAN);
+    /** The value {@code "boolean"}. */
+    public static final FeatureKind BOOLEAN = new FeatureKind("boolean", Value.BOOLEAN);
 
-    /** The value {@code "VALUE"}. */
-    public static final FeatureKind VALUE = new FeatureKind("VALUE", Value.VALUE);
+    /** The value {@code "value"}. */
+    public static final FeatureKind VALUE = new FeatureKind("value", Value.VALUE);
 
-    /** The value {@code "LIMIT"}. */
-    public static final FeatureKind LIMIT = new FeatureKind("LIMIT", Value.LIMIT);
+    /** The value {@code "limit"}. */
+    public static final FeatureKind LIMIT = new FeatureKind("limit", Value.LIMIT);
 
     private static final Map<String, FeatureKind> constants =
             Map.ofEntries(
-                    Map.entry("BOOLEAN", BOOLEAN),
-                    Map.entry("VALUE", VALUE),
-                    Map.entry("LIMIT", LIMIT));
+                    Map.entry("boolean", BOOLEAN),
+                    Map.entry("value", VALUE),
+                    Map.entry("limit", LIMIT));
 
     private final String value;
     private final Value variant;

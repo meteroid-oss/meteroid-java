@@ -9,19 +9,23 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Values this version of the SDK does not know are kept, and sent back unchanged: {@link #value()}
- * is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on them.
+ * <code>fixed</code> buys <code>amount</code> each time the balance falls to the threshold; <code>
+ * to_target</code> buys back up to <code>target</code>.
+ *
+ * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
+ * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
+ * them.
  */
 public final class AutoTopUpMethod implements ToQueryParam {
-    /** The value {@code "FIXED"}. */
-    public static final AutoTopUpMethod FIXED = new AutoTopUpMethod("FIXED", Value.FIXED);
+    /** The value {@code "fixed"}. */
+    public static final AutoTopUpMethod FIXED = new AutoTopUpMethod("fixed", Value.FIXED);
 
-    /** The value {@code "TO_TARGET"}. */
+    /** The value {@code "to_target"}. */
     public static final AutoTopUpMethod TO_TARGET =
-            new AutoTopUpMethod("TO_TARGET", Value.TO_TARGET);
+            new AutoTopUpMethod("to_target", Value.TO_TARGET);
 
     private static final Map<String, AutoTopUpMethod> constants =
-            Map.ofEntries(Map.entry("FIXED", FIXED), Map.entry("TO_TARGET", TO_TARGET));
+            Map.ofEntries(Map.entry("fixed", FIXED), Map.entry("to_target", TO_TARGET));
 
     private final String value;
     private final Value variant;

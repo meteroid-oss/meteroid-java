@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.LocalDate;
@@ -22,7 +21,13 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * An invoice, its amounts in minor units of its currency. Lists carry what the invoice itself
+ * holds; <code>lines</code>, <code>payments</code> and <code>credit_notes</code> are read on a
+ * single one.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -33,49 +38,59 @@ public final class Invoice {
     @JsonProperty("amount_due")
     private Long amountDue;
 
+    @JsonProperty("amount_paid")
+    private Long amountPaid;
+
     @JsonProperty("applied_credits")
     private Long appliedCredits;
-
-    @JsonProperty("billing_period_start")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<LocalDate> billingPeriodStart = JsonField.missing();
 
     @JsonProperty("carried_balance")
     private Long carriedBalance;
 
-    @JsonProperty("child_invoice_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> childInvoiceId = JsonField.missing();
+    @JsonProperty("consolidated_into")
+    private InvoiceRef consolidatedInto;
+
+    @JsonProperty("corrected_by")
+    private InvoiceRef correctedBy;
+
+    @JsonProperty("corrects")
+    private InvoiceRef corrects;
 
     @JsonProperty("coupons")
-    private List<CouponLineItem> coupons;
+    private List<DocumentCoupon> coupons;
 
     @JsonProperty("created_at")
     private OffsetDateTime createdAt;
 
+    @JsonProperty("credit_notes")
+    private List<CreditNoteRef> creditNotes;
+
     @JsonProperty("currency")
-    private Currency currency;
+    private String currency;
 
     @JsonProperty("custom_properties")
-    private Object customProperties;
+    private Map<String, Object> customProperties;
+
+    @JsonProperty("customer")
+    private CustomerRef customer;
 
     @JsonProperty("customer_details")
-    private CustomerDetails customerDetails;
+    private DocumentCustomer customerDetails;
 
-    @JsonProperty("customer_id")
-    private String customerId;
+    @JsonProperty("discount")
+    private Long discount;
 
     @JsonProperty("due_date")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<LocalDate> dueDate = JsonField.missing();
+    private LocalDate dueDate;
 
     @JsonProperty("einvoicing_status")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<EInvoicingStatus> einvoicingStatus = JsonField.missing();
+    private EInvoicingStatus einvoicingStatus;
+
+    @JsonProperty("files")
+    private DocumentFiles files;
 
     @JsonProperty("finalized_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> finalizedAt = JsonField.missing();
+    private OffsetDateTime finalizedAt;
 
     @JsonProperty("id")
     private String id;
@@ -83,90 +98,74 @@ public final class Invoice {
     @JsonProperty("invoice_date")
     private LocalDate invoiceDate;
 
-    @JsonProperty("invoice_number")
-    private String invoiceNumber;
+    @JsonProperty("lines")
+    private List<DocumentLine> lines;
 
-    @JsonProperty("invoice_type")
-    private InvoiceType invoiceType;
-
-    @JsonProperty("line_items")
-    private List<InvoiceLineItem> lineItems;
-
-    @JsonProperty("marked_as_uncollectible_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> markedAsUncollectibleAt = JsonField.missing();
+    @JsonProperty("marked_uncollectible_at")
+    private OffsetDateTime markedUncollectibleAt;
 
     @JsonProperty("memo")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> memo = JsonField.missing();
+    private String memo;
 
     @JsonProperty("net_terms")
     private Integer netTerms;
 
+    @JsonProperty("number")
+    private String number;
+
     @JsonProperty("paid_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> paidAt = JsonField.missing();
-
-    @JsonProperty("parent_invoice_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> parentInvoiceId = JsonField.missing();
-
-    @JsonProperty("payment_disputed_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> paymentDisputedAt = JsonField.missing();
+    private OffsetDateTime paidAt;
 
     @JsonProperty("payment_status")
-    private InvoicePaymentStatus paymentStatus;
+    private PaymentStatus paymentStatus;
+
+    @JsonProperty("payments")
+    private List<InvoicePayment> payments;
+
+    @JsonProperty("period_end")
+    private LocalDate periodEnd;
+
+    @JsonProperty("period_start")
+    private LocalDate periodStart;
 
     @JsonProperty("promotional_credits")
     private Long promotionalCredits;
 
     @JsonProperty("purchase_order")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> purchaseOrder = JsonField.missing();
+    private String purchaseOrder;
 
     @JsonProperty("reference")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> reference = JsonField.missing();
-
-    @JsonProperty("settled_by_credit_notes")
-    private Boolean settledByCreditNotes;
+    private String reference;
 
     @JsonProperty("status")
     private InvoiceStatus status;
 
-    @JsonProperty("subscription_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> subscriptionId = JsonField.missing();
+    @JsonProperty("subscription")
+    private SubscriptionRef subscription;
 
     @JsonProperty("subtotal")
     private Long subtotal;
 
-    @JsonProperty("subtotal_recurring")
-    private Long subtotalRecurring;
-
-    @JsonProperty("tax_amount")
-    private Long taxAmount;
-
-    @JsonProperty("tax_breakdown")
-    private List<TaxBreakdownItem> taxBreakdown;
+    @JsonProperty("tax")
+    private Long tax;
 
     @JsonProperty("tax_inclusive")
     private Boolean taxInclusive;
 
+    @JsonProperty("taxes")
+    private List<DocumentTax> taxes;
+
     @JsonProperty("total")
     private Long total;
 
-    @JsonProperty("transactions")
-    private List<Transaction> transactions;
+    @JsonProperty("type")
+    private InvoiceType type;
 
     @JsonProperty("updated_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> updatedAt = JsonField.missing();
+    private OffsetDateTime updatedAt;
 
     @JsonProperty("voided_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> voidedAt = JsonField.missing();
+    private OffsetDateTime voidedAt;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -174,44 +173,47 @@ public final class Invoice {
 
     private Invoice(Builder builder) {
         this.amountDue = builder.amountDue;
+        this.amountPaid = builder.amountPaid;
         this.appliedCredits = builder.appliedCredits;
-        this.billingPeriodStart = builder.billingPeriodStart;
         this.carriedBalance = builder.carriedBalance;
-        this.childInvoiceId = builder.childInvoiceId;
+        this.consolidatedInto = builder.consolidatedInto;
+        this.correctedBy = builder.correctedBy;
+        this.corrects = builder.corrects;
         this.coupons = Utils.copyList(builder.coupons);
         this.createdAt = builder.createdAt;
+        this.creditNotes = Utils.copyList(builder.creditNotes);
         this.currency = builder.currency;
-        this.customProperties = builder.customProperties;
+        this.customProperties = Utils.copyMap(builder.customProperties);
+        this.customer = builder.customer;
         this.customerDetails = builder.customerDetails;
-        this.customerId = builder.customerId;
+        this.discount = builder.discount;
         this.dueDate = builder.dueDate;
         this.einvoicingStatus = builder.einvoicingStatus;
+        this.files = builder.files;
         this.finalizedAt = builder.finalizedAt;
         this.id = builder.id;
         this.invoiceDate = builder.invoiceDate;
-        this.invoiceNumber = builder.invoiceNumber;
-        this.invoiceType = builder.invoiceType;
-        this.lineItems = Utils.copyList(builder.lineItems);
-        this.markedAsUncollectibleAt = builder.markedAsUncollectibleAt;
+        this.lines = Utils.copyList(builder.lines);
+        this.markedUncollectibleAt = builder.markedUncollectibleAt;
         this.memo = builder.memo;
         this.netTerms = builder.netTerms;
+        this.number = builder.number;
         this.paidAt = builder.paidAt;
-        this.parentInvoiceId = builder.parentInvoiceId;
-        this.paymentDisputedAt = builder.paymentDisputedAt;
         this.paymentStatus = builder.paymentStatus;
+        this.payments = Utils.copyList(builder.payments);
+        this.periodEnd = builder.periodEnd;
+        this.periodStart = builder.periodStart;
         this.promotionalCredits = builder.promotionalCredits;
         this.purchaseOrder = builder.purchaseOrder;
         this.reference = builder.reference;
-        this.settledByCreditNotes = builder.settledByCreditNotes;
         this.status = builder.status;
-        this.subscriptionId = builder.subscriptionId;
+        this.subscription = builder.subscription;
         this.subtotal = builder.subtotal;
-        this.subtotalRecurring = builder.subtotalRecurring;
-        this.taxAmount = builder.taxAmount;
-        this.taxBreakdown = Utils.copyList(builder.taxBreakdown);
+        this.tax = builder.tax;
         this.taxInclusive = builder.taxInclusive;
+        this.taxes = Utils.copyList(builder.taxes);
         this.total = builder.total;
-        this.transactions = Utils.copyList(builder.transactions);
+        this.type = builder.type;
         this.updatedAt = builder.updatedAt;
         this.voidedAt = builder.voidedAt;
         this.additionalProperties.putAll(builder.additionalProperties);
@@ -234,44 +236,47 @@ public final class Invoice {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.amountDue = amountDue;
+        builder.amountPaid = amountPaid;
         builder.appliedCredits = appliedCredits;
-        builder.billingPeriodStart = billingPeriodStart;
         builder.carriedBalance = carriedBalance;
-        builder.childInvoiceId = childInvoiceId;
+        builder.consolidatedInto = consolidatedInto;
+        builder.correctedBy = correctedBy;
+        builder.corrects = corrects;
         builder.coupons = Utils.mutableList(coupons);
         builder.createdAt = createdAt;
+        builder.creditNotes = Utils.mutableList(creditNotes);
         builder.currency = currency;
-        builder.customProperties = customProperties;
+        builder.customProperties = Utils.mutableMap(customProperties);
+        builder.customer = customer;
         builder.customerDetails = customerDetails;
-        builder.customerId = customerId;
+        builder.discount = discount;
         builder.dueDate = dueDate;
         builder.einvoicingStatus = einvoicingStatus;
+        builder.files = files;
         builder.finalizedAt = finalizedAt;
         builder.id = id;
         builder.invoiceDate = invoiceDate;
-        builder.invoiceNumber = invoiceNumber;
-        builder.invoiceType = invoiceType;
-        builder.lineItems = Utils.mutableList(lineItems);
-        builder.markedAsUncollectibleAt = markedAsUncollectibleAt;
+        builder.lines = Utils.mutableList(lines);
+        builder.markedUncollectibleAt = markedUncollectibleAt;
         builder.memo = memo;
         builder.netTerms = netTerms;
+        builder.number = number;
         builder.paidAt = paidAt;
-        builder.parentInvoiceId = parentInvoiceId;
-        builder.paymentDisputedAt = paymentDisputedAt;
         builder.paymentStatus = paymentStatus;
+        builder.payments = Utils.mutableList(payments);
+        builder.periodEnd = periodEnd;
+        builder.periodStart = periodStart;
         builder.promotionalCredits = promotionalCredits;
         builder.purchaseOrder = purchaseOrder;
         builder.reference = reference;
-        builder.settledByCreditNotes = settledByCreditNotes;
         builder.status = status;
-        builder.subscriptionId = subscriptionId;
+        builder.subscription = subscription;
         builder.subtotal = subtotal;
-        builder.subtotalRecurring = subtotalRecurring;
-        builder.taxAmount = taxAmount;
-        builder.taxBreakdown = Utils.mutableList(taxBreakdown);
+        builder.tax = tax;
         builder.taxInclusive = taxInclusive;
+        builder.taxes = Utils.mutableList(taxes);
         builder.total = total;
-        builder.transactions = Utils.mutableList(transactions);
+        builder.type = type;
         builder.updatedAt = updatedAt;
         builder.voidedAt = voidedAt;
         builder.additionalProperties.putAll(additionalProperties);
@@ -279,7 +284,7 @@ public final class Invoice {
     }
 
     /**
-     * The {@code amount_due} property.
+     * <code>total + carried_balance - applied_credits - amount_paid</code>.
      *
      * @return the value, never null
      */
@@ -288,8 +293,16 @@ public final class Invoice {
     }
 
     /**
-     * Paid credit applied after tax, in minor units of the invoice currency: it settles part of
-     * <code>total</code> like a payment, and <code>amount_due</code> is net of it.
+     * What payments (and credit notes cancelling its debt) settled of it.
+     *
+     * @return the value, never null
+     */
+    public Long amountPaid() {
+        return Utils.required(amountPaid, "amount_paid");
+    }
+
+    /**
+     * Paid credit drawn on it, after tax.
      *
      * @return the value, never null
      */
@@ -298,48 +311,52 @@ public final class Invoice {
     }
 
     /**
-     * The period/moment this invoice is about — the subscription period start, or the invoice's own
-     * date for manual/one-off. Stable and always present, distinct from <code>invoice_date</code>
-     * (the emission date). Shown as "Invoice date".
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<LocalDate> billingPeriodStart() {
-        return billingPeriodStart.asOptional();
-    }
-
-    /**
-     * Debts carried in from earlier invoices (amounts due below the payment providers' minimum
-     * charge, never collected on their own) less the one this invoice carried to a later invoice,
-     * in minor units. Included in <code>amount_due</code>: <code>
-     * amount_due = total + carried_balance - applied_credits - paid</code>.
-     *
-     * @return the value, empty when unset
-     */
-    public Optional<Long> carriedBalance() {
-        return Optional.ofNullable(carriedBalance);
-    }
-
-    /**
-     * Set on a cancelled invoice that has been reissued: the corrective invoice replacing it.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> childInvoiceId() {
-        return childInvoiceId.asOptional();
-    }
-
-    /**
-     * The {@code coupons} property.
+     * Debts carried in from earlier invoices, less a debt it carried to a later one.
      *
      * @return the value, never null
      */
-    public List<CouponLineItem> coupons() {
+    public Long carriedBalance() {
+        return Utils.required(carriedBalance, "carried_balance");
+    }
+
+    /**
+     * The consolidated invoice this draft was merged into, which bills it in its place.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<InvoiceRef> consolidatedInto() {
+        return Optional.ofNullable(consolidatedInto);
+    }
+
+    /**
+     * The invoice reissued in place of this one.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<InvoiceRef> correctedBy() {
+        return Optional.ofNullable(correctedBy);
+    }
+
+    /**
+     * The invoice this one corrects (cancelled by a credit note and reissued as this one).
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<InvoiceRef> corrects() {
+        return Optional.ofNullable(corrects);
+    }
+
+    /**
+     * The coupons it applied.
+     *
+     * @return the value, never null
+     */
+    public List<DocumentCoupon> coupons() {
         return Utils.required(coupons, "coupons");
     }
 
     /**
-     * The {@code created_at} property.
+     * When it was created, as a draft or issued at once.
      *
      * @return the value, never null
      */
@@ -348,70 +365,98 @@ public final class Invoice {
     }
 
     /**
-     * The {@code currency} property.
+     * The credit notes issued against it: <code>GET /api/v2/credit-notes/{id}</code>.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<List<CreditNoteRef>> creditNotes() {
+        return Optional.ofNullable(creditNotes);
+    }
+
+    /**
+     * ISO 4217: every amount of the invoice is in its minor units.
      *
      * @return the value, never null
      */
-    public Currency currency() {
+    public String currency() {
         return Utils.required(currency, "currency");
     }
 
     /**
-     * User-defined custom property values, keyed by definition <code>key</code>.
+     * Values of the tenant's invoice properties, by key.
      *
      * @return the value, never null
      */
-    public Object customProperties() {
+    public Map<String, Object> customProperties() {
         return Utils.required(customProperties, "custom_properties");
     }
 
     /**
-     * The {@code customer_details} property.
+     * The customer billed.
      *
      * @return the value, never null
      */
-    public CustomerDetails customerDetails() {
+    public CustomerRef customer() {
+        return Utils.required(customer, "customer");
+    }
+
+    /**
+     * The customer as the invoice prints it.
+     *
+     * @return the value, never null
+     */
+    public DocumentCustomer customerDetails() {
         return Utils.required(customerDetails, "customer_details");
     }
 
     /**
-     * The {@code customer_id} property.
+     * What coupons and discounts took off, before tax.
      *
      * @return the value, never null
      */
-    public String customerId() {
-        return Utils.required(customerId, "customer_id");
+    public Long discount() {
+        return Utils.required(discount, "discount");
     }
 
     /**
-     * The {@code due_date} property.
+     * When it is due: <code>invoice_date</code> plus <code>net_terms</code>, unless set by hand;
+     * absent on a draft whose due date is computed when it is issued.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<LocalDate> dueDate() {
-        return dueDate.asOptional();
+        return Optional.ofNullable(dueDate);
     }
 
     /**
-     * Absent when the invoicing entity had not opted in to e-invoicing.
+     * Whether the structured e-invoice was produced; none when e-invoicing was off.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<EInvoicingStatus> einvoicingStatus() {
-        return einvoicingStatus.asOptional();
+        return Optional.ofNullable(einvoicingStatus);
     }
 
     /**
-     * The {@code finalized_at} property.
+     * Which of its files (PDF, e-invoice XML) are ready to download.
      *
-     * @return the value, empty when unset or null
+     * @return the value, never null
+     */
+    public DocumentFiles files() {
+        return Utils.required(files, "files");
+    }
+
+    /**
+     * When it was issued.
+     *
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> finalizedAt() {
-        return finalizedAt.asOptional();
+        return Optional.ofNullable(finalizedAt);
     }
 
     /**
-     * The {@code id} property.
+     * The invoice's id, <code>inv_…</code>.
      *
      * @return the value, never null
      */
@@ -420,7 +465,7 @@ public final class Invoice {
     }
 
     /**
-     * The {@code invoice_date} property.
+     * When it is issued; a draft's, the date finalizing it today would stamp.
      *
      * @return the value, never null
      */
@@ -429,52 +474,34 @@ public final class Invoice {
     }
 
     /**
-     * The {@code invoice_number} property.
+     * Its lines, as issued; read on a single invoice, absent from lists.
      *
-     * @return the value, never null
+     * @return the value, empty when unset
      */
-    public String invoiceNumber() {
-        return Utils.required(invoiceNumber, "invoice_number");
+    public Optional<List<DocumentLine>> lines() {
+        return Optional.ofNullable(lines);
     }
 
     /**
-     * The {@code invoice_type} property.
+     * When it was written off.
      *
-     * @return the value, never null
+     * @return the value, empty when unset
      */
-    public InvoiceType invoiceType() {
-        return Utils.required(invoiceType, "invoice_type");
+    public Optional<OffsetDateTime> markedUncollectibleAt() {
+        return Optional.ofNullable(markedUncollectibleAt);
     }
 
     /**
-     * The {@code line_items} property.
+     * A note printed on the invoice.
      *
-     * @return the value, never null
-     */
-    public List<InvoiceLineItem> lineItems() {
-        return Utils.required(lineItems, "line_items");
-    }
-
-    /**
-     * The {@code marked_as_uncollectible_at} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<OffsetDateTime> markedAsUncollectibleAt() {
-        return markedAsUncollectibleAt.asOptional();
-    }
-
-    /**
-     * The {@code memo} property.
-     *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> memo() {
-        return memo.asOptional();
+        return Optional.ofNullable(memo);
     }
 
     /**
-     * The {@code net_terms} property.
+     * Days it is due after it is issued.
      *
      * @return the value, never null
      */
@@ -483,86 +510,92 @@ public final class Invoice {
     }
 
     /**
-     * The {@code paid_at} property.
+     * Its number as printed, from the invoicing entity's sequence when it is finalized; absent
+     * until then, and on an invoice closed or voided without being finalized.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
+     */
+    public Optional<String> number() {
+        return Optional.ofNullable(number);
+    }
+
+    /**
+     * When it was paid in full.
+     *
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> paidAt() {
-        return paidAt.asOptional();
+        return Optional.ofNullable(paidAt);
     }
 
     /**
-     * Set on a corrective invoice: the cancelled invoice this one replaces ("cancels and
-     * replaces"). The original is credited in full by a credit note.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> parentInvoiceId() {
-        return parentInvoiceId.asOptional();
-    }
-
-    /**
-     * When a dispute or chargeback first took money still lost on this invoice's payments. The
-     * invoice stays paid; absent when nothing is disputed.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<OffsetDateTime> paymentDisputedAt() {
-        return paymentDisputedAt.asOptional();
-    }
-
-    /**
-     * The {@code payment_status} property.
+     * What is paid of it.
      *
      * @return the value, never null
      */
-    public InvoicePaymentStatus paymentStatus() {
+    public PaymentStatus paymentStatus() {
         return Utils.required(paymentStatus, "payment_status");
     }
 
     /**
-     * Promotional credit applied before tax (credit included with the plan, coupon credit, bonus
-     * credit), in minor units of the invoice currency. Like a discount, it reduces the taxable
-     * amount: <code>tax_amount</code> and <code>total</code> already exclude it, <code>subtotal
-     * </code> does not. Unlike <code>applied_credits</code>, which settles part of the <code>total
-     * </code> after tax.
+     * Its payments and refunds, by when they were processed (those not processed yet first).
      *
      * @return the value, empty when unset
      */
-    public Optional<Long> promotionalCredits() {
-        return Optional.ofNullable(promotionalCredits);
+    public Optional<List<InvoicePayment>> payments() {
+        return Optional.ofNullable(payments);
     }
 
     /**
-     * The {@code purchase_order} property.
+     * The day after the last its lines bill, exclusive (<code>[period_start, period_end)</code>);
+     * absent on an invoice of no period. Dates are UTC days.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<String> purchaseOrder() {
-        return purchaseOrder.asOptional();
+    public Optional<LocalDate> periodEnd() {
+        return Optional.ofNullable(periodEnd);
     }
 
     /**
-     * The {@code reference} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> reference() {
-        return reference.asOptional();
-    }
-
-    /**
-     * True when the invoice is <code>PAID</code> without any payment: finalized credit notes
-     * cancelled its whole total. Nothing was collected, so it books no cash.
+     * The first day its lines bill (a renewal billing usage in arrears starts on the period it
+     * closes), or its own date for an invoice of no period.
      *
      * @return the value, never null
      */
-    public Boolean settledByCreditNotes() {
-        return Utils.required(settledByCreditNotes, "settled_by_credit_notes");
+    public LocalDate periodStart() {
+        return Utils.required(periodStart, "period_start");
     }
 
     /**
-     * The {@code status} property.
+     * Promotional credit taken off before tax.
+     *
+     * @return the value, never null
+     */
+    public Long promotionalCredits() {
+        return Utils.required(promotionalCredits, "promotional_credits");
+    }
+
+    /**
+     * The customer's purchase order number, printed on the invoice.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<String> purchaseOrder() {
+        return Optional.ofNullable(purchaseOrder);
+    }
+
+    /**
+     * The payment reference a transfer quotes: the number's letters and digits, set when it is
+     * finalized.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<String> reference() {
+        return Optional.ofNullable(reference);
+    }
+
+    /**
+     * Where it is in its life.
      *
      * @return the value, never null
      */
@@ -571,16 +604,16 @@ public final class Invoice {
     }
 
     /**
-     * The {@code subscription_id} property.
+     * The subscription it bills; absent on a one-off invoice.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<String> subscriptionId() {
-        return subscriptionId.asOptional();
+    public Optional<SubscriptionRef> subscription() {
+        return Optional.ofNullable(subscription);
     }
 
     /**
-     * The {@code subtotal} property.
+     * Before discounts, credit and tax.
      *
      * @return the value, never null
      */
@@ -589,35 +622,16 @@ public final class Invoice {
     }
 
     /**
-     * The part of <code>subtotal</code> billing no metered usage.
+     * The tax, the sum of <code>taxes</code>.
      *
      * @return the value, never null
      */
-    public Long subtotalRecurring() {
-        return Utils.required(subtotalRecurring, "subtotal_recurring");
+    public Long tax() {
+        return Utils.required(tax, "tax");
     }
 
     /**
-     * The {@code tax_amount} property.
-     *
-     * @return the value, never null
-     */
-    public Long taxAmount() {
-        return Utils.required(taxAmount, "tax_amount");
-    }
-
-    /**
-     * The {@code tax_breakdown} property.
-     *
-     * @return the value, never null
-     */
-    public List<TaxBreakdownItem> taxBreakdown() {
-        return Utils.required(taxBreakdown, "tax_breakdown");
-    }
-
-    /**
-     * The prices billed were quoted tax-included. Amounts are net regardless: the tax was carved
-     * out of the quoted price, so <code>total</code> is that price to the unit.
+     * Its prices were quoted tax included. Amounts are net all the same: the tax was carved out.
      *
      * @return the value, never null
      */
@@ -626,7 +640,16 @@ public final class Invoice {
     }
 
     /**
-     * The {@code total} property.
+     * Its tax, one entry per rate.
+     *
+     * @return the value, never null
+     */
+    public List<DocumentTax> taxes() {
+        return Utils.required(taxes, "taxes");
+    }
+
+    /**
+     * <code>subtotal - discount - promotional_credits + tax</code>.
      *
      * @return the value, never null
      */
@@ -635,30 +658,31 @@ public final class Invoice {
     }
 
     /**
-     * The {@code transactions} property.
+     * Why it was issued.
      *
      * @return the value, never null
      */
-    public List<Transaction> transactions() {
-        return Utils.required(transactions, "transactions");
+    public InvoiceType type() {
+        return Utils.required(type, "type");
     }
 
     /**
-     * The {@code updated_at} property.
+     * When it last changed: any edit of a draft (its lines, its customer's details, its annexes),
+     * its issue, its payment, its custom properties. What <code>updated_after</code> filters on.
      *
-     * @return the value, empty when unset or null
+     * @return the value, never null
      */
-    public Optional<OffsetDateTime> updatedAt() {
-        return updatedAt.asOptional();
+    public OffsetDateTime updatedAt() {
+        return Utils.required(updatedAt, "updated_at");
     }
 
     /**
-     * The {@code voided_at} property.
+     * When it was voided.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> voidedAt() {
-        return voidedAt.asOptional();
+        return Optional.ofNullable(voidedAt);
     }
 
     /**
@@ -690,44 +714,47 @@ public final class Invoice {
         }
         Invoice that = (Invoice) o;
         return Objects.equals(amountDue, that.amountDue)
+                && Objects.equals(amountPaid, that.amountPaid)
                 && Objects.equals(appliedCredits, that.appliedCredits)
-                && Objects.equals(billingPeriodStart, that.billingPeriodStart)
                 && Objects.equals(carriedBalance, that.carriedBalance)
-                && Objects.equals(childInvoiceId, that.childInvoiceId)
+                && Objects.equals(consolidatedInto, that.consolidatedInto)
+                && Objects.equals(correctedBy, that.correctedBy)
+                && Objects.equals(corrects, that.corrects)
                 && Objects.equals(coupons, that.coupons)
                 && Objects.equals(createdAt, that.createdAt)
+                && Objects.equals(creditNotes, that.creditNotes)
                 && Objects.equals(currency, that.currency)
                 && Objects.equals(customProperties, that.customProperties)
+                && Objects.equals(customer, that.customer)
                 && Objects.equals(customerDetails, that.customerDetails)
-                && Objects.equals(customerId, that.customerId)
+                && Objects.equals(discount, that.discount)
                 && Objects.equals(dueDate, that.dueDate)
                 && Objects.equals(einvoicingStatus, that.einvoicingStatus)
+                && Objects.equals(files, that.files)
                 && Objects.equals(finalizedAt, that.finalizedAt)
                 && Objects.equals(id, that.id)
                 && Objects.equals(invoiceDate, that.invoiceDate)
-                && Objects.equals(invoiceNumber, that.invoiceNumber)
-                && Objects.equals(invoiceType, that.invoiceType)
-                && Objects.equals(lineItems, that.lineItems)
-                && Objects.equals(markedAsUncollectibleAt, that.markedAsUncollectibleAt)
+                && Objects.equals(lines, that.lines)
+                && Objects.equals(markedUncollectibleAt, that.markedUncollectibleAt)
                 && Objects.equals(memo, that.memo)
                 && Objects.equals(netTerms, that.netTerms)
+                && Objects.equals(number, that.number)
                 && Objects.equals(paidAt, that.paidAt)
-                && Objects.equals(parentInvoiceId, that.parentInvoiceId)
-                && Objects.equals(paymentDisputedAt, that.paymentDisputedAt)
                 && Objects.equals(paymentStatus, that.paymentStatus)
+                && Objects.equals(payments, that.payments)
+                && Objects.equals(periodEnd, that.periodEnd)
+                && Objects.equals(periodStart, that.periodStart)
                 && Objects.equals(promotionalCredits, that.promotionalCredits)
                 && Objects.equals(purchaseOrder, that.purchaseOrder)
                 && Objects.equals(reference, that.reference)
-                && Objects.equals(settledByCreditNotes, that.settledByCreditNotes)
                 && Objects.equals(status, that.status)
-                && Objects.equals(subscriptionId, that.subscriptionId)
+                && Objects.equals(subscription, that.subscription)
                 && Objects.equals(subtotal, that.subtotal)
-                && Objects.equals(subtotalRecurring, that.subtotalRecurring)
-                && Objects.equals(taxAmount, that.taxAmount)
-                && Objects.equals(taxBreakdown, that.taxBreakdown)
+                && Objects.equals(tax, that.tax)
                 && Objects.equals(taxInclusive, that.taxInclusive)
+                && Objects.equals(taxes, that.taxes)
                 && Objects.equals(total, that.total)
-                && Objects.equals(transactions, that.transactions)
+                && Objects.equals(type, that.type)
                 && Objects.equals(updatedAt, that.updatedAt)
                 && Objects.equals(voidedAt, that.voidedAt)
                 && Objects.equals(additionalProperties, that.additionalProperties);
@@ -737,44 +764,47 @@ public final class Invoice {
     public int hashCode() {
         return Objects.hash(
                 amountDue,
+                amountPaid,
                 appliedCredits,
-                billingPeriodStart,
                 carriedBalance,
-                childInvoiceId,
+                consolidatedInto,
+                correctedBy,
+                corrects,
                 coupons,
                 createdAt,
+                creditNotes,
                 currency,
                 customProperties,
+                customer,
                 customerDetails,
-                customerId,
+                discount,
                 dueDate,
                 einvoicingStatus,
+                files,
                 finalizedAt,
                 id,
                 invoiceDate,
-                invoiceNumber,
-                invoiceType,
-                lineItems,
-                markedAsUncollectibleAt,
+                lines,
+                markedUncollectibleAt,
                 memo,
                 netTerms,
+                number,
                 paidAt,
-                parentInvoiceId,
-                paymentDisputedAt,
                 paymentStatus,
+                payments,
+                periodEnd,
+                periodStart,
                 promotionalCredits,
                 purchaseOrder,
                 reference,
-                settledByCreditNotes,
                 status,
-                subscriptionId,
+                subscription,
                 subtotal,
-                subtotalRecurring,
-                taxAmount,
-                taxBreakdown,
+                tax,
                 taxInclusive,
+                taxes,
                 total,
-                transactions,
+                type,
                 updatedAt,
                 voidedAt,
                 additionalProperties);
@@ -785,82 +815,88 @@ public final class Invoice {
         return "Invoice{"
                 + "amountDue="
                 + amountDue
+                + ", amountPaid="
+                + amountPaid
                 + ", appliedCredits="
                 + appliedCredits
-                + ", billingPeriodStart="
-                + billingPeriodStart
                 + ", carriedBalance="
                 + carriedBalance
-                + ", childInvoiceId="
-                + childInvoiceId
+                + ", consolidatedInto="
+                + consolidatedInto
+                + ", correctedBy="
+                + correctedBy
+                + ", corrects="
+                + corrects
                 + ", coupons="
                 + coupons
                 + ", createdAt="
                 + createdAt
+                + ", creditNotes="
+                + creditNotes
                 + ", currency="
                 + currency
                 + ", customProperties="
                 + customProperties
+                + ", customer="
+                + customer
                 + ", customerDetails="
                 + customerDetails
-                + ", customerId="
-                + customerId
+                + ", discount="
+                + discount
                 + ", dueDate="
                 + dueDate
                 + ", einvoicingStatus="
                 + einvoicingStatus
+                + ", files="
+                + files
                 + ", finalizedAt="
                 + finalizedAt
                 + ", id="
                 + id
                 + ", invoiceDate="
                 + invoiceDate
-                + ", invoiceNumber="
-                + invoiceNumber
-                + ", invoiceType="
-                + invoiceType
-                + ", lineItems="
-                + lineItems
-                + ", markedAsUncollectibleAt="
-                + markedAsUncollectibleAt
+                + ", lines="
+                + lines
+                + ", markedUncollectibleAt="
+                + markedUncollectibleAt
                 + ", memo="
                 + memo
                 + ", netTerms="
                 + netTerms
+                + ", number="
+                + number
                 + ", paidAt="
                 + paidAt
-                + ", parentInvoiceId="
-                + parentInvoiceId
-                + ", paymentDisputedAt="
-                + paymentDisputedAt
                 + ", paymentStatus="
                 + paymentStatus
+                + ", payments="
+                + payments
+                + ", periodEnd="
+                + periodEnd
+                + ", periodStart="
+                + periodStart
                 + ", promotionalCredits="
                 + promotionalCredits
                 + ", purchaseOrder="
                 + purchaseOrder
                 + ", reference="
                 + reference
-                + ", settledByCreditNotes="
-                + settledByCreditNotes
                 + ", status="
                 + status
-                + ", subscriptionId="
-                + subscriptionId
+                + ", subscription="
+                + subscription
                 + ", subtotal="
                 + subtotal
-                + ", subtotalRecurring="
-                + subtotalRecurring
-                + ", taxAmount="
-                + taxAmount
-                + ", taxBreakdown="
-                + taxBreakdown
+                + ", tax="
+                + tax
                 + ", taxInclusive="
                 + taxInclusive
+                + ", taxes="
+                + taxes
                 + ", total="
                 + total
-                + ", transactions="
-                + transactions
+                + ", type="
+                + type
                 + ", updatedAt="
                 + updatedAt
                 + ", voidedAt="
@@ -873,52 +909,55 @@ public final class Invoice {
     /** Builds {@link Invoice}. */
     public static final class Builder {
         private Long amountDue;
+        private Long amountPaid;
         private Long appliedCredits;
-        private JsonField<LocalDate> billingPeriodStart = JsonField.missing();
         private Long carriedBalance;
-        private JsonField<String> childInvoiceId = JsonField.missing();
-        private List<CouponLineItem> coupons;
+        private InvoiceRef consolidatedInto;
+        private InvoiceRef correctedBy;
+        private InvoiceRef corrects;
+        private List<DocumentCoupon> coupons;
         private OffsetDateTime createdAt;
-        private Currency currency;
-        private Object customProperties;
-        private CustomerDetails customerDetails;
-        private String customerId;
-        private JsonField<LocalDate> dueDate = JsonField.missing();
-        private JsonField<EInvoicingStatus> einvoicingStatus = JsonField.missing();
-        private JsonField<OffsetDateTime> finalizedAt = JsonField.missing();
+        private List<CreditNoteRef> creditNotes;
+        private String currency;
+        private Map<String, Object> customProperties;
+        private CustomerRef customer;
+        private DocumentCustomer customerDetails;
+        private Long discount;
+        private LocalDate dueDate;
+        private EInvoicingStatus einvoicingStatus;
+        private DocumentFiles files;
+        private OffsetDateTime finalizedAt;
         private String id;
         private LocalDate invoiceDate;
-        private String invoiceNumber;
-        private InvoiceType invoiceType;
-        private List<InvoiceLineItem> lineItems;
-        private JsonField<OffsetDateTime> markedAsUncollectibleAt = JsonField.missing();
-        private JsonField<String> memo = JsonField.missing();
+        private List<DocumentLine> lines;
+        private OffsetDateTime markedUncollectibleAt;
+        private String memo;
         private Integer netTerms;
-        private JsonField<OffsetDateTime> paidAt = JsonField.missing();
-        private JsonField<String> parentInvoiceId = JsonField.missing();
-        private JsonField<OffsetDateTime> paymentDisputedAt = JsonField.missing();
-        private InvoicePaymentStatus paymentStatus;
+        private String number;
+        private OffsetDateTime paidAt;
+        private PaymentStatus paymentStatus;
+        private List<InvoicePayment> payments;
+        private LocalDate periodEnd;
+        private LocalDate periodStart;
         private Long promotionalCredits;
-        private JsonField<String> purchaseOrder = JsonField.missing();
-        private JsonField<String> reference = JsonField.missing();
-        private Boolean settledByCreditNotes;
+        private String purchaseOrder;
+        private String reference;
         private InvoiceStatus status;
-        private JsonField<String> subscriptionId = JsonField.missing();
+        private SubscriptionRef subscription;
         private Long subtotal;
-        private Long subtotalRecurring;
-        private Long taxAmount;
-        private List<TaxBreakdownItem> taxBreakdown;
+        private Long tax;
         private Boolean taxInclusive;
+        private List<DocumentTax> taxes;
         private Long total;
-        private List<Transaction> transactions;
-        private JsonField<OffsetDateTime> updatedAt = JsonField.missing();
-        private JsonField<OffsetDateTime> voidedAt = JsonField.missing();
+        private InvoiceType type;
+        private OffsetDateTime updatedAt;
+        private OffsetDateTime voidedAt;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code amount_due} property.
+         * <code>total + carried_balance - applied_credits - amount_paid</code>.
          *
          * @param amountDue the value
          * @return this builder
@@ -929,8 +968,18 @@ public final class Invoice {
         }
 
         /**
-         * Paid credit applied after tax, in minor units of the invoice currency: it settles part of
-         * <code>total</code> like a payment, and <code>amount_due</code> is net of it.
+         * What payments (and credit notes cancelling its debt) settled of it.
+         *
+         * @param amountPaid the value
+         * @return this builder
+         */
+        public Builder amountPaid(Long amountPaid) {
+            this.amountPaid = amountPaid;
+            return this;
+        }
+
+        /**
+         * Paid credit drawn on it, after tax.
          *
          * @param appliedCredits the value
          * @return this builder
@@ -941,23 +990,7 @@ public final class Invoice {
         }
 
         /**
-         * The period/moment this invoice is about — the subscription period start, or the invoice's
-         * own date for manual/one-off. Stable and always present, distinct from <code>invoice_date
-         * </code> (the emission date). Shown as "Invoice date".
-         *
-         * @param billingPeriodStart the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder billingPeriodStart(LocalDate billingPeriodStart) {
-            this.billingPeriodStart = JsonField.ofNullable(billingPeriodStart);
-            return this;
-        }
-
-        /**
-         * Debts carried in from earlier invoices (amounts due below the payment providers' minimum
-         * charge, never collected on their own) less the one this invoice carried to a later
-         * invoice, in minor units. Included in <code>amount_due</code>: <code>
-         * amount_due = total + carried_balance - applied_credits - paid</code>.
+         * Debts carried in from earlier invoices, less a debt it carried to a later one.
          *
          * @param carriedBalance the value
          * @return this builder
@@ -968,23 +1001,45 @@ public final class Invoice {
         }
 
         /**
-         * Set on a cancelled invoice that has been reissued: the corrective invoice replacing it.
+         * The consolidated invoice this draft was merged into, which bills it in its place.
          *
-         * @param childInvoiceId the value, null to send an explicit {@code null}
+         * @param consolidatedInto the value
          * @return this builder
          */
-        public Builder childInvoiceId(String childInvoiceId) {
-            this.childInvoiceId = JsonField.ofNullable(childInvoiceId);
+        public Builder consolidatedInto(InvoiceRef consolidatedInto) {
+            this.consolidatedInto = consolidatedInto;
             return this;
         }
 
         /**
-         * The {@code coupons} property.
+         * The invoice reissued in place of this one.
+         *
+         * @param correctedBy the value
+         * @return this builder
+         */
+        public Builder correctedBy(InvoiceRef correctedBy) {
+            this.correctedBy = correctedBy;
+            return this;
+        }
+
+        /**
+         * The invoice this one corrects (cancelled by a credit note and reissued as this one).
+         *
+         * @param corrects the value
+         * @return this builder
+         */
+        public Builder corrects(InvoiceRef corrects) {
+            this.corrects = corrects;
+            return this;
+        }
+
+        /**
+         * The coupons it applied.
          *
          * @param coupons the value
          * @return this builder
          */
-        public Builder coupons(List<CouponLineItem> coupons) {
+        public Builder coupons(List<DocumentCoupon> coupons) {
             this.coupons = Utils.mutableList(coupons);
             return this;
         }
@@ -995,7 +1050,7 @@ public final class Invoice {
          * @param item the item
          * @return this builder
          */
-        public Builder addCouponsItem(CouponLineItem item) {
+        public Builder addCouponsItem(DocumentCoupon item) {
             if (this.coupons == null) {
                 this.coupons = new ArrayList<>();
             }
@@ -1004,7 +1059,7 @@ public final class Invoice {
         }
 
         /**
-         * The {@code created_at} property.
+         * When it was created, as a draft or issued at once.
          *
          * @param createdAt the value
          * @return this builder
@@ -1015,84 +1070,157 @@ public final class Invoice {
         }
 
         /**
-         * The {@code currency} property.
+         * The credit notes issued against it: <code>GET /api/v2/credit-notes/{id}</code>.
+         *
+         * @param creditNotes the value
+         * @return this builder
+         */
+        public Builder creditNotes(List<CreditNoteRef> creditNotes) {
+            this.creditNotes = Utils.mutableList(creditNotes);
+            return this;
+        }
+
+        /**
+         * Adds an item to {@code credit_notes}.
+         *
+         * @param item the item
+         * @return this builder
+         */
+        public Builder addCreditNotesItem(CreditNoteRef item) {
+            if (this.creditNotes == null) {
+                this.creditNotes = new ArrayList<>();
+            }
+            this.creditNotes.add(item);
+            return this;
+        }
+
+        /**
+         * ISO 4217: every amount of the invoice is in its minor units.
          *
          * @param currency the value
          * @return this builder
          */
-        public Builder currency(Currency currency) {
+        public Builder currency(String currency) {
             this.currency = currency;
             return this;
         }
 
         /**
-         * User-defined custom property values, keyed by definition <code>key</code>.
+         * Values of the tenant's invoice properties, by key.
          *
          * @param customProperties the value
          * @return this builder
          */
-        public Builder customProperties(Object customProperties) {
-            this.customProperties = customProperties;
+        public Builder customProperties(Map<String, Object> customProperties) {
+            this.customProperties = Utils.mutableMap(customProperties);
             return this;
         }
 
         /**
-         * The {@code customer_details} property.
+         * Puts an entry in {@code custom_properties}.
+         *
+         * @param key the key
+         * @param item the item
+         * @return this builder
+         */
+        public Builder putCustomPropertiesItem(String key, Object item) {
+            if (this.customProperties == null) {
+                this.customProperties = new LinkedHashMap<>();
+            }
+            this.customProperties.put(key, item);
+            return this;
+        }
+
+        /**
+         * The customer billed.
+         *
+         * @param customer the value
+         * @return this builder
+         */
+        public Builder customer(CustomerRef customer) {
+            this.customer = customer;
+            return this;
+        }
+
+        /**
+         * The customer as the invoice prints it.
          *
          * @param customerDetails the value
          * @return this builder
          */
-        public Builder customerDetails(CustomerDetails customerDetails) {
+        public Builder customerDetails(DocumentCustomer customerDetails) {
             this.customerDetails = customerDetails;
             return this;
         }
 
         /**
-         * The {@code customer_id} property.
+         * What coupons and discounts took off, before tax.
          *
-         * @param customerId the value
+         * @param discount the value
          * @return this builder
          */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
+        public Builder discount(Long discount) {
+            this.discount = discount;
             return this;
         }
 
         /**
-         * The {@code due_date} property.
+         * When it is due: <code>invoice_date</code> plus <code>net_terms</code>, unless set by
+         * hand; absent on a draft whose due date is computed when it is issued.
          *
-         * @param dueDate the value, null to send an explicit {@code null}
+         * @param dueDate the value
          * @return this builder
          */
         public Builder dueDate(LocalDate dueDate) {
-            this.dueDate = JsonField.ofNullable(dueDate);
+            this.dueDate = dueDate;
             return this;
         }
 
         /**
-         * Absent when the invoicing entity had not opted in to e-invoicing.
+         * Whether the structured e-invoice was produced; none when e-invoicing was off.
          *
-         * @param einvoicingStatus the value, null to send an explicit {@code null}
+         * @param einvoicingStatus the value
          * @return this builder
          */
         public Builder einvoicingStatus(EInvoicingStatus einvoicingStatus) {
-            this.einvoicingStatus = JsonField.ofNullable(einvoicingStatus);
+            this.einvoicingStatus = einvoicingStatus;
             return this;
         }
 
         /**
-         * The {@code finalized_at} property.
+         * Whether the structured e-invoice was produced; none when e-invoicing was off.
          *
-         * @param finalizedAt the value, null to send an explicit {@code null}
+         * @param einvoicingStatus the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder einvoicingStatus(String einvoicingStatus) {
+            return einvoicingStatus(EInvoicingStatus.of(einvoicingStatus));
+        }
+
+        /**
+         * Which of its files (PDF, e-invoice XML) are ready to download.
+         *
+         * @param files the value
+         * @return this builder
+         */
+        public Builder files(DocumentFiles files) {
+            this.files = files;
+            return this;
+        }
+
+        /**
+         * When it was issued.
+         *
+         * @param finalizedAt the value
          * @return this builder
          */
         public Builder finalizedAt(OffsetDateTime finalizedAt) {
-            this.finalizedAt = JsonField.ofNullable(finalizedAt);
+            this.finalizedAt = finalizedAt;
             return this;
         }
 
         /**
-         * The {@code id} property.
+         * The invoice's id, <code>inv_…</code>.
          *
          * @param id the value
          * @return this builder
@@ -1103,7 +1231,7 @@ public final class Invoice {
         }
 
         /**
-         * The {@code invoice_date} property.
+         * When it is issued; a draft's, the date finalizing it today would stamp.
          *
          * @param invoiceDate the value
          * @return this builder
@@ -1114,76 +1242,54 @@ public final class Invoice {
         }
 
         /**
-         * The {@code invoice_number} property.
+         * Its lines, as issued; read on a single invoice, absent from lists.
          *
-         * @param invoiceNumber the value
+         * @param lines the value
          * @return this builder
          */
-        public Builder invoiceNumber(String invoiceNumber) {
-            this.invoiceNumber = invoiceNumber;
+        public Builder lines(List<DocumentLine> lines) {
+            this.lines = Utils.mutableList(lines);
             return this;
         }
 
         /**
-         * The {@code invoice_type} property.
-         *
-         * @param invoiceType the value
-         * @return this builder
-         */
-        public Builder invoiceType(InvoiceType invoiceType) {
-            this.invoiceType = invoiceType;
-            return this;
-        }
-
-        /**
-         * The {@code line_items} property.
-         *
-         * @param lineItems the value
-         * @return this builder
-         */
-        public Builder lineItems(List<InvoiceLineItem> lineItems) {
-            this.lineItems = Utils.mutableList(lineItems);
-            return this;
-        }
-
-        /**
-         * Adds an item to {@code line_items}.
+         * Adds an item to {@code lines}.
          *
          * @param item the item
          * @return this builder
          */
-        public Builder addLineItemsItem(InvoiceLineItem item) {
-            if (this.lineItems == null) {
-                this.lineItems = new ArrayList<>();
+        public Builder addLinesItem(DocumentLine item) {
+            if (this.lines == null) {
+                this.lines = new ArrayList<>();
             }
-            this.lineItems.add(item);
+            this.lines.add(item);
             return this;
         }
 
         /**
-         * The {@code marked_as_uncollectible_at} property.
+         * When it was written off.
          *
-         * @param markedAsUncollectibleAt the value, null to send an explicit {@code null}
+         * @param markedUncollectibleAt the value
          * @return this builder
          */
-        public Builder markedAsUncollectibleAt(OffsetDateTime markedAsUncollectibleAt) {
-            this.markedAsUncollectibleAt = JsonField.ofNullable(markedAsUncollectibleAt);
+        public Builder markedUncollectibleAt(OffsetDateTime markedUncollectibleAt) {
+            this.markedUncollectibleAt = markedUncollectibleAt;
             return this;
         }
 
         /**
-         * The {@code memo} property.
+         * A note printed on the invoice.
          *
-         * @param memo the value, null to send an explicit {@code null}
+         * @param memo the value
          * @return this builder
          */
         public Builder memo(String memo) {
-            this.memo = JsonField.ofNullable(memo);
+            this.memo = memo;
             return this;
         }
 
         /**
-         * The {@code net_terms} property.
+         * Days it is due after it is issued.
          *
          * @param netTerms the value
          * @return this builder
@@ -1194,57 +1300,100 @@ public final class Invoice {
         }
 
         /**
-         * The {@code paid_at} property.
+         * Its number as printed, from the invoicing entity's sequence when it is finalized; absent
+         * until then, and on an invoice closed or voided without being finalized.
          *
-         * @param paidAt the value, null to send an explicit {@code null}
+         * @param number the value
+         * @return this builder
+         */
+        public Builder number(String number) {
+            this.number = number;
+            return this;
+        }
+
+        /**
+         * When it was paid in full.
+         *
+         * @param paidAt the value
          * @return this builder
          */
         public Builder paidAt(OffsetDateTime paidAt) {
-            this.paidAt = JsonField.ofNullable(paidAt);
+            this.paidAt = paidAt;
             return this;
         }
 
         /**
-         * Set on a corrective invoice: the cancelled invoice this one replaces ("cancels and
-         * replaces"). The original is credited in full by a credit note.
-         *
-         * @param parentInvoiceId the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder parentInvoiceId(String parentInvoiceId) {
-            this.parentInvoiceId = JsonField.ofNullable(parentInvoiceId);
-            return this;
-        }
-
-        /**
-         * When a dispute or chargeback first took money still lost on this invoice's payments. The
-         * invoice stays paid; absent when nothing is disputed.
-         *
-         * @param paymentDisputedAt the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder paymentDisputedAt(OffsetDateTime paymentDisputedAt) {
-            this.paymentDisputedAt = JsonField.ofNullable(paymentDisputedAt);
-            return this;
-        }
-
-        /**
-         * The {@code payment_status} property.
+         * What is paid of it.
          *
          * @param paymentStatus the value
          * @return this builder
          */
-        public Builder paymentStatus(InvoicePaymentStatus paymentStatus) {
+        public Builder paymentStatus(PaymentStatus paymentStatus) {
             this.paymentStatus = paymentStatus;
             return this;
         }
 
         /**
-         * Promotional credit applied before tax (credit included with the plan, coupon credit,
-         * bonus credit), in minor units of the invoice currency. Like a discount, it reduces the
-         * taxable amount: <code>tax_amount</code> and <code>total</code> already exclude it, <code>
-         * subtotal</code> does not. Unlike <code>applied_credits</code>, which settles part of the
-         * <code>total</code> after tax.
+         * What is paid of it.
+         *
+         * @param paymentStatus the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder paymentStatus(String paymentStatus) {
+            return paymentStatus(PaymentStatus.of(paymentStatus));
+        }
+
+        /**
+         * Its payments and refunds, by when they were processed (those not processed yet first).
+         *
+         * @param payments the value
+         * @return this builder
+         */
+        public Builder payments(List<InvoicePayment> payments) {
+            this.payments = Utils.mutableList(payments);
+            return this;
+        }
+
+        /**
+         * Adds an item to {@code payments}.
+         *
+         * @param item the item
+         * @return this builder
+         */
+        public Builder addPaymentsItem(InvoicePayment item) {
+            if (this.payments == null) {
+                this.payments = new ArrayList<>();
+            }
+            this.payments.add(item);
+            return this;
+        }
+
+        /**
+         * The day after the last its lines bill, exclusive (<code>[period_start, period_end)</code>
+         * ); absent on an invoice of no period. Dates are UTC days.
+         *
+         * @param periodEnd the value
+         * @return this builder
+         */
+        public Builder periodEnd(LocalDate periodEnd) {
+            this.periodEnd = periodEnd;
+            return this;
+        }
+
+        /**
+         * The first day its lines bill (a renewal billing usage in arrears starts on the period it
+         * closes), or its own date for an invoice of no period.
+         *
+         * @param periodStart the value
+         * @return this builder
+         */
+        public Builder periodStart(LocalDate periodStart) {
+            this.periodStart = periodStart;
+            return this;
+        }
+
+        /**
+         * Promotional credit taken off before tax.
          *
          * @param promotionalCredits the value
          * @return this builder
@@ -1255,41 +1404,30 @@ public final class Invoice {
         }
 
         /**
-         * The {@code purchase_order} property.
+         * The customer's purchase order number, printed on the invoice.
          *
-         * @param purchaseOrder the value, null to send an explicit {@code null}
+         * @param purchaseOrder the value
          * @return this builder
          */
         public Builder purchaseOrder(String purchaseOrder) {
-            this.purchaseOrder = JsonField.ofNullable(purchaseOrder);
+            this.purchaseOrder = purchaseOrder;
             return this;
         }
 
         /**
-         * The {@code reference} property.
+         * The payment reference a transfer quotes: the number's letters and digits, set when it is
+         * finalized.
          *
-         * @param reference the value, null to send an explicit {@code null}
+         * @param reference the value
          * @return this builder
          */
         public Builder reference(String reference) {
-            this.reference = JsonField.ofNullable(reference);
+            this.reference = reference;
             return this;
         }
 
         /**
-         * True when the invoice is <code>PAID</code> without any payment: finalized credit notes
-         * cancelled its whole total. Nothing was collected, so it books no cash.
-         *
-         * @param settledByCreditNotes the value
-         * @return this builder
-         */
-        public Builder settledByCreditNotes(Boolean settledByCreditNotes) {
-            this.settledByCreditNotes = settledByCreditNotes;
-            return this;
-        }
-
-        /**
-         * The {@code status} property.
+         * Where it is in its life.
          *
          * @param status the value
          * @return this builder
@@ -1300,18 +1438,28 @@ public final class Invoice {
         }
 
         /**
-         * The {@code subscription_id} property.
+         * Where it is in its life.
          *
-         * @param subscriptionId the value, null to send an explicit {@code null}
+         * @param status the value, known to this version of the SDK or not
          * @return this builder
          */
-        public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = JsonField.ofNullable(subscriptionId);
+        public Builder status(String status) {
+            return status(InvoiceStatus.of(status));
+        }
+
+        /**
+         * The subscription it bills; absent on a one-off invoice.
+         *
+         * @param subscription the value
+         * @return this builder
+         */
+        public Builder subscription(SubscriptionRef subscription) {
+            this.subscription = subscription;
             return this;
         }
 
         /**
-         * The {@code subtotal} property.
+         * Before discounts, credit and tax.
          *
          * @param subtotal the value
          * @return this builder
@@ -1322,55 +1470,19 @@ public final class Invoice {
         }
 
         /**
-         * The part of <code>subtotal</code> billing no metered usage.
+         * The tax, the sum of <code>taxes</code>.
          *
-         * @param subtotalRecurring the value
+         * @param tax the value
          * @return this builder
          */
-        public Builder subtotalRecurring(Long subtotalRecurring) {
-            this.subtotalRecurring = subtotalRecurring;
+        public Builder tax(Long tax) {
+            this.tax = tax;
             return this;
         }
 
         /**
-         * The {@code tax_amount} property.
-         *
-         * @param taxAmount the value
-         * @return this builder
-         */
-        public Builder taxAmount(Long taxAmount) {
-            this.taxAmount = taxAmount;
-            return this;
-        }
-
-        /**
-         * The {@code tax_breakdown} property.
-         *
-         * @param taxBreakdown the value
-         * @return this builder
-         */
-        public Builder taxBreakdown(List<TaxBreakdownItem> taxBreakdown) {
-            this.taxBreakdown = Utils.mutableList(taxBreakdown);
-            return this;
-        }
-
-        /**
-         * Adds an item to {@code tax_breakdown}.
-         *
-         * @param item the item
-         * @return this builder
-         */
-        public Builder addTaxBreakdownItem(TaxBreakdownItem item) {
-            if (this.taxBreakdown == null) {
-                this.taxBreakdown = new ArrayList<>();
-            }
-            this.taxBreakdown.add(item);
-            return this;
-        }
-
-        /**
-         * The prices billed were quoted tax-included. Amounts are net regardless: the tax was
-         * carved out of the quoted price, so <code>total</code> is that price to the unit.
+         * Its prices were quoted tax included. Amounts are net all the same: the tax was carved
+         * out.
          *
          * @param taxInclusive the value
          * @return this builder
@@ -1381,7 +1493,32 @@ public final class Invoice {
         }
 
         /**
-         * The {@code total} property.
+         * Its tax, one entry per rate.
+         *
+         * @param taxes the value
+         * @return this builder
+         */
+        public Builder taxes(List<DocumentTax> taxes) {
+            this.taxes = Utils.mutableList(taxes);
+            return this;
+        }
+
+        /**
+         * Adds an item to {@code taxes}.
+         *
+         * @param item the item
+         * @return this builder
+         */
+        public Builder addTaxesItem(DocumentTax item) {
+            if (this.taxes == null) {
+                this.taxes = new ArrayList<>();
+            }
+            this.taxes.add(item);
+            return this;
+        }
+
+        /**
+         * <code>subtotal - discount - promotional_credits + tax</code>.
          *
          * @param total the value
          * @return this builder
@@ -1392,49 +1529,47 @@ public final class Invoice {
         }
 
         /**
-         * The {@code transactions} property.
+         * Why it was issued.
          *
-         * @param transactions the value
+         * @param type the value
          * @return this builder
          */
-        public Builder transactions(List<Transaction> transactions) {
-            this.transactions = Utils.mutableList(transactions);
+        public Builder type(InvoiceType type) {
+            this.type = type;
             return this;
         }
 
         /**
-         * Adds an item to {@code transactions}.
+         * Why it was issued.
          *
-         * @param item the item
+         * @param type the value, known to this version of the SDK or not
          * @return this builder
          */
-        public Builder addTransactionsItem(Transaction item) {
-            if (this.transactions == null) {
-                this.transactions = new ArrayList<>();
-            }
-            this.transactions.add(item);
-            return this;
+        public Builder type(String type) {
+            return type(InvoiceType.of(type));
         }
 
         /**
-         * The {@code updated_at} property.
+         * When it last changed: any edit of a draft (its lines, its customer's details, its
+         * annexes), its issue, its payment, its custom properties. What <code>updated_after</code>
+         * filters on.
          *
-         * @param updatedAt the value, null to send an explicit {@code null}
+         * @param updatedAt the value
          * @return this builder
          */
         public Builder updatedAt(OffsetDateTime updatedAt) {
-            this.updatedAt = JsonField.ofNullable(updatedAt);
+            this.updatedAt = updatedAt;
             return this;
         }
 
         /**
-         * The {@code voided_at} property.
+         * When it was voided.
          *
-         * @param voidedAt the value, null to send an explicit {@code null}
+         * @param voidedAt the value
          * @return this builder
          */
         public Builder voidedAt(OffsetDateTime voidedAt) {
-            this.voidedAt = JsonField.ofNullable(voidedAt);
+            this.voidedAt = voidedAt;
             return this;
         }
 
@@ -1480,29 +1615,31 @@ public final class Invoice {
          */
         public Invoice build() {
             Utils.checkRequired(amountDue, "amount_due");
+            Utils.checkRequired(amountPaid, "amount_paid");
             Utils.checkRequired(appliedCredits, "applied_credits");
+            Utils.checkRequired(carriedBalance, "carried_balance");
             Utils.checkRequired(coupons, "coupons");
             Utils.checkRequired(createdAt, "created_at");
             Utils.checkRequired(currency, "currency");
             Utils.checkRequired(customProperties, "custom_properties");
+            Utils.checkRequired(customer, "customer");
             Utils.checkRequired(customerDetails, "customer_details");
-            Utils.checkRequired(customerId, "customer_id");
+            Utils.checkRequired(discount, "discount");
+            Utils.checkRequired(files, "files");
             Utils.checkRequired(id, "id");
             Utils.checkRequired(invoiceDate, "invoice_date");
-            Utils.checkRequired(invoiceNumber, "invoice_number");
-            Utils.checkRequired(invoiceType, "invoice_type");
-            Utils.checkRequired(lineItems, "line_items");
             Utils.checkRequired(netTerms, "net_terms");
             Utils.checkRequired(paymentStatus, "payment_status");
-            Utils.checkRequired(settledByCreditNotes, "settled_by_credit_notes");
+            Utils.checkRequired(periodStart, "period_start");
+            Utils.checkRequired(promotionalCredits, "promotional_credits");
             Utils.checkRequired(status, "status");
             Utils.checkRequired(subtotal, "subtotal");
-            Utils.checkRequired(subtotalRecurring, "subtotal_recurring");
-            Utils.checkRequired(taxAmount, "tax_amount");
-            Utils.checkRequired(taxBreakdown, "tax_breakdown");
+            Utils.checkRequired(tax, "tax");
             Utils.checkRequired(taxInclusive, "tax_inclusive");
+            Utils.checkRequired(taxes, "taxes");
             Utils.checkRequired(total, "total");
-            Utils.checkRequired(transactions, "transactions");
+            Utils.checkRequired(type, "type");
+            Utils.checkRequired(updatedAt, "updated_at");
             return new Invoice(this);
         }
     }

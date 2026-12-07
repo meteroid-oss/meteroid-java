@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
@@ -20,7 +19,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A connected account (relationship between platform and connected org)
+ * An organization connected to the platform: one it created and onboarded (<code>express</code>),
+ * or one that authorized it through OAuth (<code>standard</code>).
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -31,16 +31,13 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class ConnectedAccount {
-    @JsonProperty("connected_organization_id")
+    @JsonProperty("connected_organization")
     @JsonInclude(JsonInclude.Include.ALWAYS)
-    private String connectedOrganizationId;
+    private String connectedOrganization;
 
-    @JsonProperty("connected_tenant_id")
+    @JsonProperty("connected_tenant")
     @JsonInclude(JsonInclude.Include.ALWAYS)
-    private String connectedTenantId;
-
-    @JsonProperty("connection_type")
-    private ConnectionType connectionType;
+    private String connectedTenant;
 
     @JsonProperty("created_at")
     private OffsetDateTime createdAt;
@@ -48,62 +45,52 @@ public final class ConnectedAccount {
     @JsonProperty("id")
     private String id;
 
+    @JsonProperty("invitation")
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private Invitation invitation;
+
     @JsonProperty("metadata")
-    private Object metadata;
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private Map<String, Object> metadata;
 
     @JsonProperty("onboarding_completed_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> onboardingCompletedAt = JsonField.missing();
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private OffsetDateTime onboardingCompletedAt;
 
     @JsonProperty("onboarding_mode")
     private OnboardingMode onboardingMode;
 
-    @JsonProperty("pending_country")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> pendingCountry = JsonField.missing();
-
-    @JsonProperty("pending_email")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> pendingEmail = JsonField.missing();
-
-    @JsonProperty("pending_organization_name")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> pendingOrganizationName = JsonField.missing();
-
-    @JsonProperty("platform_customer_id")
+    @JsonProperty("platform_customer")
     @JsonInclude(JsonInclude.Include.ALWAYS)
-    private String platformCustomerId;
-
-    @JsonProperty("platform_organization_id")
-    private String platformOrganizationId;
+    private CustomerRef platformCustomer;
 
     @JsonProperty("revoked_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> revokedAt = JsonField.missing();
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private OffsetDateTime revokedAt;
 
     @JsonProperty("status")
     private ConnectionStatus status;
+
+    @JsonProperty("type")
+    private ConnectionType type;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private ConnectedAccount() {}
 
     private ConnectedAccount(Builder builder) {
-        this.connectedOrganizationId = builder.connectedOrganizationId;
-        this.connectedTenantId = builder.connectedTenantId;
-        this.connectionType = builder.connectionType;
+        this.connectedOrganization = builder.connectedOrganization;
+        this.connectedTenant = builder.connectedTenant;
         this.createdAt = builder.createdAt;
         this.id = builder.id;
-        this.metadata = builder.metadata;
+        this.invitation = builder.invitation;
+        this.metadata = Utils.copyMap(builder.metadata);
         this.onboardingCompletedAt = builder.onboardingCompletedAt;
         this.onboardingMode = builder.onboardingMode;
-        this.pendingCountry = builder.pendingCountry;
-        this.pendingEmail = builder.pendingEmail;
-        this.pendingOrganizationName = builder.pendingOrganizationName;
-        this.platformCustomerId = builder.platformCustomerId;
-        this.platformOrganizationId = builder.platformOrganizationId;
+        this.platformCustomer = builder.platformCustomer;
         this.revokedAt = builder.revokedAt;
         this.status = builder.status;
+        this.type = builder.type;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -123,51 +110,39 @@ public final class ConnectedAccount {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.connectedOrganizationId = connectedOrganizationId;
-        builder.connectedTenantId = connectedTenantId;
-        builder.connectionType = connectionType;
+        builder.connectedOrganization = connectedOrganization;
+        builder.connectedTenant = connectedTenant;
         builder.createdAt = createdAt;
         builder.id = id;
-        builder.metadata = metadata;
+        builder.invitation = invitation;
+        builder.metadata = Utils.mutableMap(metadata);
         builder.onboardingCompletedAt = onboardingCompletedAt;
         builder.onboardingMode = onboardingMode;
-        builder.pendingCountry = pendingCountry;
-        builder.pendingEmail = pendingEmail;
-        builder.pendingOrganizationName = pendingOrganizationName;
-        builder.platformCustomerId = platformCustomerId;
-        builder.platformOrganizationId = platformOrganizationId;
+        builder.platformCustomer = platformCustomer;
         builder.revokedAt = revokedAt;
         builder.status = status;
+        builder.type = type;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * For express accounts in pending status, this may be None until onboarding completes
+     * The organization the account is, once onboarded.
      *
      * @return the value, empty when null
      */
-    public Optional<String> connectedOrganizationId() {
-        return Optional.ofNullable(connectedOrganizationId);
+    public Optional<String> connectedOrganization() {
+        return Optional.ofNullable(connectedOrganization);
     }
 
     /**
-     * Tenant ID for express accounts (single-tenant). None for standard accounts (use tenant
-     * header).
+     * An express account's tenant. A standard account's tenant is named per request (<code>
+     * x-meteroid-tenant</code>), its first one by default.
      *
      * @return the value, empty when null
      */
-    public Optional<String> connectedTenantId() {
-        return Optional.ofNullable(connectedTenantId);
-    }
-
-    /**
-     * The {@code connection_type} property.
-     *
-     * @return the value, never null
-     */
-    public ConnectionType connectionType() {
-        return Utils.required(connectionType, "connection_type");
+    public Optional<String> connectedTenant() {
+        return Optional.ofNullable(connectedTenant);
     }
 
     /**
@@ -189,25 +164,35 @@ public final class ConnectedAccount {
     }
 
     /**
-     * The {@code metadata} property.
+     * An express account's invitation; none for a standard account.
      *
-     * @return the value, empty when unset
+     * @return the value, empty when null
      */
-    public Optional<Object> metadata() {
+    public Optional<Invitation> invitation() {
+        return Optional.ofNullable(invitation);
+    }
+
+    /**
+     * The platform's own JSON object.
+     *
+     * @return the value, empty when null
+     */
+    public Optional<Map<String, Object>> metadata() {
         return Optional.ofNullable(metadata);
     }
 
     /**
-     * The {@code onboarding_completed_at} property.
+     * Null until the account is onboarded.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
     public Optional<OffsetDateTime> onboardingCompletedAt() {
-        return onboardingCompletedAt.asOptional();
+        return Optional.ofNullable(onboardingCompletedAt);
     }
 
     /**
-     * The {@code onboarding_mode} property.
+     * <code>express</code>: the platform's API key acts for it, no user signs in; <code>full</code>
+     * : its owner also signs in.
      *
      * @return the value, never null
      */
@@ -216,66 +201,41 @@ public final class ConnectedAccount {
     }
 
     /**
-     * Country code for the organization to be created (express flow only)
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> pendingCountry() {
-        return pendingCountry.asOptional();
-    }
-
-    /**
-     * Email of the user being invited (express flow only)
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> pendingEmail() {
-        return pendingEmail.asOptional();
-    }
-
-    /**
-     * Name of the organization to be created (express flow only)
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> pendingOrganizationName() {
-        return pendingOrganizationName.asOptional();
-    }
-
-    /**
-     * The {@code platform_customer_id} property.
+     * The customer the platform bills the account as, in the platform's own tenant.
      *
      * @return the value, empty when null
      */
-    public Optional<String> platformCustomerId() {
-        return Optional.ofNullable(platformCustomerId);
+    public Optional<CustomerRef> platformCustomer() {
+        return Optional.ofNullable(platformCustomer);
     }
 
     /**
-     * The {@code platform_organization_id} property.
+     * When it was disconnected; none while connected.
      *
-     * @return the value, never null
-     */
-    public String platformOrganizationId() {
-        return Utils.required(platformOrganizationId, "platform_organization_id");
-    }
-
-    /**
-     * The {@code revoked_at} property.
-     *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
     public Optional<OffsetDateTime> revokedAt() {
-        return revokedAt.asOptional();
+        return Optional.ofNullable(revokedAt);
     }
 
     /**
-     * The {@code status} property.
+     * <code>pending</code> until onboarded, <code>active</code> while the platform may act for it,
+     * <code>revoked</code> once disconnected, <code>suspended</code> while access is suspended.
      *
      * @return the value, never null
      */
     public ConnectionStatus status() {
         return Utils.required(status, "status");
+    }
+
+    /**
+     * <code>express</code>: created and onboarded by the platform; <code>standard</code>: an
+     * organization that authorized the platform through OAuth.
+     *
+     * @return the value, never null
+     */
+    public ConnectionType type() {
+        return Utils.required(type, "type");
     }
 
     /**
@@ -306,78 +266,66 @@ public final class ConnectedAccount {
             return false;
         }
         ConnectedAccount that = (ConnectedAccount) o;
-        return Objects.equals(connectedOrganizationId, that.connectedOrganizationId)
-                && Objects.equals(connectedTenantId, that.connectedTenantId)
-                && Objects.equals(connectionType, that.connectionType)
+        return Objects.equals(connectedOrganization, that.connectedOrganization)
+                && Objects.equals(connectedTenant, that.connectedTenant)
                 && Objects.equals(createdAt, that.createdAt)
                 && Objects.equals(id, that.id)
+                && Objects.equals(invitation, that.invitation)
                 && Objects.equals(metadata, that.metadata)
                 && Objects.equals(onboardingCompletedAt, that.onboardingCompletedAt)
                 && Objects.equals(onboardingMode, that.onboardingMode)
-                && Objects.equals(pendingCountry, that.pendingCountry)
-                && Objects.equals(pendingEmail, that.pendingEmail)
-                && Objects.equals(pendingOrganizationName, that.pendingOrganizationName)
-                && Objects.equals(platformCustomerId, that.platformCustomerId)
-                && Objects.equals(platformOrganizationId, that.platformOrganizationId)
+                && Objects.equals(platformCustomer, that.platformCustomer)
                 && Objects.equals(revokedAt, that.revokedAt)
                 && Objects.equals(status, that.status)
+                && Objects.equals(type, that.type)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
-                connectedOrganizationId,
-                connectedTenantId,
-                connectionType,
+                connectedOrganization,
+                connectedTenant,
                 createdAt,
                 id,
+                invitation,
                 metadata,
                 onboardingCompletedAt,
                 onboardingMode,
-                pendingCountry,
-                pendingEmail,
-                pendingOrganizationName,
-                platformCustomerId,
-                platformOrganizationId,
+                platformCustomer,
                 revokedAt,
                 status,
+                type,
                 additionalProperties);
     }
 
     @Override
     public String toString() {
         return "ConnectedAccount{"
-                + "connectedOrganizationId="
-                + connectedOrganizationId
-                + ", connectedTenantId="
-                + connectedTenantId
-                + ", connectionType="
-                + connectionType
+                + "connectedOrganization="
+                + connectedOrganization
+                + ", connectedTenant="
+                + connectedTenant
                 + ", createdAt="
                 + createdAt
                 + ", id="
                 + id
+                + ", invitation="
+                + invitation
                 + ", metadata="
                 + metadata
                 + ", onboardingCompletedAt="
                 + onboardingCompletedAt
                 + ", onboardingMode="
                 + onboardingMode
-                + ", pendingCountry="
-                + pendingCountry
-                + ", pendingEmail="
-                + pendingEmail
-                + ", pendingOrganizationName="
-                + pendingOrganizationName
-                + ", platformCustomerId="
-                + platformCustomerId
-                + ", platformOrganizationId="
-                + platformOrganizationId
+                + ", platformCustomer="
+                + platformCustomer
                 + ", revokedAt="
                 + revokedAt
                 + ", status="
                 + status
+                + ", type="
+                + type
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -385,56 +333,42 @@ public final class ConnectedAccount {
 
     /** Builds {@link ConnectedAccount}. */
     public static final class Builder {
-        private String connectedOrganizationId;
-        private String connectedTenantId;
-        private ConnectionType connectionType;
+        private String connectedOrganization;
+        private String connectedTenant;
         private OffsetDateTime createdAt;
         private String id;
-        private Object metadata;
-        private JsonField<OffsetDateTime> onboardingCompletedAt = JsonField.missing();
+        private Invitation invitation;
+        private Map<String, Object> metadata;
+        private OffsetDateTime onboardingCompletedAt;
         private OnboardingMode onboardingMode;
-        private JsonField<String> pendingCountry = JsonField.missing();
-        private JsonField<String> pendingEmail = JsonField.missing();
-        private JsonField<String> pendingOrganizationName = JsonField.missing();
-        private String platformCustomerId;
-        private String platformOrganizationId;
-        private JsonField<OffsetDateTime> revokedAt = JsonField.missing();
+        private CustomerRef platformCustomer;
+        private OffsetDateTime revokedAt;
         private ConnectionStatus status;
+        private ConnectionType type;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * For express accounts in pending status, this may be None until onboarding completes
+         * The organization the account is, once onboarded.
          *
-         * @param connectedOrganizationId the value
+         * @param connectedOrganization the value
          * @return this builder
          */
-        public Builder connectedOrganizationId(String connectedOrganizationId) {
-            this.connectedOrganizationId = connectedOrganizationId;
+        public Builder connectedOrganization(String connectedOrganization) {
+            this.connectedOrganization = connectedOrganization;
             return this;
         }
 
         /**
-         * Tenant ID for express accounts (single-tenant). None for standard accounts (use tenant
-         * header).
+         * An express account's tenant. A standard account's tenant is named per request (<code>
+         * x-meteroid-tenant</code>), its first one by default.
          *
-         * @param connectedTenantId the value
+         * @param connectedTenant the value
          * @return this builder
          */
-        public Builder connectedTenantId(String connectedTenantId) {
-            this.connectedTenantId = connectedTenantId;
-            return this;
-        }
-
-        /**
-         * The {@code connection_type} property.
-         *
-         * @param connectionType the value
-         * @return this builder
-         */
-        public Builder connectionType(ConnectionType connectionType) {
-            this.connectionType = connectionType;
+        public Builder connectedTenant(String connectedTenant) {
+            this.connectedTenant = connectedTenant;
             return this;
         }
 
@@ -461,29 +395,56 @@ public final class ConnectedAccount {
         }
 
         /**
-         * The {@code metadata} property.
+         * An express account's invitation; none for a standard account.
+         *
+         * @param invitation the value
+         * @return this builder
+         */
+        public Builder invitation(Invitation invitation) {
+            this.invitation = invitation;
+            return this;
+        }
+
+        /**
+         * The platform's own JSON object.
          *
          * @param metadata the value
          * @return this builder
          */
-        public Builder metadata(Object metadata) {
-            this.metadata = metadata;
+        public Builder metadata(Map<String, Object> metadata) {
+            this.metadata = Utils.mutableMap(metadata);
             return this;
         }
 
         /**
-         * The {@code onboarding_completed_at} property.
+         * Puts an entry in {@code metadata}.
          *
-         * @param onboardingCompletedAt the value, null to send an explicit {@code null}
+         * @param key the key
+         * @param item the item
+         * @return this builder
+         */
+        public Builder putMetadataItem(String key, Object item) {
+            if (this.metadata == null) {
+                this.metadata = new LinkedHashMap<>();
+            }
+            this.metadata.put(key, item);
+            return this;
+        }
+
+        /**
+         * Null until the account is onboarded.
+         *
+         * @param onboardingCompletedAt the value
          * @return this builder
          */
         public Builder onboardingCompletedAt(OffsetDateTime onboardingCompletedAt) {
-            this.onboardingCompletedAt = JsonField.ofNullable(onboardingCompletedAt);
+            this.onboardingCompletedAt = onboardingCompletedAt;
             return this;
         }
 
         /**
-         * The {@code onboarding_mode} property.
+         * <code>express</code>: the platform's API key acts for it, no user signs in; <code>full
+         * </code>: its owner also signs in.
          *
          * @param onboardingMode the value
          * @return this builder
@@ -494,73 +455,42 @@ public final class ConnectedAccount {
         }
 
         /**
-         * Country code for the organization to be created (express flow only)
+         * <code>express</code>: the platform's API key acts for it, no user signs in; <code>full
+         * </code>: its owner also signs in.
          *
-         * @param pendingCountry the value, null to send an explicit {@code null}
+         * @param onboardingMode the value, known to this version of the SDK or not
          * @return this builder
          */
-        public Builder pendingCountry(String pendingCountry) {
-            this.pendingCountry = JsonField.ofNullable(pendingCountry);
+        public Builder onboardingMode(String onboardingMode) {
+            return onboardingMode(OnboardingMode.of(onboardingMode));
+        }
+
+        /**
+         * The customer the platform bills the account as, in the platform's own tenant.
+         *
+         * @param platformCustomer the value
+         * @return this builder
+         */
+        public Builder platformCustomer(CustomerRef platformCustomer) {
+            this.platformCustomer = platformCustomer;
             return this;
         }
 
         /**
-         * Email of the user being invited (express flow only)
+         * When it was disconnected; none while connected.
          *
-         * @param pendingEmail the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder pendingEmail(String pendingEmail) {
-            this.pendingEmail = JsonField.ofNullable(pendingEmail);
-            return this;
-        }
-
-        /**
-         * Name of the organization to be created (express flow only)
-         *
-         * @param pendingOrganizationName the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder pendingOrganizationName(String pendingOrganizationName) {
-            this.pendingOrganizationName = JsonField.ofNullable(pendingOrganizationName);
-            return this;
-        }
-
-        /**
-         * The {@code platform_customer_id} property.
-         *
-         * @param platformCustomerId the value
-         * @return this builder
-         */
-        public Builder platformCustomerId(String platformCustomerId) {
-            this.platformCustomerId = platformCustomerId;
-            return this;
-        }
-
-        /**
-         * The {@code platform_organization_id} property.
-         *
-         * @param platformOrganizationId the value
-         * @return this builder
-         */
-        public Builder platformOrganizationId(String platformOrganizationId) {
-            this.platformOrganizationId = platformOrganizationId;
-            return this;
-        }
-
-        /**
-         * The {@code revoked_at} property.
-         *
-         * @param revokedAt the value, null to send an explicit {@code null}
+         * @param revokedAt the value
          * @return this builder
          */
         public Builder revokedAt(OffsetDateTime revokedAt) {
-            this.revokedAt = JsonField.ofNullable(revokedAt);
+            this.revokedAt = revokedAt;
             return this;
         }
 
         /**
-         * The {@code status} property.
+         * <code>pending</code> until onboarded, <code>active</code> while the platform may act for
+         * it, <code>revoked</code> once disconnected, <code>suspended</code> while access is
+         * suspended.
          *
          * @param status the value
          * @return this builder
@@ -568,6 +498,41 @@ public final class ConnectedAccount {
         public Builder status(ConnectionStatus status) {
             this.status = status;
             return this;
+        }
+
+        /**
+         * <code>pending</code> until onboarded, <code>active</code> while the platform may act for
+         * it, <code>revoked</code> once disconnected, <code>suspended</code> while access is
+         * suspended.
+         *
+         * @param status the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder status(String status) {
+            return status(ConnectionStatus.of(status));
+        }
+
+        /**
+         * <code>express</code>: created and onboarded by the platform; <code>standard</code>: an
+         * organization that authorized the platform through OAuth.
+         *
+         * @param type the value
+         * @return this builder
+         */
+        public Builder type(ConnectionType type) {
+            this.type = type;
+            return this;
+        }
+
+        /**
+         * <code>express</code>: created and onboarded by the platform; <code>standard</code>: an
+         * organization that authorized the platform through OAuth.
+         *
+         * @param type the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder type(String type) {
+            return type(ConnectionType.of(type));
         }
 
         /**
@@ -611,12 +576,11 @@ public final class ConnectedAccount {
          * @throws IllegalStateException when a required property is not set
          */
         public ConnectedAccount build() {
-            Utils.checkRequired(connectionType, "connection_type");
             Utils.checkRequired(createdAt, "created_at");
             Utils.checkRequired(id, "id");
             Utils.checkRequired(onboardingMode, "onboarding_mode");
-            Utils.checkRequired(platformOrganizationId, "platform_organization_id");
             Utils.checkRequired(status, "status");
+            Utils.checkRequired(type, "type");
             return new ConnectedAccount(this);
         }
     }

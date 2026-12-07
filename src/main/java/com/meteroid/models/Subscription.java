@@ -9,18 +9,23 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
+import com.meteroid.internal.Unions;
 import com.meteroid.internal.Utils;
 
-import java.time.LocalDate;
-import java.time.OffsetDateTime;
+import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A subscription read whole.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -28,161 +33,67 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class Subscription {
-    @JsonProperty("activated_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> activatedAt = JsonField.missing();
+    @JsonProperty("add_ons")
+    private List<SubscribedAddOn> addOns;
 
-    @JsonProperty("auto_advance_invoices")
-    private Boolean autoAdvanceInvoices;
+    @JsonProperty("cancellation")
+    private Cancellation cancellation;
 
-    @JsonProperty("billing_day_anchor")
-    private Integer billingDayAnchor;
+    @JsonProperty("charges")
+    private List<SubscriptionCharge> charges;
 
-    @JsonProperty("billing_start_date")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<LocalDate> billingStartDate = JsonField.missing();
+    @JsonProperty("checkout_session")
+    private SubscriptionCheckout checkoutSession;
 
-    @JsonProperty("charge_automatically")
-    private Boolean chargeAutomatically;
+    @JsonProperty("contract_charges")
+    private List<ContractCharge> contractCharges;
 
-    @JsonProperty("created_at")
-    private OffsetDateTime createdAt;
+    @JsonProperty("coupons")
+    private List<AppliedCoupon> coupons;
 
-    @JsonProperty("currency")
-    private Currency currency;
+    @JsonProperty("entitlement_overrides")
+    private List<Entitlement> entitlementOverrides;
 
-    @JsonProperty("current_period_end")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<LocalDate> currentPeriodEnd = JsonField.missing();
+    @JsonProperty("levels")
+    private Map<String, BigDecimal> levels;
 
-    @JsonProperty("current_period_start")
-    private LocalDate currentPeriodStart;
+    @JsonProperty("metrics_not_attributed")
+    private List<String> metricsNotAttributed;
 
-    @JsonProperty("custom_properties")
-    private Object customProperties;
+    @JsonProperty("minimum")
+    private Minimum minimum;
 
-    @JsonProperty("customer_alias")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> customerAlias = JsonField.missing();
+    @JsonProperty("portal")
+    private SubscriptionPortal portal;
 
-    @JsonProperty("customer_id")
-    private String customerId;
+    @JsonProperty("quantities")
+    private Map<String, QuantityState> quantities;
 
-    @JsonProperty("customer_name")
-    private String customerName;
+    @JsonProperty("schedule")
+    private List<ScheduledChange> schedule;
 
-    @JsonProperty("end_date")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<LocalDate> endDate = JsonField.missing();
-
-    @JsonProperty("id")
-    private String id;
-
-    @JsonProperty("invoice_memo")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> invoiceMemo = JsonField.missing();
-
-    @JsonProperty("mrr_cents")
-    private Long mrrCents;
-
-    @JsonProperty("net_terms")
-    private Integer netTerms;
-
-    @JsonProperty("payment_methods_config")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<PaymentMethodsConfig> paymentMethodsConfig = JsonField.missing();
-
-    @JsonProperty("period")
-    private BillingPeriodEnum period;
-
-    @JsonProperty("plan_description")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> planDescription = JsonField.missing();
-
-    @JsonProperty("plan_id")
-    private String planId;
-
-    @JsonProperty("plan_name")
-    private String planName;
-
-    @JsonProperty("plan_option_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> planOptionId = JsonField.missing();
-
-    @JsonProperty("plan_version")
-    private Integer planVersion;
-
-    @JsonProperty("plan_version_id")
-    private String planVersionId;
-
-    @JsonProperty("purchase_order")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> purchaseOrder = JsonField.missing();
-
-    @JsonProperty("resource_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> resourceId = JsonField.missing();
-
-    @JsonProperty("start_date")
-    private LocalDate startDate;
-
-    @JsonProperty("status")
-    private SubscriptionStatusEnum status;
-
-    @JsonProperty("tax_inclusive")
-    private Boolean taxInclusive;
-
-    @JsonProperty("trial_duration")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> trialDuration = JsonField.missing();
-
-    @JsonProperty("usage_filter")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<UsageFilter> usageFilter = JsonField.missing();
-
-    @JsonProperty("usage_filter_effective_from")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> usageFilterEffectiveFrom = JsonField.missing();
+    @JsonProperty("warnings")
+    private List<String> warnings;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private Subscription() {}
 
     private Subscription(Builder builder) {
-        this.activatedAt = builder.activatedAt;
-        this.autoAdvanceInvoices = builder.autoAdvanceInvoices;
-        this.billingDayAnchor = builder.billingDayAnchor;
-        this.billingStartDate = builder.billingStartDate;
-        this.chargeAutomatically = builder.chargeAutomatically;
-        this.createdAt = builder.createdAt;
-        this.currency = builder.currency;
-        this.currentPeriodEnd = builder.currentPeriodEnd;
-        this.currentPeriodStart = builder.currentPeriodStart;
-        this.customProperties = builder.customProperties;
-        this.customerAlias = builder.customerAlias;
-        this.customerId = builder.customerId;
-        this.customerName = builder.customerName;
-        this.endDate = builder.endDate;
-        this.id = builder.id;
-        this.invoiceMemo = builder.invoiceMemo;
-        this.mrrCents = builder.mrrCents;
-        this.netTerms = builder.netTerms;
-        this.paymentMethodsConfig = builder.paymentMethodsConfig;
-        this.period = builder.period;
-        this.planDescription = builder.planDescription;
-        this.planId = builder.planId;
-        this.planName = builder.planName;
-        this.planOptionId = builder.planOptionId;
-        this.planVersion = builder.planVersion;
-        this.planVersionId = builder.planVersionId;
-        this.purchaseOrder = builder.purchaseOrder;
-        this.resourceId = builder.resourceId;
-        this.startDate = builder.startDate;
-        this.status = builder.status;
-        this.taxInclusive = builder.taxInclusive;
-        this.trialDuration = builder.trialDuration;
-        this.usageFilter = builder.usageFilter;
-        this.usageFilterEffectiveFrom = builder.usageFilterEffectiveFrom;
+        this.addOns = Utils.copyList(builder.addOns);
+        this.cancellation = builder.cancellation;
+        this.charges = Utils.copyList(builder.charges);
+        this.checkoutSession = builder.checkoutSession;
+        this.contractCharges = Utils.copyList(builder.contractCharges);
+        this.coupons = Utils.copyList(builder.coupons);
+        this.entitlementOverrides = Utils.copyList(builder.entitlementOverrides);
+        this.levels = Utils.copyMap(builder.levels);
+        this.metricsNotAttributed = Utils.copyList(builder.metricsNotAttributed);
+        this.minimum = builder.minimum;
+        this.portal = builder.portal;
+        this.quantities = Utils.copyMap(builder.quantities);
+        this.schedule = Utils.copyList(builder.schedule);
+        this.warnings = Utils.copyList(builder.warnings);
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -202,351 +113,165 @@ public final class Subscription {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.activatedAt = activatedAt;
-        builder.autoAdvanceInvoices = autoAdvanceInvoices;
-        builder.billingDayAnchor = billingDayAnchor;
-        builder.billingStartDate = billingStartDate;
-        builder.chargeAutomatically = chargeAutomatically;
-        builder.createdAt = createdAt;
-        builder.currency = currency;
-        builder.currentPeriodEnd = currentPeriodEnd;
-        builder.currentPeriodStart = currentPeriodStart;
-        builder.customProperties = customProperties;
-        builder.customerAlias = customerAlias;
-        builder.customerId = customerId;
-        builder.customerName = customerName;
-        builder.endDate = endDate;
-        builder.id = id;
-        builder.invoiceMemo = invoiceMemo;
-        builder.mrrCents = mrrCents;
-        builder.netTerms = netTerms;
-        builder.paymentMethodsConfig = paymentMethodsConfig;
-        builder.period = period;
-        builder.planDescription = planDescription;
-        builder.planId = planId;
-        builder.planName = planName;
-        builder.planOptionId = planOptionId;
-        builder.planVersion = planVersion;
-        builder.planVersionId = planVersionId;
-        builder.purchaseOrder = purchaseOrder;
-        builder.resourceId = resourceId;
-        builder.startDate = startDate;
-        builder.status = status;
-        builder.taxInclusive = taxInclusive;
-        builder.trialDuration = trialDuration;
-        builder.usageFilter = usageFilter;
-        builder.usageFilterEffectiveFrom = usageFilterEffectiveFrom;
+        builder.addOns = Utils.mutableList(addOns);
+        builder.cancellation = cancellation;
+        builder.charges = Utils.mutableList(charges);
+        builder.checkoutSession = checkoutSession;
+        builder.contractCharges = Utils.mutableList(contractCharges);
+        builder.coupons = Utils.mutableList(coupons);
+        builder.entitlementOverrides = Utils.mutableList(entitlementOverrides);
+        builder.levels = Utils.mutableMap(levels);
+        builder.metricsNotAttributed = Utils.mutableList(metricsNotAttributed);
+        builder.minimum = minimum;
+        builder.portal = portal;
+        builder.quantities = Utils.mutableMap(quantities);
+        builder.schedule = Utils.mutableList(schedule);
+        builder.warnings = Utils.mutableList(warnings);
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * When the subscription was activated (first payment or activation condition met)
+     * The properties of {@link SubscriptionSummary}, which this schema extends.
      *
-     * @return the value, empty when unset or null
+     * @return the properties of this part
      */
-    public Optional<OffsetDateTime> activatedAt() {
-        return activatedAt.asOptional();
+    public SubscriptionSummary subscriptionSummary() {
+        return Unions.convert(additionalProperties, SubscriptionSummary.class);
     }
 
     /**
-     * If false, invoices will stay in Draft until manually reviewed and finalized. Default to true.
+     * The add-ons it holds.
      *
      * @return the value, never null
      */
-    public Boolean autoAdvanceInvoices() {
-        return Utils.required(autoAdvanceInvoices, "auto_advance_invoices");
+    public List<SubscribedAddOn> addOns() {
+        return Utils.required(addOns, "add_ons");
     }
 
     /**
-     * The {@code billing_day_anchor} property.
+     * The cancellation waiting for its date; absent when none is scheduled.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Cancellation> cancellation() {
+        return Optional.ofNullable(cancellation);
+    }
+
+    /**
+     * The charges it bills: its plan's, its add-ons' and those added to it.
      *
      * @return the value, never null
      */
-    public Integer billingDayAnchor() {
-        return Utils.required(billingDayAnchor, "billing_day_anchor");
+    public List<SubscriptionCharge> charges() {
+        return Utils.required(charges, "charges");
     }
 
     /**
-     * When billing started (after any trial period)
+     * Answered by <code>POST /subscriptions</code> with <code>activation: on_checkout</code>: the
+     * checkout session the customer pays on, which activates it. Absent otherwise.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<LocalDate> billingStartDate() {
-        return billingStartDate.asOptional();
+    public Optional<SubscriptionCheckout> checkoutSession() {
+        return Optional.ofNullable(checkoutSession);
     }
 
     /**
-     * Automatically try to charge the customer's configured payment method on finalize.
+     * What its contract bills once, apart from its charges: an early-termination fee, a milestone
+     * of its payment schedule billed or billed by its ending. Absent when none.
      *
-     * @return the value, never null
+     * @return the value, empty when unset
      */
-    public Boolean chargeAutomatically() {
-        return Utils.required(chargeAutomatically, "charge_automatically");
+    public Optional<List<ContractCharge>> contractCharges() {
+        return Optional.ofNullable(contractCharges);
     }
 
     /**
-     * When the subscription was created
-     *
-     * @return the value, never null
-     */
-    public OffsetDateTime createdAt() {
-        return Utils.required(createdAt, "created_at");
-    }
-
-    /**
-     * The {@code currency} property.
+     * The codes redeemed on it, oldest first: a code's own discount, or the offer it gives.
      *
      * @return the value, never null
      */
-    public Currency currency() {
-        return Utils.required(currency, "currency");
+    public List<AppliedCoupon> coupons() {
+        return Utils.required(coupons, "coupons");
     }
 
     /**
-     * Current billing period end date
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<LocalDate> currentPeriodEnd() {
-        return currentPeriodEnd.asOptional();
-    }
-
-    /**
-     * Current billing period start date
+     * Its own entitlement rows, the subscription tier (<code>set</code> only).
      *
      * @return the value, never null
      */
-    public LocalDate currentPeriodStart() {
-        return Utils.required(currentPeriodStart, "current_period_start");
+    public List<Entitlement> entitlementOverrides() {
+        return Utils.required(entitlementOverrides, "entitlement_overrides");
     }
 
     /**
-     * User-defined custom property values, keyed by definition <code>key</code>.
+     * The level of each usage-levels charge, by product code, as the usage it includes: <code>
+     * {"api": "10000"}</code>, its free level too (whose charge reads as an allowance, a <code>
+     * usage</code> charge with <code>included</code> and its overage price).
      *
      * @return the value, never null
      */
-    public Object customProperties() {
-        return Utils.required(customProperties, "custom_properties");
+    public Map<String, BigDecimal> levels() {
+        return Utils.required(levels, "levels");
     }
 
     /**
-     * The {@code customer_alias} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> customerAlias() {
-        return customerAlias.asOptional();
-    }
-
-    /**
-     * The {@code customer_id} property.
+     * With <code>metric_not_attributed</code>: the codes of the metrics it prices that are not
+     * attributed to its resource's type, so it bills none of their usage.
      *
      * @return the value, never null
      */
-    public String customerId() {
-        return Utils.required(customerId, "customer_id");
+    public List<String> metricsNotAttributed() {
+        return Utils.required(metricsNotAttributed, "metrics_not_attributed");
     }
 
     /**
-     * The {@code customer_name} property.
+     * The floor on what it is billed each period; absent when it has none.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Minimum> minimum() {
+        return Optional.ofNullable(minimum);
+    }
+
+    /**
+     * How the customer portal treats it: its own portal policy and the actions it sets over the
+     * policy it follows.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<SubscriptionPortal> portal() {
+        return Optional.ofNullable(portal);
+    }
+
+    /**
+     * The managed quantities it holds (seats), by code.
      *
      * @return the value, never null
      */
-    public String customerName() {
-        return Utils.required(customerName, "customer_name");
+    public Map<String, QuantityState> quantities() {
+        return Utils.required(quantities, "quantities");
     }
 
     /**
-     * When the subscription ends (if set)
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<LocalDate> endDate() {
-        return endDate.asOptional();
-    }
-
-    /**
-     * The {@code id} property.
+     * The changes waiting for their date, soonest first.
      *
      * @return the value, never null
      */
-    public String id() {
-        return Utils.required(id, "id");
+    public List<ScheduledChange> schedule() {
+        return Utils.required(schedule, "schedule");
     }
 
     /**
-     * Default memo for invoices
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> invoiceMemo() {
-        return invoiceMemo.asOptional();
-    }
-
-    /**
-     * Monthly recurring revenue in cents
+     * Read whole, what it is sold with as it stands: <code>plan_sold_for_mismatch</code> (the plan
+     * is sold for another resource type than the subscription's resource, or for the customer),
+     * <code>metric_not_attributed</code> (its resource never bills some metrics it prices).
      *
      * @return the value, never null
      */
-    public Long mrrCents() {
-        return Utils.required(mrrCents, "mrr_cents");
-    }
-
-    /**
-     * Payment terms in days (0 = due on issue)
-     *
-     * @return the value, never null
-     */
-    public Integer netTerms() {
-        return Utils.required(netTerms, "net_terms");
-    }
-
-    /**
-     * Payment methods configuration (Online, BankTransfer, or External)
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<PaymentMethodsConfig> paymentMethodsConfig() {
-        return paymentMethodsConfig.asOptional();
-    }
-
-    /**
-     * Billing period (monthly, annual, etc.)
-     *
-     * @return the value, never null
-     */
-    public BillingPeriodEnum period() {
-        return Utils.required(period, "period");
-    }
-
-    /**
-     * The {@code plan_description} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> planDescription() {
-        return planDescription.asOptional();
-    }
-
-    /**
-     * The {@code plan_id} property.
-     *
-     * @return the value, never null
-     */
-    public String planId() {
-        return Utils.required(planId, "plan_id");
-    }
-
-    /**
-     * The {@code plan_name} property.
-     *
-     * @return the value, never null
-     */
-    public String planName() {
-        return Utils.required(planName, "plan_name");
-    }
-
-    /**
-     * The plan option it bought; absent for a subscription made before plan options.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> planOptionId() {
-        return planOptionId.asOptional();
-    }
-
-    /**
-     * The {@code plan_version} property.
-     *
-     * @return the value, never null
-     */
-    public Integer planVersion() {
-        return Utils.required(planVersion, "plan_version");
-    }
-
-    /**
-     * The {@code plan_version_id} property.
-     *
-     * @return the value, never null
-     */
-    public String planVersionId() {
-        return Utils.required(planVersionId, "plan_version_id");
-    }
-
-    /**
-     * The {@code purchase_order} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> purchaseOrder() {
-        return purchaseOrder.asOptional();
-    }
-
-    /**
-     * The stored resource it is for, fixed once active; absent for the whole customer.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> resourceId() {
-        return resourceId.asOptional();
-    }
-
-    /**
-     * When the subscription contract starts (benefits apply from this date)
-     *
-     * @return the value, never null
-     */
-    public LocalDate startDate() {
-        return Utils.required(startDate, "start_date");
-    }
-
-    /**
-     * The {@code status} property.
-     *
-     * @return the value, never null
-     */
-    public SubscriptionStatusEnum status() {
-        return Utils.required(status, "status");
-    }
-
-    /**
-     * The subscription's prices are quoted tax-included (snapshotted from its plan version).
-     *
-     * @return the value, never null
-     */
-    public Boolean taxInclusive() {
-        return Utils.required(taxInclusive, "tax_inclusive");
-    }
-
-    /**
-     * Trial duration in days
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<Integer> trialDuration() {
-        return trialDuration.asOptional();
-    }
-
-    /**
-     * Deprecated, use <code>resource_id</code>: the resource as a filter, when its type has a
-     * single key (the key as <code>property</code>, its key value as <code>value</code>).
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<UsageFilter> usageFilter() {
-        return usageFilter.asOptional();
-    }
-
-    /**
-     * Deprecated: with <code>usage_filter</code>, the start date.
-     *
-     * @return the value, empty when unset or null
-     * @deprecated the API deprecates this property.
-     */
-    @Deprecated
-    public Optional<OffsetDateTime> usageFilterEffectiveFrom() {
-        return usageFilterEffectiveFrom.asOptional();
+    public List<String> warnings() {
+        return Utils.required(warnings, "warnings");
     }
 
     /**
@@ -555,7 +280,9 @@ public final class Subscription {
      * @return the properties by name, unmodifiable
      */
     public Map<String, JsonNode> additionalProperties() {
-        return Collections.unmodifiableMap(additionalProperties);
+        Map<String, JsonNode> unknown = new LinkedHashMap<>(additionalProperties);
+        unknown.keySet().retainAll(subscriptionSummary().additionalProperties().keySet());
+        return Collections.unmodifiableMap(unknown);
     }
 
     @JsonAnyGetter
@@ -577,154 +304,74 @@ public final class Subscription {
             return false;
         }
         Subscription that = (Subscription) o;
-        return Objects.equals(activatedAt, that.activatedAt)
-                && Objects.equals(autoAdvanceInvoices, that.autoAdvanceInvoices)
-                && Objects.equals(billingDayAnchor, that.billingDayAnchor)
-                && Objects.equals(billingStartDate, that.billingStartDate)
-                && Objects.equals(chargeAutomatically, that.chargeAutomatically)
-                && Objects.equals(createdAt, that.createdAt)
-                && Objects.equals(currency, that.currency)
-                && Objects.equals(currentPeriodEnd, that.currentPeriodEnd)
-                && Objects.equals(currentPeriodStart, that.currentPeriodStart)
-                && Objects.equals(customProperties, that.customProperties)
-                && Objects.equals(customerAlias, that.customerAlias)
-                && Objects.equals(customerId, that.customerId)
-                && Objects.equals(customerName, that.customerName)
-                && Objects.equals(endDate, that.endDate)
-                && Objects.equals(id, that.id)
-                && Objects.equals(invoiceMemo, that.invoiceMemo)
-                && Objects.equals(mrrCents, that.mrrCents)
-                && Objects.equals(netTerms, that.netTerms)
-                && Objects.equals(paymentMethodsConfig, that.paymentMethodsConfig)
-                && Objects.equals(period, that.period)
-                && Objects.equals(planDescription, that.planDescription)
-                && Objects.equals(planId, that.planId)
-                && Objects.equals(planName, that.planName)
-                && Objects.equals(planOptionId, that.planOptionId)
-                && Objects.equals(planVersion, that.planVersion)
-                && Objects.equals(planVersionId, that.planVersionId)
-                && Objects.equals(purchaseOrder, that.purchaseOrder)
-                && Objects.equals(resourceId, that.resourceId)
-                && Objects.equals(startDate, that.startDate)
-                && Objects.equals(status, that.status)
-                && Objects.equals(taxInclusive, that.taxInclusive)
-                && Objects.equals(trialDuration, that.trialDuration)
-                && Objects.equals(usageFilter, that.usageFilter)
-                && Objects.equals(usageFilterEffectiveFrom, that.usageFilterEffectiveFrom)
+        return Objects.equals(addOns, that.addOns)
+                && Objects.equals(cancellation, that.cancellation)
+                && Objects.equals(charges, that.charges)
+                && Objects.equals(checkoutSession, that.checkoutSession)
+                && Objects.equals(contractCharges, that.contractCharges)
+                && Objects.equals(coupons, that.coupons)
+                && Objects.equals(entitlementOverrides, that.entitlementOverrides)
+                && Objects.equals(levels, that.levels)
+                && Objects.equals(metricsNotAttributed, that.metricsNotAttributed)
+                && Objects.equals(minimum, that.minimum)
+                && Objects.equals(portal, that.portal)
+                && Objects.equals(quantities, that.quantities)
+                && Objects.equals(schedule, that.schedule)
+                && Objects.equals(warnings, that.warnings)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
-                activatedAt,
-                autoAdvanceInvoices,
-                billingDayAnchor,
-                billingStartDate,
-                chargeAutomatically,
-                createdAt,
-                currency,
-                currentPeriodEnd,
-                currentPeriodStart,
-                customProperties,
-                customerAlias,
-                customerId,
-                customerName,
-                endDate,
-                id,
-                invoiceMemo,
-                mrrCents,
-                netTerms,
-                paymentMethodsConfig,
-                period,
-                planDescription,
-                planId,
-                planName,
-                planOptionId,
-                planVersion,
-                planVersionId,
-                purchaseOrder,
-                resourceId,
-                startDate,
-                status,
-                taxInclusive,
-                trialDuration,
-                usageFilter,
-                usageFilterEffectiveFrom,
+                addOns,
+                cancellation,
+                charges,
+                checkoutSession,
+                contractCharges,
+                coupons,
+                entitlementOverrides,
+                levels,
+                metricsNotAttributed,
+                minimum,
+                portal,
+                quantities,
+                schedule,
+                warnings,
                 additionalProperties);
     }
 
     @Override
     public String toString() {
         return "Subscription{"
-                + "activatedAt="
-                + activatedAt
-                + ", autoAdvanceInvoices="
-                + autoAdvanceInvoices
-                + ", billingDayAnchor="
-                + billingDayAnchor
-                + ", billingStartDate="
-                + billingStartDate
-                + ", chargeAutomatically="
-                + chargeAutomatically
-                + ", createdAt="
-                + createdAt
-                + ", currency="
-                + currency
-                + ", currentPeriodEnd="
-                + currentPeriodEnd
-                + ", currentPeriodStart="
-                + currentPeriodStart
-                + ", customProperties="
-                + customProperties
-                + ", customerAlias="
-                + customerAlias
-                + ", customerId="
-                + customerId
-                + ", customerName="
-                + customerName
-                + ", endDate="
-                + endDate
-                + ", id="
-                + id
-                + ", invoiceMemo="
-                + invoiceMemo
-                + ", mrrCents="
-                + mrrCents
-                + ", netTerms="
-                + netTerms
-                + ", paymentMethodsConfig="
-                + paymentMethodsConfig
-                + ", period="
-                + period
-                + ", planDescription="
-                + planDescription
-                + ", planId="
-                + planId
-                + ", planName="
-                + planName
-                + ", planOptionId="
-                + planOptionId
-                + ", planVersion="
-                + planVersion
-                + ", planVersionId="
-                + planVersionId
-                + ", purchaseOrder="
-                + purchaseOrder
-                + ", resourceId="
-                + resourceId
-                + ", startDate="
-                + startDate
-                + ", status="
-                + status
-                + ", taxInclusive="
-                + taxInclusive
-                + ", trialDuration="
-                + trialDuration
-                + ", usageFilter="
-                + usageFilter
-                + ", usageFilterEffectiveFrom="
-                + usageFilterEffectiveFrom
+                + "addOns="
+                + addOns
+                + ", cancellation="
+                + cancellation
+                + ", charges="
+                + charges
+                + ", checkoutSession="
+                + checkoutSession
+                + ", contractCharges="
+                + contractCharges
+                + ", coupons="
+                + coupons
+                + ", entitlementOverrides="
+                + entitlementOverrides
+                + ", levels="
+                + levels
+                + ", metricsNotAttributed="
+                + metricsNotAttributed
+                + ", minimum="
+                + minimum
+                + ", portal="
+                + portal
+                + ", quantities="
+                + quantities
+                + ", schedule="
+                + schedule
+                + ", warnings="
+                + warnings
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -732,419 +379,337 @@ public final class Subscription {
 
     /** Builds {@link Subscription}. */
     public static final class Builder {
-        private JsonField<OffsetDateTime> activatedAt = JsonField.missing();
-        private Boolean autoAdvanceInvoices;
-        private Integer billingDayAnchor;
-        private JsonField<LocalDate> billingStartDate = JsonField.missing();
-        private Boolean chargeAutomatically;
-        private OffsetDateTime createdAt;
-        private Currency currency;
-        private JsonField<LocalDate> currentPeriodEnd = JsonField.missing();
-        private LocalDate currentPeriodStart;
-        private Object customProperties;
-        private JsonField<String> customerAlias = JsonField.missing();
-        private String customerId;
-        private String customerName;
-        private JsonField<LocalDate> endDate = JsonField.missing();
-        private String id;
-        private JsonField<String> invoiceMemo = JsonField.missing();
-        private Long mrrCents;
-        private Integer netTerms;
-        private JsonField<PaymentMethodsConfig> paymentMethodsConfig = JsonField.missing();
-        private BillingPeriodEnum period;
-        private JsonField<String> planDescription = JsonField.missing();
-        private String planId;
-        private String planName;
-        private JsonField<String> planOptionId = JsonField.missing();
-        private Integer planVersion;
-        private String planVersionId;
-        private JsonField<String> purchaseOrder = JsonField.missing();
-        private JsonField<String> resourceId = JsonField.missing();
-        private LocalDate startDate;
-        private SubscriptionStatusEnum status;
-        private Boolean taxInclusive;
-        private JsonField<Integer> trialDuration = JsonField.missing();
-        private JsonField<UsageFilter> usageFilter = JsonField.missing();
-        private JsonField<OffsetDateTime> usageFilterEffectiveFrom = JsonField.missing();
+        private List<SubscribedAddOn> addOns;
+        private Cancellation cancellation;
+        private List<SubscriptionCharge> charges;
+        private SubscriptionCheckout checkoutSession;
+        private List<ContractCharge> contractCharges;
+        private List<AppliedCoupon> coupons;
+        private List<Entitlement> entitlementOverrides;
+        private Map<String, BigDecimal> levels;
+        private List<String> metricsNotAttributed;
+        private Minimum minimum;
+        private SubscriptionPortal portal;
+        private Map<String, QuantityState> quantities;
+        private List<ScheduledChange> schedule;
+        private List<String> warnings;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * When the subscription was activated (first payment or activation condition met)
+         * Sets the properties of {@link SubscriptionSummary}, which this schema extends.
          *
-         * @param activatedAt the value, null to send an explicit {@code null}
+         * @param subscriptionSummary the properties
          * @return this builder
          */
-        public Builder activatedAt(OffsetDateTime activatedAt) {
-            this.activatedAt = JsonField.ofNullable(activatedAt);
+        public Builder subscriptionSummary(SubscriptionSummary subscriptionSummary) {
+            additionalProperties.putAll(Utils.properties(subscriptionSummary));
             return this;
         }
 
         /**
-         * If false, invoices will stay in Draft until manually reviewed and finalized. Default to
-         * true.
+         * The add-ons it holds.
          *
-         * @param autoAdvanceInvoices the value
+         * @param addOns the value
          * @return this builder
          */
-        public Builder autoAdvanceInvoices(Boolean autoAdvanceInvoices) {
-            this.autoAdvanceInvoices = autoAdvanceInvoices;
+        public Builder addOns(List<SubscribedAddOn> addOns) {
+            this.addOns = Utils.mutableList(addOns);
             return this;
         }
 
         /**
-         * The {@code billing_day_anchor} property.
+         * Adds an item to {@code add_ons}.
          *
-         * @param billingDayAnchor the value
+         * @param item the item
          * @return this builder
          */
-        public Builder billingDayAnchor(Integer billingDayAnchor) {
-            this.billingDayAnchor = billingDayAnchor;
+        public Builder addAddOnsItem(SubscribedAddOn item) {
+            if (this.addOns == null) {
+                this.addOns = new ArrayList<>();
+            }
+            this.addOns.add(item);
             return this;
         }
 
         /**
-         * When billing started (after any trial period)
+         * The cancellation waiting for its date; absent when none is scheduled.
          *
-         * @param billingStartDate the value, null to send an explicit {@code null}
+         * @param cancellation the value
          * @return this builder
          */
-        public Builder billingStartDate(LocalDate billingStartDate) {
-            this.billingStartDate = JsonField.ofNullable(billingStartDate);
+        public Builder cancellation(Cancellation cancellation) {
+            this.cancellation = cancellation;
             return this;
         }
 
         /**
-         * Automatically try to charge the customer's configured payment method on finalize.
+         * The charges it bills: its plan's, its add-ons' and those added to it.
          *
-         * @param chargeAutomatically the value
+         * @param charges the value
          * @return this builder
          */
-        public Builder chargeAutomatically(Boolean chargeAutomatically) {
-            this.chargeAutomatically = chargeAutomatically;
+        public Builder charges(List<SubscriptionCharge> charges) {
+            this.charges = Utils.mutableList(charges);
             return this;
         }
 
         /**
-         * When the subscription was created
+         * Adds an item to {@code charges}.
          *
-         * @param createdAt the value
+         * @param item the item
          * @return this builder
          */
-        public Builder createdAt(OffsetDateTime createdAt) {
-            this.createdAt = createdAt;
+        public Builder addChargesItem(SubscriptionCharge item) {
+            if (this.charges == null) {
+                this.charges = new ArrayList<>();
+            }
+            this.charges.add(item);
             return this;
         }
 
         /**
-         * The {@code currency} property.
+         * Answered by <code>POST /subscriptions</code> with <code>activation: on_checkout</code>:
+         * the checkout session the customer pays on, which activates it. Absent otherwise.
          *
-         * @param currency the value
+         * @param checkoutSession the value
          * @return this builder
          */
-        public Builder currency(Currency currency) {
-            this.currency = currency;
+        public Builder checkoutSession(SubscriptionCheckout checkoutSession) {
+            this.checkoutSession = checkoutSession;
             return this;
         }
 
         /**
-         * Current billing period end date
+         * What its contract bills once, apart from its charges: an early-termination fee, a
+         * milestone of its payment schedule billed or billed by its ending. Absent when none.
          *
-         * @param currentPeriodEnd the value, null to send an explicit {@code null}
+         * @param contractCharges the value
          * @return this builder
          */
-        public Builder currentPeriodEnd(LocalDate currentPeriodEnd) {
-            this.currentPeriodEnd = JsonField.ofNullable(currentPeriodEnd);
+        public Builder contractCharges(List<ContractCharge> contractCharges) {
+            this.contractCharges = Utils.mutableList(contractCharges);
             return this;
         }
 
         /**
-         * Current billing period start date
+         * Adds an item to {@code contract_charges}.
          *
-         * @param currentPeriodStart the value
+         * @param item the item
          * @return this builder
          */
-        public Builder currentPeriodStart(LocalDate currentPeriodStart) {
-            this.currentPeriodStart = currentPeriodStart;
+        public Builder addContractChargesItem(ContractCharge item) {
+            if (this.contractCharges == null) {
+                this.contractCharges = new ArrayList<>();
+            }
+            this.contractCharges.add(item);
             return this;
         }
 
         /**
-         * User-defined custom property values, keyed by definition <code>key</code>.
+         * The codes redeemed on it, oldest first: a code's own discount, or the offer it gives.
          *
-         * @param customProperties the value
+         * @param coupons the value
          * @return this builder
          */
-        public Builder customProperties(Object customProperties) {
-            this.customProperties = customProperties;
+        public Builder coupons(List<AppliedCoupon> coupons) {
+            this.coupons = Utils.mutableList(coupons);
             return this;
         }
 
         /**
-         * The {@code customer_alias} property.
+         * Adds an item to {@code coupons}.
          *
-         * @param customerAlias the value, null to send an explicit {@code null}
+         * @param item the item
          * @return this builder
          */
-        public Builder customerAlias(String customerAlias) {
-            this.customerAlias = JsonField.ofNullable(customerAlias);
+        public Builder addCouponsItem(AppliedCoupon item) {
+            if (this.coupons == null) {
+                this.coupons = new ArrayList<>();
+            }
+            this.coupons.add(item);
             return this;
         }
 
         /**
-         * The {@code customer_id} property.
+         * Its own entitlement rows, the subscription tier (<code>set</code> only).
          *
-         * @param customerId the value
+         * @param entitlementOverrides the value
          * @return this builder
          */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
+        public Builder entitlementOverrides(List<Entitlement> entitlementOverrides) {
+            this.entitlementOverrides = Utils.mutableList(entitlementOverrides);
             return this;
         }
 
         /**
-         * The {@code customer_name} property.
+         * Adds an item to {@code entitlement_overrides}.
          *
-         * @param customerName the value
+         * @param item the item
          * @return this builder
          */
-        public Builder customerName(String customerName) {
-            this.customerName = customerName;
+        public Builder addEntitlementOverridesItem(Entitlement item) {
+            if (this.entitlementOverrides == null) {
+                this.entitlementOverrides = new ArrayList<>();
+            }
+            this.entitlementOverrides.add(item);
             return this;
         }
 
         /**
-         * When the subscription ends (if set)
+         * The level of each usage-levels charge, by product code, as the usage it includes: <code>
+         * {"api": "10000"}</code>, its free level too (whose charge reads as an allowance, a <code>
+         * usage</code> charge with <code>included</code> and its overage price).
          *
-         * @param endDate the value, null to send an explicit {@code null}
+         * @param levels the value
          * @return this builder
          */
-        public Builder endDate(LocalDate endDate) {
-            this.endDate = JsonField.ofNullable(endDate);
+        public Builder levels(Map<String, BigDecimal> levels) {
+            this.levels = Utils.mutableMap(levels);
             return this;
         }
 
         /**
-         * The {@code id} property.
+         * Puts an entry in {@code levels}.
          *
-         * @param id the value
+         * @param key the key
+         * @param item the item
          * @return this builder
          */
-        public Builder id(String id) {
-            this.id = id;
+        public Builder putLevelsItem(String key, BigDecimal item) {
+            if (this.levels == null) {
+                this.levels = new LinkedHashMap<>();
+            }
+            this.levels.put(key, item);
             return this;
         }
 
         /**
-         * Default memo for invoices
+         * With <code>metric_not_attributed</code>: the codes of the metrics it prices that are not
+         * attributed to its resource's type, so it bills none of their usage.
          *
-         * @param invoiceMemo the value, null to send an explicit {@code null}
+         * @param metricsNotAttributed the value
          * @return this builder
          */
-        public Builder invoiceMemo(String invoiceMemo) {
-            this.invoiceMemo = JsonField.ofNullable(invoiceMemo);
+        public Builder metricsNotAttributed(List<String> metricsNotAttributed) {
+            this.metricsNotAttributed = Utils.mutableList(metricsNotAttributed);
             return this;
         }
 
         /**
-         * Monthly recurring revenue in cents
+         * Adds an item to {@code metrics_not_attributed}.
          *
-         * @param mrrCents the value
+         * @param item the item
          * @return this builder
          */
-        public Builder mrrCents(Long mrrCents) {
-            this.mrrCents = mrrCents;
+        public Builder addMetricsNotAttributedItem(String item) {
+            if (this.metricsNotAttributed == null) {
+                this.metricsNotAttributed = new ArrayList<>();
+            }
+            this.metricsNotAttributed.add(item);
             return this;
         }
 
         /**
-         * Payment terms in days (0 = due on issue)
+         * The floor on what it is billed each period; absent when it has none.
          *
-         * @param netTerms the value
+         * @param minimum the value
          * @return this builder
          */
-        public Builder netTerms(Integer netTerms) {
-            this.netTerms = netTerms;
+        public Builder minimum(Minimum minimum) {
+            this.minimum = minimum;
             return this;
         }
 
         /**
-         * Payment methods configuration (Online, BankTransfer, or External)
+         * How the customer portal treats it: its own portal policy and the actions it sets over the
+         * policy it follows.
          *
-         * @param paymentMethodsConfig the value, null to send an explicit {@code null}
+         * @param portal the value
          * @return this builder
          */
-        public Builder paymentMethodsConfig(PaymentMethodsConfig paymentMethodsConfig) {
-            this.paymentMethodsConfig = JsonField.ofNullable(paymentMethodsConfig);
+        public Builder portal(SubscriptionPortal portal) {
+            this.portal = portal;
             return this;
         }
 
         /**
-         * Billing period (monthly, annual, etc.)
+         * The managed quantities it holds (seats), by code.
          *
-         * @param period the value
+         * @param quantities the value
          * @return this builder
          */
-        public Builder period(BillingPeriodEnum period) {
-            this.period = period;
+        public Builder quantities(Map<String, QuantityState> quantities) {
+            this.quantities = Utils.mutableMap(quantities);
             return this;
         }
 
         /**
-         * The {@code plan_description} property.
+         * Puts an entry in {@code quantities}.
          *
-         * @param planDescription the value, null to send an explicit {@code null}
+         * @param key the key
+         * @param item the item
          * @return this builder
          */
-        public Builder planDescription(String planDescription) {
-            this.planDescription = JsonField.ofNullable(planDescription);
+        public Builder putQuantitiesItem(String key, QuantityState item) {
+            if (this.quantities == null) {
+                this.quantities = new LinkedHashMap<>();
+            }
+            this.quantities.put(key, item);
             return this;
         }
 
         /**
-         * The {@code plan_id} property.
+         * The changes waiting for their date, soonest first.
          *
-         * @param planId the value
+         * @param schedule the value
          * @return this builder
          */
-        public Builder planId(String planId) {
-            this.planId = planId;
+        public Builder schedule(List<ScheduledChange> schedule) {
+            this.schedule = Utils.mutableList(schedule);
             return this;
         }
 
         /**
-         * The {@code plan_name} property.
+         * Adds an item to {@code schedule}.
          *
-         * @param planName the value
+         * @param item the item
          * @return this builder
          */
-        public Builder planName(String planName) {
-            this.planName = planName;
+        public Builder addScheduleItem(ScheduledChange item) {
+            if (this.schedule == null) {
+                this.schedule = new ArrayList<>();
+            }
+            this.schedule.add(item);
             return this;
         }
 
         /**
-         * The plan option it bought; absent for a subscription made before plan options.
+         * Read whole, what it is sold with as it stands: <code>plan_sold_for_mismatch</code> (the
+         * plan is sold for another resource type than the subscription's resource, or for the
+         * customer), <code>metric_not_attributed</code> (its resource never bills some metrics it
+         * prices).
          *
-         * @param planOptionId the value, null to send an explicit {@code null}
+         * @param warnings the value
          * @return this builder
          */
-        public Builder planOptionId(String planOptionId) {
-            this.planOptionId = JsonField.ofNullable(planOptionId);
+        public Builder warnings(List<String> warnings) {
+            this.warnings = Utils.mutableList(warnings);
             return this;
         }
 
         /**
-         * The {@code plan_version} property.
+         * Adds an item to {@code warnings}.
          *
-         * @param planVersion the value
+         * @param item the item
          * @return this builder
          */
-        public Builder planVersion(Integer planVersion) {
-            this.planVersion = planVersion;
-            return this;
-        }
-
-        /**
-         * The {@code plan_version_id} property.
-         *
-         * @param planVersionId the value
-         * @return this builder
-         */
-        public Builder planVersionId(String planVersionId) {
-            this.planVersionId = planVersionId;
-            return this;
-        }
-
-        /**
-         * The {@code purchase_order} property.
-         *
-         * @param purchaseOrder the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder purchaseOrder(String purchaseOrder) {
-            this.purchaseOrder = JsonField.ofNullable(purchaseOrder);
-            return this;
-        }
-
-        /**
-         * The stored resource it is for, fixed once active; absent for the whole customer.
-         *
-         * @param resourceId the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder resourceId(String resourceId) {
-            this.resourceId = JsonField.ofNullable(resourceId);
-            return this;
-        }
-
-        /**
-         * When the subscription contract starts (benefits apply from this date)
-         *
-         * @param startDate the value
-         * @return this builder
-         */
-        public Builder startDate(LocalDate startDate) {
-            this.startDate = startDate;
-            return this;
-        }
-
-        /**
-         * The {@code status} property.
-         *
-         * @param status the value
-         * @return this builder
-         */
-        public Builder status(SubscriptionStatusEnum status) {
-            this.status = status;
-            return this;
-        }
-
-        /**
-         * The subscription's prices are quoted tax-included (snapshotted from its plan version).
-         *
-         * @param taxInclusive the value
-         * @return this builder
-         */
-        public Builder taxInclusive(Boolean taxInclusive) {
-            this.taxInclusive = taxInclusive;
-            return this;
-        }
-
-        /**
-         * Trial duration in days
-         *
-         * @param trialDuration the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder trialDuration(Integer trialDuration) {
-            this.trialDuration = JsonField.ofNullable(trialDuration);
-            return this;
-        }
-
-        /**
-         * Deprecated, use <code>resource_id</code>: the resource as a filter, when its type has a
-         * single key (the key as <code>property</code>, its key value as <code>value</code>).
-         *
-         * @param usageFilter the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder usageFilter(UsageFilter usageFilter) {
-            this.usageFilter = JsonField.ofNullable(usageFilter);
-            return this;
-        }
-
-        /**
-         * Deprecated: with <code>usage_filter</code>, the start date.
-         *
-         * @param usageFilterEffectiveFrom the value, null to send an explicit {@code null}
-         * @return this builder
-         * @deprecated the API deprecates this property.
-         */
-        @Deprecated
-        public Builder usageFilterEffectiveFrom(OffsetDateTime usageFilterEffectiveFrom) {
-            this.usageFilterEffectiveFrom = JsonField.ofNullable(usageFilterEffectiveFrom);
+        public Builder addWarningsItem(String item) {
+            if (this.warnings == null) {
+                this.warnings = new ArrayList<>();
+            }
+            this.warnings.add(item);
             return this;
         }
 
@@ -1189,26 +754,15 @@ public final class Subscription {
          * @throws IllegalStateException when a required property is not set
          */
         public Subscription build() {
-            Utils.checkRequired(autoAdvanceInvoices, "auto_advance_invoices");
-            Utils.checkRequired(billingDayAnchor, "billing_day_anchor");
-            Utils.checkRequired(chargeAutomatically, "charge_automatically");
-            Utils.checkRequired(createdAt, "created_at");
-            Utils.checkRequired(currency, "currency");
-            Utils.checkRequired(currentPeriodStart, "current_period_start");
-            Utils.checkRequired(customProperties, "custom_properties");
-            Utils.checkRequired(customerId, "customer_id");
-            Utils.checkRequired(customerName, "customer_name");
-            Utils.checkRequired(id, "id");
-            Utils.checkRequired(mrrCents, "mrr_cents");
-            Utils.checkRequired(netTerms, "net_terms");
-            Utils.checkRequired(period, "period");
-            Utils.checkRequired(planId, "plan_id");
-            Utils.checkRequired(planName, "plan_name");
-            Utils.checkRequired(planVersion, "plan_version");
-            Utils.checkRequired(planVersionId, "plan_version_id");
-            Utils.checkRequired(startDate, "start_date");
-            Utils.checkRequired(status, "status");
-            Utils.checkRequired(taxInclusive, "tax_inclusive");
+            Utils.checkRequired(addOns, "add_ons");
+            Utils.checkRequired(charges, "charges");
+            Utils.checkRequired(coupons, "coupons");
+            Utils.checkRequired(entitlementOverrides, "entitlement_overrides");
+            Utils.checkRequired(levels, "levels");
+            Utils.checkRequired(metricsNotAttributed, "metrics_not_attributed");
+            Utils.checkRequired(quantities, "quantities");
+            Utils.checkRequired(schedule, "schedule");
+            Utils.checkRequired(warnings, "warnings");
             return new Subscription(this);
         }
     }

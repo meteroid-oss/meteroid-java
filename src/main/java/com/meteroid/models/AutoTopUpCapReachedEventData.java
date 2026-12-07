@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * A spending cap stopped an automatic top-up.
+ * A spending cap held back an automatic top-up. Amounts in minor units of <code>currency</code>.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -38,8 +38,8 @@ public final class AutoTopUpCapReachedEventData {
     @JsonProperty("currency")
     private String currency;
 
-    @JsonProperty("customer_id")
-    private String customerId;
+    @JsonProperty("customer")
+    private CustomerRef customer;
 
     @JsonProperty("period")
     private String period;
@@ -50,6 +50,9 @@ public final class AutoTopUpCapReachedEventData {
     @JsonProperty("period_start")
     private OffsetDateTime periodStart;
 
+    @JsonProperty("wallet")
+    private Wallet wallet;
+
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private AutoTopUpCapReachedEventData() {}
@@ -58,10 +61,11 @@ public final class AutoTopUpCapReachedEventData {
         this.attemptedAmount = builder.attemptedAmount;
         this.cap = builder.cap;
         this.currency = builder.currency;
-        this.customerId = builder.customerId;
+        this.customer = builder.customer;
         this.period = builder.period;
         this.periodEnd = builder.periodEnd;
         this.periodStart = builder.periodStart;
+        this.wallet = builder.wallet;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -84,18 +88,17 @@ public final class AutoTopUpCapReachedEventData {
         builder.attemptedAmount = attemptedAmount;
         builder.cap = cap;
         builder.currency = currency;
-        builder.customerId = customerId;
+        builder.customer = customer;
         builder.period = period;
         builder.periodEnd = periodEnd;
         builder.periodStart = periodStart;
+        builder.wallet = wallet;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * What the suppressed top-up would have charged, tax included once it was quoted (before tax
-     * when the cap stopped it before then). Caps are always money: for a credit unit wallet, <code>
-     * currency</code> is the customer's currency.
+     * The {@code attempted_amount} property.
      *
      * @return the value, never null
      */
@@ -104,7 +107,7 @@ public final class AutoTopUpCapReachedEventData {
     }
 
     /**
-     * The cap, tax included, in minor units of <code>currency</code>.
+     * The {@code cap} property.
      *
      * @return the value, never null
      */
@@ -113,7 +116,7 @@ public final class AutoTopUpCapReachedEventData {
     }
 
     /**
-     * The currency the cap and the charge are in (ISO 4217).
+     * The money the cap counts (ISO 4217): the customer's currency for a credit unit wallet.
      *
      * @return the value, never null
      */
@@ -122,16 +125,16 @@ public final class AutoTopUpCapReachedEventData {
     }
 
     /**
-     * The {@code customer_id} property.
+     * The {@code customer} property.
      *
      * @return the value, never null
      */
-    public String customerId() {
-        return Utils.required(customerId, "customer_id");
+    public CustomerRef customer() {
+        return Utils.required(customer, "customer");
     }
 
     /**
-     * <code>DAILY</code> (rolling day) or <code>MONTHLY</code> (calendar month, UTC).
+     * The cap's period: <code>daily</code> or <code>monthly</code>.
      *
      * @return the value, never null
      */
@@ -140,7 +143,7 @@ public final class AutoTopUpCapReachedEventData {
     }
 
     /**
-     * End of the capped period.
+     * The {@code period_end} property.
      *
      * @return the value, never null
      */
@@ -149,12 +152,22 @@ public final class AutoTopUpCapReachedEventData {
     }
 
     /**
-     * Start of the capped period.
+     * The {@code period_start} property.
      *
      * @return the value, never null
      */
     public OffsetDateTime periodStart() {
         return Utils.required(periodStart, "period_start");
+    }
+
+    /**
+     * The wallet, with its automatic top-up, as <code>GET /customers/{id}/wallets/{wallet}</code>
+     * reads it.
+     *
+     * @return the value, never null
+     */
+    public Wallet wallet() {
+        return Utils.required(wallet, "wallet");
     }
 
     /**
@@ -188,10 +201,11 @@ public final class AutoTopUpCapReachedEventData {
         return Objects.equals(attemptedAmount, that.attemptedAmount)
                 && Objects.equals(cap, that.cap)
                 && Objects.equals(currency, that.currency)
-                && Objects.equals(customerId, that.customerId)
+                && Objects.equals(customer, that.customer)
                 && Objects.equals(period, that.period)
                 && Objects.equals(periodEnd, that.periodEnd)
                 && Objects.equals(periodStart, that.periodStart)
+                && Objects.equals(wallet, that.wallet)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
@@ -201,10 +215,11 @@ public final class AutoTopUpCapReachedEventData {
                 attemptedAmount,
                 cap,
                 currency,
-                customerId,
+                customer,
                 period,
                 periodEnd,
                 periodStart,
+                wallet,
                 additionalProperties);
     }
 
@@ -217,14 +232,16 @@ public final class AutoTopUpCapReachedEventData {
                 + cap
                 + ", currency="
                 + currency
-                + ", customerId="
-                + customerId
+                + ", customer="
+                + customer
                 + ", period="
                 + period
                 + ", periodEnd="
                 + periodEnd
                 + ", periodStart="
                 + periodStart
+                + ", wallet="
+                + wallet
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -235,18 +252,17 @@ public final class AutoTopUpCapReachedEventData {
         private Long attemptedAmount;
         private Long cap;
         private String currency;
-        private String customerId;
+        private CustomerRef customer;
         private String period;
         private OffsetDateTime periodEnd;
         private OffsetDateTime periodStart;
+        private Wallet wallet;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * What the suppressed top-up would have charged, tax included once it was quoted (before
-         * tax when the cap stopped it before then). Caps are always money: for a credit unit
-         * wallet, <code>currency</code> is the customer's currency.
+         * The {@code attempted_amount} property.
          *
          * @param attemptedAmount the value
          * @return this builder
@@ -257,7 +273,7 @@ public final class AutoTopUpCapReachedEventData {
         }
 
         /**
-         * The cap, tax included, in minor units of <code>currency</code>.
+         * The {@code cap} property.
          *
          * @param cap the value
          * @return this builder
@@ -268,7 +284,7 @@ public final class AutoTopUpCapReachedEventData {
         }
 
         /**
-         * The currency the cap and the charge are in (ISO 4217).
+         * The money the cap counts (ISO 4217): the customer's currency for a credit unit wallet.
          *
          * @param currency the value
          * @return this builder
@@ -279,18 +295,18 @@ public final class AutoTopUpCapReachedEventData {
         }
 
         /**
-         * The {@code customer_id} property.
+         * The {@code customer} property.
          *
-         * @param customerId the value
+         * @param customer the value
          * @return this builder
          */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
+        public Builder customer(CustomerRef customer) {
+            this.customer = customer;
             return this;
         }
 
         /**
-         * <code>DAILY</code> (rolling day) or <code>MONTHLY</code> (calendar month, UTC).
+         * The cap's period: <code>daily</code> or <code>monthly</code>.
          *
          * @param period the value
          * @return this builder
@@ -301,7 +317,7 @@ public final class AutoTopUpCapReachedEventData {
         }
 
         /**
-         * End of the capped period.
+         * The {@code period_end} property.
          *
          * @param periodEnd the value
          * @return this builder
@@ -312,13 +328,25 @@ public final class AutoTopUpCapReachedEventData {
         }
 
         /**
-         * Start of the capped period.
+         * The {@code period_start} property.
          *
          * @param periodStart the value
          * @return this builder
          */
         public Builder periodStart(OffsetDateTime periodStart) {
             this.periodStart = periodStart;
+            return this;
+        }
+
+        /**
+         * The wallet, with its automatic top-up, as <code>GET /customers/{id}/wallets/{wallet}
+         * </code> reads it.
+         *
+         * @param wallet the value
+         * @return this builder
+         */
+        public Builder wallet(Wallet wallet) {
+            this.wallet = wallet;
             return this;
         }
 
@@ -366,10 +394,11 @@ public final class AutoTopUpCapReachedEventData {
             Utils.checkRequired(attemptedAmount, "attempted_amount");
             Utils.checkRequired(cap, "cap");
             Utils.checkRequired(currency, "currency");
-            Utils.checkRequired(customerId, "customer_id");
+            Utils.checkRequired(customer, "customer");
             Utils.checkRequired(period, "period");
             Utils.checkRequired(periodEnd, "period_end");
             Utils.checkRequired(periodStart, "period_start");
+            Utils.checkRequired(wallet, "wallet");
             return new AutoTopUpCapReachedEventData(this);
         }
     }

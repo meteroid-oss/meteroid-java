@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
@@ -19,7 +18,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A license issued to a customer, tied to one of its subscriptions or not.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -33,15 +36,15 @@ public final class License {
     @JsonProperty("created_at")
     private OffsetDateTime createdAt;
 
-    @JsonProperty("customer_id")
-    private String customerId;
+    @JsonProperty("customer")
+    private CustomerRef customer;
 
-    @JsonProperty("customer_name")
-    private String customerName;
+    @JsonProperty("delivery")
+    private LicenseDelivery delivery;
 
     @JsonProperty("ephemeral_hours")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> ephemeralHours = JsonField.missing();
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private Integer ephemeralHours;
 
     @JsonProperty("has_activation_code")
     private Boolean hasActivationCode;
@@ -50,26 +53,19 @@ public final class License {
     private String id;
 
     @JsonProperty("instance_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> instanceId = JsonField.missing();
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private String instanceId;
 
     @JsonProperty("last_refreshed_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> lastRefreshedAt = JsonField.missing();
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private OffsetDateTime lastRefreshedAt;
 
     @JsonProperty("metadata")
     private Map<String, String> metadata;
 
-    @JsonProperty("offline")
-    private Boolean offline;
-
-    @JsonProperty("plan_name")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> planName = JsonField.missing();
-
     @JsonProperty("revoked_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> revokedAt = JsonField.missing();
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private OffsetDateTime revokedAt;
 
     @JsonProperty("revoked_immediately")
     private Boolean revokedImmediately;
@@ -77,9 +73,9 @@ public final class License {
     @JsonProperty("status")
     private LicenseStatus status;
 
-    @JsonProperty("subscription_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> subscriptionId = JsonField.missing();
+    @JsonProperty("subscription")
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private SubscriptionRef subscription;
 
     @JsonProperty("validity_days")
     private Integer validityDays;
@@ -91,20 +87,18 @@ public final class License {
     private License(Builder builder) {
         this.autoIssued = builder.autoIssued;
         this.createdAt = builder.createdAt;
-        this.customerId = builder.customerId;
-        this.customerName = builder.customerName;
+        this.customer = builder.customer;
+        this.delivery = builder.delivery;
         this.ephemeralHours = builder.ephemeralHours;
         this.hasActivationCode = builder.hasActivationCode;
         this.id = builder.id;
         this.instanceId = builder.instanceId;
         this.lastRefreshedAt = builder.lastRefreshedAt;
         this.metadata = Utils.copyMap(builder.metadata);
-        this.offline = builder.offline;
-        this.planName = builder.planName;
         this.revokedAt = builder.revokedAt;
         this.revokedImmediately = builder.revokedImmediately;
         this.status = builder.status;
-        this.subscriptionId = builder.subscriptionId;
+        this.subscription = builder.subscription;
         this.validityDays = builder.validityDays;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
@@ -127,20 +121,18 @@ public final class License {
         Builder builder = new Builder();
         builder.autoIssued = autoIssued;
         builder.createdAt = createdAt;
-        builder.customerId = customerId;
-        builder.customerName = customerName;
+        builder.customer = customer;
+        builder.delivery = delivery;
         builder.ephemeralHours = ephemeralHours;
         builder.hasActivationCode = hasActivationCode;
         builder.id = id;
         builder.instanceId = instanceId;
         builder.lastRefreshedAt = lastRefreshedAt;
         builder.metadata = Utils.mutableMap(metadata);
-        builder.offline = offline;
-        builder.planName = planName;
         builder.revokedAt = revokedAt;
         builder.revokedImmediately = revokedImmediately;
         builder.status = status;
-        builder.subscriptionId = subscriptionId;
+        builder.subscription = subscription;
         builder.validityDays = validityDays;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
@@ -165,34 +157,35 @@ public final class License {
     }
 
     /**
-     * The {@code customer_id} property.
+     * The {@code customer} property.
      *
      * @return the value, never null
      */
-    public String customerId() {
-        return Utils.required(customerId, "customer_id");
+    public CustomerRef customer() {
+        return Utils.required(customer, "customer");
     }
 
     /**
-     * The {@code customer_name} property.
+     * How it reaches its installation.
      *
      * @return the value, never null
      */
-    public String customerName() {
-        return Utils.required(customerName, "customer_name");
+    public LicenseDelivery delivery() {
+        return Utils.required(delivery, "delivery");
     }
 
     /**
-     * Ephemeral: each activation of the reusable code gets a license of this many hours.
+     * Ephemeral: the lifetime of the license each activation gets.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
     public Optional<Integer> ephemeralHours() {
-        return ephemeralHours.asOptional();
+        return Optional.ofNullable(ephemeralHours);
     }
 
     /**
-     * Whether the activation code can still be retrieved: only until activation or revocation.
+     * Whether the activation code can still be read: until activation or revocation (an ephemeral
+     * license's, until revoked).
      *
      * @return the value, never null
      */
@@ -210,21 +203,21 @@ public final class License {
     }
 
     /**
-     * The installation the license is bound to, once activated.
+     * The installation the license is bound to, once activated or when signed for one.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
     public Optional<String> instanceId() {
-        return instanceId.asOptional();
+        return Optional.ofNullable(instanceId);
     }
 
     /**
-     * The {@code last_refreshed_at} property.
+     * When the installation last refreshed it; none before.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
     public Optional<OffsetDateTime> lastRefreshedAt() {
-        return lastRefreshedAt.asOptional();
+        return Optional.ofNullable(lastRefreshedAt);
     }
 
     /**
@@ -237,30 +230,12 @@ public final class License {
     }
 
     /**
-     * Issued as a signed offline license: never activated nor refreshed.
+     * Null while not revoked.
      *
-     * @return the value, never null
-     */
-    public Boolean offline() {
-        return Utils.required(offline, "offline");
-    }
-
-    /**
-     * The {@code plan_name} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> planName() {
-        return planName.asOptional();
-    }
-
-    /**
-     * The {@code revoked_at} property.
-     *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
     public Optional<OffsetDateTime> revokedAt() {
-        return revokedAt.asOptional();
+        return Optional.ofNullable(revokedAt);
     }
 
     /**
@@ -283,17 +258,18 @@ public final class License {
     }
 
     /**
-     * The {@code subscription_id} property.
+     * The subscription it is renewed with and carries the plan's entitlements of; none for a
+     * license issued to the customer alone.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
-    public Optional<String> subscriptionId() {
-        return subscriptionId.asOptional();
+    public Optional<SubscriptionRef> subscription() {
+        return Optional.ofNullable(subscription);
     }
 
     /**
-     * Lifetime of each license token the installation receives on refresh; for an offline license,
-     * the lifetime it was issued with.
+     * Online: the lifetime of each token the installation refreshes. Offline: the lifetime it was
+     * signed with.
      *
      * @return the value, never null
      */
@@ -331,20 +307,18 @@ public final class License {
         License that = (License) o;
         return Objects.equals(autoIssued, that.autoIssued)
                 && Objects.equals(createdAt, that.createdAt)
-                && Objects.equals(customerId, that.customerId)
-                && Objects.equals(customerName, that.customerName)
+                && Objects.equals(customer, that.customer)
+                && Objects.equals(delivery, that.delivery)
                 && Objects.equals(ephemeralHours, that.ephemeralHours)
                 && Objects.equals(hasActivationCode, that.hasActivationCode)
                 && Objects.equals(id, that.id)
                 && Objects.equals(instanceId, that.instanceId)
                 && Objects.equals(lastRefreshedAt, that.lastRefreshedAt)
                 && Objects.equals(metadata, that.metadata)
-                && Objects.equals(offline, that.offline)
-                && Objects.equals(planName, that.planName)
                 && Objects.equals(revokedAt, that.revokedAt)
                 && Objects.equals(revokedImmediately, that.revokedImmediately)
                 && Objects.equals(status, that.status)
-                && Objects.equals(subscriptionId, that.subscriptionId)
+                && Objects.equals(subscription, that.subscription)
                 && Objects.equals(validityDays, that.validityDays)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
@@ -354,20 +328,18 @@ public final class License {
         return Objects.hash(
                 autoIssued,
                 createdAt,
-                customerId,
-                customerName,
+                customer,
+                delivery,
                 ephemeralHours,
                 hasActivationCode,
                 id,
                 instanceId,
                 lastRefreshedAt,
                 metadata,
-                offline,
-                planName,
                 revokedAt,
                 revokedImmediately,
                 status,
-                subscriptionId,
+                subscription,
                 validityDays,
                 additionalProperties);
     }
@@ -379,10 +351,10 @@ public final class License {
                 + autoIssued
                 + ", createdAt="
                 + createdAt
-                + ", customerId="
-                + customerId
-                + ", customerName="
-                + customerName
+                + ", customer="
+                + customer
+                + ", delivery="
+                + delivery
                 + ", ephemeralHours="
                 + ephemeralHours
                 + ", hasActivationCode="
@@ -395,18 +367,14 @@ public final class License {
                 + lastRefreshedAt
                 + ", metadata="
                 + metadata
-                + ", offline="
-                + offline
-                + ", planName="
-                + planName
                 + ", revokedAt="
                 + revokedAt
                 + ", revokedImmediately="
                 + revokedImmediately
                 + ", status="
                 + status
-                + ", subscriptionId="
-                + subscriptionId
+                + ", subscription="
+                + subscription
                 + ", validityDays="
                 + validityDays
                 + ", additionalProperties="
@@ -418,20 +386,18 @@ public final class License {
     public static final class Builder {
         private Boolean autoIssued;
         private OffsetDateTime createdAt;
-        private String customerId;
-        private String customerName;
-        private JsonField<Integer> ephemeralHours = JsonField.missing();
+        private CustomerRef customer;
+        private LicenseDelivery delivery;
+        private Integer ephemeralHours;
         private Boolean hasActivationCode;
         private String id;
-        private JsonField<String> instanceId = JsonField.missing();
-        private JsonField<OffsetDateTime> lastRefreshedAt = JsonField.missing();
+        private String instanceId;
+        private OffsetDateTime lastRefreshedAt;
         private Map<String, String> metadata;
-        private Boolean offline;
-        private JsonField<String> planName = JsonField.missing();
-        private JsonField<OffsetDateTime> revokedAt = JsonField.missing();
+        private OffsetDateTime revokedAt;
         private Boolean revokedImmediately;
         private LicenseStatus status;
-        private JsonField<String> subscriptionId = JsonField.missing();
+        private SubscriptionRef subscription;
         private Integer validityDays;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -460,40 +426,51 @@ public final class License {
         }
 
         /**
-         * The {@code customer_id} property.
+         * The {@code customer} property.
          *
-         * @param customerId the value
+         * @param customer the value
          * @return this builder
          */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
+        public Builder customer(CustomerRef customer) {
+            this.customer = customer;
             return this;
         }
 
         /**
-         * The {@code customer_name} property.
+         * How it reaches its installation.
          *
-         * @param customerName the value
+         * @param delivery the value
          * @return this builder
          */
-        public Builder customerName(String customerName) {
-            this.customerName = customerName;
+        public Builder delivery(LicenseDelivery delivery) {
+            this.delivery = delivery;
             return this;
         }
 
         /**
-         * Ephemeral: each activation of the reusable code gets a license of this many hours.
+         * How it reaches its installation.
          *
-         * @param ephemeralHours the value, null to send an explicit {@code null}
+         * @param delivery the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder delivery(String delivery) {
+            return delivery(LicenseDelivery.of(delivery));
+        }
+
+        /**
+         * Ephemeral: the lifetime of the license each activation gets.
+         *
+         * @param ephemeralHours the value
          * @return this builder
          */
         public Builder ephemeralHours(Integer ephemeralHours) {
-            this.ephemeralHours = JsonField.ofNullable(ephemeralHours);
+            this.ephemeralHours = ephemeralHours;
             return this;
         }
 
         /**
-         * Whether the activation code can still be retrieved: only until activation or revocation.
+         * Whether the activation code can still be read: until activation or revocation (an
+         * ephemeral license's, until revoked).
          *
          * @param hasActivationCode the value
          * @return this builder
@@ -515,24 +492,24 @@ public final class License {
         }
 
         /**
-         * The installation the license is bound to, once activated.
+         * The installation the license is bound to, once activated or when signed for one.
          *
-         * @param instanceId the value, null to send an explicit {@code null}
+         * @param instanceId the value
          * @return this builder
          */
         public Builder instanceId(String instanceId) {
-            this.instanceId = JsonField.ofNullable(instanceId);
+            this.instanceId = instanceId;
             return this;
         }
 
         /**
-         * The {@code last_refreshed_at} property.
+         * When the installation last refreshed it; none before.
          *
-         * @param lastRefreshedAt the value, null to send an explicit {@code null}
+         * @param lastRefreshedAt the value
          * @return this builder
          */
         public Builder lastRefreshedAt(OffsetDateTime lastRefreshedAt) {
-            this.lastRefreshedAt = JsonField.ofNullable(lastRefreshedAt);
+            this.lastRefreshedAt = lastRefreshedAt;
             return this;
         }
 
@@ -563,35 +540,13 @@ public final class License {
         }
 
         /**
-         * Issued as a signed offline license: never activated nor refreshed.
+         * Null while not revoked.
          *
-         * @param offline the value
-         * @return this builder
-         */
-        public Builder offline(Boolean offline) {
-            this.offline = offline;
-            return this;
-        }
-
-        /**
-         * The {@code plan_name} property.
-         *
-         * @param planName the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder planName(String planName) {
-            this.planName = JsonField.ofNullable(planName);
-            return this;
-        }
-
-        /**
-         * The {@code revoked_at} property.
-         *
-         * @param revokedAt the value, null to send an explicit {@code null}
+         * @param revokedAt the value
          * @return this builder
          */
         public Builder revokedAt(OffsetDateTime revokedAt) {
-            this.revokedAt = JsonField.ofNullable(revokedAt);
+            this.revokedAt = revokedAt;
             return this;
         }
 
@@ -619,19 +574,30 @@ public final class License {
         }
 
         /**
-         * The {@code subscription_id} property.
+         * The {@code status} property.
          *
-         * @param subscriptionId the value, null to send an explicit {@code null}
+         * @param status the value, known to this version of the SDK or not
          * @return this builder
          */
-        public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = JsonField.ofNullable(subscriptionId);
+        public Builder status(String status) {
+            return status(LicenseStatus.of(status));
+        }
+
+        /**
+         * The subscription it is renewed with and carries the plan's entitlements of; none for a
+         * license issued to the customer alone.
+         *
+         * @param subscription the value
+         * @return this builder
+         */
+        public Builder subscription(SubscriptionRef subscription) {
+            this.subscription = subscription;
             return this;
         }
 
         /**
-         * Lifetime of each license token the installation receives on refresh; for an offline
-         * license, the lifetime it was issued with.
+         * Online: the lifetime of each token the installation refreshes. Offline: the lifetime it
+         * was signed with.
          *
          * @param validityDays the value
          * @return this builder
@@ -684,12 +650,11 @@ public final class License {
         public License build() {
             Utils.checkRequired(autoIssued, "auto_issued");
             Utils.checkRequired(createdAt, "created_at");
-            Utils.checkRequired(customerId, "customer_id");
-            Utils.checkRequired(customerName, "customer_name");
+            Utils.checkRequired(customer, "customer");
+            Utils.checkRequired(delivery, "delivery");
             Utils.checkRequired(hasActivationCode, "has_activation_code");
             Utils.checkRequired(id, "id");
             Utils.checkRequired(metadata, "metadata");
-            Utils.checkRequired(offline, "offline");
             Utils.checkRequired(revokedImmediately, "revoked_immediately");
             Utils.checkRequired(status, "status");
             Utils.checkRequired(validityDays, "validity_days");

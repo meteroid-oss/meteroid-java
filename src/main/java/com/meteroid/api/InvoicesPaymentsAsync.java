@@ -3,9 +3,9 @@ package com.meteroid.api;
 
 import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
-import com.meteroid.models.RecordInvoicePaymentRequest;
-import com.meteroid.models.ReverseInvoicePaymentRequest;
-import com.meteroid.models.Transaction;
+import com.meteroid.models.Invoice;
+import com.meteroid.models.RecordPayment;
+import com.meteroid.models.ReversePayment;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -37,94 +37,83 @@ public final class InvoicesPaymentsAsync {
     }
 
     /**
-     * Record an invoice payment
+     * Record a payment
      *
-     * <p>Record a partial or full payment received outside Meteroid against a finalized invoice.
-     * Paying the remaining balance marks the invoice paid.
+     * <p>Records a payment received outside Meteroid, in part or in whole: paying what is due makes
+     * the invoice paid. An <code>Idempotency-Key</code> is required: a retry never records it
+     * twice.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
+     * @param id the {@code id} path parameter
      * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @param recordInvoicePaymentRequest the request body
+     * @param recordPayment the request body
      * @return the response body, once received
      */
-    public CompletableFuture<Transaction> create(
-            final String invoiceId,
-            final String idempotencyKey,
-            final RecordInvoicePaymentRequest recordInvoicePaymentRequest) {
-        return create(
-                invoiceId, idempotencyKey, recordInvoicePaymentRequest, RequestOptions.none());
+    public CompletableFuture<Invoice> create(
+            final String id, final String idempotencyKey, final RecordPayment recordPayment) {
+        return create(id, idempotencyKey, recordPayment, RequestOptions.none());
     }
 
     /**
-     * Record an invoice payment
+     * Record a payment
      *
-     * <p>Record a partial or full payment received outside Meteroid against a finalized invoice.
-     * Paying the remaining balance marks the invoice paid.
+     * <p>Records a payment received outside Meteroid, in part or in whole: paying what is due makes
+     * the invoice paid. An <code>Idempotency-Key</code> is required: a retry never records it
+     * twice.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
+     * @param id the {@code id} path parameter
      * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @param recordInvoicePaymentRequest the request body
+     * @param recordPayment the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<Transaction> create(
-            final String invoiceId,
+    public CompletableFuture<Invoice> create(
+            final String id,
             final String idempotencyKey,
-            final RecordInvoicePaymentRequest recordInvoicePaymentRequest,
+            final RecordPayment recordPayment,
             final RequestOptions requestOptions) {
-        return sync.exchangeCreate(
-                        invoiceId, idempotencyKey, recordInvoicePaymentRequest, requestOptions)
-                .sendAsync();
+        return sync.exchangeCreate(id, idempotencyKey, recordPayment, requestOptions).sendAsync();
     }
 
     /**
-     * Reverse an invoice payment
+     * Reverse a payment
      *
-     * <p>Record the full reversal of a settled manual payment.
+     * <p>Records that a payment recorded by hand was clawed back in whole (returned, charged
+     * back…). An <code>Idempotency-Key</code> is required.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
-     * @param transactionId the {@code transaction_id} path parameter
+     * @param id the {@code id} path parameter
+     * @param paymentId the {@code payment_id} path parameter
      * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @param reverseInvoicePaymentRequest the request body
+     * @param reversePayment the request body
      * @return the response body, once received
      */
-    public CompletableFuture<Transaction> reverse(
-            final String invoiceId,
-            final String transactionId,
+    public CompletableFuture<Invoice> reverse(
+            final String id,
+            final String paymentId,
             final String idempotencyKey,
-            final ReverseInvoicePaymentRequest reverseInvoicePaymentRequest) {
-        return reverse(
-                invoiceId,
-                transactionId,
-                idempotencyKey,
-                reverseInvoicePaymentRequest,
-                RequestOptions.none());
+            final ReversePayment reversePayment) {
+        return reverse(id, paymentId, idempotencyKey, reversePayment, RequestOptions.none());
     }
 
     /**
-     * Reverse an invoice payment
+     * Reverse a payment
      *
-     * <p>Record the full reversal of a settled manual payment.
+     * <p>Records that a payment recorded by hand was clawed back in whole (returned, charged
+     * back…). An <code>Idempotency-Key</code> is required.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
-     * @param transactionId the {@code transaction_id} path parameter
+     * @param id the {@code id} path parameter
+     * @param paymentId the {@code payment_id} path parameter
      * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @param reverseInvoicePaymentRequest the request body
+     * @param reversePayment the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<Transaction> reverse(
-            final String invoiceId,
-            final String transactionId,
+    public CompletableFuture<Invoice> reverse(
+            final String id,
+            final String paymentId,
             final String idempotencyKey,
-            final ReverseInvoicePaymentRequest reverseInvoicePaymentRequest,
+            final ReversePayment reversePayment,
             final RequestOptions requestOptions) {
-        return sync.exchangeReverse(
-                        invoiceId,
-                        transactionId,
-                        idempotencyKey,
-                        reverseInvoicePaymentRequest,
-                        requestOptions)
+        return sync.exchangeReverse(id, paymentId, idempotencyKey, reversePayment, requestOptions)
                 .sendAsync();
     }
 
@@ -133,94 +122,85 @@ public final class InvoicesPaymentsAsync {
         private WithRawResponse() {}
 
         /**
-         * Record an invoice payment
+         * Record a payment
          *
-         * <p>Record a partial or full payment received outside Meteroid against a finalized
-         * invoice. Paying the remaining balance marks the invoice paid.
+         * <p>Records a payment received outside Meteroid, in part or in whole: paying what is due
+         * makes the invoice paid. An <code>Idempotency-Key</code> is required: a retry never
+         * records it twice.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
+         * @param id the {@code id} path parameter
          * @param idempotencyKey the {@code Idempotency-Key} required parameter
-         * @param recordInvoicePaymentRequest the request body
+         * @param recordPayment the request body
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Transaction>> create(
-                final String invoiceId,
-                final String idempotencyKey,
-                final RecordInvoicePaymentRequest recordInvoicePaymentRequest) {
-            return create(
-                    invoiceId, idempotencyKey, recordInvoicePaymentRequest, RequestOptions.none());
+        public CompletableFuture<ApiResponse<Invoice>> create(
+                final String id, final String idempotencyKey, final RecordPayment recordPayment) {
+            return create(id, idempotencyKey, recordPayment, RequestOptions.none());
         }
 
         /**
-         * Record an invoice payment
+         * Record a payment
          *
-         * <p>Record a partial or full payment received outside Meteroid against a finalized
-         * invoice. Paying the remaining balance marks the invoice paid.
+         * <p>Records a payment received outside Meteroid, in part or in whole: paying what is due
+         * makes the invoice paid. An <code>Idempotency-Key</code> is required: a retry never
+         * records it twice.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
+         * @param id the {@code id} path parameter
          * @param idempotencyKey the {@code Idempotency-Key} required parameter
-         * @param recordInvoicePaymentRequest the request body
+         * @param recordPayment the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Transaction>> create(
-                final String invoiceId,
+        public CompletableFuture<ApiResponse<Invoice>> create(
+                final String id,
                 final String idempotencyKey,
-                final RecordInvoicePaymentRequest recordInvoicePaymentRequest,
+                final RecordPayment recordPayment,
                 final RequestOptions requestOptions) {
-            return sync.exchangeCreate(
-                            invoiceId, idempotencyKey, recordInvoicePaymentRequest, requestOptions)
+            return sync.exchangeCreate(id, idempotencyKey, recordPayment, requestOptions)
                     .sendRawAsync();
         }
 
         /**
-         * Reverse an invoice payment
+         * Reverse a payment
          *
-         * <p>Record the full reversal of a settled manual payment.
+         * <p>Records that a payment recorded by hand was clawed back in whole (returned, charged
+         * back…). An <code>Idempotency-Key</code> is required.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
-         * @param transactionId the {@code transaction_id} path parameter
+         * @param id the {@code id} path parameter
+         * @param paymentId the {@code payment_id} path parameter
          * @param idempotencyKey the {@code Idempotency-Key} required parameter
-         * @param reverseInvoicePaymentRequest the request body
+         * @param reversePayment the request body
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Transaction>> reverse(
-                final String invoiceId,
-                final String transactionId,
+        public CompletableFuture<ApiResponse<Invoice>> reverse(
+                final String id,
+                final String paymentId,
                 final String idempotencyKey,
-                final ReverseInvoicePaymentRequest reverseInvoicePaymentRequest) {
-            return reverse(
-                    invoiceId,
-                    transactionId,
-                    idempotencyKey,
-                    reverseInvoicePaymentRequest,
-                    RequestOptions.none());
+                final ReversePayment reversePayment) {
+            return reverse(id, paymentId, idempotencyKey, reversePayment, RequestOptions.none());
         }
 
         /**
-         * Reverse an invoice payment
+         * Reverse a payment
          *
-         * <p>Record the full reversal of a settled manual payment.
+         * <p>Records that a payment recorded by hand was clawed back in whole (returned, charged
+         * back…). An <code>Idempotency-Key</code> is required.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
-         * @param transactionId the {@code transaction_id} path parameter
+         * @param id the {@code id} path parameter
+         * @param paymentId the {@code payment_id} path parameter
          * @param idempotencyKey the {@code Idempotency-Key} required parameter
-         * @param reverseInvoicePaymentRequest the request body
+         * @param reversePayment the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Transaction>> reverse(
-                final String invoiceId,
-                final String transactionId,
+        public CompletableFuture<ApiResponse<Invoice>> reverse(
+                final String id,
+                final String paymentId,
                 final String idempotencyKey,
-                final ReverseInvoicePaymentRequest reverseInvoicePaymentRequest,
+                final ReversePayment reversePayment,
                 final RequestOptions requestOptions) {
             return sync.exchangeReverse(
-                            invoiceId,
-                            transactionId,
-                            idempotencyKey,
-                            reverseInvoicePaymentRequest,
-                            requestOptions)
+                            id, paymentId, idempotencyKey, reversePayment, requestOptions)
                     .sendRawAsync();
         }
     }

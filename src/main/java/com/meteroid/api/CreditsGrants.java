@@ -5,11 +5,10 @@ import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
 import com.meteroid.internal.MeteroidHttpClient;
 import com.meteroid.internal.Utils;
-import com.meteroid.models.CreateCreditGrantRequest;
-import com.meteroid.models.CreditGrant;
-import com.meteroid.models.CreditGrantListResponse;
-import com.meteroid.models.CreditGrantStatus;
-import com.meteroid.models.Currency;
+import com.meteroid.models.CreateCreditGrant;
+import com.meteroid.models.CustomerCreditGrant;
+import com.meteroid.models.CustomerCreditGrantList;
+import com.meteroid.models.GrantStatus;
 
 import okhttp3.Headers;
 import okhttp3.HttpUrl;
@@ -45,129 +44,127 @@ public final class CreditsGrants {
     }
 
     /**
-     * List credit grants
+     * List a customer's credit grants
      *
-     * <p>A customer's credit grants, newest first, in every currency and credit unit unless
-     * filtered.
+     * <p>Newest first, in every currency and credit unit unless filtered. Paged by cursor: a grant
+     * recorded meanwhile is on the first page, and shifts none of the others.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @return the page: the response body, its items and the way to the next pages
      */
-    public CreditsGrantsListPage list(final String idOrAlias) {
-        return list(idOrAlias, CreditsGrantsListOptions.none(), RequestOptions.none());
+    public CreditsGrantsListPage list(final String idOrExternalId) {
+        return list(idOrExternalId, CreditsGrantsListOptions.none(), RequestOptions.none());
     }
 
     /**
-     * List credit grants
+     * List a customer's credit grants
      *
-     * <p>A customer's credit grants, newest first, in every currency and credit unit unless
-     * filtered.
+     * <p>Newest first, in every currency and credit unit unless filtered. Paged by cursor: a grant
+     * recorded meanwhile is on the first page, and shifts none of the others.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param options the optional parameters
      * @return the page: the response body, its items and the way to the next pages
      */
     public CreditsGrantsListPage list(
-            final String idOrAlias, final CreditsGrantsListOptions options) {
-        return list(idOrAlias, options, RequestOptions.none());
+            final String idOrExternalId, final CreditsGrantsListOptions options) {
+        return list(idOrExternalId, options, RequestOptions.none());
     }
 
     /**
-     * List credit grants
+     * List a customer's credit grants
      *
-     * <p>A customer's credit grants, newest first, in every currency and credit unit unless
-     * filtered.
+     * <p>Newest first, in every currency and credit unit unless filtered. Paged by cursor: a grant
+     * recorded meanwhile is on the first page, and shifts none of the others.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the page: the response body, its items and the way to the next pages
      */
-    public CreditsGrantsListPage list(final String idOrAlias, final RequestOptions requestOptions) {
-        return list(idOrAlias, CreditsGrantsListOptions.none(), requestOptions);
+    public CreditsGrantsListPage list(
+            final String idOrExternalId, final RequestOptions requestOptions) {
+        return list(idOrExternalId, CreditsGrantsListOptions.none(), requestOptions);
     }
 
     /**
-     * List credit grants
+     * List a customer's credit grants
      *
-     * <p>A customer's credit grants, newest first, in every currency and credit unit unless
-     * filtered.
+     * <p>Newest first, in every currency and credit unit unless filtered. Paged by cursor: a grant
+     * recorded meanwhile is on the first page, and shifts none of the others.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
      * @return the page: the response body, its items and the way to the next pages
      */
     public CreditsGrantsListPage list(
-            final String idOrAlias,
+            final String idOrExternalId,
             final CreditsGrantsListOptions options,
             final RequestOptions requestOptions) {
         return pageOfList(
-                exchangeList(idOrAlias, options, requestOptions).send(),
-                idOrAlias,
+                exchangeList(idOrExternalId, options, requestOptions).send(),
+                idOrExternalId,
                 options,
                 requestOptions);
     }
 
-    MeteroidHttpClient.Exchange<CreditGrantListResponse> exchangeList(
-            final String idOrAlias,
+    MeteroidHttpClient.Exchange<CustomerCreditGrantList> exchangeList(
+            final String idOrExternalId,
             final CreditsGrantsListOptions options,
             final RequestOptions requestOptions) {
-        Objects.requireNonNull(idOrAlias, "id_or_alias");
+        Objects.requireNonNull(idOrExternalId, "id_or_external_id");
         Objects.requireNonNull(options, "options");
         HttpUrl.Builder url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/customers")
-                        .addPathSegment(Utils.pathSegment("id_or_alias", idOrAlias))
+                        .addPathSegments("api/v2/customers")
+                        .addPathSegment(Utils.pathSegment("id_or_external_id", idOrExternalId))
                         .addPathSegments("credit-grants");
-        Currency value1 = options.currency().orElse(null);
+        String value1 = options.currency().orElse(null);
         if (value1 != null) {
-            url.addQueryParameter("currency", Utils.serializeQueryParam(value1));
+            url.addQueryParameter("currency", value1);
         }
         String value2 = options.creditUnit().orElse(null);
         if (value2 != null) {
             url.addQueryParameter("credit_unit", value2);
         }
-        CreditGrantStatus value3 = options.status().orElse(null);
+        List<GrantStatus> value3 = options.status().orElse(null);
         if (value3 != null) {
-            url.addQueryParameter("status", Utils.serializeQueryParam(value3));
+            Utils.addExplodedQueryParameter(url, "status", value3);
         }
-        String value4 = options.subscriptionId().orElse(null);
+        String value4 = options.subscription().orElse(null);
         if (value4 != null) {
-            url.addQueryParameter("subscription_id", value4);
+            url.addQueryParameter("subscription", value4);
         }
-        String value5 = options.usableBySubscriptionId().orElse(null);
+        Integer value5 = options.limit().orElse(null);
         if (value5 != null) {
-            url.addQueryParameter("usable_by_subscription_id", value5);
+            url.addQueryParameter("limit", Utils.serializeQueryParam(value5));
         }
-        Integer value6 = options.page().orElse(null);
+        String value6 = options.after().orElse(null);
         if (value6 != null) {
-            url.addQueryParameter("page", Utils.serializeQueryParam(value6));
-        }
-        Integer value7 = options.perPage().orElse(null);
-        if (value7 != null) {
-            url.addQueryParameter("per_page", Utils.serializeQueryParam(value7));
+            url.addQueryParameter("after", value6);
         }
         return client.call("GET", url.build())
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
                         "400",
                         "401",
+                        "403",
                         "404",
+                        "422",
                         "429",
                         "500",
-                        "503",
-                        "default")
+                        "503")
                 .options(requestOptions)
-                .returning(CreditGrantListResponse.class);
+                .returning(CustomerCreditGrantList.class);
     }
 
     private CreditsGrantsListPage pageOfList(
-            CreditGrantListResponse response,
-            final String idOrAlias,
+            CustomerCreditGrantList response,
+            final String idOrExternalId,
             final CreditsGrantsListOptions options,
             final RequestOptions requestOptions) {
-        List<CreditGrant> items = itemsOfList(response);
-        Integer next = nextOfList(response, items, options.page().orElse(0));
+        List<CustomerCreditGrant> items = itemsOfList(response);
+        String next = nextOfList(response, items, options.after().orElse(null));
         return new CreditsGrantsListPage(
                 response,
                 items,
@@ -175,112 +172,153 @@ public final class CreditsGrants {
                         ? null
                         : () ->
                                 list(
-                                        idOrAlias,
-                                        options.toBuilder().page(next).build(),
+                                        idOrExternalId,
+                                        options.toBuilder().after(next).build(),
                                         requestOptions));
     }
 
-    static List<CreditGrant> itemsOfList(CreditGrantListResponse response) {
+    static List<CustomerCreditGrant> itemsOfList(CustomerCreditGrantList response) {
         return Utils.optional(response.data()).orElse(List.of());
     }
 
     /** The parameter of the page after {@code response}, null after the last one. */
-    static Integer nextOfList(
-            CreditGrantListResponse response, List<CreditGrant> items, Integer current) {
-        if (items.isEmpty()) {
+    static String nextOfList(
+            CustomerCreditGrantList response, List<CustomerCreditGrant> items, String current) {
+        if (items.isEmpty() || !Utils.optional(response.hasMore()).orElse(true)) {
             return null;
         }
-        long pages =
-                Utils.optional(response.paginationMeta())
-                        .flatMap(v2 -> Utils.optional(v2.totalPages()))
-                        .map(Number::longValue)
-                        .orElse(Long.MAX_VALUE);
-        if (current - 0 + 1 >= pages) {
-            return null;
-        }
-        return current + 1;
+        String next = Utils.optional(response.nextCursor()).map(Object::toString).orElse(null);
+        return next == null || next.isEmpty() || next.equals(current) ? null : next;
     }
 
     /**
-     * Create a credit grant
+     * Grant credit
      *
-     * <p>Grants credit without charging or invoicing: PROMOTIONAL credit for free, or PAID credit
-     * the customer paid for outside Meteroid ("Paid outside Meteroid"). A PAID currency grant whose
-     * <code>cost</code> is below its <code>amount</code> is split into a PAID grant for the cost
-     * and a PROMOTIONAL bonus grant for the rest, returned as <code>bonus_grant_id</code>; a <code>
-     * cost</code> above the <code>amount</code> is refused. For a customer of a French invoicing
-     * entity, PAID credit that cost more than zero needs a <code>reference</code> to the invoice or
-     * receipt of its payment. Sell credit through Meteroid with a top-up.
+     * <p>Credit given (<code>promotional</code>), or paid for outside of Meteroid (<code>paid
+     * </code>), without charging or invoicing. Credit pays usage from when it takes effect: usage
+     * of a period that ended before it, back-billed later, stays due (back-billed fixed fees are
+     * paid). An <code>Idempotency-Key</code> is required.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @param createCreditGrantRequest the request body
+     * @param createCreditGrant the request body
      * @return the response body
      */
-    public CreditGrant create(
-            final String idOrAlias,
+    public CustomerCreditGrant create(
+            final String idOrExternalId,
             final String idempotencyKey,
-            final CreateCreditGrantRequest createCreditGrantRequest) {
-        return create(idOrAlias, idempotencyKey, createCreditGrantRequest, RequestOptions.none());
+            final CreateCreditGrant createCreditGrant) {
+        return create(idOrExternalId, idempotencyKey, createCreditGrant, RequestOptions.none());
     }
 
     /**
-     * Create a credit grant
+     * Grant credit
      *
-     * <p>Grants credit without charging or invoicing: PROMOTIONAL credit for free, or PAID credit
-     * the customer paid for outside Meteroid ("Paid outside Meteroid"). A PAID currency grant whose
-     * <code>cost</code> is below its <code>amount</code> is split into a PAID grant for the cost
-     * and a PROMOTIONAL bonus grant for the rest, returned as <code>bonus_grant_id</code>; a <code>
-     * cost</code> above the <code>amount</code> is refused. For a customer of a French invoicing
-     * entity, PAID credit that cost more than zero needs a <code>reference</code> to the invoice or
-     * receipt of its payment. Sell credit through Meteroid with a top-up.
+     * <p>Credit given (<code>promotional</code>), or paid for outside of Meteroid (<code>paid
+     * </code>), without charging or invoicing. Credit pays usage from when it takes effect: usage
+     * of a period that ended before it, back-billed later, stays due (back-billed fixed fees are
+     * paid). An <code>Idempotency-Key</code> is required.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @param createCreditGrantRequest the request body
+     * @param createCreditGrant the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public CreditGrant create(
-            final String idOrAlias,
+    public CustomerCreditGrant create(
+            final String idOrExternalId,
             final String idempotencyKey,
-            final CreateCreditGrantRequest createCreditGrantRequest,
+            final CreateCreditGrant createCreditGrant,
             final RequestOptions requestOptions) {
-        return exchangeCreate(idOrAlias, idempotencyKey, createCreditGrantRequest, requestOptions)
+        return exchangeCreate(idOrExternalId, idempotencyKey, createCreditGrant, requestOptions)
                 .send();
     }
 
-    MeteroidHttpClient.Exchange<CreditGrant> exchangeCreate(
-            final String idOrAlias,
+    MeteroidHttpClient.Exchange<CustomerCreditGrant> exchangeCreate(
+            final String idOrExternalId,
             final String idempotencyKey,
-            final CreateCreditGrantRequest createCreditGrantRequest,
+            final CreateCreditGrant createCreditGrant,
             final RequestOptions requestOptions) {
-        Objects.requireNonNull(idOrAlias, "id_or_alias");
+        Objects.requireNonNull(idOrExternalId, "id_or_external_id");
         Objects.requireNonNull(idempotencyKey, "Idempotency-Key");
-        Objects.requireNonNull(createCreditGrantRequest, "body");
+        Objects.requireNonNull(createCreditGrant, "body");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/customers")
-                        .addPathSegment(Utils.pathSegment("id_or_alias", idOrAlias))
+                        .addPathSegments("api/v2/customers")
+                        .addPathSegment(Utils.pathSegment("id_or_external_id", idOrExternalId))
                         .addPathSegments("credit-grants")
                         .build();
         Headers.Builder headers = new Headers.Builder();
         headers.set("Idempotency-Key", Utils.serializeQueryParam(idempotencyKey));
         return client.call("POST", url)
                 .headers(headers.build())
-                .json(createCreditGrantRequest)
+                .json(createCreditGrant)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
                         "400",
                         "401",
+                        "403",
                         "404",
                         "409",
+                        "422",
                         "429",
                         "500",
-                        "503",
-                        "default")
+                        "503")
                 .options(requestOptions)
-                .returning(CreditGrant.class);
+                .returning(CustomerCreditGrant.class);
+    }
+
+    /**
+     * Get a customer's credit grant
+     *
+     * <p>As the customer's credit grants list it: what is left of it, its state now, what it pays.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param id the {@code id} path parameter
+     * @return the response body
+     */
+    public CustomerCreditGrant retrieve(final String idOrExternalId, final String id) {
+        return retrieve(idOrExternalId, id, RequestOptions.none());
+    }
+
+    /**
+     * Get a customer's credit grant
+     *
+     * <p>As the customer's credit grants list it: what is left of it, its state now, what it pays.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param id the {@code id} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public CustomerCreditGrant retrieve(
+            final String idOrExternalId, final String id, final RequestOptions requestOptions) {
+        return exchangeRetrieve(idOrExternalId, id, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<CustomerCreditGrant> exchangeRetrieve(
+            final String idOrExternalId, final String id, final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrExternalId, "id_or_external_id");
+        Objects.requireNonNull(id, "id");
+        HttpUrl url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/customers")
+                        .addPathSegment(Utils.pathSegment("id_or_external_id", idOrExternalId))
+                        .addPathSegments("credit-grants")
+                        .addPathSegment(Utils.pathSegment("id", id))
+                        .build();
+        return client.call("GET", url)
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(CustomerCreditGrant.class);
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -288,122 +326,146 @@ public final class CreditsGrants {
         private WithRawResponse() {}
 
         /**
-         * List credit grants
+         * List a customer's credit grants
          *
-         * <p>A customer's credit grants, newest first, in every currency and credit unit unless
-         * filtered.
+         * <p>Newest first, in every currency and credit unit unless filtered. Paged by cursor: a
+         * grant recorded meanwhile is on the first page, and shifts none of the others.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @return the status, headers and page
          */
-        public ApiResponse<CreditsGrantsListPage> list(final String idOrAlias) {
-            return list(idOrAlias, CreditsGrantsListOptions.none(), RequestOptions.none());
+        public ApiResponse<CreditsGrantsListPage> list(final String idOrExternalId) {
+            return list(idOrExternalId, CreditsGrantsListOptions.none(), RequestOptions.none());
         }
 
         /**
-         * List credit grants
+         * List a customer's credit grants
          *
-         * <p>A customer's credit grants, newest first, in every currency and credit unit unless
-         * filtered.
+         * <p>Newest first, in every currency and credit unit unless filtered. Paged by cursor: a
+         * grant recorded meanwhile is on the first page, and shifts none of the others.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param options the optional parameters
          * @return the status, headers and page
          */
         public ApiResponse<CreditsGrantsListPage> list(
-                final String idOrAlias, final CreditsGrantsListOptions options) {
-            return list(idOrAlias, options, RequestOptions.none());
+                final String idOrExternalId, final CreditsGrantsListOptions options) {
+            return list(idOrExternalId, options, RequestOptions.none());
         }
 
         /**
-         * List credit grants
+         * List a customer's credit grants
          *
-         * <p>A customer's credit grants, newest first, in every currency and credit unit unless
-         * filtered.
+         * <p>Newest first, in every currency and credit unit unless filtered. Paged by cursor: a
+         * grant recorded meanwhile is on the first page, and shifts none of the others.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page
          */
         public ApiResponse<CreditsGrantsListPage> list(
-                final String idOrAlias, final RequestOptions requestOptions) {
-            return list(idOrAlias, CreditsGrantsListOptions.none(), requestOptions);
+                final String idOrExternalId, final RequestOptions requestOptions) {
+            return list(idOrExternalId, CreditsGrantsListOptions.none(), requestOptions);
         }
 
         /**
-         * List credit grants
+         * List a customer's credit grants
          *
-         * <p>A customer's credit grants, newest first, in every currency and credit unit unless
-         * filtered.
+         * <p>Newest first, in every currency and credit unit unless filtered. Paged by cursor: a
+         * grant recorded meanwhile is on the first page, and shifts none of the others.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page
          */
         public ApiResponse<CreditsGrantsListPage> list(
-                final String idOrAlias,
+                final String idOrExternalId,
                 final CreditsGrantsListOptions options,
                 final RequestOptions requestOptions) {
-            ApiResponse<CreditGrantListResponse> response =
-                    exchangeList(idOrAlias, options, requestOptions).sendRaw();
+            ApiResponse<CustomerCreditGrantList> response =
+                    exchangeList(idOrExternalId, options, requestOptions).sendRaw();
             return new ApiResponse<>(
                     response.statusCode(),
                     response.headers(),
-                    pageOfList(response.body(), idOrAlias, options, requestOptions));
+                    pageOfList(response.body(), idOrExternalId, options, requestOptions));
         }
 
         /**
-         * Create a credit grant
+         * Grant credit
          *
-         * <p>Grants credit without charging or invoicing: PROMOTIONAL credit for free, or PAID
-         * credit the customer paid for outside Meteroid ("Paid outside Meteroid"). A PAID currency
-         * grant whose <code>cost</code> is below its <code>amount</code> is split into a PAID grant
-         * for the cost and a PROMOTIONAL bonus grant for the rest, returned as <code>bonus_grant_id
-         * </code>; a <code>cost</code> above the <code>amount</code> is refused. For a customer of
-         * a French invoicing entity, PAID credit that cost more than zero needs a <code>reference
-         * </code> to the invoice or receipt of its payment. Sell credit through Meteroid with a
-         * top-up.
+         * <p>Credit given (<code>promotional</code>), or paid for outside of Meteroid (<code>paid
+         * </code>), without charging or invoicing. Credit pays usage from when it takes effect:
+         * usage of a period that ended before it, back-billed later, stays due (back-billed fixed
+         * fees are paid). An <code>Idempotency-Key</code> is required.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param idempotencyKey the {@code Idempotency-Key} required parameter
-         * @param createCreditGrantRequest the request body
+         * @param createCreditGrant the request body
          * @return the status, headers and body
          */
-        public ApiResponse<CreditGrant> create(
-                final String idOrAlias,
+        public ApiResponse<CustomerCreditGrant> create(
+                final String idOrExternalId,
                 final String idempotencyKey,
-                final CreateCreditGrantRequest createCreditGrantRequest) {
-            return create(
-                    idOrAlias, idempotencyKey, createCreditGrantRequest, RequestOptions.none());
+                final CreateCreditGrant createCreditGrant) {
+            return create(idOrExternalId, idempotencyKey, createCreditGrant, RequestOptions.none());
         }
 
         /**
-         * Create a credit grant
+         * Grant credit
          *
-         * <p>Grants credit without charging or invoicing: PROMOTIONAL credit for free, or PAID
-         * credit the customer paid for outside Meteroid ("Paid outside Meteroid"). A PAID currency
-         * grant whose <code>cost</code> is below its <code>amount</code> is split into a PAID grant
-         * for the cost and a PROMOTIONAL bonus grant for the rest, returned as <code>bonus_grant_id
-         * </code>; a <code>cost</code> above the <code>amount</code> is refused. For a customer of
-         * a French invoicing entity, PAID credit that cost more than zero needs a <code>reference
-         * </code> to the invoice or receipt of its payment. Sell credit through Meteroid with a
-         * top-up.
+         * <p>Credit given (<code>promotional</code>), or paid for outside of Meteroid (<code>paid
+         * </code>), without charging or invoicing. Credit pays usage from when it takes effect:
+         * usage of a period that ended before it, back-billed later, stays due (back-billed fixed
+         * fees are paid). An <code>Idempotency-Key</code> is required.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param idempotencyKey the {@code Idempotency-Key} required parameter
-         * @param createCreditGrantRequest the request body
+         * @param createCreditGrant the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<CreditGrant> create(
-                final String idOrAlias,
+        public ApiResponse<CustomerCreditGrant> create(
+                final String idOrExternalId,
                 final String idempotencyKey,
-                final CreateCreditGrantRequest createCreditGrantRequest,
+                final CreateCreditGrant createCreditGrant,
                 final RequestOptions requestOptions) {
             return CreditsGrants.this
                     .exchangeCreate(
-                            idOrAlias, idempotencyKey, createCreditGrantRequest, requestOptions)
+                            idOrExternalId, idempotencyKey, createCreditGrant, requestOptions)
+                    .sendRaw();
+        }
+
+        /**
+         * Get a customer's credit grant
+         *
+         * <p>As the customer's credit grants list it: what is left of it, its state now, what it
+         * pays.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<CustomerCreditGrant> retrieve(
+                final String idOrExternalId, final String id) {
+            return retrieve(idOrExternalId, id, RequestOptions.none());
+        }
+
+        /**
+         * Get a customer's credit grant
+         *
+         * <p>As the customer's credit grants list it: what is left of it, its state now, what it
+         * pays.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param id the {@code id} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<CustomerCreditGrant> retrieve(
+                final String idOrExternalId, final String id, final RequestOptions requestOptions) {
+            return CreditsGrants.this
+                    .exchangeRetrieve(idOrExternalId, id, requestOptions)
                     .sendRaw();
         }
     }

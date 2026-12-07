@@ -1,31 +1,43 @@
 // this file is @generated
 package com.meteroid.api;
 
-import com.meteroid.models.EInvoicingStatus;
 import com.meteroid.models.InvoiceStatus;
+import com.meteroid.models.Order;
+import com.meteroid.models.PaymentStatus;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
 /** Optional parameters of {@code list}, immutable: build them with {@link #builder()}. */
 public final class InvoicesListOptions {
-    private final String customerId;
-    private final String subscriptionId;
-    private final List<InvoiceStatus> statuses;
-    private final EInvoicingStatus einvoicingStatus;
-    private final String orderBy;
-    private final Integer page;
-    private final Integer perPage;
+    private final String customer;
+    private final String subscription;
+    private final List<InvoiceStatus> status;
+    private final List<PaymentStatus> paymentStatus;
+    private final String currency;
+    private final OffsetDateTime issuedAfter;
+    private final OffsetDateTime updatedAfter;
+    private final OffsetDateTime createdAfter;
+    private final OffsetDateTime createdBefore;
+    private final Integer limit;
+    private final String after;
+    private final Order order;
 
     private InvoicesListOptions(Builder builder) {
-        this.customerId = builder.customerId;
-        this.subscriptionId = builder.subscriptionId;
-        this.statuses = builder.statuses;
-        this.einvoicingStatus = builder.einvoicingStatus;
-        this.orderBy = builder.orderBy;
-        this.page = builder.page;
-        this.perPage = builder.perPage;
+        this.customer = builder.customer;
+        this.subscription = builder.subscription;
+        this.status = builder.status;
+        this.paymentStatus = builder.paymentStatus;
+        this.currency = builder.currency;
+        this.issuedAfter = builder.issuedAfter;
+        this.updatedAfter = builder.updatedAfter;
+        this.createdAfter = builder.createdAfter;
+        this.createdBefore = builder.createdBefore;
+        this.limit = builder.limit;
+        this.after = builder.after;
+        this.order = builder.order;
     }
 
     /**
@@ -53,81 +65,135 @@ public final class InvoicesListOptions {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.customerId = customerId;
-        builder.subscriptionId = subscriptionId;
-        builder.statuses = statuses;
-        builder.einvoicingStatus = einvoicingStatus;
-        builder.orderBy = orderBy;
-        builder.page = page;
-        builder.perPage = perPage;
+        builder.customer = customer;
+        builder.subscription = subscription;
+        builder.status = status;
+        builder.paymentStatus = paymentStatus;
+        builder.currency = currency;
+        builder.issuedAfter = issuedAfter;
+        builder.updatedAfter = updatedAfter;
+        builder.createdAfter = createdAfter;
+        builder.createdBefore = createdBefore;
+        builder.limit = limit;
+        builder.after = after;
+        builder.order = order;
         return builder;
     }
 
     /**
-     * Filter by customer ID or alias
+     * Only this customer's: its id or external id.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> customerId() {
-        return Optional.ofNullable(customerId);
+    public Optional<String> customer() {
+        return Optional.ofNullable(customer);
     }
 
     /**
-     * The {@code subscription_id} parameter.
+     * Only this subscription's, by id or external id; with the consolidated invoices its drafts
+     * were merged into.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> subscriptionId() {
-        return Optional.ofNullable(subscriptionId);
+    public Optional<String> subscription() {
+        return Optional.ofNullable(subscription);
     }
 
     /**
-     * The {@code statuses} parameter.
+     * Only those in one of these statuses: repeat the parameter for several (<code>
+     * ?status=draft&amp;status=finalized</code>).
      *
      * @return the value, empty when unset
      */
-    public Optional<List<InvoiceStatus>> statuses() {
-        return Optional.ofNullable(statuses);
+    public Optional<List<InvoiceStatus>> status() {
+        return Optional.ofNullable(status);
     }
 
     /**
-     * Only invoices whose e-invoice was generated, or failed. Invoices from entities that had not
-     * opted in carry no status and match neither.
+     * Only those in one of these payment statuses; repeat the parameter for several.
      *
      * @return the value, empty when unset
      */
-    public Optional<EInvoicingStatus> einvoicingStatus() {
-        return Optional.ofNullable(einvoicingStatus);
+    public Optional<List<PaymentStatus>> paymentStatus() {
+        return Optional.ofNullable(paymentStatus);
     }
 
     /**
-     * Sort order. Format: <code>column.direction</code>. Allowed columns: <code>invoice_number
-     * </code>, <code>customer_name</code>, <code>amount</code>, <code>invoice_date</code>, <code>
-     * status</code>, <code>payment_status</code>. Direction: <code>asc</code> or <code>desc</code>.
-     * Default: <code>invoice_date.desc</code>.
+     * ISO 4217, like <code>EUR</code>.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> orderBy() {
-        return Optional.ofNullable(orderBy);
+    public Optional<String> currency() {
+        return Optional.ofNullable(currency);
     }
 
     /**
-     * Page number (0-indexed)
+     * Only those finalized after this moment (RFC 3339).
      *
      * @return the value, empty when unset
      */
-    public Optional<Integer> page() {
-        return Optional.ofNullable(page);
+    public Optional<OffsetDateTime> issuedAfter() {
+        return Optional.ofNullable(issuedAfter);
     }
 
     /**
-     * Number of items per page
+     * Only those whose <code>updated_at</code> is after this moment (RFC 3339): created or changed
+     * since, a draft's every edit included. A change can commit under a time earlier than one
+     * already read: ask from the latest <code>updated_at</code> read minus 5 minutes, and skip what
+     * reads again unchanged.
      *
      * @return the value, empty when unset
      */
-    public Optional<Integer> perPage() {
-        return Optional.ofNullable(perPage);
+    public Optional<OffsetDateTime> updatedAfter() {
+        return Optional.ofNullable(updatedAfter);
+    }
+
+    /**
+     * Only those created after this moment (RFC 3339).
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<OffsetDateTime> createdAfter() {
+        return Optional.ofNullable(createdAfter);
+    }
+
+    /**
+     * Only those created before this moment (RFC 3339).
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<OffsetDateTime> createdBefore() {
+        return Optional.ofNullable(createdBefore);
+    }
+
+    /**
+     * How many items, 1 to 100; 20 by default.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Integer> limit() {
+        return Optional.ofNullable(limit);
+    }
+
+    /**
+     * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it back
+     * as is, with the same filters and <code>order</code>: pages never repeat or skip an item as
+     * the list changes. A cursor from another list is refused (<code>422 validation_failed</code>,
+     * <code>invalid</code> at <code>after</code>).
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<String> after() {
+        return Optional.ofNullable(after);
+    }
+
+    /**
+     * <code>desc</code>, newest first (the default), or <code>asc</code>, oldest first.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Order> order() {
+        return Optional.ofNullable(order);
     }
 
     @Override
@@ -139,131 +205,221 @@ public final class InvoicesListOptions {
             return false;
         }
         InvoicesListOptions that = (InvoicesListOptions) o;
-        return Objects.equals(customerId, that.customerId)
-                && Objects.equals(subscriptionId, that.subscriptionId)
-                && Objects.equals(statuses, that.statuses)
-                && Objects.equals(einvoicingStatus, that.einvoicingStatus)
-                && Objects.equals(orderBy, that.orderBy)
-                && Objects.equals(page, that.page)
-                && Objects.equals(perPage, that.perPage);
+        return Objects.equals(customer, that.customer)
+                && Objects.equals(subscription, that.subscription)
+                && Objects.equals(status, that.status)
+                && Objects.equals(paymentStatus, that.paymentStatus)
+                && Objects.equals(currency, that.currency)
+                && Objects.equals(issuedAfter, that.issuedAfter)
+                && Objects.equals(updatedAfter, that.updatedAfter)
+                && Objects.equals(createdAfter, that.createdAfter)
+                && Objects.equals(createdBefore, that.createdBefore)
+                && Objects.equals(limit, that.limit)
+                && Objects.equals(after, that.after)
+                && Objects.equals(order, that.order);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
-                customerId, subscriptionId, statuses, einvoicingStatus, orderBy, page, perPage);
+                customer,
+                subscription,
+                status,
+                paymentStatus,
+                currency,
+                issuedAfter,
+                updatedAfter,
+                createdAfter,
+                createdBefore,
+                limit,
+                after,
+                order);
     }
 
     @Override
     public String toString() {
         return "InvoicesListOptions{"
-                + "customerId="
-                + customerId
-                + ", subscriptionId="
-                + subscriptionId
-                + ", statuses="
-                + statuses
-                + ", einvoicingStatus="
-                + einvoicingStatus
-                + ", orderBy="
-                + orderBy
-                + ", page="
-                + page
-                + ", perPage="
-                + perPage
+                + "customer="
+                + customer
+                + ", subscription="
+                + subscription
+                + ", status="
+                + status
+                + ", paymentStatus="
+                + paymentStatus
+                + ", currency="
+                + currency
+                + ", issuedAfter="
+                + issuedAfter
+                + ", updatedAfter="
+                + updatedAfter
+                + ", createdAfter="
+                + createdAfter
+                + ", createdBefore="
+                + createdBefore
+                + ", limit="
+                + limit
+                + ", after="
+                + after
+                + ", order="
+                + order
                 + "}";
     }
 
     /** Builds {@link InvoicesListOptions}. */
     public static final class Builder {
-        private String customerId;
-        private String subscriptionId;
-        private List<InvoiceStatus> statuses;
-        private EInvoicingStatus einvoicingStatus;
-        private String orderBy;
-        private Integer page;
-        private Integer perPage;
+        private String customer;
+        private String subscription;
+        private List<InvoiceStatus> status;
+        private List<PaymentStatus> paymentStatus;
+        private String currency;
+        private OffsetDateTime issuedAfter;
+        private OffsetDateTime updatedAfter;
+        private OffsetDateTime createdAfter;
+        private OffsetDateTime createdBefore;
+        private Integer limit;
+        private String after;
+        private Order order;
 
         private Builder() {}
 
         /**
-         * Filter by customer ID or alias
+         * Only this customer's: its id or external id.
          *
-         * @param customerId the value, null to leave it out
+         * @param customer the value, null to leave it out
          * @return this builder
          */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
+        public Builder customer(String customer) {
+            this.customer = customer;
             return this;
         }
 
         /**
-         * The {@code subscription_id} parameter.
+         * Only this subscription's, by id or external id; with the consolidated invoices its drafts
+         * were merged into.
          *
-         * @param subscriptionId the value, null to leave it out
+         * @param subscription the value, null to leave it out
          * @return this builder
          */
-        public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = subscriptionId;
+        public Builder subscription(String subscription) {
+            this.subscription = subscription;
             return this;
         }
 
         /**
-         * The {@code statuses} parameter.
+         * Only those in one of these statuses: repeat the parameter for several (<code>
+         * ?status=draft&amp;status=finalized</code>).
          *
-         * @param statuses the value, null to leave it out
+         * @param status the value, null to leave it out
          * @return this builder
          */
-        public Builder statuses(List<InvoiceStatus> statuses) {
-            this.statuses = statuses;
+        public Builder status(List<InvoiceStatus> status) {
+            this.status = status;
             return this;
         }
 
         /**
-         * Only invoices whose e-invoice was generated, or failed. Invoices from entities that had
-         * not opted in carry no status and match neither.
+         * Only those in one of these payment statuses; repeat the parameter for several.
          *
-         * @param einvoicingStatus the value, null to leave it out
+         * @param paymentStatus the value, null to leave it out
          * @return this builder
          */
-        public Builder einvoicingStatus(EInvoicingStatus einvoicingStatus) {
-            this.einvoicingStatus = einvoicingStatus;
+        public Builder paymentStatus(List<PaymentStatus> paymentStatus) {
+            this.paymentStatus = paymentStatus;
             return this;
         }
 
         /**
-         * Sort order. Format: <code>column.direction</code>. Allowed columns: <code>invoice_number
-         * </code>, <code>customer_name</code>, <code>amount</code>, <code>invoice_date</code>,
-         * <code>status</code>, <code>payment_status</code>. Direction: <code>asc</code> or <code>
-         * desc</code>. Default: <code>invoice_date.desc</code>.
+         * ISO 4217, like <code>EUR</code>.
          *
-         * @param orderBy the value, null to leave it out
+         * @param currency the value, null to leave it out
          * @return this builder
          */
-        public Builder orderBy(String orderBy) {
-            this.orderBy = orderBy;
+        public Builder currency(String currency) {
+            this.currency = currency;
             return this;
         }
 
         /**
-         * Page number (0-indexed)
+         * Only those finalized after this moment (RFC 3339).
          *
-         * @param page the value, null to leave it out
+         * @param issuedAfter the value, null to leave it out
          * @return this builder
          */
-        public Builder page(Integer page) {
-            this.page = page;
+        public Builder issuedAfter(OffsetDateTime issuedAfter) {
+            this.issuedAfter = issuedAfter;
             return this;
         }
 
         /**
-         * Number of items per page
+         * Only those whose <code>updated_at</code> is after this moment (RFC 3339): created or
+         * changed since, a draft's every edit included. A change can commit under a time earlier
+         * than one already read: ask from the latest <code>updated_at</code> read minus 5 minutes,
+         * and skip what reads again unchanged.
          *
-         * @param perPage the value, null to leave it out
+         * @param updatedAfter the value, null to leave it out
          * @return this builder
          */
-        public Builder perPage(Integer perPage) {
-            this.perPage = perPage;
+        public Builder updatedAfter(OffsetDateTime updatedAfter) {
+            this.updatedAfter = updatedAfter;
+            return this;
+        }
+
+        /**
+         * Only those created after this moment (RFC 3339).
+         *
+         * @param createdAfter the value, null to leave it out
+         * @return this builder
+         */
+        public Builder createdAfter(OffsetDateTime createdAfter) {
+            this.createdAfter = createdAfter;
+            return this;
+        }
+
+        /**
+         * Only those created before this moment (RFC 3339).
+         *
+         * @param createdBefore the value, null to leave it out
+         * @return this builder
+         */
+        public Builder createdBefore(OffsetDateTime createdBefore) {
+            this.createdBefore = createdBefore;
+            return this;
+        }
+
+        /**
+         * How many items, 1 to 100; 20 by default.
+         *
+         * @param limit the value, null to leave it out
+         * @return this builder
+         */
+        public Builder limit(Integer limit) {
+            this.limit = limit;
+            return this;
+        }
+
+        /**
+         * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it
+         * back as is, with the same filters and <code>order</code>: pages never repeat or skip an
+         * item as the list changes. A cursor from another list is refused (<code>
+         * 422 validation_failed</code>, <code>invalid</code> at <code>after</code>).
+         *
+         * @param after the value, null to leave it out
+         * @return this builder
+         */
+        public Builder after(String after) {
+            this.after = after;
+            return this;
+        }
+
+        /**
+         * <code>desc</code>, newest first (the default), or <code>asc</code>, oldest first.
+         *
+         * @param order the value, null to leave it out
+         * @return this builder
+         */
+        public Builder order(Order order) {
+            this.order = order;
             return this;
         }
 

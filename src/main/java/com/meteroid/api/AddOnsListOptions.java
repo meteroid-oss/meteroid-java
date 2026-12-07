@@ -1,25 +1,23 @@
 // this file is @generated
 package com.meteroid.api;
 
+import com.meteroid.models.Order;
+
 import java.util.Objects;
 import java.util.Optional;
 
 /** Optional parameters of {@code list}, immutable: build them with {@link #builder()}. */
 public final class AddOnsListOptions {
-    private final String search;
-    private final String currency;
     private final Boolean includeArchived;
-    private final String orderBy;
-    private final Integer page;
-    private final Integer perPage;
+    private final Integer limit;
+    private final String after;
+    private final Order order;
 
     private AddOnsListOptions(Builder builder) {
-        this.search = builder.search;
-        this.currency = builder.currency;
         this.includeArchived = builder.includeArchived;
-        this.orderBy = builder.orderBy;
-        this.page = builder.page;
-        this.perPage = builder.perPage;
+        this.limit = builder.limit;
+        this.after = builder.after;
+        this.order = builder.order;
     }
 
     /**
@@ -47,35 +45,15 @@ public final class AddOnsListOptions {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.search = search;
-        builder.currency = currency;
         builder.includeArchived = includeArchived;
-        builder.orderBy = orderBy;
-        builder.page = page;
-        builder.perPage = perPage;
+        builder.limit = limit;
+        builder.after = after;
+        builder.order = order;
         return builder;
     }
 
     /**
-     * The {@code search} parameter.
-     *
-     * @return the value, empty when unset
-     */
-    public Optional<String> search() {
-        return Optional.ofNullable(search);
-    }
-
-    /**
-     * The {@code currency} parameter.
-     *
-     * @return the value, empty when unset
-     */
-    public Optional<String> currency() {
-        return Optional.ofNullable(currency);
-    }
-
-    /**
-     * Include archived add-ons in the results (default: false)
+     * Archived add-ons too.
      *
      * @return the value, empty when unset
      */
@@ -84,32 +62,33 @@ public final class AddOnsListOptions {
     }
 
     /**
-     * Sort order. Format: <code>column.direction</code>. Allowed columns: <code>name</code>, <code>
-     * created_at</code>. Direction: <code>asc</code> or <code>desc</code>. Default: <code>
-     * created_at.desc</code>.
+     * How many items, 1 to 100; 20 by default.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> orderBy() {
-        return Optional.ofNullable(orderBy);
+    public Optional<Integer> limit() {
+        return Optional.ofNullable(limit);
     }
 
     /**
-     * Page number (0-indexed)
+     * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it back
+     * as is, with the same filters and <code>order</code>: pages never repeat or skip an item as
+     * the list changes. A cursor from another list is refused (<code>422 validation_failed</code>,
+     * <code>invalid</code> at <code>after</code>).
      *
      * @return the value, empty when unset
      */
-    public Optional<Integer> page() {
-        return Optional.ofNullable(page);
+    public Optional<String> after() {
+        return Optional.ofNullable(after);
     }
 
     /**
-     * Number of items per page
+     * <code>desc</code>, newest first (the default), or <code>asc</code>, oldest first.
      *
      * @return the value, empty when unset
      */
-    public Optional<Integer> perPage() {
-        return Optional.ofNullable(perPage);
+    public Optional<Order> order() {
+        return Optional.ofNullable(order);
     }
 
     @Override
@@ -121,72 +100,42 @@ public final class AddOnsListOptions {
             return false;
         }
         AddOnsListOptions that = (AddOnsListOptions) o;
-        return Objects.equals(search, that.search)
-                && Objects.equals(currency, that.currency)
-                && Objects.equals(includeArchived, that.includeArchived)
-                && Objects.equals(orderBy, that.orderBy)
-                && Objects.equals(page, that.page)
-                && Objects.equals(perPage, that.perPage);
+        return Objects.equals(includeArchived, that.includeArchived)
+                && Objects.equals(limit, that.limit)
+                && Objects.equals(after, that.after)
+                && Objects.equals(order, that.order);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(search, currency, includeArchived, orderBy, page, perPage);
+        return Objects.hash(includeArchived, limit, after, order);
     }
 
     @Override
     public String toString() {
         return "AddOnsListOptions{"
-                + "search="
-                + search
-                + ", currency="
-                + currency
-                + ", includeArchived="
+                + "includeArchived="
                 + includeArchived
-                + ", orderBy="
-                + orderBy
-                + ", page="
-                + page
-                + ", perPage="
-                + perPage
+                + ", limit="
+                + limit
+                + ", after="
+                + after
+                + ", order="
+                + order
                 + "}";
     }
 
     /** Builds {@link AddOnsListOptions}. */
     public static final class Builder {
-        private String search;
-        private String currency;
         private Boolean includeArchived;
-        private String orderBy;
-        private Integer page;
-        private Integer perPage;
+        private Integer limit;
+        private String after;
+        private Order order;
 
         private Builder() {}
 
         /**
-         * The {@code search} parameter.
-         *
-         * @param search the value, null to leave it out
-         * @return this builder
-         */
-        public Builder search(String search) {
-            this.search = search;
-            return this;
-        }
-
-        /**
-         * The {@code currency} parameter.
-         *
-         * @param currency the value, null to leave it out
-         * @return this builder
-         */
-        public Builder currency(String currency) {
-            this.currency = currency;
-            return this;
-        }
-
-        /**
-         * Include archived add-ons in the results (default: false)
+         * Archived add-ons too.
          *
          * @param includeArchived the value, null to leave it out
          * @return this builder
@@ -197,37 +146,38 @@ public final class AddOnsListOptions {
         }
 
         /**
-         * Sort order. Format: <code>column.direction</code>. Allowed columns: <code>name</code>,
-         * <code>created_at</code>. Direction: <code>asc</code> or <code>desc</code>. Default:
-         * <code>created_at.desc</code>.
+         * How many items, 1 to 100; 20 by default.
          *
-         * @param orderBy the value, null to leave it out
+         * @param limit the value, null to leave it out
          * @return this builder
          */
-        public Builder orderBy(String orderBy) {
-            this.orderBy = orderBy;
+        public Builder limit(Integer limit) {
+            this.limit = limit;
             return this;
         }
 
         /**
-         * Page number (0-indexed)
+         * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it
+         * back as is, with the same filters and <code>order</code>: pages never repeat or skip an
+         * item as the list changes. A cursor from another list is refused (<code>
+         * 422 validation_failed</code>, <code>invalid</code> at <code>after</code>).
          *
-         * @param page the value, null to leave it out
+         * @param after the value, null to leave it out
          * @return this builder
          */
-        public Builder page(Integer page) {
-            this.page = page;
+        public Builder after(String after) {
+            this.after = after;
             return this;
         }
 
         /**
-         * Number of items per page
+         * <code>desc</code>, newest first (the default), or <code>asc</code>, oldest first.
          *
-         * @param perPage the value, null to leave it out
+         * @param order the value, null to leave it out
          * @return this builder
          */
-        public Builder perPage(Integer perPage) {
-            this.perPage = perPage;
+        public Builder order(Order order) {
+            this.order = order;
             return this;
         }
 

@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
@@ -21,7 +20,12 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * What a customer may use: on or off, a value or a limit, checked by its <code>code</code> and
+ * granted by its default rows and those of plans, add-ons, subscriptions and customers.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -29,84 +33,71 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class Feature {
+    @JsonProperty("applies_per")
+    private ResourceTypeRef appliesPer;
+
+    @JsonProperty("archived")
+    private Boolean archived;
+
     @JsonProperty("code")
     private String code;
 
     @JsonProperty("created_at")
     private OffsetDateTime createdAt;
 
+    @JsonProperty("custom_properties")
+    private Map<String, Object> customProperties;
+
     @JsonProperty("defaults")
     private List<Entitlement> defaults;
 
     @JsonProperty("description")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> description = JsonField.missing();
+    private String description;
 
-    @JsonProperty("entitlement")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Entitlement> entitlement = JsonField.missing();
-
-    @JsonProperty("feature_type")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<FeatureType> featureType = JsonField.missing();
+    @JsonProperty("group")
+    private String group;
 
     @JsonProperty("id")
     private String id;
 
-    @JsonProperty("kind")
-    private FeatureKind kind;
-
-    @JsonProperty("level")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> level = JsonField.missing();
-
-    @JsonProperty("limit")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<FeatureLimitSpec> limit = JsonField.missing();
-
     @JsonProperty("name")
     private String name;
 
-    @JsonProperty("policy")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<FeaturePolicy> policy = JsonField.missing();
-
     @JsonProperty("product")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<EntitlementProductRef> product = JsonField.missing();
+    private ProductRef product;
 
     @JsonProperty("status")
     private FeatureStatus status;
 
-    @JsonProperty("unit")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> unit = JsonField.missing();
+    @JsonProperty("type")
+    private FeatureType type;
 
-    @JsonProperty("value")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<FeatureValueSpec> value = JsonField.missing();
+    @JsonProperty("unit")
+    private String unit;
+
+    @JsonProperty("updated_at")
+    private OffsetDateTime updatedAt;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private Feature() {}
 
     private Feature(Builder builder) {
+        this.appliesPer = builder.appliesPer;
+        this.archived = builder.archived;
         this.code = builder.code;
         this.createdAt = builder.createdAt;
+        this.customProperties = Utils.copyMap(builder.customProperties);
         this.defaults = Utils.copyList(builder.defaults);
         this.description = builder.description;
-        this.entitlement = builder.entitlement;
-        this.featureType = builder.featureType;
+        this.group = builder.group;
         this.id = builder.id;
-        this.kind = builder.kind;
-        this.level = builder.level;
-        this.limit = builder.limit;
         this.name = builder.name;
-        this.policy = builder.policy;
         this.product = builder.product;
         this.status = builder.status;
+        this.type = builder.type;
         this.unit = builder.unit;
-        this.value = builder.value;
+        this.updatedAt = builder.updatedAt;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -126,28 +117,46 @@ public final class Feature {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
+        builder.appliesPer = appliesPer;
+        builder.archived = archived;
         builder.code = code;
         builder.createdAt = createdAt;
+        builder.customProperties = Utils.mutableMap(customProperties);
         builder.defaults = Utils.mutableList(defaults);
         builder.description = description;
-        builder.entitlement = entitlement;
-        builder.featureType = featureType;
+        builder.group = group;
         builder.id = id;
-        builder.kind = kind;
-        builder.level = level;
-        builder.limit = limit;
         builder.name = name;
-        builder.policy = policy;
         builder.product = product;
         builder.status = status;
+        builder.type = type;
         builder.unit = unit;
-        builder.value = value;
+        builder.updatedAt = updatedAt;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * Unique key used to reference this feature in your code. Cannot be changed after creation.
+     * The resource type it applies per (each site has its own value); none: the customer as a
+     * whole. A customer is entitled only where a row gives a value at this level.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<ResourceTypeRef> appliesPer() {
+        return Optional.ofNullable(appliesPer);
+    }
+
+    /**
+     * <code>status</code> is <code>archived</code>, as every archivable resource says it.
+     *
+     * @return the value, never null
+     */
+    public Boolean archived() {
+        return Utils.required(archived, "archived");
+    }
+
+    /**
+     * What an application checks; unique among live features, immutable.
      *
      * @return the value, never null
      */
@@ -165,7 +174,17 @@ public final class Feature {
     }
 
     /**
-     * The feature's default rows, the lowest tier.
+     * Values of the tenant's feature properties, by key.
+     *
+     * @return the value, never null
+     */
+    public Map<String, Object> customProperties() {
+        return Utils.required(customProperties, "custom_properties");
+    }
+
+    /**
+     * The feature's default rows, before any plan applies: each reaches the customers holding its
+     * product (<code>reach: held</code>) or every customer (<code>reach: everyone</code>).
      *
      * @return the value, never null
      */
@@ -176,29 +195,19 @@ public final class Feature {
     /**
      * The {@code description} property.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> description() {
-        return description.asOptional();
+        return Optional.ofNullable(description);
     }
 
     /**
-     * Deprecated: the first of <code>defaults</code>.
+     * Features of one product sharing a group are listed together, as one row.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<Entitlement> entitlement() {
-        return entitlement.asOptional();
-    }
-
-    /**
-     * Deprecated: read <code>kind</code>; absent for a limit counted by your app or from a credit
-     * balance. Removed once every client reads <code>kind</code>.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<FeatureType> featureType() {
-        return featureType.asOptional();
+    public Optional<String> group() {
+        return Optional.ofNullable(group);
     }
 
     /**
@@ -211,33 +220,6 @@ public final class Feature {
     }
 
     /**
-     * The {@code kind} property.
-     *
-     * @return the value, never null
-     */
-    public FeatureKind kind() {
-        return Utils.required(kind, "kind");
-    }
-
-    /**
-     * The resource type the feature applies per; absent: the customer.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> level() {
-        return level.asOptional();
-    }
-
-    /**
-     * The {@code limit} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<FeatureLimitSpec> limit() {
-        return limit.asOptional();
-    }
-
-    /**
      * The {@code name} property.
      *
      * @return the value, never null
@@ -247,21 +229,12 @@ public final class Feature {
     }
 
     /**
-     * The {@code policy} property.
+     * The product it belongs to; none: every product's.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<FeaturePolicy> policy() {
-        return policy.asOptional();
-    }
-
-    /**
-     * Product this feature belongs to.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<EntitlementProductRef> product() {
-        return product.asOptional();
+    public Optional<ProductRef> product() {
+        return Optional.ofNullable(product);
     }
 
     /**
@@ -274,21 +247,30 @@ public final class Feature {
     }
 
     /**
-     * The {@code unit} property.
+     * The {@code type} property.
      *
-     * @return the value, empty when unset or null
+     * @return the value, never null
      */
-    public Optional<String> unit() {
-        return unit.asOptional();
+    public FeatureType type() {
+        return Utils.required(type, "type");
     }
 
     /**
-     * The {@code value} property.
+     * What a number or a limit counts (<code>projects</code>, <code>requests per minute</code>).
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<FeatureValueSpec> value() {
-        return value.asOptional();
+    public Optional<String> unit() {
+        return Optional.ofNullable(unit);
+    }
+
+    /**
+     * The {@code updated_at} property.
+     *
+     * @return the value, never null
+     */
+    public OffsetDateTime updatedAt() {
+        return Utils.required(updatedAt, "updated_at");
     }
 
     /**
@@ -319,82 +301,78 @@ public final class Feature {
             return false;
         }
         Feature that = (Feature) o;
-        return Objects.equals(code, that.code)
+        return Objects.equals(appliesPer, that.appliesPer)
+                && Objects.equals(archived, that.archived)
+                && Objects.equals(code, that.code)
                 && Objects.equals(createdAt, that.createdAt)
+                && Objects.equals(customProperties, that.customProperties)
                 && Objects.equals(defaults, that.defaults)
                 && Objects.equals(description, that.description)
-                && Objects.equals(entitlement, that.entitlement)
-                && Objects.equals(featureType, that.featureType)
+                && Objects.equals(group, that.group)
                 && Objects.equals(id, that.id)
-                && Objects.equals(kind, that.kind)
-                && Objects.equals(level, that.level)
-                && Objects.equals(limit, that.limit)
                 && Objects.equals(name, that.name)
-                && Objects.equals(policy, that.policy)
                 && Objects.equals(product, that.product)
                 && Objects.equals(status, that.status)
+                && Objects.equals(type, that.type)
                 && Objects.equals(unit, that.unit)
-                && Objects.equals(value, that.value)
+                && Objects.equals(updatedAt, that.updatedAt)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
+                appliesPer,
+                archived,
                 code,
                 createdAt,
+                customProperties,
                 defaults,
                 description,
-                entitlement,
-                featureType,
+                group,
                 id,
-                kind,
-                level,
-                limit,
                 name,
-                policy,
                 product,
                 status,
+                type,
                 unit,
-                value,
+                updatedAt,
                 additionalProperties);
     }
 
     @Override
     public String toString() {
         return "Feature{"
-                + "code="
+                + "appliesPer="
+                + appliesPer
+                + ", archived="
+                + archived
+                + ", code="
                 + code
                 + ", createdAt="
                 + createdAt
+                + ", customProperties="
+                + customProperties
                 + ", defaults="
                 + defaults
                 + ", description="
                 + description
-                + ", entitlement="
-                + entitlement
-                + ", featureType="
-                + featureType
+                + ", group="
+                + group
                 + ", id="
                 + id
-                + ", kind="
-                + kind
-                + ", level="
-                + level
-                + ", limit="
-                + limit
                 + ", name="
                 + name
-                + ", policy="
-                + policy
                 + ", product="
                 + product
                 + ", status="
                 + status
+                + ", type="
+                + type
                 + ", unit="
                 + unit
-                + ", value="
-                + value
+                + ", updatedAt="
+                + updatedAt
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -402,28 +380,50 @@ public final class Feature {
 
     /** Builds {@link Feature}. */
     public static final class Builder {
+        private ResourceTypeRef appliesPer;
+        private Boolean archived;
         private String code;
         private OffsetDateTime createdAt;
+        private Map<String, Object> customProperties;
         private List<Entitlement> defaults;
-        private JsonField<String> description = JsonField.missing();
-        private JsonField<Entitlement> entitlement = JsonField.missing();
-        private JsonField<FeatureType> featureType = JsonField.missing();
+        private String description;
+        private String group;
         private String id;
-        private FeatureKind kind;
-        private JsonField<String> level = JsonField.missing();
-        private JsonField<FeatureLimitSpec> limit = JsonField.missing();
         private String name;
-        private JsonField<FeaturePolicy> policy = JsonField.missing();
-        private JsonField<EntitlementProductRef> product = JsonField.missing();
+        private ProductRef product;
         private FeatureStatus status;
-        private JsonField<String> unit = JsonField.missing();
-        private JsonField<FeatureValueSpec> value = JsonField.missing();
+        private FeatureType type;
+        private String unit;
+        private OffsetDateTime updatedAt;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * Unique key used to reference this feature in your code. Cannot be changed after creation.
+         * The resource type it applies per (each site has its own value); none: the customer as a
+         * whole. A customer is entitled only where a row gives a value at this level.
+         *
+         * @param appliesPer the value
+         * @return this builder
+         */
+        public Builder appliesPer(ResourceTypeRef appliesPer) {
+            this.appliesPer = appliesPer;
+            return this;
+        }
+
+        /**
+         * <code>status</code> is <code>archived</code>, as every archivable resource says it.
+         *
+         * @param archived the value
+         * @return this builder
+         */
+        public Builder archived(Boolean archived) {
+            this.archived = archived;
+            return this;
+        }
+
+        /**
+         * What an application checks; unique among live features, immutable.
          *
          * @param code the value
          * @return this builder
@@ -445,7 +445,34 @@ public final class Feature {
         }
 
         /**
-         * The feature's default rows, the lowest tier.
+         * Values of the tenant's feature properties, by key.
+         *
+         * @param customProperties the value
+         * @return this builder
+         */
+        public Builder customProperties(Map<String, Object> customProperties) {
+            this.customProperties = Utils.mutableMap(customProperties);
+            return this;
+        }
+
+        /**
+         * Puts an entry in {@code custom_properties}.
+         *
+         * @param key the key
+         * @param item the item
+         * @return this builder
+         */
+        public Builder putCustomPropertiesItem(String key, Object item) {
+            if (this.customProperties == null) {
+                this.customProperties = new LinkedHashMap<>();
+            }
+            this.customProperties.put(key, item);
+            return this;
+        }
+
+        /**
+         * The feature's default rows, before any plan applies: each reaches the customers holding
+         * its product (<code>reach: held</code>) or every customer (<code>reach: everyone</code>).
          *
          * @param defaults the value
          * @return this builder
@@ -472,34 +499,22 @@ public final class Feature {
         /**
          * The {@code description} property.
          *
-         * @param description the value, null to send an explicit {@code null}
+         * @param description the value
          * @return this builder
          */
         public Builder description(String description) {
-            this.description = JsonField.ofNullable(description);
+            this.description = description;
             return this;
         }
 
         /**
-         * Deprecated: the first of <code>defaults</code>.
+         * Features of one product sharing a group are listed together, as one row.
          *
-         * @param entitlement the value, null to send an explicit {@code null}
+         * @param group the value
          * @return this builder
          */
-        public Builder entitlement(Entitlement entitlement) {
-            this.entitlement = JsonField.ofNullable(entitlement);
-            return this;
-        }
-
-        /**
-         * Deprecated: read <code>kind</code>; absent for a limit counted by your app or from a
-         * credit balance. Removed once every client reads <code>kind</code>.
-         *
-         * @param featureType the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder featureType(FeatureType featureType) {
-            this.featureType = JsonField.ofNullable(featureType);
+        public Builder group(String group) {
+            this.group = group;
             return this;
         }
 
@@ -515,39 +530,6 @@ public final class Feature {
         }
 
         /**
-         * The {@code kind} property.
-         *
-         * @param kind the value
-         * @return this builder
-         */
-        public Builder kind(FeatureKind kind) {
-            this.kind = kind;
-            return this;
-        }
-
-        /**
-         * The resource type the feature applies per; absent: the customer.
-         *
-         * @param level the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder level(String level) {
-            this.level = JsonField.ofNullable(level);
-            return this;
-        }
-
-        /**
-         * The {@code limit} property.
-         *
-         * @param limit the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder limit(FeatureLimitSpec limit) {
-            this.limit = JsonField.ofNullable(limit);
-            return this;
-        }
-
-        /**
          * The {@code name} property.
          *
          * @param name the value
@@ -559,24 +541,13 @@ public final class Feature {
         }
 
         /**
-         * The {@code policy} property.
+         * The product it belongs to; none: every product's.
          *
-         * @param policy the value, null to send an explicit {@code null}
+         * @param product the value
          * @return this builder
          */
-        public Builder policy(FeaturePolicy policy) {
-            this.policy = JsonField.ofNullable(policy);
-            return this;
-        }
-
-        /**
-         * Product this feature belongs to.
-         *
-         * @param product the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder product(EntitlementProductRef product) {
-            this.product = JsonField.ofNullable(product);
+        public Builder product(ProductRef product) {
+            this.product = product;
             return this;
         }
 
@@ -592,24 +563,46 @@ public final class Feature {
         }
 
         /**
-         * The {@code unit} property.
+         * The {@code status} property.
          *
-         * @param unit the value, null to send an explicit {@code null}
+         * @param status the value, known to this version of the SDK or not
          * @return this builder
          */
-        public Builder unit(String unit) {
-            this.unit = JsonField.ofNullable(unit);
+        public Builder status(String status) {
+            return status(FeatureStatus.of(status));
+        }
+
+        /**
+         * The {@code type} property.
+         *
+         * @param type the value
+         * @return this builder
+         */
+        public Builder type(FeatureType type) {
+            this.type = type;
             return this;
         }
 
         /**
-         * The {@code value} property.
+         * What a number or a limit counts (<code>projects</code>, <code>requests per minute</code>
+         * ).
          *
-         * @param value the value, null to send an explicit {@code null}
+         * @param unit the value
          * @return this builder
          */
-        public Builder value(FeatureValueSpec value) {
-            this.value = JsonField.ofNullable(value);
+        public Builder unit(String unit) {
+            this.unit = unit;
+            return this;
+        }
+
+        /**
+         * The {@code updated_at} property.
+         *
+         * @param updatedAt the value
+         * @return this builder
+         */
+        public Builder updatedAt(OffsetDateTime updatedAt) {
+            this.updatedAt = updatedAt;
             return this;
         }
 
@@ -654,13 +647,16 @@ public final class Feature {
          * @throws IllegalStateException when a required property is not set
          */
         public Feature build() {
+            Utils.checkRequired(archived, "archived");
             Utils.checkRequired(code, "code");
             Utils.checkRequired(createdAt, "created_at");
+            Utils.checkRequired(customProperties, "custom_properties");
             Utils.checkRequired(defaults, "defaults");
             Utils.checkRequired(id, "id");
-            Utils.checkRequired(kind, "kind");
             Utils.checkRequired(name, "name");
             Utils.checkRequired(status, "status");
+            Utils.checkRequired(type, "type");
+            Utils.checkRequired(updatedAt, "updated_at");
             return new Feature(this);
         }
     }

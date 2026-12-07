@@ -9,30 +9,36 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Values this version of the SDK does not know are kept, and sent back unchanged: {@link #value()}
- * is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on them.
+ * Where a top-up stands: <code>succeeded</code> (paid, the credit granted), <code>pending</code>
+ * (the charge is settling), <code>requires_customer_action</code> (the customer authenticates or
+ * pays at <code>checkout_url</code>) or <code>awaiting_payment</code> (the invoice is issued; the
+ * credit is granted once it is paid).
+ *
+ * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
+ * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
+ * them.
  */
 public final class TopUpStatus implements ToQueryParam {
-    /** The value {@code "SUCCEEDED"}. */
-    public static final TopUpStatus SUCCEEDED = new TopUpStatus("SUCCEEDED", Value.SUCCEEDED);
+    /** The value {@code "succeeded"}. */
+    public static final TopUpStatus SUCCEEDED = new TopUpStatus("succeeded", Value.SUCCEEDED);
 
-    /** The value {@code "PENDING"}. */
-    public static final TopUpStatus PENDING = new TopUpStatus("PENDING", Value.PENDING);
+    /** The value {@code "pending"}. */
+    public static final TopUpStatus PENDING = new TopUpStatus("pending", Value.PENDING);
 
-    /** The value {@code "REQUIRES_CUSTOMER_ACTION"}. */
+    /** The value {@code "requires_customer_action"}. */
     public static final TopUpStatus REQUIRES_CUSTOMER_ACTION =
-            new TopUpStatus("REQUIRES_CUSTOMER_ACTION", Value.REQUIRES_CUSTOMER_ACTION);
+            new TopUpStatus("requires_customer_action", Value.REQUIRES_CUSTOMER_ACTION);
 
-    /** The value {@code "AWAITING_PAYMENT"}. */
+    /** The value {@code "awaiting_payment"}. */
     public static final TopUpStatus AWAITING_PAYMENT =
-            new TopUpStatus("AWAITING_PAYMENT", Value.AWAITING_PAYMENT);
+            new TopUpStatus("awaiting_payment", Value.AWAITING_PAYMENT);
 
     private static final Map<String, TopUpStatus> constants =
             Map.ofEntries(
-                    Map.entry("SUCCEEDED", SUCCEEDED),
-                    Map.entry("PENDING", PENDING),
-                    Map.entry("REQUIRES_CUSTOMER_ACTION", REQUIRES_CUSTOMER_ACTION),
-                    Map.entry("AWAITING_PAYMENT", AWAITING_PAYMENT));
+                    Map.entry("succeeded", SUCCEEDED),
+                    Map.entry("pending", PENDING),
+                    Map.entry("requires_customer_action", REQUIRES_CUSTOMER_ACTION),
+                    Map.entry("awaiting_payment", AWAITING_PAYMENT));
 
     private final String value;
     private final Value variant;

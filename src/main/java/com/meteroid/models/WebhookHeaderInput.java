@@ -19,8 +19,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A custom header to send with every delivery. A sensitive header is write-only: it is never
- * returned, and on update sending it without a value keeps its value.
+ * A header to send with every delivery. A sensitive one is write-only; in a patch, one sent without
+ * a value keeps the value it has.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -76,7 +76,9 @@ public final class WebhookHeaderInput {
     }
 
     /**
-     * The {@code name} property.
+     * The header's name, unique ignoring case. Meteroid sets <code>webhook-*</code>, <code>svix-*
+     * </code>, <code>proxy-*</code>, <code>content-type</code>, <code>user-agent</code> and the
+     * connection's headers (<code>host</code>, <code>content-length</code>…): those are refused.
      *
      * @return the value, never null
      */
@@ -85,7 +87,7 @@ public final class WebhookHeaderInput {
     }
 
     /**
-     * The {@code sensitive} property.
+     * Write-only: its value is stored encrypted and never read back.
      *
      * @return the value, empty when unset
      */
@@ -94,7 +96,8 @@ public final class WebhookHeaderInput {
     }
 
     /**
-     * The {@code value} property.
+     * Its value, without a line break. Required, but on a sensitive header of a patch, where
+     * leaving it out keeps the value it has.
      *
      * @return the value, empty when unset or null
      */
@@ -165,7 +168,10 @@ public final class WebhookHeaderInput {
         private Builder() {}
 
         /**
-         * The {@code name} property.
+         * The header's name, unique ignoring case. Meteroid sets <code>webhook-*</code>, <code>
+         * svix-*</code>, <code>proxy-*</code>, <code>content-type</code>, <code>user-agent</code>
+         * and the connection's headers (<code>host</code>, <code>content-length</code>…): those are
+         * refused.
          *
          * @param name the value
          * @return this builder
@@ -176,7 +182,7 @@ public final class WebhookHeaderInput {
         }
 
         /**
-         * The {@code sensitive} property.
+         * Write-only: its value is stored encrypted and never read back.
          *
          * @param sensitive the value
          * @return this builder
@@ -187,7 +193,8 @@ public final class WebhookHeaderInput {
         }
 
         /**
-         * The {@code value} property.
+         * Its value, without a line break. Required, but on a sensitive header of a patch, where
+         * leaving it out keeps the value it has.
          *
          * @param value the value, null to send an explicit {@code null}
          * @return this builder

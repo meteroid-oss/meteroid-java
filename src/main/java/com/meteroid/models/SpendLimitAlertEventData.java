@@ -9,9 +9,9 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.Collections;
@@ -20,7 +20,15 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A customer's usage charges reached a percentage of a spend limit (<code>
+ * spend_limit.threshold_reached</code>), the limit itself (<code>spend_limit.reached</code>), or
+ * fell back under it (<code>spend_limit.cleared</code>). Amounts in minor units of <code>currency
+ * </code>. Meteroid never stops usage: <code>action</code> says what the limit's owner wants your
+ * product to do.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -29,7 +37,7 @@ import java.util.Optional;
         setterVisibility = Visibility.NONE)
 public final class SpendLimitAlertEventData {
     @JsonProperty("action")
-    private WebhookOutSpendLimitAction action;
+    private String action;
 
     @JsonProperty("amount")
     private Long amount;
@@ -40,31 +48,26 @@ public final class SpendLimitAlertEventData {
     @JsonProperty("currency")
     private String currency;
 
-    @JsonProperty("customer_alias")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> customerAlias = JsonField.missing();
-
-    @JsonProperty("customer_id")
-    private String customerId;
+    @JsonProperty("customer")
+    private CustomerRef customer;
 
     @JsonProperty("exact")
     private Boolean exact;
 
     @JsonProperty("resets_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<LocalDate> resetsAt = JsonField.missing();
+    private LocalDate resetsAt;
 
     @JsonProperty("set_by")
-    private WebhookOutSpendLimitSetBy setBy;
+    private String setBy;
 
-    @JsonProperty("spend_limit_id")
-    private String spendLimitId;
+    @JsonProperty("spend")
+    private Long spend;
 
-    @JsonProperty("threshold_pct")
-    private Integer thresholdPct;
+    @JsonProperty("spend_limit")
+    private String spendLimit;
 
-    @JsonProperty("used")
-    private Long used;
+    @JsonProperty("threshold_percent")
+    private BigDecimal thresholdPercent;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -75,14 +78,13 @@ public final class SpendLimitAlertEventData {
         this.amount = builder.amount;
         this.asOf = builder.asOf;
         this.currency = builder.currency;
-        this.customerAlias = builder.customerAlias;
-        this.customerId = builder.customerId;
+        this.customer = builder.customer;
         this.exact = builder.exact;
         this.resetsAt = builder.resetsAt;
         this.setBy = builder.setBy;
-        this.spendLimitId = builder.spendLimitId;
-        this.thresholdPct = builder.thresholdPct;
-        this.used = builder.used;
+        this.spend = builder.spend;
+        this.spendLimit = builder.spendLimit;
+        this.thresholdPercent = builder.thresholdPercent;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -106,14 +108,13 @@ public final class SpendLimitAlertEventData {
         builder.amount = amount;
         builder.asOf = asOf;
         builder.currency = currency;
-        builder.customerAlias = customerAlias;
-        builder.customerId = customerId;
+        builder.customer = customer;
         builder.exact = exact;
         builder.resetsAt = resetsAt;
         builder.setBy = setBy;
-        builder.spendLimitId = spendLimitId;
-        builder.thresholdPct = thresholdPct;
-        builder.used = used;
+        builder.spend = spend;
+        builder.spendLimit = spendLimit;
+        builder.thresholdPercent = thresholdPercent;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
@@ -123,12 +124,12 @@ public final class SpendLimitAlertEventData {
      *
      * @return the value, never null
      */
-    public WebhookOutSpendLimitAction action() {
+    public String action() {
         return Utils.required(action, "action");
     }
 
     /**
-     * The limit, in minor units of its currency.
+     * The {@code amount} property.
      *
      * @return the value, never null
      */
@@ -146,7 +147,7 @@ public final class SpendLimitAlertEventData {
     }
 
     /**
-     * ISO 4217 code of the limit's currency.
+     * The {@code currency} property.
      *
      * @return the value, never null
      */
@@ -155,25 +156,16 @@ public final class SpendLimitAlertEventData {
     }
 
     /**
-     * The {@code customer_alias} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> customerAlias() {
-        return customerAlias.asOptional();
-    }
-
-    /**
-     * The {@code customer_id} property.
+     * The {@code customer} property.
      *
      * @return the value, never null
      */
-    public String customerId() {
-        return Utils.required(customerId, "customer_id");
+    public CustomerRef customer() {
+        return Utils.required(customer, "customer");
     }
 
     /**
-     * Always false: spend is computed from usage aggregated asynchronously.
+     * The {@code exact} property.
      *
      * @return the value, never null
      */
@@ -182,12 +174,12 @@ public final class SpendLimitAlertEventData {
     }
 
     /**
-     * When the earliest current billing period ends, resetting part or all of the spend.
+     * When the earliest current billing period ends; absent without an active subscription.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<LocalDate> resetsAt() {
-        return resetsAt.asOptional();
+        return Optional.ofNullable(resetsAt);
     }
 
     /**
@@ -195,37 +187,35 @@ public final class SpendLimitAlertEventData {
      *
      * @return the value, never null
      */
-    public WebhookOutSpendLimitSetBy setBy() {
+    public String setBy() {
         return Utils.required(setBy, "set_by");
     }
 
     /**
-     * The {@code spend_limit_id} property.
+     * Usage charges of the current billing periods, usage not invoiced yet included.
      *
      * @return the value, never null
      */
-    public String spendLimitId() {
-        return Utils.required(spendLimitId, "spend_limit_id");
+    public Long spend() {
+        return Utils.required(spend, "spend");
     }
 
     /**
-     * Percentage of the limit the notification is for; 100 is the limit itself, and on <code>
-     * spend_limit.cleared</code> the limit the spend fell back under.
+     * The {@code spend_limit} property.
      *
      * @return the value, never null
      */
-    public Integer thresholdPct() {
-        return Utils.required(thresholdPct, "threshold_pct");
+    public String spendLimit() {
+        return Utils.required(spendLimit, "spend_limit");
     }
 
     /**
-     * Usage charges of the current billing periods, in minor units, including usage not invoiced
-     * yet.
+     * The percent of the limit reached, <code>"100"</code> the limit itself.
      *
      * @return the value, never null
      */
-    public Long used() {
-        return Utils.required(used, "used");
+    public BigDecimal thresholdPercent() {
+        return Utils.required(thresholdPercent, "threshold_percent");
     }
 
     /**
@@ -260,14 +250,13 @@ public final class SpendLimitAlertEventData {
                 && Objects.equals(amount, that.amount)
                 && Objects.equals(asOf, that.asOf)
                 && Objects.equals(currency, that.currency)
-                && Objects.equals(customerAlias, that.customerAlias)
-                && Objects.equals(customerId, that.customerId)
+                && Objects.equals(customer, that.customer)
                 && Objects.equals(exact, that.exact)
                 && Objects.equals(resetsAt, that.resetsAt)
                 && Objects.equals(setBy, that.setBy)
-                && Objects.equals(spendLimitId, that.spendLimitId)
-                && Objects.equals(thresholdPct, that.thresholdPct)
-                && Objects.equals(used, that.used)
+                && Objects.equals(spend, that.spend)
+                && Objects.equals(spendLimit, that.spendLimit)
+                && Objects.equals(thresholdPercent, that.thresholdPercent)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
@@ -278,14 +267,13 @@ public final class SpendLimitAlertEventData {
                 amount,
                 asOf,
                 currency,
-                customerAlias,
-                customerId,
+                customer,
                 exact,
                 resetsAt,
                 setBy,
-                spendLimitId,
-                thresholdPct,
-                used,
+                spend,
+                spendLimit,
+                thresholdPercent,
                 additionalProperties);
     }
 
@@ -300,22 +288,20 @@ public final class SpendLimitAlertEventData {
                 + asOf
                 + ", currency="
                 + currency
-                + ", customerAlias="
-                + customerAlias
-                + ", customerId="
-                + customerId
+                + ", customer="
+                + customer
                 + ", exact="
                 + exact
                 + ", resetsAt="
                 + resetsAt
                 + ", setBy="
                 + setBy
-                + ", spendLimitId="
-                + spendLimitId
-                + ", thresholdPct="
-                + thresholdPct
-                + ", used="
-                + used
+                + ", spend="
+                + spend
+                + ", spendLimit="
+                + spendLimit
+                + ", thresholdPercent="
+                + thresholdPercent
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -323,18 +309,17 @@ public final class SpendLimitAlertEventData {
 
     /** Builds {@link SpendLimitAlertEventData}. */
     public static final class Builder {
-        private WebhookOutSpendLimitAction action;
+        private String action;
         private Long amount;
         private OffsetDateTime asOf;
         private String currency;
-        private JsonField<String> customerAlias = JsonField.missing();
-        private String customerId;
+        private CustomerRef customer;
         private Boolean exact;
-        private JsonField<LocalDate> resetsAt = JsonField.missing();
-        private WebhookOutSpendLimitSetBy setBy;
-        private String spendLimitId;
-        private Integer thresholdPct;
-        private Long used;
+        private LocalDate resetsAt;
+        private String setBy;
+        private Long spend;
+        private String spendLimit;
+        private BigDecimal thresholdPercent;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
@@ -345,13 +330,13 @@ public final class SpendLimitAlertEventData {
          * @param action the value
          * @return this builder
          */
-        public Builder action(WebhookOutSpendLimitAction action) {
+        public Builder action(String action) {
             this.action = action;
             return this;
         }
 
         /**
-         * The limit, in minor units of its currency.
+         * The {@code amount} property.
          *
          * @param amount the value
          * @return this builder
@@ -373,7 +358,7 @@ public final class SpendLimitAlertEventData {
         }
 
         /**
-         * ISO 4217 code of the limit's currency.
+         * The {@code currency} property.
          *
          * @param currency the value
          * @return this builder
@@ -384,29 +369,18 @@ public final class SpendLimitAlertEventData {
         }
 
         /**
-         * The {@code customer_alias} property.
+         * The {@code customer} property.
          *
-         * @param customerAlias the value, null to send an explicit {@code null}
+         * @param customer the value
          * @return this builder
          */
-        public Builder customerAlias(String customerAlias) {
-            this.customerAlias = JsonField.ofNullable(customerAlias);
+        public Builder customer(CustomerRef customer) {
+            this.customer = customer;
             return this;
         }
 
         /**
-         * The {@code customer_id} property.
-         *
-         * @param customerId the value
-         * @return this builder
-         */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
-            return this;
-        }
-
-        /**
-         * Always false: spend is computed from usage aggregated asynchronously.
+         * The {@code exact} property.
          *
          * @param exact the value
          * @return this builder
@@ -417,13 +391,13 @@ public final class SpendLimitAlertEventData {
         }
 
         /**
-         * When the earliest current billing period ends, resetting part or all of the spend.
+         * When the earliest current billing period ends; absent without an active subscription.
          *
-         * @param resetsAt the value, null to send an explicit {@code null}
+         * @param resetsAt the value
          * @return this builder
          */
         public Builder resetsAt(LocalDate resetsAt) {
-            this.resetsAt = JsonField.ofNullable(resetsAt);
+            this.resetsAt = resetsAt;
             return this;
         }
 
@@ -433,43 +407,41 @@ public final class SpendLimitAlertEventData {
          * @param setBy the value
          * @return this builder
          */
-        public Builder setBy(WebhookOutSpendLimitSetBy setBy) {
+        public Builder setBy(String setBy) {
             this.setBy = setBy;
             return this;
         }
 
         /**
-         * The {@code spend_limit_id} property.
+         * Usage charges of the current billing periods, usage not invoiced yet included.
          *
-         * @param spendLimitId the value
+         * @param spend the value
          * @return this builder
          */
-        public Builder spendLimitId(String spendLimitId) {
-            this.spendLimitId = spendLimitId;
+        public Builder spend(Long spend) {
+            this.spend = spend;
             return this;
         }
 
         /**
-         * Percentage of the limit the notification is for; 100 is the limit itself, and on <code>
-         * spend_limit.cleared</code> the limit the spend fell back under.
+         * The {@code spend_limit} property.
          *
-         * @param thresholdPct the value
+         * @param spendLimit the value
          * @return this builder
          */
-        public Builder thresholdPct(Integer thresholdPct) {
-            this.thresholdPct = thresholdPct;
+        public Builder spendLimit(String spendLimit) {
+            this.spendLimit = spendLimit;
             return this;
         }
 
         /**
-         * Usage charges of the current billing periods, in minor units, including usage not
-         * invoiced yet.
+         * The percent of the limit reached, <code>"100"</code> the limit itself.
          *
-         * @param used the value
+         * @param thresholdPercent the value
          * @return this builder
          */
-        public Builder used(Long used) {
-            this.used = used;
+        public Builder thresholdPercent(BigDecimal thresholdPercent) {
+            this.thresholdPercent = thresholdPercent;
             return this;
         }
 
@@ -518,12 +490,12 @@ public final class SpendLimitAlertEventData {
             Utils.checkRequired(amount, "amount");
             Utils.checkRequired(asOf, "as_of");
             Utils.checkRequired(currency, "currency");
-            Utils.checkRequired(customerId, "customer_id");
+            Utils.checkRequired(customer, "customer");
             Utils.checkRequired(exact, "exact");
             Utils.checkRequired(setBy, "set_by");
-            Utils.checkRequired(spendLimitId, "spend_limit_id");
-            Utils.checkRequired(thresholdPct, "threshold_pct");
-            Utils.checkRequired(used, "used");
+            Utils.checkRequired(spend, "spend");
+            Utils.checkRequired(spendLimit, "spend_limit");
+            Utils.checkRequired(thresholdPercent, "threshold_percent");
             return new SpendLimitAlertEventData(this);
         }
     }

@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.Unions;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
@@ -18,7 +17,13 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * The payload of <code>wallet.funded</code> in API v2's shape, sent to an endpoint whose <code>
+ * api_version</code> is <code>2026-12-04</code> or later; <code>data</code> is a <code>
+ * WalletFundedEventData</code>.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -26,22 +31,30 @@ import java.util.Objects;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class WalletFundedEvent {
+    @JsonProperty("api_version")
+    private String apiVersion;
+
+    @JsonProperty("created_at")
+    private OffsetDateTime createdAt;
+
+    @JsonProperty("data")
+    private WalletFundedEventData data;
+
     @JsonProperty("id")
     private String id;
 
-    @JsonProperty("timestamp")
-    private OffsetDateTime timestamp;
-
     @JsonProperty("type")
-    private EventType type;
+    private String type = "wallet.funded";
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private WalletFundedEvent() {}
 
     private WalletFundedEvent(Builder builder) {
+        this.apiVersion = builder.apiVersion;
+        this.createdAt = builder.createdAt;
+        this.data = builder.data;
         this.id = builder.id;
-        this.timestamp = builder.timestamp;
         this.type = builder.type;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
@@ -62,24 +75,46 @@ public final class WalletFundedEvent {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
+        builder.apiVersion = apiVersion;
+        builder.createdAt = createdAt;
+        builder.data = data;
         builder.id = id;
-        builder.timestamp = timestamp;
         builder.type = type;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The properties of {@link WalletFundedEventData}, which this schema extends.
+     * The version the payload is rendered at: the endpoint's <code>api_version</code> when the
+     * event was processed.
      *
-     * @return the properties of this part
+     * @return the value, never null
      */
-    public WalletFundedEventData walletFundedEventData() {
-        return Unions.convert(additionalProperties, WalletFundedEventData.class);
+    public String apiVersion() {
+        return Utils.required(apiVersion, "api_version");
     }
 
     /**
-     * The {@code id} property.
+     * When the event was recorded.
+     *
+     * @return the value, never null
+     */
+    public OffsetDateTime createdAt() {
+        return Utils.required(createdAt, "created_at");
+    }
+
+    /**
+     * The {@code data} property.
+     *
+     * @return the value, never null
+     */
+    public WalletFundedEventData data() {
+        return Utils.required(data, "data");
+    }
+
+    /**
+     * The event's id, also its <code>webhook-id</code> header: the same on every retry and to every
+     * endpoint.
      *
      * @return the value, never null
      */
@@ -88,20 +123,11 @@ public final class WalletFundedEvent {
     }
 
     /**
-     * The {@code timestamp} property.
+     * The event type, which tells the payloads of <code>WebhookEvent</code> apart.
      *
      * @return the value, never null
      */
-    public OffsetDateTime timestamp() {
-        return Utils.required(timestamp, "timestamp");
-    }
-
-    /**
-     * The {@code type} property.
-     *
-     * @return the value, never null
-     */
-    public EventType type() {
+    public String type() {
         return Utils.required(type, "type");
     }
 
@@ -111,9 +137,7 @@ public final class WalletFundedEvent {
      * @return the properties by name, unmodifiable
      */
     public Map<String, JsonNode> additionalProperties() {
-        Map<String, JsonNode> unknown = new LinkedHashMap<>(additionalProperties);
-        unknown.keySet().retainAll(walletFundedEventData().additionalProperties().keySet());
-        return Collections.unmodifiableMap(unknown);
+        return Collections.unmodifiableMap(additionalProperties);
     }
 
     @JsonAnyGetter
@@ -135,24 +159,30 @@ public final class WalletFundedEvent {
             return false;
         }
         WalletFundedEvent that = (WalletFundedEvent) o;
-        return Objects.equals(id, that.id)
-                && Objects.equals(timestamp, that.timestamp)
+        return Objects.equals(apiVersion, that.apiVersion)
+                && Objects.equals(createdAt, that.createdAt)
+                && Objects.equals(data, that.data)
+                && Objects.equals(id, that.id)
                 && Objects.equals(type, that.type)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, timestamp, type, additionalProperties);
+        return Objects.hash(apiVersion, createdAt, data, id, type, additionalProperties);
     }
 
     @Override
     public String toString() {
         return "WalletFundedEvent{"
-                + "id="
+                + "apiVersion="
+                + apiVersion
+                + ", createdAt="
+                + createdAt
+                + ", data="
+                + data
+                + ", id="
                 + id
-                + ", timestamp="
-                + timestamp
                 + ", type="
                 + type
                 + ", additionalProperties="
@@ -162,26 +192,52 @@ public final class WalletFundedEvent {
 
     /** Builds {@link WalletFundedEvent}. */
     public static final class Builder {
+        private String apiVersion;
+        private OffsetDateTime createdAt;
+        private WalletFundedEventData data;
         private String id;
-        private OffsetDateTime timestamp;
-        private EventType type;
+        private String type = "wallet.funded";
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * Sets the properties of {@link WalletFundedEventData}, which this schema extends.
+         * The version the payload is rendered at: the endpoint's <code>api_version</code> when the
+         * event was processed.
          *
-         * @param walletFundedEventData the properties
+         * @param apiVersion the value
          * @return this builder
          */
-        public Builder walletFundedEventData(WalletFundedEventData walletFundedEventData) {
-            additionalProperties.putAll(Utils.properties(walletFundedEventData));
+        public Builder apiVersion(String apiVersion) {
+            this.apiVersion = apiVersion;
             return this;
         }
 
         /**
-         * The {@code id} property.
+         * When the event was recorded.
+         *
+         * @param createdAt the value
+         * @return this builder
+         */
+        public Builder createdAt(OffsetDateTime createdAt) {
+            this.createdAt = createdAt;
+            return this;
+        }
+
+        /**
+         * The {@code data} property.
+         *
+         * @param data the value
+         * @return this builder
+         */
+        public Builder data(WalletFundedEventData data) {
+            this.data = data;
+            return this;
+        }
+
+        /**
+         * The event's id, also its <code>webhook-id</code> header: the same on every retry and to
+         * every endpoint.
          *
          * @param id the value
          * @return this builder
@@ -192,23 +248,12 @@ public final class WalletFundedEvent {
         }
 
         /**
-         * The {@code timestamp} property.
-         *
-         * @param timestamp the value
-         * @return this builder
-         */
-        public Builder timestamp(OffsetDateTime timestamp) {
-            this.timestamp = timestamp;
-            return this;
-        }
-
-        /**
-         * The {@code type} property.
+         * The event type, which tells the payloads of <code>WebhookEvent</code> apart.
          *
          * @param type the value
          * @return this builder
          */
-        public Builder type(EventType type) {
+        public Builder type(String type) {
             this.type = type;
             return this;
         }
@@ -254,8 +299,10 @@ public final class WalletFundedEvent {
          * @throws IllegalStateException when a required property is not set
          */
         public WalletFundedEvent build() {
+            Utils.checkRequired(apiVersion, "api_version");
+            Utils.checkRequired(createdAt, "created_at");
+            Utils.checkRequired(data, "data");
             Utils.checkRequired(id, "id");
-            Utils.checkRequired(timestamp, "timestamp");
             Utils.checkRequired(type, "type");
             return new WalletFundedEvent(this);
         }

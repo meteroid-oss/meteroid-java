@@ -3,9 +3,10 @@ package com.meteroid.api;
 
 import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
+import com.meteroid.models.CreateProductFamily;
 import com.meteroid.models.ProductFamily;
-import com.meteroid.models.ProductFamilyCreateRequest;
-import com.meteroid.models.ProductFamilyListResponse;
+import com.meteroid.models.ProductFamilyList;
+import com.meteroid.models.UpdateProductFamily;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -40,6 +41,9 @@ public final class ProductFamiliesAsync {
     /**
      * List product families
      *
+     * <p>The tenant's product families newest first unless <code>order=asc</code>, paged by cursor.
+     * Archived ones are left out unless <code>include_archived</code>.
+     *
      * @return the page, once received
      */
     public CompletableFuture<ProductFamiliesListAsyncPage> list() {
@@ -48,6 +52,9 @@ public final class ProductFamiliesAsync {
 
     /**
      * List product families
+     *
+     * <p>The tenant's product families newest first unless <code>order=asc</code>, paged by cursor.
+     * Archived ones are left out unless <code>include_archived</code>.
      *
      * @param options the optional parameters
      * @return the page, once received
@@ -60,6 +67,9 @@ public final class ProductFamiliesAsync {
     /**
      * List product families
      *
+     * <p>The tenant's product families newest first unless <code>order=asc</code>, paged by cursor.
+     * Archived ones are left out unless <code>include_archived</code>.
+     *
      * @param requestOptions headers, timeout and retries of this call
      * @return the page, once received
      */
@@ -70,6 +80,9 @@ public final class ProductFamiliesAsync {
 
     /**
      * List product families
+     *
+     * <p>The tenant's product families newest first unless <code>order=asc</code>, paged by cursor.
+     * Archived ones are left out unless <code>include_archived</code>.
      *
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
@@ -83,67 +96,251 @@ public final class ProductFamiliesAsync {
     }
 
     private ProductFamiliesListAsyncPage pageOfList(
-            ProductFamilyListResponse response,
+            ProductFamilyList response,
             final ProductFamiliesListOptions options,
             final RequestOptions requestOptions) {
         List<ProductFamily> items = ProductFamilies.itemsOfList(response);
-        Integer next = ProductFamilies.nextOfList(response, items, options.page().orElse(0));
+        String next = ProductFamilies.nextOfList(response, items, options.after().orElse(null));
         return new ProductFamiliesListAsyncPage(
                 response,
                 items,
                 next == null
                         ? null
-                        : () -> list(options.toBuilder().page(next).build(), requestOptions));
+                        : () -> list(options.toBuilder().after(next).build(), requestOptions));
     }
 
     /**
-     * Create product family
+     * Create a product family
      *
-     * @param productFamilyCreateRequest the request body
+     * <p>A new product line, live, taking products, plans and metrics.
+     *
+     * @param createProductFamily the request body
+     * @return the response body, once received
+     */
+    public CompletableFuture<ProductFamily> create(final CreateProductFamily createProductFamily) {
+        return create(
+                createProductFamily, ProductFamiliesCreateOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Create a product family
+     *
+     * <p>A new product line, live, taking products, plans and metrics.
+     *
+     * @param createProductFamily the request body
+     * @param options the optional parameters
      * @return the response body, once received
      */
     public CompletableFuture<ProductFamily> create(
-            final ProductFamilyCreateRequest productFamilyCreateRequest) {
-        return create(productFamilyCreateRequest, RequestOptions.none());
+            final CreateProductFamily createProductFamily,
+            final ProductFamiliesCreateOptions options) {
+        return create(createProductFamily, options, RequestOptions.none());
     }
 
     /**
-     * Create product family
+     * Create a product family
      *
-     * @param productFamilyCreateRequest the request body
+     * <p>A new product line, live, taking products, plans and metrics.
+     *
+     * @param createProductFamily the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
     public CompletableFuture<ProductFamily> create(
-            final ProductFamilyCreateRequest productFamilyCreateRequest,
-            final RequestOptions requestOptions) {
-        return sync.exchangeCreate(productFamilyCreateRequest, requestOptions).sendAsync();
+            final CreateProductFamily createProductFamily, final RequestOptions requestOptions) {
+        return create(createProductFamily, ProductFamiliesCreateOptions.none(), requestOptions);
     }
 
     /**
-     * Get product family
+     * Create a product family
      *
-     * <p>Retrieve a single product family by ID or alias.
+     * <p>A new product line, live, taking products, plans and metrics.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param createProductFamily the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<ProductFamily> retrieve(final String idOrAlias) {
-        return retrieve(idOrAlias, RequestOptions.none());
+    public CompletableFuture<ProductFamily> create(
+            final CreateProductFamily createProductFamily,
+            final ProductFamiliesCreateOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeCreate(createProductFamily, options, requestOptions).sendAsync();
     }
 
     /**
-     * Get product family
+     * Get a product family
      *
-     * <p>Retrieve a single product family by ID or alias.
+     * <p>By id or code, archived or not.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @return the response body, once received
+     */
+    public CompletableFuture<ProductFamily> retrieve(final String idOrCode) {
+        return retrieve(idOrCode, RequestOptions.none());
+    }
+
+    /**
+     * Get a product family
+     *
+     * <p>By id or code, archived or not.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
     public CompletableFuture<ProductFamily> retrieve(
-            final String idOrAlias, final RequestOptions requestOptions) {
-        return sync.exchangeRetrieve(idOrAlias, requestOptions).sendAsync();
+            final String idOrCode, final RequestOptions requestOptions) {
+        return sync.exchangeRetrieve(idOrCode, requestOptions).sendAsync();
+    }
+
+    /**
+     * Update a product family
+     *
+     * <p>A JSON merge patch of its name; the code never changes.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param updateProductFamily the request body
+     * @return the response body, once received
+     */
+    public CompletableFuture<ProductFamily> update(
+            final String idOrCode, final UpdateProductFamily updateProductFamily) {
+        return update(idOrCode, updateProductFamily, RequestOptions.none());
+    }
+
+    /**
+     * Update a product family
+     *
+     * <p>A JSON merge patch of its name; the code never changes.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param updateProductFamily the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<ProductFamily> update(
+            final String idOrCode,
+            final UpdateProductFamily updateProductFamily,
+            final RequestOptions requestOptions) {
+        return sync.exchangeUpdate(idOrCode, updateProductFamily, requestOptions).sendAsync();
+    }
+
+    /**
+     * Archive a product family
+     *
+     * <p>Off the catalog for new products, plans and metrics; what is in it keeps selling and
+     * billing, and its pricing page is still read.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @return the response body, once received
+     */
+    public CompletableFuture<ProductFamily> archive(final String idOrCode) {
+        return archive(idOrCode, ProductFamiliesArchiveOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Archive a product family
+     *
+     * <p>Off the catalog for new products, plans and metrics; what is in it keeps selling and
+     * billing, and its pricing page is still read.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<ProductFamily> archive(
+            final String idOrCode, final ProductFamiliesArchiveOptions options) {
+        return archive(idOrCode, options, RequestOptions.none());
+    }
+
+    /**
+     * Archive a product family
+     *
+     * <p>Off the catalog for new products, plans and metrics; what is in it keeps selling and
+     * billing, and its pricing page is still read.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<ProductFamily> archive(
+            final String idOrCode, final RequestOptions requestOptions) {
+        return archive(idOrCode, ProductFamiliesArchiveOptions.none(), requestOptions);
+    }
+
+    /**
+     * Archive a product family
+     *
+     * <p>Off the catalog for new products, plans and metrics; what is in it keeps selling and
+     * billing, and its pricing page is still read.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<ProductFamily> archive(
+            final String idOrCode,
+            final ProductFamiliesArchiveOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeArchive(idOrCode, options, requestOptions).sendAsync();
+    }
+
+    /**
+     * Unarchive a product family
+     *
+     * <p>It takes new products, plans and metrics again. Unarchiving a live family changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @return the response body, once received
+     */
+    public CompletableFuture<ProductFamily> unarchive(final String idOrCode) {
+        return unarchive(idOrCode, ProductFamiliesUnarchiveOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Unarchive a product family
+     *
+     * <p>It takes new products, plans and metrics again. Unarchiving a live family changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<ProductFamily> unarchive(
+            final String idOrCode, final ProductFamiliesUnarchiveOptions options) {
+        return unarchive(idOrCode, options, RequestOptions.none());
+    }
+
+    /**
+     * Unarchive a product family
+     *
+     * <p>It takes new products, plans and metrics again. Unarchiving a live family changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<ProductFamily> unarchive(
+            final String idOrCode, final RequestOptions requestOptions) {
+        return unarchive(idOrCode, ProductFamiliesUnarchiveOptions.none(), requestOptions);
+    }
+
+    /**
+     * Unarchive a product family
+     *
+     * <p>It takes new products, plans and metrics again. Unarchiving a live family changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<ProductFamily> unarchive(
+            final String idOrCode,
+            final ProductFamiliesUnarchiveOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeUnarchive(idOrCode, options, requestOptions).sendAsync();
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -153,6 +350,9 @@ public final class ProductFamiliesAsync {
         /**
          * List product families
          *
+         * <p>The tenant's product families newest first unless <code>order=asc</code>, paged by
+         * cursor. Archived ones are left out unless <code>include_archived</code>.
+         *
          * @return the status, headers and page, once received
          */
         public CompletableFuture<ApiResponse<ProductFamiliesListAsyncPage>> list() {
@@ -161,6 +361,9 @@ public final class ProductFamiliesAsync {
 
         /**
          * List product families
+         *
+         * <p>The tenant's product families newest first unless <code>order=asc</code>, paged by
+         * cursor. Archived ones are left out unless <code>include_archived</code>.
          *
          * @param options the optional parameters
          * @return the status, headers and page, once received
@@ -173,6 +376,9 @@ public final class ProductFamiliesAsync {
         /**
          * List product families
          *
+         * <p>The tenant's product families newest first unless <code>order=asc</code>, paged by
+         * cursor. Archived ones are left out unless <code>include_archived</code>.
+         *
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page, once received
          */
@@ -183,6 +389,9 @@ public final class ProductFamiliesAsync {
 
         /**
          * List product families
+         *
+         * <p>The tenant's product families newest first unless <code>order=asc</code>, paged by
+         * cursor. Archived ones are left out unless <code>include_archived</code>.
          *
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
@@ -201,53 +410,247 @@ public final class ProductFamiliesAsync {
         }
 
         /**
-         * Create product family
+         * Create a product family
          *
-         * @param productFamilyCreateRequest the request body
+         * <p>A new product line, live, taking products, plans and metrics.
+         *
+         * @param createProductFamily the request body
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<ProductFamily>> create(
-                final ProductFamilyCreateRequest productFamilyCreateRequest) {
-            return create(productFamilyCreateRequest, RequestOptions.none());
+                final CreateProductFamily createProductFamily) {
+            return create(
+                    createProductFamily,
+                    ProductFamiliesCreateOptions.none(),
+                    RequestOptions.none());
         }
 
         /**
-         * Create product family
+         * Create a product family
          *
-         * @param productFamilyCreateRequest the request body
+         * <p>A new product line, live, taking products, plans and metrics.
+         *
+         * @param createProductFamily the request body
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<ProductFamily>> create(
+                final CreateProductFamily createProductFamily,
+                final ProductFamiliesCreateOptions options) {
+            return create(createProductFamily, options, RequestOptions.none());
+        }
+
+        /**
+         * Create a product family
+         *
+         * <p>A new product line, live, taking products, plans and metrics.
+         *
+         * @param createProductFamily the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<ProductFamily>> create(
-                final ProductFamilyCreateRequest productFamilyCreateRequest,
+                final CreateProductFamily createProductFamily,
                 final RequestOptions requestOptions) {
-            return sync.exchangeCreate(productFamilyCreateRequest, requestOptions).sendRawAsync();
+            return create(createProductFamily, ProductFamiliesCreateOptions.none(), requestOptions);
         }
 
         /**
-         * Get product family
+         * Create a product family
          *
-         * <p>Retrieve a single product family by ID or alias.
+         * <p>A new product line, live, taking products, plans and metrics.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param createProductFamily the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<ProductFamily>> retrieve(final String idOrAlias) {
-            return retrieve(idOrAlias, RequestOptions.none());
+        public CompletableFuture<ApiResponse<ProductFamily>> create(
+                final CreateProductFamily createProductFamily,
+                final ProductFamiliesCreateOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeCreate(createProductFamily, options, requestOptions).sendRawAsync();
         }
 
         /**
-         * Get product family
+         * Get a product family
          *
-         * <p>Retrieve a single product family by ID or alias.
+         * <p>By id or code, archived or not.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<ProductFamily>> retrieve(final String idOrCode) {
+            return retrieve(idOrCode, RequestOptions.none());
+        }
+
+        /**
+         * Get a product family
+         *
+         * <p>By id or code, archived or not.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<ProductFamily>> retrieve(
-                final String idOrAlias, final RequestOptions requestOptions) {
-            return sync.exchangeRetrieve(idOrAlias, requestOptions).sendRawAsync();
+                final String idOrCode, final RequestOptions requestOptions) {
+            return sync.exchangeRetrieve(idOrCode, requestOptions).sendRawAsync();
+        }
+
+        /**
+         * Update a product family
+         *
+         * <p>A JSON merge patch of its name; the code never changes.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param updateProductFamily the request body
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<ProductFamily>> update(
+                final String idOrCode, final UpdateProductFamily updateProductFamily) {
+            return update(idOrCode, updateProductFamily, RequestOptions.none());
+        }
+
+        /**
+         * Update a product family
+         *
+         * <p>A JSON merge patch of its name; the code never changes.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param updateProductFamily the request body
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<ProductFamily>> update(
+                final String idOrCode,
+                final UpdateProductFamily updateProductFamily,
+                final RequestOptions requestOptions) {
+            return sync.exchangeUpdate(idOrCode, updateProductFamily, requestOptions)
+                    .sendRawAsync();
+        }
+
+        /**
+         * Archive a product family
+         *
+         * <p>Off the catalog for new products, plans and metrics; what is in it keeps selling and
+         * billing, and its pricing page is still read.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<ProductFamily>> archive(final String idOrCode) {
+            return archive(idOrCode, ProductFamiliesArchiveOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Archive a product family
+         *
+         * <p>Off the catalog for new products, plans and metrics; what is in it keeps selling and
+         * billing, and its pricing page is still read.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<ProductFamily>> archive(
+                final String idOrCode, final ProductFamiliesArchiveOptions options) {
+            return archive(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Archive a product family
+         *
+         * <p>Off the catalog for new products, plans and metrics; what is in it keeps selling and
+         * billing, and its pricing page is still read.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<ProductFamily>> archive(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return archive(idOrCode, ProductFamiliesArchiveOptions.none(), requestOptions);
+        }
+
+        /**
+         * Archive a product family
+         *
+         * <p>Off the catalog for new products, plans and metrics; what is in it keeps selling and
+         * billing, and its pricing page is still read.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<ProductFamily>> archive(
+                final String idOrCode,
+                final ProductFamiliesArchiveOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeArchive(idOrCode, options, requestOptions).sendRawAsync();
+        }
+
+        /**
+         * Unarchive a product family
+         *
+         * <p>It takes new products, plans and metrics again. Unarchiving a live family changes
+         * nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<ProductFamily>> unarchive(final String idOrCode) {
+            return unarchive(
+                    idOrCode, ProductFamiliesUnarchiveOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Unarchive a product family
+         *
+         * <p>It takes new products, plans and metrics again. Unarchiving a live family changes
+         * nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<ProductFamily>> unarchive(
+                final String idOrCode, final ProductFamiliesUnarchiveOptions options) {
+            return unarchive(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Unarchive a product family
+         *
+         * <p>It takes new products, plans and metrics again. Unarchiving a live family changes
+         * nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<ProductFamily>> unarchive(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return unarchive(idOrCode, ProductFamiliesUnarchiveOptions.none(), requestOptions);
+        }
+
+        /**
+         * Unarchive a product family
+         *
+         * <p>It takes new products, plans and metrics again. Unarchiving a live family changes
+         * nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<ProductFamily>> unarchive(
+                final String idOrCode,
+                final ProductFamiliesUnarchiveOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeUnarchive(idOrCode, options, requestOptions).sendRawAsync();
         }
     }
 }

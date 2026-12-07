@@ -5,9 +5,9 @@ import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
 import com.meteroid.internal.MeteroidHttpClient;
 import com.meteroid.internal.Utils;
-import com.meteroid.models.RecordInvoicePaymentRequest;
-import com.meteroid.models.ReverseInvoicePaymentRequest;
-import com.meteroid.models.Transaction;
+import com.meteroid.models.Invoice;
+import com.meteroid.models.RecordPayment;
+import com.meteroid.models.ReversePayment;
 
 import okhttp3.Headers;
 import okhttp3.HttpUrl;
@@ -42,167 +42,156 @@ public final class InvoicesPayments {
     }
 
     /**
-     * Record an invoice payment
+     * Record a payment
      *
-     * <p>Record a partial or full payment received outside Meteroid against a finalized invoice.
-     * Paying the remaining balance marks the invoice paid.
+     * <p>Records a payment received outside Meteroid, in part or in whole: paying what is due makes
+     * the invoice paid. An <code>Idempotency-Key</code> is required: a retry never records it
+     * twice.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
+     * @param id the {@code id} path parameter
      * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @param recordInvoicePaymentRequest the request body
+     * @param recordPayment the request body
      * @return the response body
      */
-    public Transaction create(
-            final String invoiceId,
-            final String idempotencyKey,
-            final RecordInvoicePaymentRequest recordInvoicePaymentRequest) {
-        return create(
-                invoiceId, idempotencyKey, recordInvoicePaymentRequest, RequestOptions.none());
+    public Invoice create(
+            final String id, final String idempotencyKey, final RecordPayment recordPayment) {
+        return create(id, idempotencyKey, recordPayment, RequestOptions.none());
     }
 
     /**
-     * Record an invoice payment
+     * Record a payment
      *
-     * <p>Record a partial or full payment received outside Meteroid against a finalized invoice.
-     * Paying the remaining balance marks the invoice paid.
+     * <p>Records a payment received outside Meteroid, in part or in whole: paying what is due makes
+     * the invoice paid. An <code>Idempotency-Key</code> is required: a retry never records it
+     * twice.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
+     * @param id the {@code id} path parameter
      * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @param recordInvoicePaymentRequest the request body
+     * @param recordPayment the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public Transaction create(
-            final String invoiceId,
+    public Invoice create(
+            final String id,
             final String idempotencyKey,
-            final RecordInvoicePaymentRequest recordInvoicePaymentRequest,
+            final RecordPayment recordPayment,
             final RequestOptions requestOptions) {
-        return exchangeCreate(
-                        invoiceId, idempotencyKey, recordInvoicePaymentRequest, requestOptions)
-                .send();
+        return exchangeCreate(id, idempotencyKey, recordPayment, requestOptions).send();
     }
 
-    MeteroidHttpClient.Exchange<Transaction> exchangeCreate(
-            final String invoiceId,
+    MeteroidHttpClient.Exchange<Invoice> exchangeCreate(
+            final String id,
             final String idempotencyKey,
-            final RecordInvoicePaymentRequest recordInvoicePaymentRequest,
+            final RecordPayment recordPayment,
             final RequestOptions requestOptions) {
-        Objects.requireNonNull(invoiceId, "invoice_id");
+        Objects.requireNonNull(id, "id");
         Objects.requireNonNull(idempotencyKey, "Idempotency-Key");
-        Objects.requireNonNull(recordInvoicePaymentRequest, "body");
+        Objects.requireNonNull(recordPayment, "body");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/invoices")
-                        .addPathSegment(Utils.pathSegment("invoice_id", invoiceId))
+                        .addPathSegments("api/v2/invoices")
+                        .addPathSegment(Utils.pathSegment("id", id))
                         .addPathSegments("payments")
                         .build();
         Headers.Builder headers = new Headers.Builder();
         headers.set("Idempotency-Key", Utils.serializeQueryParam(idempotencyKey));
         return client.call("POST", url)
                 .headers(headers.build())
-                .json(recordInvoicePaymentRequest)
+                .json(recordPayment)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
                         "400",
                         "401",
                         "403",
                         "404",
                         "409",
+                        "422",
                         "429",
                         "500",
-                        "503",
-                        "default")
+                        "503")
                 .options(requestOptions)
-                .returning(Transaction.class);
+                .returning(Invoice.class);
     }
 
     /**
-     * Reverse an invoice payment
+     * Reverse a payment
      *
-     * <p>Record the full reversal of a settled manual payment.
+     * <p>Records that a payment recorded by hand was clawed back in whole (returned, charged
+     * back…). An <code>Idempotency-Key</code> is required.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
-     * @param transactionId the {@code transaction_id} path parameter
+     * @param id the {@code id} path parameter
+     * @param paymentId the {@code payment_id} path parameter
      * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @param reverseInvoicePaymentRequest the request body
+     * @param reversePayment the request body
      * @return the response body
      */
-    public Transaction reverse(
-            final String invoiceId,
-            final String transactionId,
+    public Invoice reverse(
+            final String id,
+            final String paymentId,
             final String idempotencyKey,
-            final ReverseInvoicePaymentRequest reverseInvoicePaymentRequest) {
-        return reverse(
-                invoiceId,
-                transactionId,
-                idempotencyKey,
-                reverseInvoicePaymentRequest,
-                RequestOptions.none());
+            final ReversePayment reversePayment) {
+        return reverse(id, paymentId, idempotencyKey, reversePayment, RequestOptions.none());
     }
 
     /**
-     * Reverse an invoice payment
+     * Reverse a payment
      *
-     * <p>Record the full reversal of a settled manual payment.
+     * <p>Records that a payment recorded by hand was clawed back in whole (returned, charged
+     * back…). An <code>Idempotency-Key</code> is required.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
-     * @param transactionId the {@code transaction_id} path parameter
+     * @param id the {@code id} path parameter
+     * @param paymentId the {@code payment_id} path parameter
      * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @param reverseInvoicePaymentRequest the request body
+     * @param reversePayment the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public Transaction reverse(
-            final String invoiceId,
-            final String transactionId,
+    public Invoice reverse(
+            final String id,
+            final String paymentId,
             final String idempotencyKey,
-            final ReverseInvoicePaymentRequest reverseInvoicePaymentRequest,
+            final ReversePayment reversePayment,
             final RequestOptions requestOptions) {
-        return exchangeReverse(
-                        invoiceId,
-                        transactionId,
-                        idempotencyKey,
-                        reverseInvoicePaymentRequest,
-                        requestOptions)
+        return exchangeReverse(id, paymentId, idempotencyKey, reversePayment, requestOptions)
                 .send();
     }
 
-    MeteroidHttpClient.Exchange<Transaction> exchangeReverse(
-            final String invoiceId,
-            final String transactionId,
+    MeteroidHttpClient.Exchange<Invoice> exchangeReverse(
+            final String id,
+            final String paymentId,
             final String idempotencyKey,
-            final ReverseInvoicePaymentRequest reverseInvoicePaymentRequest,
+            final ReversePayment reversePayment,
             final RequestOptions requestOptions) {
-        Objects.requireNonNull(invoiceId, "invoice_id");
-        Objects.requireNonNull(transactionId, "transaction_id");
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(paymentId, "payment_id");
         Objects.requireNonNull(idempotencyKey, "Idempotency-Key");
-        Objects.requireNonNull(reverseInvoicePaymentRequest, "body");
+        Objects.requireNonNull(reversePayment, "body");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/invoices")
-                        .addPathSegment(Utils.pathSegment("invoice_id", invoiceId))
+                        .addPathSegments("api/v2/invoices")
+                        .addPathSegment(Utils.pathSegment("id", id))
                         .addPathSegments("payments")
-                        .addPathSegment(Utils.pathSegment("transaction_id", transactionId))
+                        .addPathSegment(Utils.pathSegment("payment_id", paymentId))
                         .addPathSegments("reverse")
                         .build();
         Headers.Builder headers = new Headers.Builder();
         headers.set("Idempotency-Key", Utils.serializeQueryParam(idempotencyKey));
         return client.call("POST", url)
                 .headers(headers.build())
-                .json(reverseInvoicePaymentRequest)
+                .json(reversePayment)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
                         "400",
                         "401",
                         "403",
                         "404",
                         "409",
+                        "422",
                         "429",
                         "500",
-                        "503",
-                        "default")
+                        "503")
                 .options(requestOptions)
-                .returning(Transaction.class);
+                .returning(Invoice.class);
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -210,96 +199,86 @@ public final class InvoicesPayments {
         private WithRawResponse() {}
 
         /**
-         * Record an invoice payment
+         * Record a payment
          *
-         * <p>Record a partial or full payment received outside Meteroid against a finalized
-         * invoice. Paying the remaining balance marks the invoice paid.
+         * <p>Records a payment received outside Meteroid, in part or in whole: paying what is due
+         * makes the invoice paid. An <code>Idempotency-Key</code> is required: a retry never
+         * records it twice.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
+         * @param id the {@code id} path parameter
          * @param idempotencyKey the {@code Idempotency-Key} required parameter
-         * @param recordInvoicePaymentRequest the request body
+         * @param recordPayment the request body
          * @return the status, headers and body
          */
-        public ApiResponse<Transaction> create(
-                final String invoiceId,
-                final String idempotencyKey,
-                final RecordInvoicePaymentRequest recordInvoicePaymentRequest) {
-            return create(
-                    invoiceId, idempotencyKey, recordInvoicePaymentRequest, RequestOptions.none());
+        public ApiResponse<Invoice> create(
+                final String id, final String idempotencyKey, final RecordPayment recordPayment) {
+            return create(id, idempotencyKey, recordPayment, RequestOptions.none());
         }
 
         /**
-         * Record an invoice payment
+         * Record a payment
          *
-         * <p>Record a partial or full payment received outside Meteroid against a finalized
-         * invoice. Paying the remaining balance marks the invoice paid.
+         * <p>Records a payment received outside Meteroid, in part or in whole: paying what is due
+         * makes the invoice paid. An <code>Idempotency-Key</code> is required: a retry never
+         * records it twice.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
+         * @param id the {@code id} path parameter
          * @param idempotencyKey the {@code Idempotency-Key} required parameter
-         * @param recordInvoicePaymentRequest the request body
+         * @param recordPayment the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Transaction> create(
-                final String invoiceId,
+        public ApiResponse<Invoice> create(
+                final String id,
                 final String idempotencyKey,
-                final RecordInvoicePaymentRequest recordInvoicePaymentRequest,
+                final RecordPayment recordPayment,
                 final RequestOptions requestOptions) {
             return InvoicesPayments.this
-                    .exchangeCreate(
-                            invoiceId, idempotencyKey, recordInvoicePaymentRequest, requestOptions)
+                    .exchangeCreate(id, idempotencyKey, recordPayment, requestOptions)
                     .sendRaw();
         }
 
         /**
-         * Reverse an invoice payment
+         * Reverse a payment
          *
-         * <p>Record the full reversal of a settled manual payment.
+         * <p>Records that a payment recorded by hand was clawed back in whole (returned, charged
+         * back…). An <code>Idempotency-Key</code> is required.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
-         * @param transactionId the {@code transaction_id} path parameter
+         * @param id the {@code id} path parameter
+         * @param paymentId the {@code payment_id} path parameter
          * @param idempotencyKey the {@code Idempotency-Key} required parameter
-         * @param reverseInvoicePaymentRequest the request body
+         * @param reversePayment the request body
          * @return the status, headers and body
          */
-        public ApiResponse<Transaction> reverse(
-                final String invoiceId,
-                final String transactionId,
+        public ApiResponse<Invoice> reverse(
+                final String id,
+                final String paymentId,
                 final String idempotencyKey,
-                final ReverseInvoicePaymentRequest reverseInvoicePaymentRequest) {
-            return reverse(
-                    invoiceId,
-                    transactionId,
-                    idempotencyKey,
-                    reverseInvoicePaymentRequest,
-                    RequestOptions.none());
+                final ReversePayment reversePayment) {
+            return reverse(id, paymentId, idempotencyKey, reversePayment, RequestOptions.none());
         }
 
         /**
-         * Reverse an invoice payment
+         * Reverse a payment
          *
-         * <p>Record the full reversal of a settled manual payment.
+         * <p>Records that a payment recorded by hand was clawed back in whole (returned, charged
+         * back…). An <code>Idempotency-Key</code> is required.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
-         * @param transactionId the {@code transaction_id} path parameter
+         * @param id the {@code id} path parameter
+         * @param paymentId the {@code payment_id} path parameter
          * @param idempotencyKey the {@code Idempotency-Key} required parameter
-         * @param reverseInvoicePaymentRequest the request body
+         * @param reversePayment the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Transaction> reverse(
-                final String invoiceId,
-                final String transactionId,
+        public ApiResponse<Invoice> reverse(
+                final String id,
+                final String paymentId,
                 final String idempotencyKey,
-                final ReverseInvoicePaymentRequest reverseInvoicePaymentRequest,
+                final ReversePayment reversePayment,
                 final RequestOptions requestOptions) {
             return InvoicesPayments.this
-                    .exchangeReverse(
-                            invoiceId,
-                            transactionId,
-                            idempotencyKey,
-                            reverseInvoicePaymentRequest,
-                            requestOptions)
+                    .exchangeReverse(id, paymentId, idempotencyKey, reversePayment, requestOptions)
                     .sendRaw();
         }
     }

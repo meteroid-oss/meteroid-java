@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
@@ -20,7 +19,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * The authorization of a wallet's automatic top-up was given, changed or withdrawn.
+ * An automatic top-up was turned on or off, or its terms changed.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -32,35 +31,34 @@ import java.util.Optional;
         setterVisibility = Visibility.NONE)
 public final class AutoTopUpConsentChangedEventData {
     @JsonProperty("actor")
-    private Actor actor;
+    private EventActor actor;
 
     @JsonProperty("changed_at")
     private OffsetDateTime changedAt;
 
     @JsonProperty("configuration_revision")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> configurationRevision = JsonField.missing();
+    private String configurationRevision;
 
     @JsonProperty("consent_attested_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> consentAttestedAt = JsonField.missing();
+    private OffsetDateTime consentAttestedAt;
 
     @JsonProperty("consent_attested_by")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Actor> consentAttestedBy = JsonField.missing();
+    private EventActor consentAttestedBy;
 
     @JsonProperty("currency")
     private String currency;
 
-    @JsonProperty("customer_id")
-    private String customerId;
+    @JsonProperty("customer")
+    private CustomerRef customer;
 
     @JsonProperty("enabled")
     private Boolean enabled;
 
     @JsonProperty("previous_configuration_revision")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> previousConfigurationRevision = JsonField.missing();
+    private String previousConfigurationRevision;
+
+    @JsonProperty("wallet")
+    private Wallet wallet;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -73,9 +71,10 @@ public final class AutoTopUpConsentChangedEventData {
         this.consentAttestedAt = builder.consentAttestedAt;
         this.consentAttestedBy = builder.consentAttestedBy;
         this.currency = builder.currency;
-        this.customerId = builder.customerId;
+        this.customer = builder.customer;
         this.enabled = builder.enabled;
         this.previousConfigurationRevision = builder.previousConfigurationRevision;
+        this.wallet = builder.wallet;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -101,24 +100,25 @@ public final class AutoTopUpConsentChangedEventData {
         builder.consentAttestedAt = consentAttestedAt;
         builder.consentAttestedBy = consentAttestedBy;
         builder.currency = currency;
-        builder.customerId = customerId;
+        builder.customer = customer;
         builder.enabled = enabled;
         builder.previousConfigurationRevision = previousConfigurationRevision;
+        builder.wallet = wallet;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * Who gave, changed or withdrew the authorization.
+     * The {@code actor} property.
      *
      * @return the value, never null
      */
-    public Actor actor() {
+    public EventActor actor() {
         return Utils.required(actor, "actor");
     }
 
     /**
-     * When the authorization changed.
+     * The {@code changed_at} property.
      *
      * @return the value, never null
      */
@@ -127,36 +127,34 @@ public final class AutoTopUpConsentChangedEventData {
     }
 
     /**
-     * Identifies the terms authorized now, without disclosing payment details; absent when
-     * withdrawn.
+     * The {@code configuration_revision} property.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> configurationRevision() {
-        return configurationRevision.asOptional();
+        return Optional.ofNullable(configurationRevision);
     }
 
     /**
-     * When that attestation was made.
+     * The {@code consent_attested_at} property.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> consentAttestedAt() {
-        return consentAttestedAt.asOptional();
+        return Optional.ofNullable(consentAttestedAt);
     }
 
     /**
-     * Terms set by you rather than confirmed by the customer: who attested that the customer agreed
-     * to automatic charges on them.
+     * The {@code consent_attested_by} property.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<Actor> consentAttestedBy() {
-        return consentAttestedBy.asOptional();
+    public Optional<EventActor> consentAttestedBy() {
+        return Optional.ofNullable(consentAttestedBy);
     }
 
     /**
-     * The wallet's currency (ISO 4217) or credit unit code.
+     * The wallet's currency, or its credit unit's code.
      *
      * @return the value, never null
      */
@@ -165,16 +163,16 @@ public final class AutoTopUpConsentChangedEventData {
     }
 
     /**
-     * The {@code customer_id} property.
+     * The {@code customer} property.
      *
      * @return the value, never null
      */
-    public String customerId() {
-        return Utils.required(customerId, "customer_id");
+    public CustomerRef customer() {
+        return Utils.required(customer, "customer");
     }
 
     /**
-     * Whether automatic top-up is authorized after this change.
+     * The {@code enabled} property.
      *
      * @return the value, never null
      */
@@ -183,12 +181,22 @@ public final class AutoTopUpConsentChangedEventData {
     }
 
     /**
-     * Identifies the terms authorized before the change; absent when none were.
+     * The {@code previous_configuration_revision} property.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> previousConfigurationRevision() {
-        return previousConfigurationRevision.asOptional();
+        return Optional.ofNullable(previousConfigurationRevision);
+    }
+
+    /**
+     * The wallet, with its automatic top-up as changed, as <code>GET
+     * /customers/{id}/wallets/{wallet}</code> reads it.
+     *
+     * @return the value, never null
+     */
+    public Wallet wallet() {
+        return Utils.required(wallet, "wallet");
     }
 
     /**
@@ -225,9 +233,10 @@ public final class AutoTopUpConsentChangedEventData {
                 && Objects.equals(consentAttestedAt, that.consentAttestedAt)
                 && Objects.equals(consentAttestedBy, that.consentAttestedBy)
                 && Objects.equals(currency, that.currency)
-                && Objects.equals(customerId, that.customerId)
+                && Objects.equals(customer, that.customer)
                 && Objects.equals(enabled, that.enabled)
                 && Objects.equals(previousConfigurationRevision, that.previousConfigurationRevision)
+                && Objects.equals(wallet, that.wallet)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
@@ -240,9 +249,10 @@ public final class AutoTopUpConsentChangedEventData {
                 consentAttestedAt,
                 consentAttestedBy,
                 currency,
-                customerId,
+                customer,
                 enabled,
                 previousConfigurationRevision,
+                wallet,
                 additionalProperties);
     }
 
@@ -261,12 +271,14 @@ public final class AutoTopUpConsentChangedEventData {
                 + consentAttestedBy
                 + ", currency="
                 + currency
-                + ", customerId="
-                + customerId
+                + ", customer="
+                + customer
                 + ", enabled="
                 + enabled
                 + ", previousConfigurationRevision="
                 + previousConfigurationRevision
+                + ", wallet="
+                + wallet
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -274,32 +286,33 @@ public final class AutoTopUpConsentChangedEventData {
 
     /** Builds {@link AutoTopUpConsentChangedEventData}. */
     public static final class Builder {
-        private Actor actor;
+        private EventActor actor;
         private OffsetDateTime changedAt;
-        private JsonField<String> configurationRevision = JsonField.missing();
-        private JsonField<OffsetDateTime> consentAttestedAt = JsonField.missing();
-        private JsonField<Actor> consentAttestedBy = JsonField.missing();
+        private String configurationRevision;
+        private OffsetDateTime consentAttestedAt;
+        private EventActor consentAttestedBy;
         private String currency;
-        private String customerId;
+        private CustomerRef customer;
         private Boolean enabled;
-        private JsonField<String> previousConfigurationRevision = JsonField.missing();
+        private String previousConfigurationRevision;
+        private Wallet wallet;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * Who gave, changed or withdrew the authorization.
+         * The {@code actor} property.
          *
          * @param actor the value
          * @return this builder
          */
-        public Builder actor(Actor actor) {
+        public Builder actor(EventActor actor) {
             this.actor = actor;
             return this;
         }
 
         /**
-         * When the authorization changed.
+         * The {@code changed_at} property.
          *
          * @param changedAt the value
          * @return this builder
@@ -310,42 +323,40 @@ public final class AutoTopUpConsentChangedEventData {
         }
 
         /**
-         * Identifies the terms authorized now, without disclosing payment details; absent when
-         * withdrawn.
+         * The {@code configuration_revision} property.
          *
-         * @param configurationRevision the value, null to send an explicit {@code null}
+         * @param configurationRevision the value
          * @return this builder
          */
         public Builder configurationRevision(String configurationRevision) {
-            this.configurationRevision = JsonField.ofNullable(configurationRevision);
+            this.configurationRevision = configurationRevision;
             return this;
         }
 
         /**
-         * When that attestation was made.
+         * The {@code consent_attested_at} property.
          *
-         * @param consentAttestedAt the value, null to send an explicit {@code null}
+         * @param consentAttestedAt the value
          * @return this builder
          */
         public Builder consentAttestedAt(OffsetDateTime consentAttestedAt) {
-            this.consentAttestedAt = JsonField.ofNullable(consentAttestedAt);
+            this.consentAttestedAt = consentAttestedAt;
             return this;
         }
 
         /**
-         * Terms set by you rather than confirmed by the customer: who attested that the customer
-         * agreed to automatic charges on them.
+         * The {@code consent_attested_by} property.
          *
-         * @param consentAttestedBy the value, null to send an explicit {@code null}
+         * @param consentAttestedBy the value
          * @return this builder
          */
-        public Builder consentAttestedBy(Actor consentAttestedBy) {
-            this.consentAttestedBy = JsonField.ofNullable(consentAttestedBy);
+        public Builder consentAttestedBy(EventActor consentAttestedBy) {
+            this.consentAttestedBy = consentAttestedBy;
             return this;
         }
 
         /**
-         * The wallet's currency (ISO 4217) or credit unit code.
+         * The wallet's currency, or its credit unit's code.
          *
          * @param currency the value
          * @return this builder
@@ -356,18 +367,18 @@ public final class AutoTopUpConsentChangedEventData {
         }
 
         /**
-         * The {@code customer_id} property.
+         * The {@code customer} property.
          *
-         * @param customerId the value
+         * @param customer the value
          * @return this builder
          */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
+        public Builder customer(CustomerRef customer) {
+            this.customer = customer;
             return this;
         }
 
         /**
-         * Whether automatic top-up is authorized after this change.
+         * The {@code enabled} property.
          *
          * @param enabled the value
          * @return this builder
@@ -378,14 +389,25 @@ public final class AutoTopUpConsentChangedEventData {
         }
 
         /**
-         * Identifies the terms authorized before the change; absent when none were.
+         * The {@code previous_configuration_revision} property.
          *
-         * @param previousConfigurationRevision the value, null to send an explicit {@code null}
+         * @param previousConfigurationRevision the value
          * @return this builder
          */
         public Builder previousConfigurationRevision(String previousConfigurationRevision) {
-            this.previousConfigurationRevision =
-                    JsonField.ofNullable(previousConfigurationRevision);
+            this.previousConfigurationRevision = previousConfigurationRevision;
+            return this;
+        }
+
+        /**
+         * The wallet, with its automatic top-up as changed, as <code>GET
+         * /customers/{id}/wallets/{wallet}</code> reads it.
+         *
+         * @param wallet the value
+         * @return this builder
+         */
+        public Builder wallet(Wallet wallet) {
+            this.wallet = wallet;
             return this;
         }
 
@@ -433,8 +455,9 @@ public final class AutoTopUpConsentChangedEventData {
             Utils.checkRequired(actor, "actor");
             Utils.checkRequired(changedAt, "changed_at");
             Utils.checkRequired(currency, "currency");
-            Utils.checkRequired(customerId, "customer_id");
+            Utils.checkRequired(customer, "customer");
             Utils.checkRequired(enabled, "enabled");
+            Utils.checkRequired(wallet, "wallet");
             return new AutoTopUpConsentChangedEventData(this);
         }
     }

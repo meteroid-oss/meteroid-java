@@ -1,28 +1,41 @@
 // this file is @generated
 package com.meteroid.api;
 
-import com.meteroid.models.SubscriptionStatusEnum;
+import com.meteroid.models.Order;
+import com.meteroid.models.SubscriptionStatus;
+import com.meteroid.models.TrialListParam;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
 /** Optional parameters of {@code list}, immutable: build them with {@link #builder()}. */
 public final class SubscriptionsListOptions {
-    private final String customerId;
-    private final String planId;
-    private final List<SubscriptionStatusEnum> statuses;
-    private final String orderBy;
-    private final Integer page;
-    private final Integer perPage;
+    private final String customer;
+    private final String plan;
+    private final List<SubscriptionStatus> status;
+    private final OffsetDateTime updatedAfter;
+    private final OffsetDateTime createdAfter;
+    private final OffsetDateTime createdBefore;
+    private final TrialListParam trial;
+    private final Integer trialEndsWithinDays;
+    private final Integer limit;
+    private final String after;
+    private final Order order;
 
     private SubscriptionsListOptions(Builder builder) {
-        this.customerId = builder.customerId;
-        this.planId = builder.planId;
-        this.statuses = builder.statuses;
-        this.orderBy = builder.orderBy;
-        this.page = builder.page;
-        this.perPage = builder.perPage;
+        this.customer = builder.customer;
+        this.plan = builder.plan;
+        this.status = builder.status;
+        this.updatedAfter = builder.updatedAfter;
+        this.createdAfter = builder.createdAfter;
+        this.createdBefore = builder.createdBefore;
+        this.trial = builder.trial;
+        this.trialEndsWithinDays = builder.trialEndsWithinDays;
+        this.limit = builder.limit;
+        this.after = builder.after;
+        this.order = builder.order;
     }
 
     /**
@@ -50,70 +63,124 @@ public final class SubscriptionsListOptions {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.customerId = customerId;
-        builder.planId = planId;
-        builder.statuses = statuses;
-        builder.orderBy = orderBy;
-        builder.page = page;
-        builder.perPage = perPage;
+        builder.customer = customer;
+        builder.plan = plan;
+        builder.status = status;
+        builder.updatedAfter = updatedAfter;
+        builder.createdAfter = createdAfter;
+        builder.createdBefore = createdBefore;
+        builder.trial = trial;
+        builder.trialEndsWithinDays = trialEndsWithinDays;
+        builder.limit = limit;
+        builder.after = after;
+        builder.order = order;
         return builder;
     }
 
     /**
-     * Filter by customer ID or alias
+     * Only this customer's: its id or external id.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> customerId() {
-        return Optional.ofNullable(customerId);
+    public Optional<String> customer() {
+        return Optional.ofNullable(customer);
     }
 
     /**
-     * The {@code plan_id} parameter.
+     * Only those on this plan, by code or id.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> planId() {
-        return Optional.ofNullable(planId);
+    public Optional<String> plan() {
+        return Optional.ofNullable(plan);
     }
 
     /**
-     * The {@code statuses} parameter.
+     * Only those in one of these statuses: repeat the parameter for several (<code>
+     * ?status=active&amp;status=trial_active</code>).
      *
      * @return the value, empty when unset
      */
-    public Optional<List<SubscriptionStatusEnum>> statuses() {
-        return Optional.ofNullable(statuses);
+    public Optional<List<SubscriptionStatus>> status() {
+        return Optional.ofNullable(status);
     }
 
     /**
-     * Sort order. Format: <code>column.direction</code>. Allowed columns: <code>customer_name
-     * </code>, <code>plan_name</code>, <code>mrr_cents</code>, <code>billing_start_date</code>,
-     * <code>end_date</code>, <code>status</code>, <code>created_at</code>. Direction: <code>asc
-     * </code> or <code>desc</code>. Default: <code>created_at.desc</code>.
+     * Only those changed after this moment (RFC 3339), to sync changes since a last read. A change
+     * can commit under a time earlier than one already read: ask from the latest <code>updated_at
+     * </code> read minus 5 minutes, and skip what reads again unchanged.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> orderBy() {
-        return Optional.ofNullable(orderBy);
+    public Optional<OffsetDateTime> updatedAfter() {
+        return Optional.ofNullable(updatedAfter);
     }
 
     /**
-     * Page number (0-indexed)
+     * Only those created after this moment (RFC 3339).
      *
      * @return the value, empty when unset
      */
-    public Optional<Integer> page() {
-        return Optional.ofNullable(page);
+    public Optional<OffsetDateTime> createdAfter() {
+        return Optional.ofNullable(createdAfter);
     }
 
     /**
-     * Number of items per page
+     * Only those created before this moment (RFC 3339).
      *
      * @return the value, empty when unset
      */
-    public Optional<Integer> perPage() {
-        return Optional.ofNullable(perPage);
+    public Optional<OffsetDateTime> createdBefore() {
+        return Optional.ofNullable(createdBefore);
+    }
+
+    /**
+     * Only those whose trial is ending (running, ending within <code>trial_ends_within_days</code>
+     * ), awaiting a decision or awaiting payment.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<TrialListParam> trial() {
+        return Optional.ofNullable(trial);
+    }
+
+    /**
+     * With <code>trial=ending</code>: within this many days from today, 1 to 3650; 7 by default.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Integer> trialEndsWithinDays() {
+        return Optional.ofNullable(trialEndsWithinDays);
+    }
+
+    /**
+     * How many items, 1 to 100; 20 by default.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Integer> limit() {
+        return Optional.ofNullable(limit);
+    }
+
+    /**
+     * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it back
+     * as is, with the same filters and <code>order</code>: pages never repeat or skip an item as
+     * the list changes. A cursor from another list is refused (<code>422 validation_failed</code>,
+     * <code>invalid</code> at <code>after</code>).
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<String> after() {
+        return Optional.ofNullable(after);
+    }
+
+    /**
+     * <code>desc</code>, newest first (the default), or <code>asc</code>, oldest first.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Order> order() {
+        return Optional.ofNullable(order);
     }
 
     @Override
@@ -125,114 +192,205 @@ public final class SubscriptionsListOptions {
             return false;
         }
         SubscriptionsListOptions that = (SubscriptionsListOptions) o;
-        return Objects.equals(customerId, that.customerId)
-                && Objects.equals(planId, that.planId)
-                && Objects.equals(statuses, that.statuses)
-                && Objects.equals(orderBy, that.orderBy)
-                && Objects.equals(page, that.page)
-                && Objects.equals(perPage, that.perPage);
+        return Objects.equals(customer, that.customer)
+                && Objects.equals(plan, that.plan)
+                && Objects.equals(status, that.status)
+                && Objects.equals(updatedAfter, that.updatedAfter)
+                && Objects.equals(createdAfter, that.createdAfter)
+                && Objects.equals(createdBefore, that.createdBefore)
+                && Objects.equals(trial, that.trial)
+                && Objects.equals(trialEndsWithinDays, that.trialEndsWithinDays)
+                && Objects.equals(limit, that.limit)
+                && Objects.equals(after, that.after)
+                && Objects.equals(order, that.order);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(customerId, planId, statuses, orderBy, page, perPage);
+        return Objects.hash(
+                customer,
+                plan,
+                status,
+                updatedAfter,
+                createdAfter,
+                createdBefore,
+                trial,
+                trialEndsWithinDays,
+                limit,
+                after,
+                order);
     }
 
     @Override
     public String toString() {
         return "SubscriptionsListOptions{"
-                + "customerId="
-                + customerId
-                + ", planId="
-                + planId
-                + ", statuses="
-                + statuses
-                + ", orderBy="
-                + orderBy
-                + ", page="
-                + page
-                + ", perPage="
-                + perPage
+                + "customer="
+                + customer
+                + ", plan="
+                + plan
+                + ", status="
+                + status
+                + ", updatedAfter="
+                + updatedAfter
+                + ", createdAfter="
+                + createdAfter
+                + ", createdBefore="
+                + createdBefore
+                + ", trial="
+                + trial
+                + ", trialEndsWithinDays="
+                + trialEndsWithinDays
+                + ", limit="
+                + limit
+                + ", after="
+                + after
+                + ", order="
+                + order
                 + "}";
     }
 
     /** Builds {@link SubscriptionsListOptions}. */
     public static final class Builder {
-        private String customerId;
-        private String planId;
-        private List<SubscriptionStatusEnum> statuses;
-        private String orderBy;
-        private Integer page;
-        private Integer perPage;
+        private String customer;
+        private String plan;
+        private List<SubscriptionStatus> status;
+        private OffsetDateTime updatedAfter;
+        private OffsetDateTime createdAfter;
+        private OffsetDateTime createdBefore;
+        private TrialListParam trial;
+        private Integer trialEndsWithinDays;
+        private Integer limit;
+        private String after;
+        private Order order;
 
         private Builder() {}
 
         /**
-         * Filter by customer ID or alias
+         * Only this customer's: its id or external id.
          *
-         * @param customerId the value, null to leave it out
+         * @param customer the value, null to leave it out
          * @return this builder
          */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
+        public Builder customer(String customer) {
+            this.customer = customer;
             return this;
         }
 
         /**
-         * The {@code plan_id} parameter.
+         * Only those on this plan, by code or id.
          *
-         * @param planId the value, null to leave it out
+         * @param plan the value, null to leave it out
          * @return this builder
          */
-        public Builder planId(String planId) {
-            this.planId = planId;
+        public Builder plan(String plan) {
+            this.plan = plan;
             return this;
         }
 
         /**
-         * The {@code statuses} parameter.
+         * Only those in one of these statuses: repeat the parameter for several (<code>
+         * ?status=active&amp;status=trial_active</code>).
          *
-         * @param statuses the value, null to leave it out
+         * @param status the value, null to leave it out
          * @return this builder
          */
-        public Builder statuses(List<SubscriptionStatusEnum> statuses) {
-            this.statuses = statuses;
+        public Builder status(List<SubscriptionStatus> status) {
+            this.status = status;
             return this;
         }
 
         /**
-         * Sort order. Format: <code>column.direction</code>. Allowed columns: <code>customer_name
-         * </code>, <code>plan_name</code>, <code>mrr_cents</code>, <code>billing_start_date</code>,
-         * <code>end_date</code>, <code>status</code>, <code>created_at</code>. Direction: <code>asc
-         * </code> or <code>desc</code>. Default: <code>created_at.desc</code>.
+         * Only those changed after this moment (RFC 3339), to sync changes since a last read. A
+         * change can commit under a time earlier than one already read: ask from the latest <code>
+         * updated_at</code> read minus 5 minutes, and skip what reads again unchanged.
          *
-         * @param orderBy the value, null to leave it out
+         * @param updatedAfter the value, null to leave it out
          * @return this builder
          */
-        public Builder orderBy(String orderBy) {
-            this.orderBy = orderBy;
+        public Builder updatedAfter(OffsetDateTime updatedAfter) {
+            this.updatedAfter = updatedAfter;
             return this;
         }
 
         /**
-         * Page number (0-indexed)
+         * Only those created after this moment (RFC 3339).
          *
-         * @param page the value, null to leave it out
+         * @param createdAfter the value, null to leave it out
          * @return this builder
          */
-        public Builder page(Integer page) {
-            this.page = page;
+        public Builder createdAfter(OffsetDateTime createdAfter) {
+            this.createdAfter = createdAfter;
             return this;
         }
 
         /**
-         * Number of items per page
+         * Only those created before this moment (RFC 3339).
          *
-         * @param perPage the value, null to leave it out
+         * @param createdBefore the value, null to leave it out
          * @return this builder
          */
-        public Builder perPage(Integer perPage) {
-            this.perPage = perPage;
+        public Builder createdBefore(OffsetDateTime createdBefore) {
+            this.createdBefore = createdBefore;
+            return this;
+        }
+
+        /**
+         * Only those whose trial is ending (running, ending within <code>trial_ends_within_days
+         * </code>), awaiting a decision or awaiting payment.
+         *
+         * @param trial the value, null to leave it out
+         * @return this builder
+         */
+        public Builder trial(TrialListParam trial) {
+            this.trial = trial;
+            return this;
+        }
+
+        /**
+         * With <code>trial=ending</code>: within this many days from today, 1 to 3650; 7 by
+         * default.
+         *
+         * @param trialEndsWithinDays the value, null to leave it out
+         * @return this builder
+         */
+        public Builder trialEndsWithinDays(Integer trialEndsWithinDays) {
+            this.trialEndsWithinDays = trialEndsWithinDays;
+            return this;
+        }
+
+        /**
+         * How many items, 1 to 100; 20 by default.
+         *
+         * @param limit the value, null to leave it out
+         * @return this builder
+         */
+        public Builder limit(Integer limit) {
+            this.limit = limit;
+            return this;
+        }
+
+        /**
+         * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it
+         * back as is, with the same filters and <code>order</code>: pages never repeat or skip an
+         * item as the list changes. A cursor from another list is refused (<code>
+         * 422 validation_failed</code>, <code>invalid</code> at <code>after</code>).
+         *
+         * @param after the value, null to leave it out
+         * @return this builder
+         */
+        public Builder after(String after) {
+            this.after = after;
+            return this;
+        }
+
+        /**
+         * <code>desc</code>, newest first (the default), or <code>asc</code>, oldest first.
+         *
+         * @param order the value, null to leave it out
+         * @return this builder
+         */
+        public Builder order(Order order) {
+            this.order = order;
             return this;
         }
 

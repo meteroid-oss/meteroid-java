@@ -9,25 +9,30 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Values this version of the SDK does not know are kept, and sent back unchanged: {@link #value()}
- * is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on them.
+ * Where a credit note is: <code>draft</code>, not issued yet, its credit not applied; <code>
+ * finalized</code>, issued, its credit applied as its <code>type</code> says; <code>voided</code>,
+ * cancelled.
+ *
+ * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
+ * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
+ * them.
  */
 public final class CreditNoteStatus implements ToQueryParam {
-    /** The value {@code "DRAFT"}. */
-    public static final CreditNoteStatus DRAFT = new CreditNoteStatus("DRAFT", Value.DRAFT);
+    /** The value {@code "draft"}. */
+    public static final CreditNoteStatus DRAFT = new CreditNoteStatus("draft", Value.DRAFT);
 
-    /** The value {@code "FINALIZED"}. */
+    /** The value {@code "finalized"}. */
     public static final CreditNoteStatus FINALIZED =
-            new CreditNoteStatus("FINALIZED", Value.FINALIZED);
+            new CreditNoteStatus("finalized", Value.FINALIZED);
 
-    /** The value {@code "VOIDED"}. */
-    public static final CreditNoteStatus VOIDED = new CreditNoteStatus("VOIDED", Value.VOIDED);
+    /** The value {@code "voided"}. */
+    public static final CreditNoteStatus VOIDED = new CreditNoteStatus("voided", Value.VOIDED);
 
     private static final Map<String, CreditNoteStatus> constants =
             Map.ofEntries(
-                    Map.entry("DRAFT", DRAFT),
-                    Map.entry("FINALIZED", FINALIZED),
-                    Map.entry("VOIDED", VOIDED));
+                    Map.entry("draft", DRAFT),
+                    Map.entry("finalized", FINALIZED),
+                    Map.entry("voided", VOIDED));
 
     private final String value;
     private final Value variant;

@@ -5,14 +5,17 @@ import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
 import com.meteroid.internal.MeteroidHttpClient;
 import com.meteroid.internal.Utils;
-import com.meteroid.models.CreateOAuthAppRequest;
+import com.meteroid.models.CreateOAuthApp;
+import com.meteroid.models.CreatedOAuthApp;
 import com.meteroid.models.OAuthApp;
-import com.meteroid.models.OAuthAppWithSecret;
-import com.meteroid.models.OAuthAppsResponse;
-import com.meteroid.models.RotatedSecret;
+import com.meteroid.models.OAuthAppList;
+import com.meteroid.models.OAuthAppSecret;
+import com.meteroid.models.Order;
 
+import okhttp3.Headers;
 import okhttp3.HttpUrl;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -47,12 +50,12 @@ public final class OauthApps {
      *
      * <p>Plan feature.
      *
-     * <p>List all OAuth applications registered for this platform.
+     * <p>The platform's apps, newest first unless <code>order=asc</code>.
      *
-     * @return the response body
+     * @return the page: the response body, its items and the way to the next pages
      */
-    public OAuthAppsResponse list() {
-        return list(RequestOptions.none());
+    public OauthAppsListPage list() {
+        return list(OauthAppsListOptions.none(), RequestOptions.none());
     }
 
     /**
@@ -60,81 +63,206 @@ public final class OauthApps {
      *
      * <p>Plan feature.
      *
-     * <p>List all OAuth applications registered for this platform.
+     * <p>The platform's apps, newest first unless <code>order=asc</code>.
      *
-     * @param requestOptions headers, timeout and retries of this call
-     * @return the response body
+     * @param options the optional parameters
+     * @return the page: the response body, its items and the way to the next pages
      */
-    public OAuthAppsResponse list(final RequestOptions requestOptions) {
-        return exchangeList(requestOptions).send();
-    }
-
-    MeteroidHttpClient.Exchange<OAuthAppsResponse> exchangeList(
-            final RequestOptions requestOptions) {
-        HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/oauth-apps").build();
-        return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "403", "429", "default")
-                .options(requestOptions)
-                .returning(OAuthAppsResponse.class);
+    public OauthAppsListPage list(final OauthAppsListOptions options) {
+        return list(options, RequestOptions.none());
     }
 
     /**
-     * Create OAuth app
+     * List OAuth apps
      *
      * <p>Plan feature.
      *
-     * <p>Register a new OAuth application. Returns the app with its client secret (only shown
-     * once).
+     * <p>The platform's apps, newest first unless <code>order=asc</code>.
      *
-     * @param createOAuthAppRequest the request body
-     * @return the response body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the page: the response body, its items and the way to the next pages
      */
-    public OAuthAppWithSecret create(final CreateOAuthAppRequest createOAuthAppRequest) {
-        return create(createOAuthAppRequest, RequestOptions.none());
+    public OauthAppsListPage list(final RequestOptions requestOptions) {
+        return list(OauthAppsListOptions.none(), requestOptions);
     }
 
     /**
-     * Create OAuth app
+     * List OAuth apps
      *
      * <p>Plan feature.
      *
-     * <p>Register a new OAuth application. Returns the app with its client secret (only shown
-     * once).
+     * <p>The platform's apps, newest first unless <code>order=asc</code>.
      *
-     * @param createOAuthAppRequest the request body
+     * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
-     * @return the response body
+     * @return the page: the response body, its items and the way to the next pages
      */
-    public OAuthAppWithSecret create(
-            final CreateOAuthAppRequest createOAuthAppRequest,
-            final RequestOptions requestOptions) {
-        return exchangeCreate(createOAuthAppRequest, requestOptions).send();
+    public OauthAppsListPage list(
+            final OauthAppsListOptions options, final RequestOptions requestOptions) {
+        return pageOfList(exchangeList(options, requestOptions).send(), options, requestOptions);
     }
 
-    MeteroidHttpClient.Exchange<OAuthAppWithSecret> exchangeCreate(
-            final CreateOAuthAppRequest createOAuthAppRequest,
-            final RequestOptions requestOptions) {
-        Objects.requireNonNull(createOAuthAppRequest, "body");
-        HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/oauth-apps").build();
-        return client.call("POST", url)
-                .json(createOAuthAppRequest)
+    MeteroidHttpClient.Exchange<OAuthAppList> exchangeList(
+            final OauthAppsListOptions options, final RequestOptions requestOptions) {
+        Objects.requireNonNull(options, "options");
+        HttpUrl.Builder url = client.newUrlBuilder().addPathSegments("api/v2/oauth-apps");
+        Integer value1 = options.limit().orElse(null);
+        if (value1 != null) {
+            url.addQueryParameter("limit", Utils.serializeQueryParam(value1));
+        }
+        String value2 = options.after().orElse(null);
+        if (value2 != null) {
+            url.addQueryParameter("after", value2);
+        }
+        Order value3 = options.order().orElse(null);
+        if (value3 != null) {
+            url.addQueryParameter("order", Utils.serializeQueryParam(value3));
+        }
+        return client.call("GET", url.build())
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(OAuthAppList.class);
+    }
+
+    private OauthAppsListPage pageOfList(
+            OAuthAppList response,
+            final OauthAppsListOptions options,
+            final RequestOptions requestOptions) {
+        List<OAuthApp> items = itemsOfList(response);
+        String next = nextOfList(response, items, options.after().orElse(null));
+        return new OauthAppsListPage(
+                response,
+                items,
+                next == null
+                        ? null
+                        : () -> list(options.toBuilder().after(next).build(), requestOptions));
+    }
+
+    static List<OAuthApp> itemsOfList(OAuthAppList response) {
+        return Utils.optional(response.data()).orElse(List.of());
+    }
+
+    /** The parameter of the page after {@code response}, null after the last one. */
+    static String nextOfList(OAuthAppList response, List<OAuthApp> items, String current) {
+        if (items.isEmpty() || !Utils.optional(response.hasMore()).orElse(true)) {
+            return null;
+        }
+        String next = Utils.optional(response.nextCursor()).map(Object::toString).orElse(null);
+        return next == null || next.isEmpty() || next.equals(current) ? null : next;
+    }
+
+    /**
+     * Create an OAuth app
+     *
+     * <p>Plan feature.
+     *
+     * <p>Answers the app with its client secret, shown this once. A retry under the same <code>
+     * Idempotency-Key</code> creates no other app and does not answer the secret again: rotate it.
+     *
+     * @param createOAuthApp the request body
+     * @return the response body
+     */
+    public CreatedOAuthApp create(final CreateOAuthApp createOAuthApp) {
+        return create(createOAuthApp, OauthAppsCreateOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Create an OAuth app
+     *
+     * <p>Plan feature.
+     *
+     * <p>Answers the app with its client secret, shown this once. A retry under the same <code>
+     * Idempotency-Key</code> creates no other app and does not answer the secret again: rotate it.
+     *
+     * @param createOAuthApp the request body
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public CreatedOAuthApp create(
+            final CreateOAuthApp createOAuthApp, final OauthAppsCreateOptions options) {
+        return create(createOAuthApp, options, RequestOptions.none());
+    }
+
+    /**
+     * Create an OAuth app
+     *
+     * <p>Plan feature.
+     *
+     * <p>Answers the app with its client secret, shown this once. A retry under the same <code>
+     * Idempotency-Key</code> creates no other app and does not answer the secret again: rotate it.
+     *
+     * @param createOAuthApp the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public CreatedOAuthApp create(
+            final CreateOAuthApp createOAuthApp, final RequestOptions requestOptions) {
+        return create(createOAuthApp, OauthAppsCreateOptions.none(), requestOptions);
+    }
+
+    /**
+     * Create an OAuth app
+     *
+     * <p>Plan feature.
+     *
+     * <p>Answers the app with its client secret, shown this once. A retry under the same <code>
+     * Idempotency-Key</code> creates no other app and does not answer the secret again: rotate it.
+     *
+     * @param createOAuthApp the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public CreatedOAuthApp create(
+            final CreateOAuthApp createOAuthApp,
+            final OauthAppsCreateOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeCreate(createOAuthApp, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<CreatedOAuthApp> exchangeCreate(
+            final CreateOAuthApp createOAuthApp,
+            final OauthAppsCreateOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(options, "options");
+        Objects.requireNonNull(createOAuthApp, "body");
+        HttpUrl url = client.newUrlBuilder().addPathSegments("api/v2/oauth-apps").build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
+        return client.call("POST", url)
+                .headers(headers.build())
+                .json(createOAuthApp)
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
                         "401",
                         "403",
                         "409",
+                        "422",
                         "429",
-                        "default")
+                        "500",
+                        "503")
                 .options(requestOptions)
-                .returning(OAuthAppWithSecret.class);
+                .returning(CreatedOAuthApp.class);
     }
 
     /**
-     * Get OAuth app
+     * Get an OAuth app
      *
      * <p>Plan feature.
      *
-     * <p>Retrieve an OAuth application by ID.
+     * <p>One of the platform's apps, by id, without its client secret (only its hint).
      *
      * @param id the {@code id} path parameter
      * @return the response body
@@ -144,11 +272,11 @@ public final class OauthApps {
     }
 
     /**
-     * Get OAuth app
+     * Get an OAuth app
      *
      * <p>Plan feature.
      *
-     * <p>Retrieve an OAuth application by ID.
+     * <p>One of the platform's apps, by id, without its client secret (only its hint).
      *
      * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
@@ -163,27 +291,29 @@ public final class OauthApps {
         Objects.requireNonNull(id, "id");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/oauth-apps")
+                        .addPathSegments("api/v2/oauth-apps")
                         .addPathSegment(Utils.pathSegment("id", id))
                         .build();
         return client.call("GET", url)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
+                        "400",
                         "401",
                         "403",
                         "404",
                         "429",
-                        "default")
+                        "500",
+                        "503")
                 .options(requestOptions)
                 .returning(OAuthApp.class);
     }
 
     /**
-     * Delete OAuth app
+     * Delete an OAuth app
      *
      * <p>Plan feature.
      *
-     * <p>Delete an OAuth application and revoke all associated tokens.
+     * <p>The tokens issued to it stop working.
      *
      * @param id the {@code id} path parameter
      */
@@ -192,11 +322,11 @@ public final class OauthApps {
     }
 
     /**
-     * Delete OAuth app
+     * Delete an OAuth app
      *
      * <p>Plan feature.
      *
-     * <p>Delete an OAuth application and revoke all associated tokens.
+     * <p>The tokens issued to it stop working.
      *
      * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
@@ -210,69 +340,123 @@ public final class OauthApps {
         Objects.requireNonNull(id, "id");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/oauth-apps")
+                        .addPathSegments("api/v2/oauth-apps")
                         .addPathSegment(Utils.pathSegment("id", id))
                         .build();
         return client.call("DELETE", url)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
+                        "400",
                         "401",
                         "403",
                         "404",
                         "429",
-                        "default")
+                        "500",
+                        "503")
                 .options(requestOptions)
                 .returningNothing();
     }
 
     /**
-     * Rotate client secret
+     * Rotate an OAuth app's client secret
      *
      * <p>Plan feature.
      *
-     * <p>Generate a new client secret for an OAuth app. The old secret is immediately invalidated.
+     * <p>The previous secret stops working at once. Answered this once: a retry under the same
+     * <code>Idempotency-Key</code> rotates nothing and does not answer the secret again.
      *
      * @param id the {@code id} path parameter
      * @return the response body
      */
-    public RotatedSecret rotate(final String id) {
-        return rotate(id, RequestOptions.none());
+    public OAuthAppSecret rotateSecret(final String id) {
+        return rotateSecret(id, OauthAppsRotateSecretOptions.none(), RequestOptions.none());
     }
 
     /**
-     * Rotate client secret
+     * Rotate an OAuth app's client secret
      *
      * <p>Plan feature.
      *
-     * <p>Generate a new client secret for an OAuth app. The old secret is immediately invalidated.
+     * <p>The previous secret stops working at once. Answered this once: a retry under the same
+     * <code>Idempotency-Key</code> rotates nothing and does not answer the secret again.
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public OAuthAppSecret rotateSecret(
+            final String id, final OauthAppsRotateSecretOptions options) {
+        return rotateSecret(id, options, RequestOptions.none());
+    }
+
+    /**
+     * Rotate an OAuth app's client secret
+     *
+     * <p>Plan feature.
+     *
+     * <p>The previous secret stops working at once. Answered this once: a retry under the same
+     * <code>Idempotency-Key</code> rotates nothing and does not answer the secret again.
      *
      * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public RotatedSecret rotate(final String id, final RequestOptions requestOptions) {
-        return exchangeRotate(id, requestOptions).send();
+    public OAuthAppSecret rotateSecret(final String id, final RequestOptions requestOptions) {
+        return rotateSecret(id, OauthAppsRotateSecretOptions.none(), requestOptions);
     }
 
-    MeteroidHttpClient.Exchange<RotatedSecret> exchangeRotate(
-            final String id, final RequestOptions requestOptions) {
+    /**
+     * Rotate an OAuth app's client secret
+     *
+     * <p>Plan feature.
+     *
+     * <p>The previous secret stops working at once. Answered this once: a retry under the same
+     * <code>Idempotency-Key</code> rotates nothing and does not answer the secret again.
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public OAuthAppSecret rotateSecret(
+            final String id,
+            final OauthAppsRotateSecretOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeRotateSecret(id, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<OAuthAppSecret> exchangeRotateSecret(
+            final String id,
+            final OauthAppsRotateSecretOptions options,
+            final RequestOptions requestOptions) {
         Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(options, "options");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/oauth-apps")
+                        .addPathSegments("api/v2/oauth-apps")
                         .addPathSegment(Utils.pathSegment("id", id))
-                        .addPathSegments("rotate")
+                        .addPathSegments("rotate-secret")
                         .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
         return client.call("POST", url)
+                .headers(headers.build())
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
+                        "400",
                         "401",
                         "403",
                         "404",
+                        "409",
+                        "422",
                         "429",
-                        "default")
+                        "500",
+                        "503")
                 .options(requestOptions)
-                .returning(RotatedSecret.class);
+                .returning(OAuthAppSecret.class);
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -284,12 +468,12 @@ public final class OauthApps {
          *
          * <p>Plan feature.
          *
-         * <p>List all OAuth applications registered for this platform.
+         * <p>The platform's apps, newest first unless <code>order=asc</code>.
          *
-         * @return the status, headers and body
+         * @return the status, headers and page
          */
-        public ApiResponse<OAuthAppsResponse> list() {
-            return list(RequestOptions.none());
+        public ApiResponse<OauthAppsListPage> list() {
+            return list(OauthAppsListOptions.none(), RequestOptions.none());
         }
 
         /**
@@ -297,55 +481,128 @@ public final class OauthApps {
          *
          * <p>Plan feature.
          *
-         * <p>List all OAuth applications registered for this platform.
+         * <p>The platform's apps, newest first unless <code>order=asc</code>.
          *
-         * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body
+         * @param options the optional parameters
+         * @return the status, headers and page
          */
-        public ApiResponse<OAuthAppsResponse> list(final RequestOptions requestOptions) {
-            return OauthApps.this.exchangeList(requestOptions).sendRaw();
+        public ApiResponse<OauthAppsListPage> list(final OauthAppsListOptions options) {
+            return list(options, RequestOptions.none());
         }
 
         /**
-         * Create OAuth app
+         * List OAuth apps
          *
          * <p>Plan feature.
          *
-         * <p>Register a new OAuth application. Returns the app with its client secret (only shown
-         * once).
+         * <p>The platform's apps, newest first unless <code>order=asc</code>.
          *
-         * @param createOAuthAppRequest the request body
-         * @return the status, headers and body
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and page
          */
-        public ApiResponse<OAuthAppWithSecret> create(
-                final CreateOAuthAppRequest createOAuthAppRequest) {
-            return create(createOAuthAppRequest, RequestOptions.none());
+        public ApiResponse<OauthAppsListPage> list(final RequestOptions requestOptions) {
+            return list(OauthAppsListOptions.none(), requestOptions);
         }
 
         /**
-         * Create OAuth app
+         * List OAuth apps
          *
          * <p>Plan feature.
          *
-         * <p>Register a new OAuth application. Returns the app with its client secret (only shown
-         * once).
+         * <p>The platform's apps, newest first unless <code>order=asc</code>.
          *
-         * @param createOAuthAppRequest the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and page
+         */
+        public ApiResponse<OauthAppsListPage> list(
+                final OauthAppsListOptions options, final RequestOptions requestOptions) {
+            ApiResponse<OAuthAppList> response = exchangeList(options, requestOptions).sendRaw();
+            return new ApiResponse<>(
+                    response.statusCode(),
+                    response.headers(),
+                    pageOfList(response.body(), options, requestOptions));
+        }
+
+        /**
+         * Create an OAuth app
+         *
+         * <p>Plan feature.
+         *
+         * <p>Answers the app with its client secret, shown this once. A retry under the same <code>
+         * Idempotency-Key</code> creates no other app and does not answer the secret again: rotate
+         * it.
+         *
+         * @param createOAuthApp the request body
+         * @return the status, headers and body
+         */
+        public ApiResponse<CreatedOAuthApp> create(final CreateOAuthApp createOAuthApp) {
+            return create(createOAuthApp, OauthAppsCreateOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Create an OAuth app
+         *
+         * <p>Plan feature.
+         *
+         * <p>Answers the app with its client secret, shown this once. A retry under the same <code>
+         * Idempotency-Key</code> creates no other app and does not answer the secret again: rotate
+         * it.
+         *
+         * @param createOAuthApp the request body
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<CreatedOAuthApp> create(
+                final CreateOAuthApp createOAuthApp, final OauthAppsCreateOptions options) {
+            return create(createOAuthApp, options, RequestOptions.none());
+        }
+
+        /**
+         * Create an OAuth app
+         *
+         * <p>Plan feature.
+         *
+         * <p>Answers the app with its client secret, shown this once. A retry under the same <code>
+         * Idempotency-Key</code> creates no other app and does not answer the secret again: rotate
+         * it.
+         *
+         * @param createOAuthApp the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<OAuthAppWithSecret> create(
-                final CreateOAuthAppRequest createOAuthAppRequest,
+        public ApiResponse<CreatedOAuthApp> create(
+                final CreateOAuthApp createOAuthApp, final RequestOptions requestOptions) {
+            return create(createOAuthApp, OauthAppsCreateOptions.none(), requestOptions);
+        }
+
+        /**
+         * Create an OAuth app
+         *
+         * <p>Plan feature.
+         *
+         * <p>Answers the app with its client secret, shown this once. A retry under the same <code>
+         * Idempotency-Key</code> creates no other app and does not answer the secret again: rotate
+         * it.
+         *
+         * @param createOAuthApp the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<CreatedOAuthApp> create(
+                final CreateOAuthApp createOAuthApp,
+                final OauthAppsCreateOptions options,
                 final RequestOptions requestOptions) {
-            return OauthApps.this.exchangeCreate(createOAuthAppRequest, requestOptions).sendRaw();
+            return OauthApps.this.exchangeCreate(createOAuthApp, options, requestOptions).sendRaw();
         }
 
         /**
-         * Get OAuth app
+         * Get an OAuth app
          *
          * <p>Plan feature.
          *
-         * <p>Retrieve an OAuth application by ID.
+         * <p>One of the platform's apps, by id, without its client secret (only its hint).
          *
          * @param id the {@code id} path parameter
          * @return the status, headers and body
@@ -355,11 +612,11 @@ public final class OauthApps {
         }
 
         /**
-         * Get OAuth app
+         * Get an OAuth app
          *
          * <p>Plan feature.
          *
-         * <p>Retrieve an OAuth application by ID.
+         * <p>One of the platform's apps, by id, without its client secret (only its hint).
          *
          * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
@@ -371,11 +628,11 @@ public final class OauthApps {
         }
 
         /**
-         * Delete OAuth app
+         * Delete an OAuth app
          *
          * <p>Plan feature.
          *
-         * <p>Delete an OAuth application and revoke all associated tokens.
+         * <p>The tokens issued to it stop working.
          *
          * @param id the {@code id} path parameter
          * @return the status, headers and body
@@ -385,11 +642,11 @@ public final class OauthApps {
         }
 
         /**
-         * Delete OAuth app
+         * Delete an OAuth app
          *
          * <p>Plan feature.
          *
-         * <p>Delete an OAuth application and revoke all associated tokens.
+         * <p>The tokens issued to it stop working.
          *
          * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
@@ -400,35 +657,72 @@ public final class OauthApps {
         }
 
         /**
-         * Rotate client secret
+         * Rotate an OAuth app's client secret
          *
          * <p>Plan feature.
          *
-         * <p>Generate a new client secret for an OAuth app. The old secret is immediately
-         * invalidated.
+         * <p>The previous secret stops working at once. Answered this once: a retry under the same
+         * <code>Idempotency-Key</code> rotates nothing and does not answer the secret again.
          *
          * @param id the {@code id} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<RotatedSecret> rotate(final String id) {
-            return rotate(id, RequestOptions.none());
+        public ApiResponse<OAuthAppSecret> rotateSecret(final String id) {
+            return rotateSecret(id, OauthAppsRotateSecretOptions.none(), RequestOptions.none());
         }
 
         /**
-         * Rotate client secret
+         * Rotate an OAuth app's client secret
          *
          * <p>Plan feature.
          *
-         * <p>Generate a new client secret for an OAuth app. The old secret is immediately
-         * invalidated.
+         * <p>The previous secret stops working at once. Answered this once: a retry under the same
+         * <code>Idempotency-Key</code> rotates nothing and does not answer the secret again.
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<OAuthAppSecret> rotateSecret(
+                final String id, final OauthAppsRotateSecretOptions options) {
+            return rotateSecret(id, options, RequestOptions.none());
+        }
+
+        /**
+         * Rotate an OAuth app's client secret
+         *
+         * <p>Plan feature.
+         *
+         * <p>The previous secret stops working at once. Answered this once: a retry under the same
+         * <code>Idempotency-Key</code> rotates nothing and does not answer the secret again.
          *
          * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<RotatedSecret> rotate(
+        public ApiResponse<OAuthAppSecret> rotateSecret(
                 final String id, final RequestOptions requestOptions) {
-            return OauthApps.this.exchangeRotate(id, requestOptions).sendRaw();
+            return rotateSecret(id, OauthAppsRotateSecretOptions.none(), requestOptions);
+        }
+
+        /**
+         * Rotate an OAuth app's client secret
+         *
+         * <p>Plan feature.
+         *
+         * <p>The previous secret stops working at once. Answered this once: a retry under the same
+         * <code>Idempotency-Key</code> rotates nothing and does not answer the secret again.
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<OAuthAppSecret> rotateSecret(
+                final String id,
+                final OauthAppsRotateSecretOptions options,
+                final RequestOptions requestOptions) {
+            return OauthApps.this.exchangeRotateSecret(id, options, requestOptions).sendRaw();
         }
     }
 }

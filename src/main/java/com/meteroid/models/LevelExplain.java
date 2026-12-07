@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.util.ArrayList;
@@ -20,7 +19,12 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * How a level's value was made: each row's part, the subscriptions that could decide it, the counts
+ * your app reported, and a limit counted from credits' balance.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -35,11 +39,10 @@ public final class LevelExplain {
     private List<DecidingCandidate> candidates;
 
     @JsonProperty("contributions")
-    private List<EntitlementContribution> contributions;
+    private List<Contribution> contributions;
 
     @JsonProperty("credit_balance")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<CreditBalanceExplain> creditBalance = JsonField.missing();
+    private CreditBalanceExplain creditBalance;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -100,17 +103,17 @@ public final class LevelExplain {
      *
      * @return the value, never null
      */
-    public List<EntitlementContribution> contributions() {
+    public List<Contribution> contributions() {
         return Utils.required(contributions, "contributions");
     }
 
     /**
      * The {@code credit_balance} property.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<CreditBalanceExplain> creditBalance() {
-        return creditBalance.asOptional();
+        return Optional.ofNullable(creditBalance);
     }
 
     /**
@@ -174,8 +177,8 @@ public final class LevelExplain {
     public static final class Builder {
         private List<AppCountExplain> appCounts;
         private List<DecidingCandidate> candidates;
-        private List<EntitlementContribution> contributions;
-        private JsonField<CreditBalanceExplain> creditBalance = JsonField.missing();
+        private List<Contribution> contributions;
+        private CreditBalanceExplain creditBalance;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
@@ -236,7 +239,7 @@ public final class LevelExplain {
          * @param contributions the value
          * @return this builder
          */
-        public Builder contributions(List<EntitlementContribution> contributions) {
+        public Builder contributions(List<Contribution> contributions) {
             this.contributions = Utils.mutableList(contributions);
             return this;
         }
@@ -247,7 +250,7 @@ public final class LevelExplain {
          * @param item the item
          * @return this builder
          */
-        public Builder addContributionsItem(EntitlementContribution item) {
+        public Builder addContributionsItem(Contribution item) {
             if (this.contributions == null) {
                 this.contributions = new ArrayList<>();
             }
@@ -258,11 +261,11 @@ public final class LevelExplain {
         /**
          * The {@code credit_balance} property.
          *
-         * @param creditBalance the value, null to send an explicit {@code null}
+         * @param creditBalance the value
          * @return this builder
          */
         public Builder creditBalance(CreditBalanceExplain creditBalance) {
-            this.creditBalance = JsonField.ofNullable(creditBalance);
+            this.creditBalance = creditBalance;
             return this;
         }
 

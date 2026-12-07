@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.LocalDate;
@@ -18,11 +17,10 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 
 /**
- * A subscription's trial ended, and how; sent again when an outcome awaiting a payment or a
- * decision resolves.
+ * A subscription's trial ended, and where it stands (<code>status</code>). Sent again when a trial
+ * awaiting a payment or a decision resolves.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -33,36 +31,31 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class TrialEndedEventData {
-    @JsonProperty("customer_id")
-    private String customerId;
+    @JsonProperty("customer")
+    private CustomerRef customer;
+
+    @JsonProperty("end_date")
+    private LocalDate endDate;
 
     @JsonProperty("ended_at")
     private OffsetDateTime endedAt;
 
-    @JsonProperty("outcome")
-    private TrialEndOutcome outcome;
+    @JsonProperty("status")
+    private TrialStatus status;
 
-    @JsonProperty("subscription_id")
-    private String subscriptionId;
-
-    @JsonProperty("trial_end")
-    private LocalDate trialEnd;
-
-    @JsonProperty("trial_offer_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> trialOfferId = JsonField.missing();
+    @JsonProperty("subscription")
+    private Subscription subscription;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private TrialEndedEventData() {}
 
     private TrialEndedEventData(Builder builder) {
-        this.customerId = builder.customerId;
+        this.customer = builder.customer;
+        this.endDate = builder.endDate;
         this.endedAt = builder.endedAt;
-        this.outcome = builder.outcome;
-        this.subscriptionId = builder.subscriptionId;
-        this.trialEnd = builder.trialEnd;
-        this.trialOfferId = builder.trialOfferId;
+        this.status = builder.status;
+        this.subscription = builder.subscription;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -82,27 +75,35 @@ public final class TrialEndedEventData {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.customerId = customerId;
+        builder.customer = customer;
+        builder.endDate = endDate;
         builder.endedAt = endedAt;
-        builder.outcome = outcome;
-        builder.subscriptionId = subscriptionId;
-        builder.trialEnd = trialEnd;
-        builder.trialOfferId = trialOfferId;
+        builder.status = status;
+        builder.subscription = subscription;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The {@code customer_id} property.
+     * The {@code customer} property.
      *
      * @return the value, never null
      */
-    public String customerId() {
-        return Utils.required(customerId, "customer_id");
+    public CustomerRef customer() {
+        return Utils.required(customer, "customer");
     }
 
     /**
-     * The {@code ended_at} property.
+     * The trial's end, exclusive.
+     *
+     * @return the value, never null
+     */
+    public LocalDate endDate() {
+        return Utils.required(endDate, "end_date");
+    }
+
+    /**
+     * When it ended.
      *
      * @return the value, never null
      */
@@ -111,39 +112,21 @@ public final class TrialEndedEventData {
     }
 
     /**
-     * The {@code outcome} property.
+     * Where it stands once ended.
      *
      * @return the value, never null
      */
-    public TrialEndOutcome outcome() {
-        return Utils.required(outcome, "outcome");
+    public TrialStatus status() {
+        return Utils.required(status, "status");
     }
 
     /**
-     * The {@code subscription_id} property.
+     * The subscription, as <code>GET /subscriptions/{id}</code> reads it.
      *
      * @return the value, never null
      */
-    public String subscriptionId() {
-        return Utils.required(subscriptionId, "subscription_id");
-    }
-
-    /**
-     * The trial's end, exclusive.
-     *
-     * @return the value, never null
-     */
-    public LocalDate trialEnd() {
-        return Utils.required(trialEnd, "trial_end");
-    }
-
-    /**
-     * The trial offer it was redeemed from.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> trialOfferId() {
-        return trialOfferId.asOptional();
+    public Subscription subscription() {
+        return Utils.required(subscription, "subscription");
     }
 
     /**
@@ -174,42 +157,32 @@ public final class TrialEndedEventData {
             return false;
         }
         TrialEndedEventData that = (TrialEndedEventData) o;
-        return Objects.equals(customerId, that.customerId)
+        return Objects.equals(customer, that.customer)
+                && Objects.equals(endDate, that.endDate)
                 && Objects.equals(endedAt, that.endedAt)
-                && Objects.equals(outcome, that.outcome)
-                && Objects.equals(subscriptionId, that.subscriptionId)
-                && Objects.equals(trialEnd, that.trialEnd)
-                && Objects.equals(trialOfferId, that.trialOfferId)
+                && Objects.equals(status, that.status)
+                && Objects.equals(subscription, that.subscription)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(
-                customerId,
-                endedAt,
-                outcome,
-                subscriptionId,
-                trialEnd,
-                trialOfferId,
-                additionalProperties);
+        return Objects.hash(customer, endDate, endedAt, status, subscription, additionalProperties);
     }
 
     @Override
     public String toString() {
         return "TrialEndedEventData{"
-                + "customerId="
-                + customerId
+                + "customer="
+                + customer
+                + ", endDate="
+                + endDate
                 + ", endedAt="
                 + endedAt
-                + ", outcome="
-                + outcome
-                + ", subscriptionId="
-                + subscriptionId
-                + ", trialEnd="
-                + trialEnd
-                + ", trialOfferId="
-                + trialOfferId
+                + ", status="
+                + status
+                + ", subscription="
+                + subscription
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -217,29 +190,39 @@ public final class TrialEndedEventData {
 
     /** Builds {@link TrialEndedEventData}. */
     public static final class Builder {
-        private String customerId;
+        private CustomerRef customer;
+        private LocalDate endDate;
         private OffsetDateTime endedAt;
-        private TrialEndOutcome outcome;
-        private String subscriptionId;
-        private LocalDate trialEnd;
-        private JsonField<String> trialOfferId = JsonField.missing();
+        private TrialStatus status;
+        private Subscription subscription;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code customer_id} property.
+         * The {@code customer} property.
          *
-         * @param customerId the value
+         * @param customer the value
          * @return this builder
          */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
+        public Builder customer(CustomerRef customer) {
+            this.customer = customer;
             return this;
         }
 
         /**
-         * The {@code ended_at} property.
+         * The trial's end, exclusive.
+         *
+         * @param endDate the value
+         * @return this builder
+         */
+        public Builder endDate(LocalDate endDate) {
+            this.endDate = endDate;
+            return this;
+        }
+
+        /**
+         * When it ended.
          *
          * @param endedAt the value
          * @return this builder
@@ -250,46 +233,34 @@ public final class TrialEndedEventData {
         }
 
         /**
-         * The {@code outcome} property.
+         * Where it stands once ended.
          *
-         * @param outcome the value
+         * @param status the value
          * @return this builder
          */
-        public Builder outcome(TrialEndOutcome outcome) {
-            this.outcome = outcome;
+        public Builder status(TrialStatus status) {
+            this.status = status;
             return this;
         }
 
         /**
-         * The {@code subscription_id} property.
+         * Where it stands once ended.
          *
-         * @param subscriptionId the value
+         * @param status the value, known to this version of the SDK or not
          * @return this builder
          */
-        public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = subscriptionId;
-            return this;
+        public Builder status(String status) {
+            return status(TrialStatus.of(status));
         }
 
         /**
-         * The trial's end, exclusive.
+         * The subscription, as <code>GET /subscriptions/{id}</code> reads it.
          *
-         * @param trialEnd the value
+         * @param subscription the value
          * @return this builder
          */
-        public Builder trialEnd(LocalDate trialEnd) {
-            this.trialEnd = trialEnd;
-            return this;
-        }
-
-        /**
-         * The trial offer it was redeemed from.
-         *
-         * @param trialOfferId the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder trialOfferId(String trialOfferId) {
-            this.trialOfferId = JsonField.ofNullable(trialOfferId);
+        public Builder subscription(Subscription subscription) {
+            this.subscription = subscription;
             return this;
         }
 
@@ -334,11 +305,11 @@ public final class TrialEndedEventData {
          * @throws IllegalStateException when a required property is not set
          */
         public TrialEndedEventData build() {
-            Utils.checkRequired(customerId, "customer_id");
+            Utils.checkRequired(customer, "customer");
+            Utils.checkRequired(endDate, "end_date");
             Utils.checkRequired(endedAt, "ended_at");
-            Utils.checkRequired(outcome, "outcome");
-            Utils.checkRequired(subscriptionId, "subscription_id");
-            Utils.checkRequired(trialEnd, "trial_end");
+            Utils.checkRequired(status, "status");
+            Utils.checkRequired(subscription, "subscription");
             return new TrialEndedEventData(this);
         }
     }

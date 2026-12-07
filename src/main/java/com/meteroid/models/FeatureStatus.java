@@ -9,27 +9,29 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Lifecycle status of a feature.
+ * Where a feature is: <code>active</code>, entitling as its rows say; <code>disabled</code>,
+ * entitling no one, its rows kept; <code>archived</code>, hidden with its rows until unarchived,
+ * its code free for another feature.
  *
  * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
  * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
  * them.
  */
 public final class FeatureStatus implements ToQueryParam {
-    /** The value {@code "ACTIVE"}. */
-    public static final FeatureStatus ACTIVE = new FeatureStatus("ACTIVE", Value.ACTIVE);
+    /** The value {@code "active"}. */
+    public static final FeatureStatus ACTIVE = new FeatureStatus("active", Value.ACTIVE);
 
-    /** The value {@code "DISABLED"}. */
-    public static final FeatureStatus DISABLED = new FeatureStatus("DISABLED", Value.DISABLED);
+    /** The value {@code "disabled"}. */
+    public static final FeatureStatus DISABLED = new FeatureStatus("disabled", Value.DISABLED);
 
-    /** The value {@code "ARCHIVED"}. */
-    public static final FeatureStatus ARCHIVED = new FeatureStatus("ARCHIVED", Value.ARCHIVED);
+    /** The value {@code "archived"}. */
+    public static final FeatureStatus ARCHIVED = new FeatureStatus("archived", Value.ARCHIVED);
 
     private static final Map<String, FeatureStatus> constants =
             Map.ofEntries(
-                    Map.entry("ACTIVE", ACTIVE),
-                    Map.entry("DISABLED", DISABLED),
-                    Map.entry("ARCHIVED", ARCHIVED));
+                    Map.entry("active", ACTIVE),
+                    Map.entry("disabled", DISABLED),
+                    Map.entry("archived", ARCHIVED));
 
     private final String value;
     private final Value variant;

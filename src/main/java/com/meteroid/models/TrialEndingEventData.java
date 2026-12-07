@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.LocalDate;
@@ -20,7 +19,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A subscription's trial ends soon.
+ * A subscription's trial ends within 7 days, once per trial end (at its start when it is shorter).
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -31,42 +30,35 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class TrialEndingEventData {
-    @JsonProperty("billing_starts_on")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<LocalDate> billingStartsOn = JsonField.missing();
+    @JsonProperty("billing_start_date")
+    private LocalDate billingStartDate;
 
-    @JsonProperty("customer_id")
-    private String customerId;
+    @JsonProperty("customer")
+    private CustomerRef customer;
 
-    @JsonProperty("free")
-    private Boolean free;
+    @JsonProperty("end_date")
+    private LocalDate endDate;
+
+    @JsonProperty("first_charge_estimate")
+    private FirstChargeEstimate firstChargeEstimate;
 
     @JsonProperty("has_payment_method")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Boolean> hasPaymentMethod = JsonField.missing();
+    private Boolean hasPaymentMethod;
 
-    @JsonProperty("subscription_id")
-    private String subscriptionId;
-
-    @JsonProperty("trial_end")
-    private LocalDate trialEnd;
-
-    @JsonProperty("trial_offer_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> trialOfferId = JsonField.missing();
+    @JsonProperty("subscription")
+    private Subscription subscription;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private TrialEndingEventData() {}
 
     private TrialEndingEventData(Builder builder) {
-        this.billingStartsOn = builder.billingStartsOn;
-        this.customerId = builder.customerId;
-        this.free = builder.free;
+        this.billingStartDate = builder.billingStartDate;
+        this.customer = builder.customer;
+        this.endDate = builder.endDate;
+        this.firstChargeEstimate = builder.firstChargeEstimate;
         this.hasPaymentMethod = builder.hasPaymentMethod;
-        this.subscriptionId = builder.subscriptionId;
-        this.trialEnd = builder.trialEnd;
-        this.trialOfferId = builder.trialOfferId;
+        this.subscription = builder.subscription;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -86,61 +78,33 @@ public final class TrialEndingEventData {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.billingStartsOn = billingStartsOn;
-        builder.customerId = customerId;
-        builder.free = free;
+        builder.billingStartDate = billingStartDate;
+        builder.customer = customer;
+        builder.endDate = endDate;
+        builder.firstChargeEstimate = firstChargeEstimate;
         builder.hasPaymentMethod = hasPaymentMethod;
-        builder.subscriptionId = subscriptionId;
-        builder.trialEnd = trialEnd;
-        builder.trialOfferId = trialOfferId;
+        builder.subscription = subscription;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
      * When billing starts, the trial converting at its end; absent when its end cancels the
-     * subscription or waits for a decision.
+     * subscription, switches plan or waits for a decision.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<LocalDate> billingStartsOn() {
-        return billingStartsOn.asOptional();
+    public Optional<LocalDate> billingStartDate() {
+        return Optional.ofNullable(billingStartDate);
     }
 
     /**
-     * The {@code customer_id} property.
+     * The {@code customer} property.
      *
      * @return the value, never null
      */
-    public String customerId() {
-        return Utils.required(customerId, "customer_id");
-    }
-
-    /**
-     * Whether the trial billed nothing: always for a trial started now.
-     *
-     * @return the value, never null
-     */
-    public Boolean free() {
-        return Utils.required(free, "free");
-    }
-
-    /**
-     * Whether the subscription has a payment method it is charged or invoiced with.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<Boolean> hasPaymentMethod() {
-        return hasPaymentMethod.asOptional();
-    }
-
-    /**
-     * The {@code subscription_id} property.
-     *
-     * @return the value, never null
-     */
-    public String subscriptionId() {
-        return Utils.required(subscriptionId, "subscription_id");
+    public CustomerRef customer() {
+        return Utils.required(customer, "customer");
     }
 
     /**
@@ -148,17 +112,35 @@ public final class TrialEndingEventData {
      *
      * @return the value, never null
      */
-    public LocalDate trialEnd() {
-        return Utils.required(trialEnd, "trial_end");
+    public LocalDate endDate() {
+        return Utils.required(endDate, "end_date");
     }
 
     /**
-     * The trial offer it was redeemed from.
+     * What the trial's end is estimated to charge first, when it converts.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<String> trialOfferId() {
-        return trialOfferId.asOptional();
+    public Optional<FirstChargeEstimate> firstChargeEstimate() {
+        return Optional.ofNullable(firstChargeEstimate);
+    }
+
+    /**
+     * Whether the subscription has a payment method it is charged or invoiced with.
+     *
+     * @return the value, never null
+     */
+    public Boolean hasPaymentMethod() {
+        return Utils.required(hasPaymentMethod, "has_payment_method");
+    }
+
+    /**
+     * The subscription, as <code>GET /subscriptions/{id}</code> reads it.
+     *
+     * @return the value, never null
+     */
+    public Subscription subscription() {
+        return Utils.required(subscription, "subscription");
     }
 
     /**
@@ -189,46 +171,42 @@ public final class TrialEndingEventData {
             return false;
         }
         TrialEndingEventData that = (TrialEndingEventData) o;
-        return Objects.equals(billingStartsOn, that.billingStartsOn)
-                && Objects.equals(customerId, that.customerId)
-                && Objects.equals(free, that.free)
+        return Objects.equals(billingStartDate, that.billingStartDate)
+                && Objects.equals(customer, that.customer)
+                && Objects.equals(endDate, that.endDate)
+                && Objects.equals(firstChargeEstimate, that.firstChargeEstimate)
                 && Objects.equals(hasPaymentMethod, that.hasPaymentMethod)
-                && Objects.equals(subscriptionId, that.subscriptionId)
-                && Objects.equals(trialEnd, that.trialEnd)
-                && Objects.equals(trialOfferId, that.trialOfferId)
+                && Objects.equals(subscription, that.subscription)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
-                billingStartsOn,
-                customerId,
-                free,
+                billingStartDate,
+                customer,
+                endDate,
+                firstChargeEstimate,
                 hasPaymentMethod,
-                subscriptionId,
-                trialEnd,
-                trialOfferId,
+                subscription,
                 additionalProperties);
     }
 
     @Override
     public String toString() {
         return "TrialEndingEventData{"
-                + "billingStartsOn="
-                + billingStartsOn
-                + ", customerId="
-                + customerId
-                + ", free="
-                + free
+                + "billingStartDate="
+                + billingStartDate
+                + ", customer="
+                + customer
+                + ", endDate="
+                + endDate
+                + ", firstChargeEstimate="
+                + firstChargeEstimate
                 + ", hasPaymentMethod="
                 + hasPaymentMethod
-                + ", subscriptionId="
-                + subscriptionId
-                + ", trialEnd="
-                + trialEnd
-                + ", trialOfferId="
-                + trialOfferId
+                + ", subscription="
+                + subscription
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -236,92 +214,80 @@ public final class TrialEndingEventData {
 
     /** Builds {@link TrialEndingEventData}. */
     public static final class Builder {
-        private JsonField<LocalDate> billingStartsOn = JsonField.missing();
-        private String customerId;
-        private Boolean free;
-        private JsonField<Boolean> hasPaymentMethod = JsonField.missing();
-        private String subscriptionId;
-        private LocalDate trialEnd;
-        private JsonField<String> trialOfferId = JsonField.missing();
+        private LocalDate billingStartDate;
+        private CustomerRef customer;
+        private LocalDate endDate;
+        private FirstChargeEstimate firstChargeEstimate;
+        private Boolean hasPaymentMethod;
+        private Subscription subscription;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
          * When billing starts, the trial converting at its end; absent when its end cancels the
-         * subscription or waits for a decision.
+         * subscription, switches plan or waits for a decision.
          *
-         * @param billingStartsOn the value, null to send an explicit {@code null}
+         * @param billingStartDate the value
          * @return this builder
          */
-        public Builder billingStartsOn(LocalDate billingStartsOn) {
-            this.billingStartsOn = JsonField.ofNullable(billingStartsOn);
+        public Builder billingStartDate(LocalDate billingStartDate) {
+            this.billingStartDate = billingStartDate;
             return this;
         }
 
         /**
-         * The {@code customer_id} property.
+         * The {@code customer} property.
          *
-         * @param customerId the value
+         * @param customer the value
          * @return this builder
          */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
-            return this;
-        }
-
-        /**
-         * Whether the trial billed nothing: always for a trial started now.
-         *
-         * @param free the value
-         * @return this builder
-         */
-        public Builder free(Boolean free) {
-            this.free = free;
-            return this;
-        }
-
-        /**
-         * Whether the subscription has a payment method it is charged or invoiced with.
-         *
-         * @param hasPaymentMethod the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder hasPaymentMethod(Boolean hasPaymentMethod) {
-            this.hasPaymentMethod = JsonField.ofNullable(hasPaymentMethod);
-            return this;
-        }
-
-        /**
-         * The {@code subscription_id} property.
-         *
-         * @param subscriptionId the value
-         * @return this builder
-         */
-        public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = subscriptionId;
+        public Builder customer(CustomerRef customer) {
+            this.customer = customer;
             return this;
         }
 
         /**
          * The trial's end, exclusive.
          *
-         * @param trialEnd the value
+         * @param endDate the value
          * @return this builder
          */
-        public Builder trialEnd(LocalDate trialEnd) {
-            this.trialEnd = trialEnd;
+        public Builder endDate(LocalDate endDate) {
+            this.endDate = endDate;
             return this;
         }
 
         /**
-         * The trial offer it was redeemed from.
+         * What the trial's end is estimated to charge first, when it converts.
          *
-         * @param trialOfferId the value, null to send an explicit {@code null}
+         * @param firstChargeEstimate the value
          * @return this builder
          */
-        public Builder trialOfferId(String trialOfferId) {
-            this.trialOfferId = JsonField.ofNullable(trialOfferId);
+        public Builder firstChargeEstimate(FirstChargeEstimate firstChargeEstimate) {
+            this.firstChargeEstimate = firstChargeEstimate;
+            return this;
+        }
+
+        /**
+         * Whether the subscription has a payment method it is charged or invoiced with.
+         *
+         * @param hasPaymentMethod the value
+         * @return this builder
+         */
+        public Builder hasPaymentMethod(Boolean hasPaymentMethod) {
+            this.hasPaymentMethod = hasPaymentMethod;
+            return this;
+        }
+
+        /**
+         * The subscription, as <code>GET /subscriptions/{id}</code> reads it.
+         *
+         * @param subscription the value
+         * @return this builder
+         */
+        public Builder subscription(Subscription subscription) {
+            this.subscription = subscription;
             return this;
         }
 
@@ -366,10 +332,10 @@ public final class TrialEndingEventData {
          * @throws IllegalStateException when a required property is not set
          */
         public TrialEndingEventData build() {
-            Utils.checkRequired(customerId, "customer_id");
-            Utils.checkRequired(free, "free");
-            Utils.checkRequired(subscriptionId, "subscription_id");
-            Utils.checkRequired(trialEnd, "trial_end");
+            Utils.checkRequired(customer, "customer");
+            Utils.checkRequired(endDate, "end_date");
+            Utils.checkRequired(hasPaymentMethod, "has_payment_method");
+            Utils.checkRequired(subscription, "subscription");
             return new TrialEndingEventData(this);
         }
     }

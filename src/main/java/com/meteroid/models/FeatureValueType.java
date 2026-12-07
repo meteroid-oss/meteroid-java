@@ -9,28 +9,32 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Values this version of the SDK does not know are kept, and sent back unchanged: {@link #value()}
- * is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on them.
+ * A value feature's type: a <code>number</code>, a <code>text</code>, one of a <code>select</code>
+ * 's options, or <code>json</code>.
+ *
+ * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
+ * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
+ * them.
  */
 public final class FeatureValueType implements ToQueryParam {
-    /** The value {@code "NUMBER"}. */
-    public static final FeatureValueType NUMBER = new FeatureValueType("NUMBER", Value.NUMBER);
+    /** The value {@code "number"}. */
+    public static final FeatureValueType NUMBER = new FeatureValueType("number", Value.NUMBER);
 
-    /** The value {@code "TEXT"}. */
-    public static final FeatureValueType TEXT = new FeatureValueType("TEXT", Value.TEXT);
+    /** The value {@code "text"}. */
+    public static final FeatureValueType TEXT = new FeatureValueType("text", Value.TEXT);
 
-    /** The value {@code "SELECT"}. */
-    public static final FeatureValueType SELECT = new FeatureValueType("SELECT", Value.SELECT);
+    /** The value {@code "select"}. */
+    public static final FeatureValueType SELECT = new FeatureValueType("select", Value.SELECT);
 
-    /** The value {@code "JSON"}. */
-    public static final FeatureValueType JSON = new FeatureValueType("JSON", Value.JSON);
+    /** The value {@code "json"}. */
+    public static final FeatureValueType JSON = new FeatureValueType("json", Value.JSON);
 
     private static final Map<String, FeatureValueType> constants =
             Map.ofEntries(
-                    Map.entry("NUMBER", NUMBER),
-                    Map.entry("TEXT", TEXT),
-                    Map.entry("SELECT", SELECT),
-                    Map.entry("JSON", JSON));
+                    Map.entry("number", NUMBER),
+                    Map.entry("text", TEXT),
+                    Map.entry("select", SELECT),
+                    Map.entry("json", JSON));
 
     private final String value;
     private final Value variant;

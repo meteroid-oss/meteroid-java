@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.util.Collections;
@@ -19,8 +18,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A custom header sent with every delivery. A sensitive header never returns its value; <code>set
- * </code> says whether it has one.
+ * A header sent with every delivery. A sensitive one never reads its value back: <code>set</code>
+ * says whether it has one.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -41,8 +40,7 @@ public final class WebhookHeader {
     private Boolean set;
 
     @JsonProperty("value")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> value = JsonField.missing();
+    private String value;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -81,7 +79,7 @@ public final class WebhookHeader {
     }
 
     /**
-     * The {@code name} property.
+     * The header's name, as sent.
      *
      * @return the value, never null
      */
@@ -90,7 +88,7 @@ public final class WebhookHeader {
     }
 
     /**
-     * The {@code sensitive} property.
+     * Write-only: its value is stored encrypted and never read back.
      *
      * @return the value, never null
      */
@@ -99,7 +97,8 @@ public final class WebhookHeader {
     }
 
     /**
-     * The {@code set} property.
+     * Whether it has a value. A sensitive header without one keeps the endpoint from being enabled
+     * (<code>needs_setup</code>).
      *
      * @return the value, never null
      */
@@ -108,12 +107,12 @@ public final class WebhookHeader {
     }
 
     /**
-     * The {@code value} property.
+     * Its value; absent on a sensitive header.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> value() {
-        return value.asOptional();
+        return Optional.ofNullable(value);
     }
 
     /**
@@ -177,13 +176,13 @@ public final class WebhookHeader {
         private String name;
         private Boolean sensitive;
         private Boolean set;
-        private JsonField<String> value = JsonField.missing();
+        private String value;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code name} property.
+         * The header's name, as sent.
          *
          * @param name the value
          * @return this builder
@@ -194,7 +193,7 @@ public final class WebhookHeader {
         }
 
         /**
-         * The {@code sensitive} property.
+         * Write-only: its value is stored encrypted and never read back.
          *
          * @param sensitive the value
          * @return this builder
@@ -205,7 +204,8 @@ public final class WebhookHeader {
         }
 
         /**
-         * The {@code set} property.
+         * Whether it has a value. A sensitive header without one keeps the endpoint from being
+         * enabled (<code>needs_setup</code>).
          *
          * @param set the value
          * @return this builder
@@ -216,13 +216,13 @@ public final class WebhookHeader {
         }
 
         /**
-         * The {@code value} property.
+         * Its value; absent on a sensitive header.
          *
-         * @param value the value, null to send an explicit {@code null}
+         * @param value the value
          * @return this builder
          */
         public Builder value(String value) {
-            this.value = JsonField.ofNullable(value);
+            this.value = value;
             return this;
         }
 

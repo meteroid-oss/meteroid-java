@@ -9,46 +9,51 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Values this version of the SDK does not know are kept, and sent back unchanged: {@link #value()}
- * is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on them.
+ * What moved the credit. <code>invoice_return</code> is given back by a voided invoice or a credit
+ * note; <code>credit_reversal</code> is removed by a credit note, by hand or by a reversed payment;
+ * <code>credit_reinstatement</code> is restored once a reversed payment is recovered.
+ *
+ * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
+ * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
+ * them.
  */
 public final class LedgerEntryType implements ToQueryParam {
-    /** The value {@code "CREDIT"}. */
-    public static final LedgerEntryType CREDIT = new LedgerEntryType("CREDIT", Value.CREDIT);
+    /** The value {@code "credit"}. */
+    public static final LedgerEntryType CREDIT = new LedgerEntryType("credit", Value.CREDIT);
 
-    /** The value {@code "INVOICE_APPLICATION"}. */
+    /** The value {@code "invoice_application"}. */
     public static final LedgerEntryType INVOICE_APPLICATION =
-            new LedgerEntryType("INVOICE_APPLICATION", Value.INVOICE_APPLICATION);
+            new LedgerEntryType("invoice_application", Value.INVOICE_APPLICATION);
 
-    /** The value {@code "INVOICE_RETURN"}. */
+    /** The value {@code "invoice_return"}. */
     public static final LedgerEntryType INVOICE_RETURN =
-            new LedgerEntryType("INVOICE_RETURN", Value.INVOICE_RETURN);
+            new LedgerEntryType("invoice_return", Value.INVOICE_RETURN);
 
-    /** The value {@code "CREDIT_REVERSAL"}. */
+    /** The value {@code "credit_reversal"}. */
     public static final LedgerEntryType CREDIT_REVERSAL =
-            new LedgerEntryType("CREDIT_REVERSAL", Value.CREDIT_REVERSAL);
+            new LedgerEntryType("credit_reversal", Value.CREDIT_REVERSAL);
 
-    /** The value {@code "CREDIT_REINSTATEMENT"}. */
+    /** The value {@code "credit_reinstatement"}. */
     public static final LedgerEntryType CREDIT_REINSTATEMENT =
-            new LedgerEntryType("CREDIT_REINSTATEMENT", Value.CREDIT_REINSTATEMENT);
+            new LedgerEntryType("credit_reinstatement", Value.CREDIT_REINSTATEMENT);
 
-    /** The value {@code "CREDIT_EXPIRY"}. */
+    /** The value {@code "credit_expiry"}. */
     public static final LedgerEntryType CREDIT_EXPIRY =
-            new LedgerEntryType("CREDIT_EXPIRY", Value.CREDIT_EXPIRY);
+            new LedgerEntryType("credit_expiry", Value.CREDIT_EXPIRY);
 
-    /** The value {@code "CREDIT_ROLLOVER"}. */
+    /** The value {@code "credit_rollover"}. */
     public static final LedgerEntryType CREDIT_ROLLOVER =
-            new LedgerEntryType("CREDIT_ROLLOVER", Value.CREDIT_ROLLOVER);
+            new LedgerEntryType("credit_rollover", Value.CREDIT_ROLLOVER);
 
     private static final Map<String, LedgerEntryType> constants =
             Map.ofEntries(
-                    Map.entry("CREDIT", CREDIT),
-                    Map.entry("INVOICE_APPLICATION", INVOICE_APPLICATION),
-                    Map.entry("INVOICE_RETURN", INVOICE_RETURN),
-                    Map.entry("CREDIT_REVERSAL", CREDIT_REVERSAL),
-                    Map.entry("CREDIT_REINSTATEMENT", CREDIT_REINSTATEMENT),
-                    Map.entry("CREDIT_EXPIRY", CREDIT_EXPIRY),
-                    Map.entry("CREDIT_ROLLOVER", CREDIT_ROLLOVER));
+                    Map.entry("credit", CREDIT),
+                    Map.entry("invoice_application", INVOICE_APPLICATION),
+                    Map.entry("invoice_return", INVOICE_RETURN),
+                    Map.entry("credit_reversal", CREDIT_REVERSAL),
+                    Map.entry("credit_reinstatement", CREDIT_REINSTATEMENT),
+                    Map.entry("credit_expiry", CREDIT_EXPIRY),
+                    Map.entry("credit_rollover", CREDIT_ROLLOVER));
 
     private final String value;
     private final Value variant;

@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
@@ -21,7 +20,13 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A charge sold beside a plan: one product, priced per currency and cadence, the subscription's
+ * cadence picking its price. A plan version offers it (<code>add_ons</code>), a subscription holds
+ * it.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -29,39 +34,32 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class AddOn {
-    @JsonProperty("archived_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> archivedAt = JsonField.missing();
+    @JsonProperty("archived")
+    private Boolean archived;
+
+    @JsonProperty("charge")
+    private Charge charge;
+
+    @JsonProperty("code")
+    private String code;
 
     @JsonProperty("created_at")
     private OffsetDateTime createdAt;
 
     @JsonProperty("description")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> description = JsonField.missing();
+    private String description;
 
     @JsonProperty("entitlements")
     private List<Entitlement> entitlements;
 
-    @JsonProperty("fee_type")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<ProductFeeTypeEnum> feeType = JsonField.missing();
-
     @JsonProperty("id")
     private String id;
 
-    @JsonProperty("max_instances_per_subscription")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> maxInstancesPerSubscription = JsonField.missing();
+    @JsonProperty("max_instances")
+    private Integer maxInstances;
 
     @JsonProperty("name")
     private String name;
-
-    @JsonProperty("price_id")
-    private String priceId;
-
-    @JsonProperty("product_id")
-    private String productId;
 
     @JsonProperty("self_serviceable")
     private Boolean selfServiceable;
@@ -71,16 +69,15 @@ public final class AddOn {
     private AddOn() {}
 
     private AddOn(Builder builder) {
-        this.archivedAt = builder.archivedAt;
+        this.archived = builder.archived;
+        this.charge = builder.charge;
+        this.code = builder.code;
         this.createdAt = builder.createdAt;
         this.description = builder.description;
         this.entitlements = Utils.copyList(builder.entitlements);
-        this.feeType = builder.feeType;
         this.id = builder.id;
-        this.maxInstancesPerSubscription = builder.maxInstancesPerSubscription;
+        this.maxInstances = builder.maxInstances;
         this.name = builder.name;
-        this.priceId = builder.priceId;
-        this.productId = builder.productId;
         this.selfServiceable = builder.selfServiceable;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
@@ -101,32 +98,49 @@ public final class AddOn {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.archivedAt = archivedAt;
+        builder.archived = archived;
+        builder.charge = charge;
+        builder.code = code;
         builder.createdAt = createdAt;
         builder.description = description;
         builder.entitlements = Utils.mutableList(entitlements);
-        builder.feeType = feeType;
         builder.id = id;
-        builder.maxInstancesPerSubscription = maxInstancesPerSubscription;
+        builder.maxInstances = maxInstances;
         builder.name = name;
-        builder.priceId = priceId;
-        builder.productId = productId;
         builder.selfServiceable = selfServiceable;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The {@code archived_at} property.
+     * No longer sold; the subscriptions holding it keep it.
      *
-     * @return the value, empty when unset or null
+     * @return the value, never null
      */
-    public Optional<OffsetDateTime> archivedAt() {
-        return archivedAt.asOptional();
+    public Boolean archived() {
+        return Utils.required(archived, "archived");
     }
 
     /**
-     * The {@code created_at} property.
+     * Its prices are each in every option (<code>*</code>).
+     *
+     * @return the value, never null
+     */
+    public Charge charge() {
+        return Utils.required(charge, "charge");
+    }
+
+    /**
+     * Unique per tenant, immutable; paths and plan versions take it in place of the id.
+     *
+     * @return the value, never null
+     */
+    public String code() {
+        return Utils.required(code, "code");
+    }
+
+    /**
+     * When the add-on was created.
      *
      * @return the value, never null
      */
@@ -135,34 +149,25 @@ public final class AddOn {
     }
 
     /**
-     * The {@code description} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> description() {
-        return description.asOptional();
-    }
-
-    /**
-     * The {@code entitlements} property.
+     * What the add-on is, in the tenant's words.
      *
      * @return the value, empty when unset
      */
-    public Optional<List<Entitlement>> entitlements() {
-        return Optional.ofNullable(entitlements);
+    public Optional<String> description() {
+        return Optional.ofNullable(description);
     }
 
     /**
-     * The {@code fee_type} property.
+     * Its rows, canonical; each counts per instance held (seats held for one sold per seat).
      *
-     * @return the value, empty when unset or null
+     * @return the value, never null
      */
-    public Optional<ProductFeeTypeEnum> feeType() {
-        return feeType.asOptional();
+    public List<Entitlement> entitlements() {
+        return Utils.required(entitlements, "entitlements");
     }
 
     /**
-     * The {@code id} property.
+     * The add-on's id.
      *
      * @return the value, never null
      */
@@ -171,16 +176,16 @@ public final class AddOn {
     }
 
     /**
-     * The {@code max_instances_per_subscription} property.
+     * How many a subscription may hold; none: no limit. One charging per seat is held once.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<Integer> maxInstancesPerSubscription() {
-        return maxInstancesPerSubscription.asOptional();
+    public Optional<Integer> maxInstances() {
+        return Optional.ofNullable(maxInstances);
     }
 
     /**
-     * The {@code name} property.
+     * What a buyer reads, on the portal, checkout and invoices.
      *
      * @return the value, never null
      */
@@ -189,25 +194,7 @@ public final class AddOn {
     }
 
     /**
-     * The {@code price_id} property.
-     *
-     * @return the value, never null
-     */
-    public String priceId() {
-        return Utils.required(priceId, "price_id");
-    }
-
-    /**
-     * The {@code product_id} property.
-     *
-     * @return the value, never null
-     */
-    public String productId() {
-        return Utils.required(productId, "product_id");
-    }
-
-    /**
-     * The {@code self_serviceable} property.
+     * Customers may add it themselves (portal, checkout).
      *
      * @return the value, never null
      */
@@ -243,16 +230,15 @@ public final class AddOn {
             return false;
         }
         AddOn that = (AddOn) o;
-        return Objects.equals(archivedAt, that.archivedAt)
+        return Objects.equals(archived, that.archived)
+                && Objects.equals(charge, that.charge)
+                && Objects.equals(code, that.code)
                 && Objects.equals(createdAt, that.createdAt)
                 && Objects.equals(description, that.description)
                 && Objects.equals(entitlements, that.entitlements)
-                && Objects.equals(feeType, that.feeType)
                 && Objects.equals(id, that.id)
-                && Objects.equals(maxInstancesPerSubscription, that.maxInstancesPerSubscription)
+                && Objects.equals(maxInstances, that.maxInstances)
                 && Objects.equals(name, that.name)
-                && Objects.equals(priceId, that.priceId)
-                && Objects.equals(productId, that.productId)
                 && Objects.equals(selfServiceable, that.selfServiceable)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
@@ -260,16 +246,15 @@ public final class AddOn {
     @Override
     public int hashCode() {
         return Objects.hash(
-                archivedAt,
+                archived,
+                charge,
+                code,
                 createdAt,
                 description,
                 entitlements,
-                feeType,
                 id,
-                maxInstancesPerSubscription,
+                maxInstances,
                 name,
-                priceId,
-                productId,
                 selfServiceable,
                 additionalProperties);
     }
@@ -277,26 +262,24 @@ public final class AddOn {
     @Override
     public String toString() {
         return "AddOn{"
-                + "archivedAt="
-                + archivedAt
+                + "archived="
+                + archived
+                + ", charge="
+                + charge
+                + ", code="
+                + code
                 + ", createdAt="
                 + createdAt
                 + ", description="
                 + description
                 + ", entitlements="
                 + entitlements
-                + ", feeType="
-                + feeType
                 + ", id="
                 + id
-                + ", maxInstancesPerSubscription="
-                + maxInstancesPerSubscription
+                + ", maxInstances="
+                + maxInstances
                 + ", name="
                 + name
-                + ", priceId="
-                + priceId
-                + ", productId="
-                + productId
                 + ", selfServiceable="
                 + selfServiceable
                 + ", additionalProperties="
@@ -306,34 +289,55 @@ public final class AddOn {
 
     /** Builds {@link AddOn}. */
     public static final class Builder {
-        private JsonField<OffsetDateTime> archivedAt = JsonField.missing();
+        private Boolean archived;
+        private Charge charge;
+        private String code;
         private OffsetDateTime createdAt;
-        private JsonField<String> description = JsonField.missing();
+        private String description;
         private List<Entitlement> entitlements;
-        private JsonField<ProductFeeTypeEnum> feeType = JsonField.missing();
         private String id;
-        private JsonField<Integer> maxInstancesPerSubscription = JsonField.missing();
+        private Integer maxInstances;
         private String name;
-        private String priceId;
-        private String productId;
         private Boolean selfServiceable;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code archived_at} property.
+         * No longer sold; the subscriptions holding it keep it.
          *
-         * @param archivedAt the value, null to send an explicit {@code null}
+         * @param archived the value
          * @return this builder
          */
-        public Builder archivedAt(OffsetDateTime archivedAt) {
-            this.archivedAt = JsonField.ofNullable(archivedAt);
+        public Builder archived(Boolean archived) {
+            this.archived = archived;
             return this;
         }
 
         /**
-         * The {@code created_at} property.
+         * Its prices are each in every option (<code>*</code>).
+         *
+         * @param charge the value
+         * @return this builder
+         */
+        public Builder charge(Charge charge) {
+            this.charge = charge;
+            return this;
+        }
+
+        /**
+         * Unique per tenant, immutable; paths and plan versions take it in place of the id.
+         *
+         * @param code the value
+         * @return this builder
+         */
+        public Builder code(String code) {
+            this.code = code;
+            return this;
+        }
+
+        /**
+         * When the add-on was created.
          *
          * @param createdAt the value
          * @return this builder
@@ -344,18 +348,18 @@ public final class AddOn {
         }
 
         /**
-         * The {@code description} property.
+         * What the add-on is, in the tenant's words.
          *
-         * @param description the value, null to send an explicit {@code null}
+         * @param description the value
          * @return this builder
          */
         public Builder description(String description) {
-            this.description = JsonField.ofNullable(description);
+            this.description = description;
             return this;
         }
 
         /**
-         * The {@code entitlements} property.
+         * Its rows, canonical; each counts per instance held (seats held for one sold per seat).
          *
          * @param entitlements the value
          * @return this builder
@@ -380,18 +384,7 @@ public final class AddOn {
         }
 
         /**
-         * The {@code fee_type} property.
-         *
-         * @param feeType the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder feeType(ProductFeeTypeEnum feeType) {
-            this.feeType = JsonField.ofNullable(feeType);
-            return this;
-        }
-
-        /**
-         * The {@code id} property.
+         * The add-on's id.
          *
          * @param id the value
          * @return this builder
@@ -402,18 +395,18 @@ public final class AddOn {
         }
 
         /**
-         * The {@code max_instances_per_subscription} property.
+         * How many a subscription may hold; none: no limit. One charging per seat is held once.
          *
-         * @param maxInstancesPerSubscription the value, null to send an explicit {@code null}
+         * @param maxInstances the value
          * @return this builder
          */
-        public Builder maxInstancesPerSubscription(Integer maxInstancesPerSubscription) {
-            this.maxInstancesPerSubscription = JsonField.ofNullable(maxInstancesPerSubscription);
+        public Builder maxInstances(Integer maxInstances) {
+            this.maxInstances = maxInstances;
             return this;
         }
 
         /**
-         * The {@code name} property.
+         * What a buyer reads, on the portal, checkout and invoices.
          *
          * @param name the value
          * @return this builder
@@ -424,29 +417,7 @@ public final class AddOn {
         }
 
         /**
-         * The {@code price_id} property.
-         *
-         * @param priceId the value
-         * @return this builder
-         */
-        public Builder priceId(String priceId) {
-            this.priceId = priceId;
-            return this;
-        }
-
-        /**
-         * The {@code product_id} property.
-         *
-         * @param productId the value
-         * @return this builder
-         */
-        public Builder productId(String productId) {
-            this.productId = productId;
-            return this;
-        }
-
-        /**
-         * The {@code self_serviceable} property.
+         * Customers may add it themselves (portal, checkout).
          *
          * @param selfServiceable the value
          * @return this builder
@@ -497,11 +468,13 @@ public final class AddOn {
          * @throws IllegalStateException when a required property is not set
          */
         public AddOn build() {
+            Utils.checkRequired(archived, "archived");
+            Utils.checkRequired(charge, "charge");
+            Utils.checkRequired(code, "code");
             Utils.checkRequired(createdAt, "created_at");
+            Utils.checkRequired(entitlements, "entitlements");
             Utils.checkRequired(id, "id");
             Utils.checkRequired(name, "name");
-            Utils.checkRequired(priceId, "price_id");
-            Utils.checkRequired(productId, "product_id");
             Utils.checkRequired(selfServiceable, "self_serviceable");
             return new AddOn(this);
         }

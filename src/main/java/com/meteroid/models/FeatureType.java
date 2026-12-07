@@ -21,8 +21,11 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * One of the variants below, told apart by {@code type}. A value this version of the SDK does not
- * know parses as {@link Unrecognized}, which keeps its properties.
+ * What a feature is. Its type, <code>value_type</code>, <code>counted_by</code>, <code>metric
+ * </code> and <code>credit_unit</code> are fixed once created.
+ *
+ * <p>One of the variants below, told apart by {@code type}. A value this version of the SDK does
+ * not know parses as {@link Unrecognized}, which keeps its properties.
  */
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
@@ -31,9 +34,9 @@ import java.util.Objects;
         visible = true,
         defaultImpl = FeatureType.Unrecognized.class)
 @JsonSubTypes({
-    @JsonSubTypes.Type(value = FeatureType.Boolean.class, name = "BOOLEAN"),
-    @JsonSubTypes.Type(value = FeatureType.Metered.class, name = "METERED"),
-    @JsonSubTypes.Type(value = FeatureType.Config.class, name = "CONFIG")
+    @JsonSubTypes.Type(value = FeatureType.Boolean.class, name = "boolean"),
+    @JsonSubTypes.Type(value = FeatureType.Value.class, name = "value"),
+    @JsonSubTypes.Type(value = FeatureType.Limit.class, name = "limit")
 })
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -54,7 +57,7 @@ public abstract class FeatureType {
     public abstract String type();
 
     /**
-     * Whether this is the {@code BOOLEAN} variant.
+     * Whether this is the {@code boolean} variant.
      *
      * @return whether it is
      */
@@ -63,7 +66,7 @@ public abstract class FeatureType {
     }
 
     /**
-     * This value as the {@code BOOLEAN} variant.
+     * This value as the {@code boolean} variant.
      *
      * @return the variant
      * @throws IllegalStateException if this is another variant
@@ -72,51 +75,51 @@ public abstract class FeatureType {
         if (this instanceof Boolean) {
             return (Boolean) this;
         }
-        throw new IllegalStateException("not the BOOLEAN variant: " + type());
+        throw new IllegalStateException("not the boolean variant: " + type());
     }
 
     /**
-     * Whether this is the {@code METERED} variant.
+     * Whether this is the {@code value} variant.
      *
      * @return whether it is
      */
-    public final boolean isMetered() {
-        return this instanceof Metered;
+    public final boolean isValue() {
+        return this instanceof Value;
     }
 
     /**
-     * This value as the {@code METERED} variant.
+     * This value as the {@code value} variant.
      *
      * @return the variant
      * @throws IllegalStateException if this is another variant
      */
-    public final Metered asMetered() {
-        if (this instanceof Metered) {
-            return (Metered) this;
+    public final Value asValue() {
+        if (this instanceof Value) {
+            return (Value) this;
         }
-        throw new IllegalStateException("not the METERED variant: " + type());
+        throw new IllegalStateException("not the value variant: " + type());
     }
 
     /**
-     * Whether this is the {@code CONFIG} variant.
+     * Whether this is the {@code limit} variant.
      *
      * @return whether it is
      */
-    public final boolean isConfig() {
-        return this instanceof Config;
+    public final boolean isLimit() {
+        return this instanceof Limit;
     }
 
     /**
-     * This value as the {@code CONFIG} variant.
+     * This value as the {@code limit} variant.
      *
      * @return the variant
      * @throws IllegalStateException if this is another variant
      */
-    public final Config asConfig() {
-        if (this instanceof Config) {
-            return (Config) this;
+    public final Limit asLimit() {
+        if (this instanceof Limit) {
+            return (Limit) this;
         }
-        throw new IllegalStateException("not the CONFIG variant: " + type());
+        throw new IllegalStateException("not the limit variant: " + type());
     }
 
     /**
@@ -157,28 +160,28 @@ public abstract class FeatureType {
      */
     public interface Visitor<R> {
         /**
-         * Visits the {@code BOOLEAN} variant.
+         * Visits the {@code boolean} variant.
          *
          * @param value the variant
          * @return the result
          */
-        R visitBoolean(BooleanFeatureType value);
+        R visitBoolean(BooleanFeature value);
 
         /**
-         * Visits the {@code METERED} variant.
+         * Visits the {@code value} variant.
          *
          * @param value the variant
          * @return the result
          */
-        R visitMetered(MeteredFeatureType value);
+        R visitValue(ValueFeature value);
 
         /**
-         * Visits the {@code CONFIG} variant.
+         * Visits the {@code limit} variant.
          *
          * @param value the variant
          * @return the result
          */
-        R visitConfig(ConfigFeatureType value);
+        R visitLimit(LimitFeature value);
 
         /**
          * Visits a variant this version of the SDK does not know.
@@ -213,12 +216,12 @@ public abstract class FeatureType {
         return Utils.json(this);
     }
 
-    /** The {@code BOOLEAN} variant. */
-    @JsonTypeName("BOOLEAN")
+    /** The {@code boolean} variant. */
+    @JsonTypeName("boolean")
     public static final class Boolean extends FeatureType {
         @JsonUnwrapped
         @JsonIgnoreProperties(value = "type", allowSetters = true)
-        private BooleanFeatureType data;
+        private BooleanFeature data;
 
         private Boolean() {}
 
@@ -227,7 +230,7 @@ public abstract class FeatureType {
          *
          * @param data the value of the variant
          */
-        public Boolean(BooleanFeatureType data) {
+        public Boolean(BooleanFeature data) {
             this.data = Objects.requireNonNull(data, "data");
         }
 
@@ -237,14 +240,14 @@ public abstract class FeatureType {
          * @param data the value of the variant
          * @return the variant
          */
-        public static Boolean of(BooleanFeatureType data) {
+        public static Boolean of(BooleanFeature data) {
             return new Boolean(data);
         }
 
         @Override
         @JsonProperty("type")
         public String type() {
-            return "BOOLEAN";
+            return "boolean";
         }
 
         /**
@@ -252,7 +255,7 @@ public abstract class FeatureType {
          *
          * @return the value
          */
-        public BooleanFeatureType data() {
+        public BooleanFeature data() {
             return data;
         }
 
@@ -284,21 +287,21 @@ public abstract class FeatureType {
         }
     }
 
-    /** The {@code METERED} variant. */
-    @JsonTypeName("METERED")
-    public static final class Metered extends FeatureType {
+    /** The {@code value} variant. */
+    @JsonTypeName("value")
+    public static final class Value extends FeatureType {
         @JsonUnwrapped
         @JsonIgnoreProperties(value = "type", allowSetters = true)
-        private MeteredFeatureType data;
+        private ValueFeature data;
 
-        private Metered() {}
+        private Value() {}
 
         /**
          * The variant holding {@code data}.
          *
          * @param data the value of the variant
          */
-        public Metered(MeteredFeatureType data) {
+        public Value(ValueFeature data) {
             this.data = Objects.requireNonNull(data, "data");
         }
 
@@ -308,14 +311,14 @@ public abstract class FeatureType {
          * @param data the value of the variant
          * @return the variant
          */
-        public static Metered of(MeteredFeatureType data) {
-            return new Metered(data);
+        public static Value of(ValueFeature data) {
+            return new Value(data);
         }
 
         @Override
         @JsonProperty("type")
         public String type() {
-            return "METERED";
+            return "value";
         }
 
         /**
@@ -323,7 +326,7 @@ public abstract class FeatureType {
          *
          * @return the value
          */
-        public MeteredFeatureType data() {
+        public ValueFeature data() {
             return data;
         }
 
@@ -335,7 +338,7 @@ public abstract class FeatureType {
             if (o == null || getClass() != o.getClass()) {
                 return false;
             }
-            Metered that = (Metered) o;
+            Value that = (Value) o;
             return Objects.equals(data, that.data);
         }
 
@@ -346,30 +349,30 @@ public abstract class FeatureType {
 
         @Override
         public String toString() {
-            return "Metered{" + "data=" + data + "}";
+            return "Value{" + "data=" + data + "}";
         }
 
         @Override
         public <R> R accept(Visitor<R> visitor) {
-            return visitor.visitMetered(data);
+            return visitor.visitValue(data);
         }
     }
 
-    /** The {@code CONFIG} variant. */
-    @JsonTypeName("CONFIG")
-    public static final class Config extends FeatureType {
+    /** The {@code limit} variant. */
+    @JsonTypeName("limit")
+    public static final class Limit extends FeatureType {
         @JsonUnwrapped
         @JsonIgnoreProperties(value = "type", allowSetters = true)
-        private ConfigFeatureType data;
+        private LimitFeature data;
 
-        private Config() {}
+        private Limit() {}
 
         /**
          * The variant holding {@code data}.
          *
          * @param data the value of the variant
          */
-        public Config(ConfigFeatureType data) {
+        public Limit(LimitFeature data) {
             this.data = Objects.requireNonNull(data, "data");
         }
 
@@ -379,14 +382,14 @@ public abstract class FeatureType {
          * @param data the value of the variant
          * @return the variant
          */
-        public static Config of(ConfigFeatureType data) {
-            return new Config(data);
+        public static Limit of(LimitFeature data) {
+            return new Limit(data);
         }
 
         @Override
         @JsonProperty("type")
         public String type() {
-            return "CONFIG";
+            return "limit";
         }
 
         /**
@@ -394,7 +397,7 @@ public abstract class FeatureType {
          *
          * @return the value
          */
-        public ConfigFeatureType data() {
+        public LimitFeature data() {
             return data;
         }
 
@@ -406,7 +409,7 @@ public abstract class FeatureType {
             if (o == null || getClass() != o.getClass()) {
                 return false;
             }
-            Config that = (Config) o;
+            Limit that = (Limit) o;
             return Objects.equals(data, that.data);
         }
 
@@ -417,12 +420,12 @@ public abstract class FeatureType {
 
         @Override
         public String toString() {
-            return "Config{" + "data=" + data + "}";
+            return "Limit{" + "data=" + data + "}";
         }
 
         @Override
         public <R> R accept(Visitor<R> visitor) {
-            return visitor.visitConfig(data);
+            return visitor.visitLimit(data);
         }
     }
 

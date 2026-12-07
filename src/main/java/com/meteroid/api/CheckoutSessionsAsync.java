@@ -3,12 +3,11 @@ package com.meteroid.api;
 
 import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
-import com.meteroid.models.CancelCheckoutSessionResponse;
-import com.meteroid.models.CreateCheckoutSessionRequest;
-import com.meteroid.models.CreateCheckoutSessionResponse;
-import com.meteroid.models.GetCheckoutSessionResponse;
-import com.meteroid.models.ListCheckoutSessionsResponse;
+import com.meteroid.models.CheckoutSession;
+import com.meteroid.models.CheckoutSessionList;
+import com.meteroid.models.CreateCheckoutSession;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -41,19 +40,25 @@ public final class CheckoutSessionsAsync {
     /**
      * List checkout sessions
      *
-     * @return the response body, once received
+     * <p>The tenant's plan checkouts, newest first unless <code>order=asc</code>, paged by cursor,
+     * without their page (<code>url</code>, read on a single one). Top-up checkouts are not listed.
+     *
+     * @return the page, once received
      */
-    public CompletableFuture<ListCheckoutSessionsResponse> list() {
+    public CompletableFuture<CheckoutSessionsListAsyncPage> list() {
         return list(CheckoutSessionsListOptions.none(), RequestOptions.none());
     }
 
     /**
      * List checkout sessions
      *
+     * <p>The tenant's plan checkouts, newest first unless <code>order=asc</code>, paged by cursor,
+     * without their page (<code>url</code>, read on a single one). Top-up checkouts are not listed.
+     *
      * @param options the optional parameters
-     * @return the response body, once received
+     * @return the page, once received
      */
-    public CompletableFuture<ListCheckoutSessionsResponse> list(
+    public CompletableFuture<CheckoutSessionsListAsyncPage> list(
             final CheckoutSessionsListOptions options) {
         return list(options, RequestOptions.none());
     }
@@ -61,10 +66,13 @@ public final class CheckoutSessionsAsync {
     /**
      * List checkout sessions
      *
+     * <p>The tenant's plan checkouts, newest first unless <code>order=asc</code>, paged by cursor,
+     * without their page (<code>url</code>, read on a single one). Top-up checkouts are not listed.
+     *
      * @param requestOptions headers, timeout and retries of this call
-     * @return the response body, once received
+     * @return the page, once received
      */
-    public CompletableFuture<ListCheckoutSessionsResponse> list(
+    public CompletableFuture<CheckoutSessionsListAsyncPage> list(
             final RequestOptions requestOptions) {
         return list(CheckoutSessionsListOptions.none(), requestOptions);
     }
@@ -72,57 +80,125 @@ public final class CheckoutSessionsAsync {
     /**
      * List checkout sessions
      *
+     * <p>The tenant's plan checkouts, newest first unless <code>order=asc</code>, paged by cursor,
+     * without their page (<code>url</code>, read on a single one). Top-up checkouts are not listed.
+     *
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the page, once received
+     */
+    public CompletableFuture<CheckoutSessionsListAsyncPage> list(
+            final CheckoutSessionsListOptions options, final RequestOptions requestOptions) {
+        return sync.exchangeList(options, requestOptions)
+                .sendAsync()
+                .thenApply(response -> pageOfList(response, options, requestOptions));
+    }
+
+    private CheckoutSessionsListAsyncPage pageOfList(
+            CheckoutSessionList response,
+            final CheckoutSessionsListOptions options,
+            final RequestOptions requestOptions) {
+        List<CheckoutSession> items = CheckoutSessions.itemsOfList(response);
+        String next = CheckoutSessions.nextOfList(response, items, options.after().orElse(null));
+        return new CheckoutSessionsListAsyncPage(
+                response,
+                items,
+                next == null
+                        ? null
+                        : () -> list(options.toBuilder().after(next).build(), requestOptions));
+    }
+
+    /**
+     * Create a checkout session
+     *
+     * <p>A hosted checkout of a plan for a customer, checked as <code>POST /subscriptions</code>
+     * checks a subscription. The customer pays on <code>url</code>, which creates the subscription.
+     * Expires in an hour unless <code>expires_in_hours</code> says otherwise.
+     *
+     * @param createCheckoutSession the request body
+     * @return the response body, once received
+     */
+    public CompletableFuture<CheckoutSession> create(
+            final CreateCheckoutSession createCheckoutSession) {
+        return create(
+                createCheckoutSession, CheckoutSessionsCreateOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Create a checkout session
+     *
+     * <p>A hosted checkout of a plan for a customer, checked as <code>POST /subscriptions</code>
+     * checks a subscription. The customer pays on <code>url</code>, which creates the subscription.
+     * Expires in an hour unless <code>expires_in_hours</code> says otherwise.
+     *
+     * @param createCheckoutSession the request body
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<CheckoutSession> create(
+            final CreateCheckoutSession createCheckoutSession,
+            final CheckoutSessionsCreateOptions options) {
+        return create(createCheckoutSession, options, RequestOptions.none());
+    }
+
+    /**
+     * Create a checkout session
+     *
+     * <p>A hosted checkout of a plan for a customer, checked as <code>POST /subscriptions</code>
+     * checks a subscription. The customer pays on <code>url</code>, which creates the subscription.
+     * Expires in an hour unless <code>expires_in_hours</code> says otherwise.
+     *
+     * @param createCheckoutSession the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<CheckoutSession> create(
+            final CreateCheckoutSession createCheckoutSession,
+            final RequestOptions requestOptions) {
+        return create(createCheckoutSession, CheckoutSessionsCreateOptions.none(), requestOptions);
+    }
+
+    /**
+     * Create a checkout session
+     *
+     * <p>A hosted checkout of a plan for a customer, checked as <code>POST /subscriptions</code>
+     * checks a subscription. The customer pays on <code>url</code>, which creates the subscription.
+     * Expires in an hour unless <code>expires_in_hours</code> says otherwise.
+     *
+     * @param createCheckoutSession the request body
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<ListCheckoutSessionsResponse> list(
-            final CheckoutSessionsListOptions options, final RequestOptions requestOptions) {
-        return sync.exchangeList(options, requestOptions).sendAsync();
-    }
-
-    /**
-     * Create a checkout session
-     *
-     * @param createCheckoutSessionRequest the request body
-     * @return the response body, once received
-     */
-    public CompletableFuture<CreateCheckoutSessionResponse> create(
-            final CreateCheckoutSessionRequest createCheckoutSessionRequest) {
-        return create(createCheckoutSessionRequest, RequestOptions.none());
-    }
-
-    /**
-     * Create a checkout session
-     *
-     * @param createCheckoutSessionRequest the request body
-     * @param requestOptions headers, timeout and retries of this call
-     * @return the response body, once received
-     */
-    public CompletableFuture<CreateCheckoutSessionResponse> create(
-            final CreateCheckoutSessionRequest createCheckoutSessionRequest,
+    public CompletableFuture<CheckoutSession> create(
+            final CreateCheckoutSession createCheckoutSession,
+            final CheckoutSessionsCreateOptions options,
             final RequestOptions requestOptions) {
-        return sync.exchangeCreate(createCheckoutSessionRequest, requestOptions).sendAsync();
+        return sync.exchangeCreate(createCheckoutSession, options, requestOptions).sendAsync();
     }
 
     /**
-     * Get a checkout session by ID
+     * Get a checkout session
+     *
+     * <p>With its hosted page while the customer can pay.
      *
      * @param id the {@code id} path parameter
      * @return the response body, once received
      */
-    public CompletableFuture<GetCheckoutSessionResponse> retrieve(final String id) {
+    public CompletableFuture<CheckoutSession> retrieve(final String id) {
         return retrieve(id, RequestOptions.none());
     }
 
     /**
-     * Get a checkout session by ID
+     * Get a checkout session
+     *
+     * <p>With its hosted page while the customer can pay.
      *
      * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<GetCheckoutSessionResponse> retrieve(
+    public CompletableFuture<CheckoutSession> retrieve(
             final String id, final RequestOptions requestOptions) {
         return sync.exchangeRetrieve(id, requestOptions).sendAsync();
     }
@@ -130,23 +206,131 @@ public final class CheckoutSessionsAsync {
     /**
      * Cancel a checkout session
      *
+     * <p>Only while the customer has not paid (<code>created</code> or <code>awaiting_payment
+     * </code>); its page then refuses the payment.
+     *
      * @param id the {@code id} path parameter
      * @return the response body, once received
      */
-    public CompletableFuture<CancelCheckoutSessionResponse> cancel(final String id) {
-        return cancel(id, RequestOptions.none());
+    public CompletableFuture<CheckoutSession> cancel(final String id) {
+        return cancel(id, CheckoutSessionsCancelOptions.none(), RequestOptions.none());
     }
 
     /**
      * Cancel a checkout session
      *
+     * <p>Only while the customer has not paid (<code>created</code> or <code>awaiting_payment
+     * </code>); its page then refuses the payment.
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<CheckoutSession> cancel(
+            final String id, final CheckoutSessionsCancelOptions options) {
+        return cancel(id, options, RequestOptions.none());
+    }
+
+    /**
+     * Cancel a checkout session
+     *
+     * <p>Only while the customer has not paid (<code>created</code> or <code>awaiting_payment
+     * </code>); its page then refuses the payment.
+     *
      * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<CancelCheckoutSessionResponse> cancel(
+    public CompletableFuture<CheckoutSession> cancel(
             final String id, final RequestOptions requestOptions) {
-        return sync.exchangeCancel(id, requestOptions).sendAsync();
+        return cancel(id, CheckoutSessionsCancelOptions.none(), requestOptions);
+    }
+
+    /**
+     * Cancel a checkout session
+     *
+     * <p>Only while the customer has not paid (<code>created</code> or <code>awaiting_payment
+     * </code>); its page then refuses the payment.
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<CheckoutSession> cancel(
+            final String id,
+            final CheckoutSessionsCancelOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeCancel(id, options, requestOptions).sendAsync();
+    }
+
+    /**
+     * Complete a checkout on the test gateway
+     *
+     * <p>Pays a checkout as its hosted page would, with a new test card that succeeds, for the
+     * amount the page shows: its subscription is created (<code>on_checkout</code>: activated) as
+     * the customer's payment creates it. For tests and server-side integrations on a test instance:
+     * only a checkout whose customer pays by card on the test gateway is completed this way.
+     *
+     * @param id the {@code id} path parameter
+     * @return the response body, once received
+     */
+    public CompletableFuture<CheckoutSession> complete(final String id) {
+        return complete(id, CheckoutSessionsCompleteOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Complete a checkout on the test gateway
+     *
+     * <p>Pays a checkout as its hosted page would, with a new test card that succeeds, for the
+     * amount the page shows: its subscription is created (<code>on_checkout</code>: activated) as
+     * the customer's payment creates it. For tests and server-side integrations on a test instance:
+     * only a checkout whose customer pays by card on the test gateway is completed this way.
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<CheckoutSession> complete(
+            final String id, final CheckoutSessionsCompleteOptions options) {
+        return complete(id, options, RequestOptions.none());
+    }
+
+    /**
+     * Complete a checkout on the test gateway
+     *
+     * <p>Pays a checkout as its hosted page would, with a new test card that succeeds, for the
+     * amount the page shows: its subscription is created (<code>on_checkout</code>: activated) as
+     * the customer's payment creates it. For tests and server-side integrations on a test instance:
+     * only a checkout whose customer pays by card on the test gateway is completed this way.
+     *
+     * @param id the {@code id} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<CheckoutSession> complete(
+            final String id, final RequestOptions requestOptions) {
+        return complete(id, CheckoutSessionsCompleteOptions.none(), requestOptions);
+    }
+
+    /**
+     * Complete a checkout on the test gateway
+     *
+     * <p>Pays a checkout as its hosted page would, with a new test card that succeeds, for the
+     * amount the page shows: its subscription is created (<code>on_checkout</code>: activated) as
+     * the customer's payment creates it. For tests and server-side integrations on a test instance:
+     * only a checkout whose customer pays by card on the test gateway is completed this way.
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<CheckoutSession> complete(
+            final String id,
+            final CheckoutSessionsCompleteOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeComplete(id, options, requestOptions).sendAsync();
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -156,19 +340,27 @@ public final class CheckoutSessionsAsync {
         /**
          * List checkout sessions
          *
-         * @return the status, headers and body, once received
+         * <p>The tenant's plan checkouts, newest first unless <code>order=asc</code>, paged by
+         * cursor, without their page (<code>url</code>, read on a single one). Top-up checkouts are
+         * not listed.
+         *
+         * @return the status, headers and page, once received
          */
-        public CompletableFuture<ApiResponse<ListCheckoutSessionsResponse>> list() {
+        public CompletableFuture<ApiResponse<CheckoutSessionsListAsyncPage>> list() {
             return list(CheckoutSessionsListOptions.none(), RequestOptions.none());
         }
 
         /**
          * List checkout sessions
          *
+         * <p>The tenant's plan checkouts, newest first unless <code>order=asc</code>, paged by
+         * cursor, without their page (<code>url</code>, read on a single one). Top-up checkouts are
+         * not listed.
+         *
          * @param options the optional parameters
-         * @return the status, headers and body, once received
+         * @return the status, headers and page, once received
          */
-        public CompletableFuture<ApiResponse<ListCheckoutSessionsResponse>> list(
+        public CompletableFuture<ApiResponse<CheckoutSessionsListAsyncPage>> list(
                 final CheckoutSessionsListOptions options) {
             return list(options, RequestOptions.none());
         }
@@ -176,10 +368,14 @@ public final class CheckoutSessionsAsync {
         /**
          * List checkout sessions
          *
+         * <p>The tenant's plan checkouts, newest first unless <code>order=asc</code>, paged by
+         * cursor, without their page (<code>url</code>, read on a single one). Top-up checkouts are
+         * not listed.
+         *
          * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body, once received
+         * @return the status, headers and page, once received
          */
-        public CompletableFuture<ApiResponse<ListCheckoutSessionsResponse>> list(
+        public CompletableFuture<ApiResponse<CheckoutSessionsListAsyncPage>> list(
                 final RequestOptions requestOptions) {
             return list(CheckoutSessionsListOptions.none(), requestOptions);
         }
@@ -187,58 +383,121 @@ public final class CheckoutSessionsAsync {
         /**
          * List checkout sessions
          *
+         * <p>The tenant's plan checkouts, newest first unless <code>order=asc</code>, paged by
+         * cursor, without their page (<code>url</code>, read on a single one). Top-up checkouts are
+         * not listed.
+         *
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and page, once received
+         */
+        public CompletableFuture<ApiResponse<CheckoutSessionsListAsyncPage>> list(
+                final CheckoutSessionsListOptions options, final RequestOptions requestOptions) {
+            return sync.exchangeList(options, requestOptions)
+                    .sendRawAsync()
+                    .thenApply(
+                            response ->
+                                    new ApiResponse<>(
+                                            response.statusCode(),
+                                            response.headers(),
+                                            pageOfList(response.body(), options, requestOptions)));
+        }
+
+        /**
+         * Create a checkout session
+         *
+         * <p>A hosted checkout of a plan for a customer, checked as <code>POST /subscriptions
+         * </code> checks a subscription. The customer pays on <code>url</code>, which creates the
+         * subscription. Expires in an hour unless <code>expires_in_hours</code> says otherwise.
+         *
+         * @param createCheckoutSession the request body
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<CheckoutSession>> create(
+                final CreateCheckoutSession createCheckoutSession) {
+            return create(
+                    createCheckoutSession,
+                    CheckoutSessionsCreateOptions.none(),
+                    RequestOptions.none());
+        }
+
+        /**
+         * Create a checkout session
+         *
+         * <p>A hosted checkout of a plan for a customer, checked as <code>POST /subscriptions
+         * </code> checks a subscription. The customer pays on <code>url</code>, which creates the
+         * subscription. Expires in an hour unless <code>expires_in_hours</code> says otherwise.
+         *
+         * @param createCheckoutSession the request body
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<CheckoutSession>> create(
+                final CreateCheckoutSession createCheckoutSession,
+                final CheckoutSessionsCreateOptions options) {
+            return create(createCheckoutSession, options, RequestOptions.none());
+        }
+
+        /**
+         * Create a checkout session
+         *
+         * <p>A hosted checkout of a plan for a customer, checked as <code>POST /subscriptions
+         * </code> checks a subscription. The customer pays on <code>url</code>, which creates the
+         * subscription. Expires in an hour unless <code>expires_in_hours</code> says otherwise.
+         *
+         * @param createCheckoutSession the request body
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<CheckoutSession>> create(
+                final CreateCheckoutSession createCheckoutSession,
+                final RequestOptions requestOptions) {
+            return create(
+                    createCheckoutSession, CheckoutSessionsCreateOptions.none(), requestOptions);
+        }
+
+        /**
+         * Create a checkout session
+         *
+         * <p>A hosted checkout of a plan for a customer, checked as <code>POST /subscriptions
+         * </code> checks a subscription. The customer pays on <code>url</code>, which creates the
+         * subscription. Expires in an hour unless <code>expires_in_hours</code> says otherwise.
+         *
+         * @param createCheckoutSession the request body
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<ListCheckoutSessionsResponse>> list(
-                final CheckoutSessionsListOptions options, final RequestOptions requestOptions) {
-            return sync.exchangeList(options, requestOptions).sendRawAsync();
-        }
-
-        /**
-         * Create a checkout session
-         *
-         * @param createCheckoutSessionRequest the request body
-         * @return the status, headers and body, once received
-         */
-        public CompletableFuture<ApiResponse<CreateCheckoutSessionResponse>> create(
-                final CreateCheckoutSessionRequest createCheckoutSessionRequest) {
-            return create(createCheckoutSessionRequest, RequestOptions.none());
-        }
-
-        /**
-         * Create a checkout session
-         *
-         * @param createCheckoutSessionRequest the request body
-         * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body, once received
-         */
-        public CompletableFuture<ApiResponse<CreateCheckoutSessionResponse>> create(
-                final CreateCheckoutSessionRequest createCheckoutSessionRequest,
+        public CompletableFuture<ApiResponse<CheckoutSession>> create(
+                final CreateCheckoutSession createCheckoutSession,
+                final CheckoutSessionsCreateOptions options,
                 final RequestOptions requestOptions) {
-            return sync.exchangeCreate(createCheckoutSessionRequest, requestOptions).sendRawAsync();
+            return sync.exchangeCreate(createCheckoutSession, options, requestOptions)
+                    .sendRawAsync();
         }
 
         /**
-         * Get a checkout session by ID
+         * Get a checkout session
+         *
+         * <p>With its hosted page while the customer can pay.
          *
          * @param id the {@code id} path parameter
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<GetCheckoutSessionResponse>> retrieve(
-                final String id) {
+        public CompletableFuture<ApiResponse<CheckoutSession>> retrieve(final String id) {
             return retrieve(id, RequestOptions.none());
         }
 
         /**
-         * Get a checkout session by ID
+         * Get a checkout session
+         *
+         * <p>With its hosted page while the customer can pay.
          *
          * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<GetCheckoutSessionResponse>> retrieve(
+        public CompletableFuture<ApiResponse<CheckoutSession>> retrieve(
                 final String id, final RequestOptions requestOptions) {
             return sync.exchangeRetrieve(id, requestOptions).sendRawAsync();
         }
@@ -246,24 +505,135 @@ public final class CheckoutSessionsAsync {
         /**
          * Cancel a checkout session
          *
+         * <p>Only while the customer has not paid (<code>created</code> or <code>awaiting_payment
+         * </code>); its page then refuses the payment.
+         *
          * @param id the {@code id} path parameter
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<CancelCheckoutSessionResponse>> cancel(
-                final String id) {
-            return cancel(id, RequestOptions.none());
+        public CompletableFuture<ApiResponse<CheckoutSession>> cancel(final String id) {
+            return cancel(id, CheckoutSessionsCancelOptions.none(), RequestOptions.none());
         }
 
         /**
          * Cancel a checkout session
          *
+         * <p>Only while the customer has not paid (<code>created</code> or <code>awaiting_payment
+         * </code>); its page then refuses the payment.
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<CheckoutSession>> cancel(
+                final String id, final CheckoutSessionsCancelOptions options) {
+            return cancel(id, options, RequestOptions.none());
+        }
+
+        /**
+         * Cancel a checkout session
+         *
+         * <p>Only while the customer has not paid (<code>created</code> or <code>awaiting_payment
+         * </code>); its page then refuses the payment.
+         *
          * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<CancelCheckoutSessionResponse>> cancel(
+        public CompletableFuture<ApiResponse<CheckoutSession>> cancel(
                 final String id, final RequestOptions requestOptions) {
-            return sync.exchangeCancel(id, requestOptions).sendRawAsync();
+            return cancel(id, CheckoutSessionsCancelOptions.none(), requestOptions);
+        }
+
+        /**
+         * Cancel a checkout session
+         *
+         * <p>Only while the customer has not paid (<code>created</code> or <code>awaiting_payment
+         * </code>); its page then refuses the payment.
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<CheckoutSession>> cancel(
+                final String id,
+                final CheckoutSessionsCancelOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeCancel(id, options, requestOptions).sendRawAsync();
+        }
+
+        /**
+         * Complete a checkout on the test gateway
+         *
+         * <p>Pays a checkout as its hosted page would, with a new test card that succeeds, for the
+         * amount the page shows: its subscription is created (<code>on_checkout</code>: activated)
+         * as the customer's payment creates it. For tests and server-side integrations on a test
+         * instance: only a checkout whose customer pays by card on the test gateway is completed
+         * this way.
+         *
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<CheckoutSession>> complete(final String id) {
+            return complete(id, CheckoutSessionsCompleteOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Complete a checkout on the test gateway
+         *
+         * <p>Pays a checkout as its hosted page would, with a new test card that succeeds, for the
+         * amount the page shows: its subscription is created (<code>on_checkout</code>: activated)
+         * as the customer's payment creates it. For tests and server-side integrations on a test
+         * instance: only a checkout whose customer pays by card on the test gateway is completed
+         * this way.
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<CheckoutSession>> complete(
+                final String id, final CheckoutSessionsCompleteOptions options) {
+            return complete(id, options, RequestOptions.none());
+        }
+
+        /**
+         * Complete a checkout on the test gateway
+         *
+         * <p>Pays a checkout as its hosted page would, with a new test card that succeeds, for the
+         * amount the page shows: its subscription is created (<code>on_checkout</code>: activated)
+         * as the customer's payment creates it. For tests and server-side integrations on a test
+         * instance: only a checkout whose customer pays by card on the test gateway is completed
+         * this way.
+         *
+         * @param id the {@code id} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<CheckoutSession>> complete(
+                final String id, final RequestOptions requestOptions) {
+            return complete(id, CheckoutSessionsCompleteOptions.none(), requestOptions);
+        }
+
+        /**
+         * Complete a checkout on the test gateway
+         *
+         * <p>Pays a checkout as its hosted page would, with a new test card that succeeds, for the
+         * amount the page shows: its subscription is created (<code>on_checkout</code>: activated)
+         * as the customer's payment creates it. For tests and server-side integrations on a test
+         * instance: only a checkout whose customer pays by card on the test gateway is completed
+         * this way.
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<CheckoutSession>> complete(
+                final String id,
+                final CheckoutSessionsCompleteOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeComplete(id, options, requestOptions).sendRawAsync();
         }
     }
 }

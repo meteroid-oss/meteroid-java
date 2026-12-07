@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.math.BigDecimal;
@@ -20,7 +19,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A usage event a metric read, as metering keeps it.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -29,8 +32,7 @@ import java.util.Optional;
         setterVisibility = Visibility.NONE)
 public final class UsageEvent {
     @JsonProperty("cost")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<UsageCost> cost = JsonField.missing();
+    private EventCost cost;
 
     @JsonProperty("id")
     private String id;
@@ -39,8 +41,7 @@ public final class UsageEvent {
     private Map<String, String> properties;
 
     @JsonProperty("quantity")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<BigDecimal> quantity = JsonField.missing();
+    private BigDecimal quantity;
 
     @JsonProperty("timestamp")
     private OffsetDateTime timestamp;
@@ -84,18 +85,17 @@ public final class UsageEvent {
     }
 
     /**
-     * The event's cost at the price in force, unrounded. Present for per-unit and matrix pricing
-     * only: absent for tiered, volume, package and capacity pricing, whose price depends on the
-     * whole period's usage, and for a metric whose unit conversion rounds.
+     * Per-unit prices and rates by dimension only: absent for prices depending on the whole
+     * period's usage, and for a metric whose unit conversion rounds.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<UsageCost> cost() {
-        return cost.asOptional();
+    public Optional<EventCost> cost() {
+        return Optional.ofNullable(cost);
     }
 
     /**
-     * The {@code id} property.
+     * The id the event was ingested with.
      *
      * @return the value, never null
      */
@@ -104,7 +104,7 @@ public final class UsageEvent {
     }
 
     /**
-     * The {@code properties} property.
+     * Its properties, each value as text.
      *
      * @return the value, never null
      */
@@ -113,17 +113,17 @@ public final class UsageEvent {
     }
 
     /**
-     * Billed units the event adds. Absent when the metric's aggregation cannot be split per event,
-     * or when the event does not count towards the metric.
+     * The billed units it adds; absent when the aggregation cannot be split per event, or the event
+     * does not count.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<BigDecimal> quantity() {
-        return quantity.asOptional();
+        return Optional.ofNullable(quantity);
     }
 
     /**
-     * The {@code timestamp} property.
+     * When it happened: the <code>timestamp</code> it was ingested with.
      *
      * @return the value, never null
      */
@@ -192,30 +192,29 @@ public final class UsageEvent {
 
     /** Builds {@link UsageEvent}. */
     public static final class Builder {
-        private JsonField<UsageCost> cost = JsonField.missing();
+        private EventCost cost;
         private String id;
         private Map<String, String> properties;
-        private JsonField<BigDecimal> quantity = JsonField.missing();
+        private BigDecimal quantity;
         private OffsetDateTime timestamp;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The event's cost at the price in force, unrounded. Present for per-unit and matrix
-         * pricing only: absent for tiered, volume, package and capacity pricing, whose price
-         * depends on the whole period's usage, and for a metric whose unit conversion rounds.
+         * Per-unit prices and rates by dimension only: absent for prices depending on the whole
+         * period's usage, and for a metric whose unit conversion rounds.
          *
-         * @param cost the value, null to send an explicit {@code null}
+         * @param cost the value
          * @return this builder
          */
-        public Builder cost(UsageCost cost) {
-            this.cost = JsonField.ofNullable(cost);
+        public Builder cost(EventCost cost) {
+            this.cost = cost;
             return this;
         }
 
         /**
-         * The {@code id} property.
+         * The id the event was ingested with.
          *
          * @param id the value
          * @return this builder
@@ -226,7 +225,7 @@ public final class UsageEvent {
         }
 
         /**
-         * The {@code properties} property.
+         * Its properties, each value as text.
          *
          * @param properties the value
          * @return this builder
@@ -252,19 +251,19 @@ public final class UsageEvent {
         }
 
         /**
-         * Billed units the event adds. Absent when the metric's aggregation cannot be split per
-         * event, or when the event does not count towards the metric.
+         * The billed units it adds; absent when the aggregation cannot be split per event, or the
+         * event does not count.
          *
-         * @param quantity the value, null to send an explicit {@code null}
+         * @param quantity the value
          * @return this builder
          */
         public Builder quantity(BigDecimal quantity) {
-            this.quantity = JsonField.ofNullable(quantity);
+            this.quantity = quantity;
             return this;
         }
 
         /**
-         * The {@code timestamp} property.
+         * When it happened: the <code>timestamp</code> it was ingested with.
          *
          * @param timestamp the value
          * @return this builder

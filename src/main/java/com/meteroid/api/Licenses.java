@@ -5,18 +5,22 @@ import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
 import com.meteroid.internal.MeteroidHttpClient;
 import com.meteroid.internal.Utils;
-import com.meteroid.models.IssueLicenseRequest;
-import com.meteroid.models.IssueLicenseResponse;
-import com.meteroid.models.IssueOfflineLicenseRequest;
+import com.meteroid.models.ActivationCode;
+import com.meteroid.models.CreateLicense;
+import com.meteroid.models.IssuedLicenseResponse;
 import com.meteroid.models.License;
-import com.meteroid.models.LicenseActivationCode;
-import com.meteroid.models.LicenseListResponse;
-import com.meteroid.models.LicenseSigningKeysResponse;
+import com.meteroid.models.LicenseList;
+import com.meteroid.models.LicenseStatus;
 import com.meteroid.models.OfflineLicense;
-import com.meteroid.models.RevokeLicenseRequest;
+import com.meteroid.models.Order;
+import com.meteroid.models.RevokeLicense;
+import com.meteroid.models.SignOfflineLicense;
+import com.meteroid.models.SigningKeys;
 
+import okhttp3.Headers;
 import okhttp3.HttpUrl;
 
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -51,9 +55,12 @@ public final class Licenses {
      *
      * <p>Plan feature.
      *
-     * @return the response body
+     * <p>Newest first unless <code>order=asc</code>, paged in SQL. Revoked licenses are left out
+     * unless asked.
+     *
+     * @return the page: the response body, its items and the way to the next pages
      */
-    public LicenseListResponse list() {
+    public LicensesListPage list() {
         return list(LicensesListOptions.none(), RequestOptions.none());
     }
 
@@ -62,10 +69,13 @@ public final class Licenses {
      *
      * <p>Plan feature.
      *
+     * <p>Newest first unless <code>order=asc</code>, paged in SQL. Revoked licenses are left out
+     * unless asked.
+     *
      * @param options the optional parameters
-     * @return the response body
+     * @return the page: the response body, its items and the way to the next pages
      */
-    public LicenseListResponse list(final LicensesListOptions options) {
+    public LicensesListPage list(final LicensesListOptions options) {
         return list(options, RequestOptions.none());
     }
 
@@ -74,10 +84,13 @@ public final class Licenses {
      *
      * <p>Plan feature.
      *
+     * <p>Newest first unless <code>order=asc</code>, paged in SQL. Revoked licenses are left out
+     * unless asked.
+     *
      * @param requestOptions headers, timeout and retries of this call
-     * @return the response body
+     * @return the page: the response body, its items and the way to the next pages
      */
-    public LicenseListResponse list(final RequestOptions requestOptions) {
+    public LicensesListPage list(final RequestOptions requestOptions) {
         return list(LicensesListOptions.none(), requestOptions);
     }
 
@@ -86,88 +99,193 @@ public final class Licenses {
      *
      * <p>Plan feature.
      *
+     * <p>Newest first unless <code>order=asc</code>, paged in SQL. Revoked licenses are left out
+     * unless asked.
+     *
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the page: the response body, its items and the way to the next pages
+     */
+    public LicensesListPage list(
+            final LicensesListOptions options, final RequestOptions requestOptions) {
+        return pageOfList(exchangeList(options, requestOptions).send(), options, requestOptions);
+    }
+
+    MeteroidHttpClient.Exchange<LicenseList> exchangeList(
+            final LicensesListOptions options, final RequestOptions requestOptions) {
+        Objects.requireNonNull(options, "options");
+        HttpUrl.Builder url = client.newUrlBuilder().addPathSegments("api/v2/licenses");
+        String value1 = options.customer().orElse(null);
+        if (value1 != null) {
+            url.addQueryParameter("customer", value1);
+        }
+        String value2 = options.subscription().orElse(null);
+        if (value2 != null) {
+            url.addQueryParameter("subscription", value2);
+        }
+        List<LicenseStatus> value3 = options.status().orElse(null);
+        if (value3 != null) {
+            Utils.addExplodedQueryParameter(url, "status", value3);
+        }
+        Integer value4 = options.limit().orElse(null);
+        if (value4 != null) {
+            url.addQueryParameter("limit", Utils.serializeQueryParam(value4));
+        }
+        String value5 = options.after().orElse(null);
+        if (value5 != null) {
+            url.addQueryParameter("after", value5);
+        }
+        Order value6 = options.order().orElse(null);
+        if (value6 != null) {
+            url.addQueryParameter("order", Utils.serializeQueryParam(value6));
+        }
+        return client.call("GET", url.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(LicenseList.class);
+    }
+
+    private LicensesListPage pageOfList(
+            LicenseList response,
+            final LicensesListOptions options,
+            final RequestOptions requestOptions) {
+        List<License> items = itemsOfList(response);
+        String next = nextOfList(response, items, options.after().orElse(null));
+        return new LicensesListPage(
+                response,
+                items,
+                next == null
+                        ? null
+                        : () -> list(options.toBuilder().after(next).build(), requestOptions));
+    }
+
+    static List<License> itemsOfList(LicenseList response) {
+        return Utils.optional(response.data()).orElse(List.of());
+    }
+
+    /** The parameter of the page after {@code response}, null after the last one. */
+    static String nextOfList(LicenseList response, List<License> items, String current) {
+        if (items.isEmpty() || !Utils.optional(response.hasMore()).orElse(true)) {
+            return null;
+        }
+        String next = Utils.optional(response.nextCursor()).map(Object::toString).orElse(null);
+        return next == null || next.isEmpty() || next.equals(current) ? null : next;
+    }
+
+    /**
+     * Issue a license
+     *
+     * <p>Plan feature.
+     *
+     * <p>To a customer, tied to one of its subscriptions or not. Online, it is pending until the
+     * installation activates it with the answered code; offline, it is answered signed; ephemeral,
+     * its reusable code is answered. The code or the signed license is answered this once: a retry
+     * under the same <code>Idempotency-Key</code> issues no other license and answers neither.
+     *
+     * @param createLicense the request body
+     * @return the response body
+     */
+    public IssuedLicenseResponse create(final CreateLicense createLicense) {
+        return create(createLicense, LicensesCreateOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Issue a license
+     *
+     * <p>Plan feature.
+     *
+     * <p>To a customer, tied to one of its subscriptions or not. Online, it is pending until the
+     * installation activates it with the answered code; offline, it is answered signed; ephemeral,
+     * its reusable code is answered. The code or the signed license is answered this once: a retry
+     * under the same <code>Idempotency-Key</code> issues no other license and answers neither.
+     *
+     * @param createLicense the request body
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public IssuedLicenseResponse create(
+            final CreateLicense createLicense, final LicensesCreateOptions options) {
+        return create(createLicense, options, RequestOptions.none());
+    }
+
+    /**
+     * Issue a license
+     *
+     * <p>Plan feature.
+     *
+     * <p>To a customer, tied to one of its subscriptions or not. Online, it is pending until the
+     * installation activates it with the answered code; offline, it is answered signed; ephemeral,
+     * its reusable code is answered. The code or the signed license is answered this once: a retry
+     * under the same <code>Idempotency-Key</code> issues no other license and answers neither.
+     *
+     * @param createLicense the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public IssuedLicenseResponse create(
+            final CreateLicense createLicense, final RequestOptions requestOptions) {
+        return create(createLicense, LicensesCreateOptions.none(), requestOptions);
+    }
+
+    /**
+     * Issue a license
+     *
+     * <p>Plan feature.
+     *
+     * <p>To a customer, tied to one of its subscriptions or not. Online, it is pending until the
+     * installation activates it with the answered code; offline, it is answered signed; ephemeral,
+     * its reusable code is answered. The code or the signed license is answered this once: a retry
+     * under the same <code>Idempotency-Key</code> issues no other license and answers neither.
+     *
+     * @param createLicense the request body
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public LicenseListResponse list(
-            final LicensesListOptions options, final RequestOptions requestOptions) {
-        return exchangeList(options, requestOptions).send();
+    public IssuedLicenseResponse create(
+            final CreateLicense createLicense,
+            final LicensesCreateOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeCreate(createLicense, options, requestOptions).send();
     }
 
-    MeteroidHttpClient.Exchange<LicenseListResponse> exchangeList(
-            final LicensesListOptions options, final RequestOptions requestOptions) {
+    MeteroidHttpClient.Exchange<IssuedLicenseResponse> exchangeCreate(
+            final CreateLicense createLicense,
+            final LicensesCreateOptions options,
+            final RequestOptions requestOptions) {
         Objects.requireNonNull(options, "options");
-        HttpUrl.Builder url = client.newUrlBuilder().addPathSegments("api/v1/licenses");
-        String value1 = options.customerId().orElse(null);
-        if (value1 != null) {
-            url.addQueryParameter("customer_id", value1);
+        Objects.requireNonNull(createLicense, "body");
+        HttpUrl url = client.newUrlBuilder().addPathSegments("api/v2/licenses").build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
         }
-        String value2 = options.subscriptionId().orElse(null);
-        if (value2 != null) {
-            url.addQueryParameter("subscription_id", value2);
-        }
-        Boolean value3 = options.includeRevoked().orElse(null);
-        if (value3 != null) {
-            url.addQueryParameter("include_revoked", Utils.serializeQueryParam(value3));
-        }
-        return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
-                .options(requestOptions)
-                .returning(LicenseListResponse.class);
-    }
-
-    /**
-     * Issue a license
-     *
-     * <p>Plan feature.
-     *
-     * <p>Issues a license to a customer, optionally tied to one of its subscriptions. Online, the
-     * license is pending until their installation activates it with the returned one-time code.
-     * Offline, it is returned signed at once, for an installation that can't reach the server.
-     *
-     * @param issueLicenseRequest the request body
-     * @return the response body
-     */
-    public IssueLicenseResponse create(final IssueLicenseRequest issueLicenseRequest) {
-        return create(issueLicenseRequest, RequestOptions.none());
-    }
-
-    /**
-     * Issue a license
-     *
-     * <p>Plan feature.
-     *
-     * <p>Issues a license to a customer, optionally tied to one of its subscriptions. Online, the
-     * license is pending until their installation activates it with the returned one-time code.
-     * Offline, it is returned signed at once, for an installation that can't reach the server.
-     *
-     * @param issueLicenseRequest the request body
-     * @param requestOptions headers, timeout and retries of this call
-     * @return the response body
-     */
-    public IssueLicenseResponse create(
-            final IssueLicenseRequest issueLicenseRequest, final RequestOptions requestOptions) {
-        return exchangeCreate(issueLicenseRequest, requestOptions).send();
-    }
-
-    MeteroidHttpClient.Exchange<IssueLicenseResponse> exchangeCreate(
-            final IssueLicenseRequest issueLicenseRequest, final RequestOptions requestOptions) {
-        Objects.requireNonNull(issueLicenseRequest, "body");
-        HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/licenses").build();
         return client.call("POST", url)
-                .json(issueLicenseRequest)
+                .headers(headers.build())
+                .json(createLicense)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
                         "400",
                         "401",
                         "403",
                         "404",
                         "409",
+                        "422",
                         "429",
-                        "default")
+                        "500",
+                        "503")
                 .options(requestOptions)
-                .returning(IssueLicenseResponse.class);
+                .returning(IssuedLicenseResponse.class);
     }
 
     /**
@@ -175,11 +293,14 @@ public final class Licenses {
      *
      * <p>Plan feature.
      *
-     * @param licenseId the {@code license_id} path parameter
+     * <p>By id, revoked ones included, without its activation code: read it with <code>GET
+     * …/activation-code</code>.
+     *
+     * @param id the {@code id} path parameter
      * @return the response body
      */
-    public License retrieve(final String licenseId) {
-        return retrieve(licenseId, RequestOptions.none());
+    public License retrieve(final String id) {
+        return retrieve(id, RequestOptions.none());
     }
 
     /**
@@ -187,24 +308,35 @@ public final class Licenses {
      *
      * <p>Plan feature.
      *
-     * @param licenseId the {@code license_id} path parameter
+     * <p>By id, revoked ones included, without its activation code: read it with <code>GET
+     * …/activation-code</code>.
+     *
+     * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public License retrieve(final String licenseId, final RequestOptions requestOptions) {
-        return exchangeRetrieve(licenseId, requestOptions).send();
+    public License retrieve(final String id, final RequestOptions requestOptions) {
+        return exchangeRetrieve(id, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<License> exchangeRetrieve(
-            final String licenseId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(licenseId, "license_id");
+            final String id, final RequestOptions requestOptions) {
+        Objects.requireNonNull(id, "id");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/licenses")
-                        .addPathSegment(Utils.pathSegment("license_id", licenseId))
+                        .addPathSegments("api/v2/licenses")
+                        .addPathSegment(Utils.pathSegment("id", id))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
                 .returning(License.class);
     }
@@ -214,14 +346,13 @@ public final class Licenses {
      *
      * <p>Plan feature.
      *
-     * <p>Available until the license is activated or revoked; for an ephemeral license, until
-     * revoked.
+     * <p>Until the license is activated or revoked; an ephemeral license's, until it is revoked.
      *
-     * @param licenseId the {@code license_id} path parameter
+     * @param id the {@code id} path parameter
      * @return the response body
      */
-    public LicenseActivationCode retrieveActivationCode(final String licenseId) {
-        return retrieveActivationCode(licenseId, RequestOptions.none());
+    public ActivationCode retrieveActivationCode(final String id) {
+        return retrieveActivationCode(id, RequestOptions.none());
     }
 
     /**
@@ -229,93 +360,162 @@ public final class Licenses {
      *
      * <p>Plan feature.
      *
-     * <p>Available until the license is activated or revoked; for an ephemeral license, until
-     * revoked.
+     * <p>Until the license is activated or revoked; an ephemeral license's, until it is revoked.
      *
-     * @param licenseId the {@code license_id} path parameter
+     * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public LicenseActivationCode retrieveActivationCode(
-            final String licenseId, final RequestOptions requestOptions) {
-        return exchangeRetrieveActivationCode(licenseId, requestOptions).send();
+    public ActivationCode retrieveActivationCode(
+            final String id, final RequestOptions requestOptions) {
+        return exchangeRetrieveActivationCode(id, requestOptions).send();
     }
 
-    MeteroidHttpClient.Exchange<LicenseActivationCode> exchangeRetrieveActivationCode(
-            final String licenseId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(licenseId, "license_id");
+    MeteroidHttpClient.Exchange<ActivationCode> exchangeRetrieveActivationCode(
+            final String id, final RequestOptions requestOptions) {
+        Objects.requireNonNull(id, "id");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/licenses")
-                        .addPathSegment(Utils.pathSegment("license_id", licenseId))
+                        .addPathSegments("api/v2/licenses")
+                        .addPathSegment(Utils.pathSegment("id", id))
                         .addPathSegments("activation-code")
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
-                .returning(LicenseActivationCode.class);
+                .returning(ActivationCode.class);
     }
 
     /**
-     * Issue an offline license
+     * Sign an offline license
      *
      * <p>Plan feature.
      *
-     * <p>Signs a long-lived license for an air-gapped installation from an existing license, e.g.
-     * to renew an offline license before it expires. Given an instance id, binds the license to it.
+     * <p>A long-lived license for an air-gapped installation, signed from an existing license (to
+     * renew an offline license before it expires, say). Given an installation id, the license is
+     * bound to it; a license bound already is signed for its installation only. Answered this once:
+     * a retry under the same <code>Idempotency-Key</code> answers no signed license; sign another.
      *
-     * @param licenseId the {@code license_id} path parameter
-     * @param issueOfflineLicenseRequest the request body
+     * @param id the {@code id} path parameter
+     * @param signOfflineLicense the request body
      * @return the response body
      */
-    public OfflineLicense offline(
-            final String licenseId, final IssueOfflineLicenseRequest issueOfflineLicenseRequest) {
-        return offline(licenseId, issueOfflineLicenseRequest, RequestOptions.none());
+    public OfflineLicense signOffline(
+            final String id, final SignOfflineLicense signOfflineLicense) {
+        return signOffline(
+                id, signOfflineLicense, LicensesSignOfflineOptions.none(), RequestOptions.none());
     }
 
     /**
-     * Issue an offline license
+     * Sign an offline license
      *
      * <p>Plan feature.
      *
-     * <p>Signs a long-lived license for an air-gapped installation from an existing license, e.g.
-     * to renew an offline license before it expires. Given an instance id, binds the license to it.
+     * <p>A long-lived license for an air-gapped installation, signed from an existing license (to
+     * renew an offline license before it expires, say). Given an installation id, the license is
+     * bound to it; a license bound already is signed for its installation only. Answered this once:
+     * a retry under the same <code>Idempotency-Key</code> answers no signed license; sign another.
      *
-     * @param licenseId the {@code license_id} path parameter
-     * @param issueOfflineLicenseRequest the request body
+     * @param id the {@code id} path parameter
+     * @param signOfflineLicense the request body
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public OfflineLicense signOffline(
+            final String id,
+            final SignOfflineLicense signOfflineLicense,
+            final LicensesSignOfflineOptions options) {
+        return signOffline(id, signOfflineLicense, options, RequestOptions.none());
+    }
+
+    /**
+     * Sign an offline license
+     *
+     * <p>Plan feature.
+     *
+     * <p>A long-lived license for an air-gapped installation, signed from an existing license (to
+     * renew an offline license before it expires, say). Given an installation id, the license is
+     * bound to it; a license bound already is signed for its installation only. Answered this once:
+     * a retry under the same <code>Idempotency-Key</code> answers no signed license; sign another.
+     *
+     * @param id the {@code id} path parameter
+     * @param signOfflineLicense the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public OfflineLicense offline(
-            final String licenseId,
-            final IssueOfflineLicenseRequest issueOfflineLicenseRequest,
+    public OfflineLicense signOffline(
+            final String id,
+            final SignOfflineLicense signOfflineLicense,
             final RequestOptions requestOptions) {
-        return exchangeOffline(licenseId, issueOfflineLicenseRequest, requestOptions).send();
+        return signOffline(
+                id, signOfflineLicense, LicensesSignOfflineOptions.none(), requestOptions);
     }
 
-    MeteroidHttpClient.Exchange<OfflineLicense> exchangeOffline(
-            final String licenseId,
-            final IssueOfflineLicenseRequest issueOfflineLicenseRequest,
+    /**
+     * Sign an offline license
+     *
+     * <p>Plan feature.
+     *
+     * <p>A long-lived license for an air-gapped installation, signed from an existing license (to
+     * renew an offline license before it expires, say). Given an installation id, the license is
+     * bound to it; a license bound already is signed for its installation only. Answered this once:
+     * a retry under the same <code>Idempotency-Key</code> answers no signed license; sign another.
+     *
+     * @param id the {@code id} path parameter
+     * @param signOfflineLicense the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public OfflineLicense signOffline(
+            final String id,
+            final SignOfflineLicense signOfflineLicense,
+            final LicensesSignOfflineOptions options,
             final RequestOptions requestOptions) {
-        Objects.requireNonNull(licenseId, "license_id");
-        Objects.requireNonNull(issueOfflineLicenseRequest, "body");
+        return exchangeSignOffline(id, signOfflineLicense, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<OfflineLicense> exchangeSignOffline(
+            final String id,
+            final SignOfflineLicense signOfflineLicense,
+            final LicensesSignOfflineOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(options, "options");
+        Objects.requireNonNull(signOfflineLicense, "body");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/licenses")
-                        .addPathSegment(Utils.pathSegment("license_id", licenseId))
+                        .addPathSegments("api/v2/licenses")
+                        .addPathSegment(Utils.pathSegment("id", id))
                         .addPathSegments("offline")
                         .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
         return client.call("POST", url)
-                .json(issueOfflineLicenseRequest)
+                .headers(headers.build())
+                .json(signOfflineLicense)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
                         "400",
                         "401",
                         "403",
                         "404",
                         "409",
+                        "422",
                         "429",
-                        "default")
+                        "500",
+                        "503")
                 .options(requestOptions)
                 .returning(OfflineLicense.class);
     }
@@ -325,12 +525,16 @@ public final class Licenses {
      *
      * <p>Plan feature.
      *
-     * @param licenseId the {@code license_id} path parameter
-     * @param revokeLicenseRequest the request body
+     * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on its
+     * next refresh. Revoking a revoked license changes nothing, but to stop at once one left to run
+     * out. The body is optional.
+     *
+     * @param id the {@code id} path parameter
+     * @param revokeLicense the request body
      * @return the response body
      */
-    public License revoke(final String licenseId, final RevokeLicenseRequest revokeLicenseRequest) {
-        return revoke(licenseId, revokeLicenseRequest, RequestOptions.none());
+    public License revoke(final String id, final RevokeLicense revokeLicense) {
+        return revoke(id, revokeLicense, LicensesRevokeOptions.none(), RequestOptions.none());
     }
 
     /**
@@ -338,33 +542,99 @@ public final class Licenses {
      *
      * <p>Plan feature.
      *
-     * @param licenseId the {@code license_id} path parameter
-     * @param revokeLicenseRequest the request body
+     * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on its
+     * next refresh. Revoking a revoked license changes nothing, but to stop at once one left to run
+     * out. The body is optional.
+     *
+     * @param id the {@code id} path parameter
+     * @param revokeLicense the request body
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public License revoke(
+            final String id,
+            final RevokeLicense revokeLicense,
+            final LicensesRevokeOptions options) {
+        return revoke(id, revokeLicense, options, RequestOptions.none());
+    }
+
+    /**
+     * Revoke a license
+     *
+     * <p>Plan feature.
+     *
+     * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on its
+     * next refresh. Revoking a revoked license changes nothing, but to stop at once one left to run
+     * out. The body is optional.
+     *
+     * @param id the {@code id} path parameter
+     * @param revokeLicense the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
     public License revoke(
-            final String licenseId,
-            final RevokeLicenseRequest revokeLicenseRequest,
+            final String id,
+            final RevokeLicense revokeLicense,
             final RequestOptions requestOptions) {
-        return exchangeRevoke(licenseId, revokeLicenseRequest, requestOptions).send();
+        return revoke(id, revokeLicense, LicensesRevokeOptions.none(), requestOptions);
+    }
+
+    /**
+     * Revoke a license
+     *
+     * <p>Plan feature.
+     *
+     * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on its
+     * next refresh. Revoking a revoked license changes nothing, but to stop at once one left to run
+     * out. The body is optional.
+     *
+     * @param id the {@code id} path parameter
+     * @param revokeLicense the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public License revoke(
+            final String id,
+            final RevokeLicense revokeLicense,
+            final LicensesRevokeOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeRevoke(id, revokeLicense, options, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<License> exchangeRevoke(
-            final String licenseId,
-            final RevokeLicenseRequest revokeLicenseRequest,
+            final String id,
+            final RevokeLicense revokeLicense,
+            final LicensesRevokeOptions options,
             final RequestOptions requestOptions) {
-        Objects.requireNonNull(licenseId, "license_id");
-        Objects.requireNonNull(revokeLicenseRequest, "body");
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(options, "options");
+        Objects.requireNonNull(revokeLicense, "body");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/licenses")
-                        .addPathSegment(Utils.pathSegment("license_id", licenseId))
+                        .addPathSegments("api/v2/licenses")
+                        .addPathSegment(Utils.pathSegment("id", id))
                         .addPathSegments("revoke")
                         .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
         return client.call("POST", url)
-                .json(revokeLicenseRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
+                .headers(headers.build())
+                .json(revokeLicense)
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
                 .returning(License.class);
     }
@@ -378,8 +648,8 @@ public final class Licenses {
      *
      * @return the response body
      */
-    public LicenseSigningKeysResponse listLicensingSigningKeys() {
-        return listLicensingSigningKeys(RequestOptions.none());
+    public SigningKeys listSigningKeys() {
+        return listSigningKeys(RequestOptions.none());
     }
 
     /**
@@ -392,19 +662,18 @@ public final class Licenses {
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public LicenseSigningKeysResponse listLicensingSigningKeys(
-            final RequestOptions requestOptions) {
-        return exchangeListLicensingSigningKeys(requestOptions).send();
+    public SigningKeys listSigningKeys(final RequestOptions requestOptions) {
+        return exchangeListSigningKeys(requestOptions).send();
     }
 
-    MeteroidHttpClient.Exchange<LicenseSigningKeysResponse> exchangeListLicensingSigningKeys(
+    MeteroidHttpClient.Exchange<SigningKeys> exchangeListSigningKeys(
             final RequestOptions requestOptions) {
         HttpUrl url =
-                client.newUrlBuilder().addPathSegments("api/v1/licensing/signing-keys").build();
+                client.newUrlBuilder().addPathSegments("api/v2/licensing/signing-keys").build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "403", "429", "default")
+                .errors(com.meteroid.models.Problem.class, "400", "401", "403", "429", "500", "503")
                 .options(requestOptions)
-                .returning(LicenseSigningKeysResponse.class);
+                .returning(SigningKeys.class);
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -416,9 +685,12 @@ public final class Licenses {
          *
          * <p>Plan feature.
          *
-         * @return the status, headers and body
+         * <p>Newest first unless <code>order=asc</code>, paged in SQL. Revoked licenses are left
+         * out unless asked.
+         *
+         * @return the status, headers and page
          */
-        public ApiResponse<LicenseListResponse> list() {
+        public ApiResponse<LicensesListPage> list() {
             return list(LicensesListOptions.none(), RequestOptions.none());
         }
 
@@ -427,10 +699,13 @@ public final class Licenses {
          *
          * <p>Plan feature.
          *
+         * <p>Newest first unless <code>order=asc</code>, paged in SQL. Revoked licenses are left
+         * out unless asked.
+         *
          * @param options the optional parameters
-         * @return the status, headers and body
+         * @return the status, headers and page
          */
-        public ApiResponse<LicenseListResponse> list(final LicensesListOptions options) {
+        public ApiResponse<LicensesListPage> list(final LicensesListOptions options) {
             return list(options, RequestOptions.none());
         }
 
@@ -439,10 +714,13 @@ public final class Licenses {
          *
          * <p>Plan feature.
          *
+         * <p>Newest first unless <code>order=asc</code>, paged in SQL. Revoked licenses are left
+         * out unless asked.
+         *
          * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body
+         * @return the status, headers and page
          */
-        public ApiResponse<LicenseListResponse> list(final RequestOptions requestOptions) {
+        public ApiResponse<LicensesListPage> list(final RequestOptions requestOptions) {
             return list(LicensesListOptions.none(), requestOptions);
         }
 
@@ -451,51 +729,101 @@ public final class Licenses {
          *
          * <p>Plan feature.
          *
+         * <p>Newest first unless <code>order=asc</code>, paged in SQL. Revoked licenses are left
+         * out unless asked.
+         *
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and page
+         */
+        public ApiResponse<LicensesListPage> list(
+                final LicensesListOptions options, final RequestOptions requestOptions) {
+            ApiResponse<LicenseList> response = exchangeList(options, requestOptions).sendRaw();
+            return new ApiResponse<>(
+                    response.statusCode(),
+                    response.headers(),
+                    pageOfList(response.body(), options, requestOptions));
+        }
+
+        /**
+         * Issue a license
+         *
+         * <p>Plan feature.
+         *
+         * <p>To a customer, tied to one of its subscriptions or not. Online, it is pending until
+         * the installation activates it with the answered code; offline, it is answered signed;
+         * ephemeral, its reusable code is answered. The code or the signed license is answered this
+         * once: a retry under the same <code>Idempotency-Key</code> issues no other license and
+         * answers neither.
+         *
+         * @param createLicense the request body
+         * @return the status, headers and body
+         */
+        public ApiResponse<IssuedLicenseResponse> create(final CreateLicense createLicense) {
+            return create(createLicense, LicensesCreateOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Issue a license
+         *
+         * <p>Plan feature.
+         *
+         * <p>To a customer, tied to one of its subscriptions or not. Online, it is pending until
+         * the installation activates it with the answered code; offline, it is answered signed;
+         * ephemeral, its reusable code is answered. The code or the signed license is answered this
+         * once: a retry under the same <code>Idempotency-Key</code> issues no other license and
+         * answers neither.
+         *
+         * @param createLicense the request body
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<IssuedLicenseResponse> create(
+                final CreateLicense createLicense, final LicensesCreateOptions options) {
+            return create(createLicense, options, RequestOptions.none());
+        }
+
+        /**
+         * Issue a license
+         *
+         * <p>Plan feature.
+         *
+         * <p>To a customer, tied to one of its subscriptions or not. Online, it is pending until
+         * the installation activates it with the answered code; offline, it is answered signed;
+         * ephemeral, its reusable code is answered. The code or the signed license is answered this
+         * once: a retry under the same <code>Idempotency-Key</code> issues no other license and
+         * answers neither.
+         *
+         * @param createLicense the request body
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<IssuedLicenseResponse> create(
+                final CreateLicense createLicense, final RequestOptions requestOptions) {
+            return create(createLicense, LicensesCreateOptions.none(), requestOptions);
+        }
+
+        /**
+         * Issue a license
+         *
+         * <p>Plan feature.
+         *
+         * <p>To a customer, tied to one of its subscriptions or not. Online, it is pending until
+         * the installation activates it with the answered code; offline, it is answered signed;
+         * ephemeral, its reusable code is answered. The code or the signed license is answered this
+         * once: a retry under the same <code>Idempotency-Key</code> issues no other license and
+         * answers neither.
+         *
+         * @param createLicense the request body
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<LicenseListResponse> list(
-                final LicensesListOptions options, final RequestOptions requestOptions) {
-            return Licenses.this.exchangeList(options, requestOptions).sendRaw();
-        }
-
-        /**
-         * Issue a license
-         *
-         * <p>Plan feature.
-         *
-         * <p>Issues a license to a customer, optionally tied to one of its subscriptions. Online,
-         * the license is pending until their installation activates it with the returned one-time
-         * code. Offline, it is returned signed at once, for an installation that can't reach the
-         * server.
-         *
-         * @param issueLicenseRequest the request body
-         * @return the status, headers and body
-         */
-        public ApiResponse<IssueLicenseResponse> create(
-                final IssueLicenseRequest issueLicenseRequest) {
-            return create(issueLicenseRequest, RequestOptions.none());
-        }
-
-        /**
-         * Issue a license
-         *
-         * <p>Plan feature.
-         *
-         * <p>Issues a license to a customer, optionally tied to one of its subscriptions. Online,
-         * the license is pending until their installation activates it with the returned one-time
-         * code. Offline, it is returned signed at once, for an installation that can't reach the
-         * server.
-         *
-         * @param issueLicenseRequest the request body
-         * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body
-         */
-        public ApiResponse<IssueLicenseResponse> create(
-                final IssueLicenseRequest issueLicenseRequest,
+        public ApiResponse<IssuedLicenseResponse> create(
+                final CreateLicense createLicense,
+                final LicensesCreateOptions options,
                 final RequestOptions requestOptions) {
-            return Licenses.this.exchangeCreate(issueLicenseRequest, requestOptions).sendRaw();
+            return Licenses.this.exchangeCreate(createLicense, options, requestOptions).sendRaw();
         }
 
         /**
@@ -503,11 +831,14 @@ public final class Licenses {
          *
          * <p>Plan feature.
          *
-         * @param licenseId the {@code license_id} path parameter
+         * <p>By id, revoked ones included, without its activation code: read it with <code>GET
+         * …/activation-code</code>.
+         *
+         * @param id the {@code id} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<License> retrieve(final String licenseId) {
-            return retrieve(licenseId, RequestOptions.none());
+        public ApiResponse<License> retrieve(final String id) {
+            return retrieve(id, RequestOptions.none());
         }
 
         /**
@@ -515,13 +846,15 @@ public final class Licenses {
          *
          * <p>Plan feature.
          *
-         * @param licenseId the {@code license_id} path parameter
+         * <p>By id, revoked ones included, without its activation code: read it with <code>GET
+         * …/activation-code</code>.
+         *
+         * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<License> retrieve(
-                final String licenseId, final RequestOptions requestOptions) {
-            return Licenses.this.exchangeRetrieve(licenseId, requestOptions).sendRaw();
+        public ApiResponse<License> retrieve(final String id, final RequestOptions requestOptions) {
+            return Licenses.this.exchangeRetrieve(id, requestOptions).sendRaw();
         }
 
         /**
@@ -529,14 +862,14 @@ public final class Licenses {
          *
          * <p>Plan feature.
          *
-         * <p>Available until the license is activated or revoked; for an ephemeral license, until
+         * <p>Until the license is activated or revoked; an ephemeral license's, until it is
          * revoked.
          *
-         * @param licenseId the {@code license_id} path parameter
+         * @param id the {@code id} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<LicenseActivationCode> retrieveActivationCode(final String licenseId) {
-            return retrieveActivationCode(licenseId, RequestOptions.none());
+        public ApiResponse<ActivationCode> retrieveActivationCode(final String id) {
+            return retrieveActivationCode(id, RequestOptions.none());
         }
 
         /**
@@ -544,59 +877,113 @@ public final class Licenses {
          *
          * <p>Plan feature.
          *
-         * <p>Available until the license is activated or revoked; for an ephemeral license, until
+         * <p>Until the license is activated or revoked; an ephemeral license's, until it is
          * revoked.
          *
-         * @param licenseId the {@code license_id} path parameter
+         * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<LicenseActivationCode> retrieveActivationCode(
-                final String licenseId, final RequestOptions requestOptions) {
-            return Licenses.this
-                    .exchangeRetrieveActivationCode(licenseId, requestOptions)
-                    .sendRaw();
+        public ApiResponse<ActivationCode> retrieveActivationCode(
+                final String id, final RequestOptions requestOptions) {
+            return Licenses.this.exchangeRetrieveActivationCode(id, requestOptions).sendRaw();
         }
 
         /**
-         * Issue an offline license
+         * Sign an offline license
          *
          * <p>Plan feature.
          *
-         * <p>Signs a long-lived license for an air-gapped installation from an existing license,
-         * e.g. to renew an offline license before it expires. Given an instance id, binds the
-         * license to it.
+         * <p>A long-lived license for an air-gapped installation, signed from an existing license
+         * (to renew an offline license before it expires, say). Given an installation id, the
+         * license is bound to it; a license bound already is signed for its installation only.
+         * Answered this once: a retry under the same <code>Idempotency-Key</code> answers no signed
+         * license; sign another.
          *
-         * @param licenseId the {@code license_id} path parameter
-         * @param issueOfflineLicenseRequest the request body
+         * @param id the {@code id} path parameter
+         * @param signOfflineLicense the request body
          * @return the status, headers and body
          */
-        public ApiResponse<OfflineLicense> offline(
-                final String licenseId,
-                final IssueOfflineLicenseRequest issueOfflineLicenseRequest) {
-            return offline(licenseId, issueOfflineLicenseRequest, RequestOptions.none());
+        public ApiResponse<OfflineLicense> signOffline(
+                final String id, final SignOfflineLicense signOfflineLicense) {
+            return signOffline(
+                    id,
+                    signOfflineLicense,
+                    LicensesSignOfflineOptions.none(),
+                    RequestOptions.none());
         }
 
         /**
-         * Issue an offline license
+         * Sign an offline license
          *
          * <p>Plan feature.
          *
-         * <p>Signs a long-lived license for an air-gapped installation from an existing license,
-         * e.g. to renew an offline license before it expires. Given an instance id, binds the
-         * license to it.
+         * <p>A long-lived license for an air-gapped installation, signed from an existing license
+         * (to renew an offline license before it expires, say). Given an installation id, the
+         * license is bound to it; a license bound already is signed for its installation only.
+         * Answered this once: a retry under the same <code>Idempotency-Key</code> answers no signed
+         * license; sign another.
          *
-         * @param licenseId the {@code license_id} path parameter
-         * @param issueOfflineLicenseRequest the request body
+         * @param id the {@code id} path parameter
+         * @param signOfflineLicense the request body
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<OfflineLicense> signOffline(
+                final String id,
+                final SignOfflineLicense signOfflineLicense,
+                final LicensesSignOfflineOptions options) {
+            return signOffline(id, signOfflineLicense, options, RequestOptions.none());
+        }
+
+        /**
+         * Sign an offline license
+         *
+         * <p>Plan feature.
+         *
+         * <p>A long-lived license for an air-gapped installation, signed from an existing license
+         * (to renew an offline license before it expires, say). Given an installation id, the
+         * license is bound to it; a license bound already is signed for its installation only.
+         * Answered this once: a retry under the same <code>Idempotency-Key</code> answers no signed
+         * license; sign another.
+         *
+         * @param id the {@code id} path parameter
+         * @param signOfflineLicense the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<OfflineLicense> offline(
-                final String licenseId,
-                final IssueOfflineLicenseRequest issueOfflineLicenseRequest,
+        public ApiResponse<OfflineLicense> signOffline(
+                final String id,
+                final SignOfflineLicense signOfflineLicense,
+                final RequestOptions requestOptions) {
+            return signOffline(
+                    id, signOfflineLicense, LicensesSignOfflineOptions.none(), requestOptions);
+        }
+
+        /**
+         * Sign an offline license
+         *
+         * <p>Plan feature.
+         *
+         * <p>A long-lived license for an air-gapped installation, signed from an existing license
+         * (to renew an offline license before it expires, say). Given an installation id, the
+         * license is bound to it; a license bound already is signed for its installation only.
+         * Answered this once: a retry under the same <code>Idempotency-Key</code> answers no signed
+         * license; sign another.
+         *
+         * @param id the {@code id} path parameter
+         * @param signOfflineLicense the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<OfflineLicense> signOffline(
+                final String id,
+                final SignOfflineLicense signOfflineLicense,
+                final LicensesSignOfflineOptions options,
                 final RequestOptions requestOptions) {
             return Licenses.this
-                    .exchangeOffline(licenseId, issueOfflineLicenseRequest, requestOptions)
+                    .exchangeSignOffline(id, signOfflineLicense, options, requestOptions)
                     .sendRaw();
         }
 
@@ -605,13 +992,16 @@ public final class Licenses {
          *
          * <p>Plan feature.
          *
-         * @param licenseId the {@code license_id} path parameter
-         * @param revokeLicenseRequest the request body
+         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
+         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
+         * left to run out. The body is optional.
+         *
+         * @param id the {@code id} path parameter
+         * @param revokeLicense the request body
          * @return the status, headers and body
          */
-        public ApiResponse<License> revoke(
-                final String licenseId, final RevokeLicenseRequest revokeLicenseRequest) {
-            return revoke(licenseId, revokeLicenseRequest, RequestOptions.none());
+        public ApiResponse<License> revoke(final String id, final RevokeLicense revokeLicense) {
+            return revoke(id, revokeLicense, LicensesRevokeOptions.none(), RequestOptions.none());
         }
 
         /**
@@ -619,17 +1009,65 @@ public final class Licenses {
          *
          * <p>Plan feature.
          *
-         * @param licenseId the {@code license_id} path parameter
-         * @param revokeLicenseRequest the request body
+         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
+         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
+         * left to run out. The body is optional.
+         *
+         * @param id the {@code id} path parameter
+         * @param revokeLicense the request body
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<License> revoke(
+                final String id,
+                final RevokeLicense revokeLicense,
+                final LicensesRevokeOptions options) {
+            return revoke(id, revokeLicense, options, RequestOptions.none());
+        }
+
+        /**
+         * Revoke a license
+         *
+         * <p>Plan feature.
+         *
+         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
+         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
+         * left to run out. The body is optional.
+         *
+         * @param id the {@code id} path parameter
+         * @param revokeLicense the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<License> revoke(
-                final String licenseId,
-                final RevokeLicenseRequest revokeLicenseRequest,
+                final String id,
+                final RevokeLicense revokeLicense,
+                final RequestOptions requestOptions) {
+            return revoke(id, revokeLicense, LicensesRevokeOptions.none(), requestOptions);
+        }
+
+        /**
+         * Revoke a license
+         *
+         * <p>Plan feature.
+         *
+         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
+         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
+         * left to run out. The body is optional.
+         *
+         * @param id the {@code id} path parameter
+         * @param revokeLicense the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<License> revoke(
+                final String id,
+                final RevokeLicense revokeLicense,
+                final LicensesRevokeOptions options,
                 final RequestOptions requestOptions) {
             return Licenses.this
-                    .exchangeRevoke(licenseId, revokeLicenseRequest, requestOptions)
+                    .exchangeRevoke(id, revokeLicense, options, requestOptions)
                     .sendRaw();
         }
 
@@ -642,8 +1080,8 @@ public final class Licenses {
          *
          * @return the status, headers and body
          */
-        public ApiResponse<LicenseSigningKeysResponse> listLicensingSigningKeys() {
-            return listLicensingSigningKeys(RequestOptions.none());
+        public ApiResponse<SigningKeys> listSigningKeys() {
+            return listSigningKeys(RequestOptions.none());
         }
 
         /**
@@ -656,9 +1094,8 @@ public final class Licenses {
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<LicenseSigningKeysResponse> listLicensingSigningKeys(
-                final RequestOptions requestOptions) {
-            return Licenses.this.exchangeListLicensingSigningKeys(requestOptions).sendRaw();
+        public ApiResponse<SigningKeys> listSigningKeys(final RequestOptions requestOptions) {
+            return Licenses.this.exchangeListSigningKeys(requestOptions).sendRaw();
         }
     }
 }

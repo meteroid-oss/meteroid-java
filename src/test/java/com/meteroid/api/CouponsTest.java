@@ -15,9 +15,9 @@ class CouponsTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"data\":[{\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"disabled\":false,\"discount\":{\"type\":\"PERCENTAGE\",\"percentage\":\"sample\"},\"id\":\"coupon_id_47\",\"plan_ids\":[\"plan_id_67\"],\"redemption_count\":-2147483648,\"reusable\":false}],\"pagination_meta\":{\"page\":-123456789,\"per_page\":-123456789,\"total_items\":-9007199254740993,\"total_pages\":123456789}}");
+                        "{\"data\":[{\"applies_to\":{},\"archived\":false,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"disabled\":true,\"discount\":{\"type\":\"percentage\",\"percent\":\"-0.000123\"},\"duration\":{\"type\":\"forever\"},\"id\":\"coupon_id_39\",\"offer\":{\"code\":\"sample\",\"id\":\"offer_id_82\",\"name\":\"sample\"},\"redemption_count\":-2147483648,\"reusable\":true,\"updated_at\":\"2024-03-15T10:30:45.123+02:00\"}],\"has_more\":true,\"next_cursor\":\"sample\"}");
         mock.client.coupons().list();
-        assertEquals(List.of("GET /api/v1/coupons"), mock.requests);
+        assertEquals(List.of("GET /api/v2/coupons"), mock.requests);
     }
 
     @Test
@@ -26,14 +26,13 @@ class CouponsTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"code\":\"sample\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"disabled\":false,\"discount\":{\"type\":\"PERCENTAGE\",\"percentage\":\"sample\"},\"id\":\"coupon_id_99\",\"plan_ids\":[\"plan_id_90\"],\"redemption_count\":2147483647,\"reusable\":false}");
+                        "{\"applies_to\":{},\"archived\":true,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"disabled\":true,\"discount\":{\"type\":\"percentage\",\"percent\":\"12345.6789\"},\"duration\":{\"type\":\"forever\"},\"id\":\"coupon_id_1\",\"offer\":{\"code\":\"sample\",\"id\":\"offer_id_38\",\"name\":\"sample\"},\"redemption_count\":-2147483648,\"reusable\":false,\"updated_at\":\"2023-12-31T23:59:59.999-05:30\"}");
         mock.client
                 .coupons()
                 .create(
                         PerseidMock.decode(
-                                com.meteroid.models.CreateCouponRequest.class,
-                                "{\"code\":\"sample\",\"discount\":{\"type\":\"PERCENTAGE\",\"percentage\":\"sample\"}}"));
-        assertEquals(List.of("POST /api/v1/coupons"), mock.requests);
+                                com.meteroid.models.CreateCoupon.class, "{\"code\":\"sample\"}"));
+        assertEquals(List.of("POST /api/v2/coupons"), mock.requests);
     }
 
     @Test
@@ -42,9 +41,9 @@ class CouponsTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"code\":\"sample\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"disabled\":false,\"discount\":{\"type\":\"PERCENTAGE\",\"percentage\":\"sample\"},\"id\":\"coupon_id_99\",\"plan_ids\":[\"plan_id_90\"],\"redemption_count\":2147483647,\"reusable\":false}");
-        mock.client.coupons().retrieve("coupon_id");
-        assertEquals(List.of("GET /api/v1/coupons/coupon_id"), mock.requests);
+                        "{\"applies_to\":{},\"archived\":true,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"disabled\":true,\"discount\":{\"type\":\"percentage\",\"percent\":\"12345.6789\"},\"duration\":{\"type\":\"forever\"},\"id\":\"coupon_id_1\",\"offer\":{\"code\":\"sample\",\"id\":\"offer_id_38\",\"name\":\"sample\"},\"redemption_count\":-2147483648,\"reusable\":false,\"updated_at\":\"2023-12-31T23:59:59.999-05:30\"}");
+        mock.client.coupons().retrieve("id_or_code");
+        assertEquals(List.of("GET /api/v2/coupons/id_or_code"), mock.requests);
     }
 
     @Test
@@ -53,40 +52,71 @@ class CouponsTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"code\":\"sample\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"disabled\":false,\"discount\":{\"type\":\"PERCENTAGE\",\"percentage\":\"sample\"},\"id\":\"coupon_id_99\",\"plan_ids\":[\"plan_id_90\"],\"redemption_count\":2147483647,\"reusable\":false}");
+                        "{\"applies_to\":{},\"archived\":true,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"disabled\":true,\"discount\":{\"type\":\"percentage\",\"percent\":\"12345.6789\"},\"duration\":{\"type\":\"forever\"},\"id\":\"coupon_id_1\",\"offer\":{\"code\":\"sample\",\"id\":\"offer_id_38\",\"name\":\"sample\"},\"redemption_count\":-2147483648,\"reusable\":false,\"updated_at\":\"2023-12-31T23:59:59.999-05:30\"}");
         mock.client
                 .coupons()
                 .update(
-                        "coupon_id",
-                        PerseidMock.decode(com.meteroid.models.UpdateCouponRequest.class, "{}"));
-        assertEquals(List.of("PATCH /api/v1/coupons/coupon_id"), mock.requests);
+                        "id_or_code",
+                        PerseidMock.decode(com.meteroid.models.UpdateCoupon.class, "{}"));
+        assertEquals(List.of("PATCH /api/v2/coupons/id_or_code"), mock.requests);
     }
 
     @Test
     void archive() throws Exception {
-        PerseidMock mock = new PerseidMock(204, null, "");
-        mock.client.coupons().archive("coupon_id");
-        assertEquals(List.of("POST /api/v1/coupons/coupon_id/archive"), mock.requests);
+        PerseidMock mock =
+                new PerseidMock(
+                        200,
+                        "application/json",
+                        "{\"applies_to\":{},\"archived\":true,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"disabled\":true,\"discount\":{\"type\":\"percentage\",\"percent\":\"12345.6789\"},\"duration\":{\"type\":\"forever\"},\"id\":\"coupon_id_1\",\"offer\":{\"code\":\"sample\",\"id\":\"offer_id_38\",\"name\":\"sample\"},\"redemption_count\":-2147483648,\"reusable\":false,\"updated_at\":\"2023-12-31T23:59:59.999-05:30\"}");
+        mock.client.coupons().archive("id_or_code");
+        assertEquals(List.of("POST /api/v2/coupons/id_or_code/archive"), mock.requests);
+    }
+
+    @Test
+    void check() throws Exception {
+        PerseidMock mock =
+                new PerseidMock(
+                        200,
+                        "application/json",
+                        "{\"coupon\":{\"code\":\"sample\",\"id\":\"coupon_id_39\"},\"offer\":{\"code\":\"sample\",\"id\":\"offer_id_5\",\"name\":\"sample\"},\"refusal\":{\"code\":\"already_applied\",\"message\":\"sample\",\"reason\":\"expired\"},\"valid\":true}");
+        mock.client
+                .coupons()
+                .check(
+                        "id_or_code",
+                        PerseidMock.decode(com.meteroid.models.CheckCoupon.class, "{}"));
+        assertEquals(List.of("POST /api/v2/coupons/id_or_code/check"), mock.requests);
     }
 
     @Test
     void disable() throws Exception {
-        PerseidMock mock = new PerseidMock(204, null, "");
-        mock.client.coupons().disable("coupon_id");
-        assertEquals(List.of("POST /api/v1/coupons/coupon_id/disable"), mock.requests);
+        PerseidMock mock =
+                new PerseidMock(
+                        200,
+                        "application/json",
+                        "{\"applies_to\":{},\"archived\":true,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"disabled\":true,\"discount\":{\"type\":\"percentage\",\"percent\":\"12345.6789\"},\"duration\":{\"type\":\"forever\"},\"id\":\"coupon_id_1\",\"offer\":{\"code\":\"sample\",\"id\":\"offer_id_38\",\"name\":\"sample\"},\"redemption_count\":-2147483648,\"reusable\":false,\"updated_at\":\"2023-12-31T23:59:59.999-05:30\"}");
+        mock.client.coupons().disable("id_or_code");
+        assertEquals(List.of("POST /api/v2/coupons/id_or_code/disable"), mock.requests);
     }
 
     @Test
     void enable() throws Exception {
-        PerseidMock mock = new PerseidMock(204, null, "");
-        mock.client.coupons().enable("coupon_id");
-        assertEquals(List.of("POST /api/v1/coupons/coupon_id/enable"), mock.requests);
+        PerseidMock mock =
+                new PerseidMock(
+                        200,
+                        "application/json",
+                        "{\"applies_to\":{},\"archived\":true,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"disabled\":true,\"discount\":{\"type\":\"percentage\",\"percent\":\"12345.6789\"},\"duration\":{\"type\":\"forever\"},\"id\":\"coupon_id_1\",\"offer\":{\"code\":\"sample\",\"id\":\"offer_id_38\",\"name\":\"sample\"},\"redemption_count\":-2147483648,\"reusable\":false,\"updated_at\":\"2023-12-31T23:59:59.999-05:30\"}");
+        mock.client.coupons().enable("id_or_code");
+        assertEquals(List.of("POST /api/v2/coupons/id_or_code/enable"), mock.requests);
     }
 
     @Test
     void unarchive() throws Exception {
-        PerseidMock mock = new PerseidMock(204, null, "");
-        mock.client.coupons().unarchive("coupon_id");
-        assertEquals(List.of("POST /api/v1/coupons/coupon_id/unarchive"), mock.requests);
+        PerseidMock mock =
+                new PerseidMock(
+                        200,
+                        "application/json",
+                        "{\"applies_to\":{},\"archived\":true,\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"disabled\":true,\"discount\":{\"type\":\"percentage\",\"percent\":\"12345.6789\"},\"duration\":{\"type\":\"forever\"},\"id\":\"coupon_id_1\",\"offer\":{\"code\":\"sample\",\"id\":\"offer_id_38\",\"name\":\"sample\"},\"redemption_count\":-2147483648,\"reusable\":false,\"updated_at\":\"2023-12-31T23:59:59.999-05:30\"}");
+        mock.client.coupons().unarchive("id_or_code");
+        assertEquals(List.of("POST /api/v2/coupons/id_or_code/unarchive"), mock.requests);
     }
 }

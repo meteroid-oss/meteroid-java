@@ -8,10 +8,10 @@ import java.util.Optional;
  * Optional parameters of {@code retrieveSummary}, immutable: build them with {@link #builder()}.
  */
 public final class UsageRetrieveSummaryOptions {
-    private final String metricId;
+    private final String metric;
 
     private UsageRetrieveSummaryOptions(Builder builder) {
-        this.metricId = builder.metricId;
+        this.metric = builder.metric;
     }
 
     /**
@@ -39,17 +39,17 @@ public final class UsageRetrieveSummaryOptions {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.metricId = metricId;
+        builder.metric = metric;
         return builder;
     }
 
     /**
-     * The {@code metric_id} parameter.
+     * Only this metric, by code (or id).
      *
      * @return the value, empty when unset
      */
-    public Optional<String> metricId() {
-        return Optional.ofNullable(metricId);
+    public Optional<String> metric() {
+        return Optional.ofNullable(metric);
     }
 
     @Override
@@ -61,33 +61,33 @@ public final class UsageRetrieveSummaryOptions {
             return false;
         }
         UsageRetrieveSummaryOptions that = (UsageRetrieveSummaryOptions) o;
-        return Objects.equals(metricId, that.metricId);
+        return Objects.equals(metric, that.metric);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(metricId);
+        return Objects.hash(metric);
     }
 
     @Override
     public String toString() {
-        return "UsageRetrieveSummaryOptions{" + "metricId=" + metricId + "}";
+        return "UsageRetrieveSummaryOptions{" + "metric=" + metric + "}";
     }
 
     /** Builds {@link UsageRetrieveSummaryOptions}. */
     public static final class Builder {
-        private String metricId;
+        private String metric;
 
         private Builder() {}
 
         /**
-         * The {@code metric_id} parameter.
+         * Only this metric, by code (or id).
          *
-         * @param metricId the value, null to leave it out
+         * @param metric the value, null to leave it out
          * @return this builder
          */
-        public Builder metricId(String metricId) {
-            this.metricId = metricId;
+        public Builder metric(String metric) {
+            this.metric = metric;
             return this;
         }
 

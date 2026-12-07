@@ -16,24 +16,24 @@ import java.util.Objects;
  * them.
  */
 public final class PriceLineChange implements ToQueryParam {
-    /** The value {@code "REPRICED"}. */
-    public static final PriceLineChange REPRICED = new PriceLineChange("REPRICED", Value.REPRICED);
+    /** The value {@code "repriced"}. */
+    public static final PriceLineChange REPRICED = new PriceLineChange("repriced", Value.REPRICED);
 
-    /** The value {@code "KEPT"}. */
-    public static final PriceLineChange KEPT = new PriceLineChange("KEPT", Value.KEPT);
+    /** The value {@code "kept"}. */
+    public static final PriceLineChange KEPT = new PriceLineChange("kept", Value.KEPT);
 
-    /** The value {@code "ADDED"}. */
-    public static final PriceLineChange ADDED = new PriceLineChange("ADDED", Value.ADDED);
+    /** The value {@code "added"}. */
+    public static final PriceLineChange ADDED = new PriceLineChange("added", Value.ADDED);
 
-    /** The value {@code "REMOVED"}. */
-    public static final PriceLineChange REMOVED = new PriceLineChange("REMOVED", Value.REMOVED);
+    /** The value {@code "removed"}. */
+    public static final PriceLineChange REMOVED = new PriceLineChange("removed", Value.REMOVED);
 
     private static final Map<String, PriceLineChange> constants =
             Map.ofEntries(
-                    Map.entry("REPRICED", REPRICED),
-                    Map.entry("KEPT", KEPT),
-                    Map.entry("ADDED", ADDED),
-                    Map.entry("REMOVED", REMOVED));
+                    Map.entry("repriced", REPRICED),
+                    Map.entry("kept", KEPT),
+                    Map.entry("added", ADDED),
+                    Map.entry("removed", REMOVED));
 
     private final String value;
     private final Value variant;

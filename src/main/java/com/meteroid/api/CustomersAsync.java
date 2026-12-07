@@ -3,14 +3,12 @@ package com.meteroid.api;
 
 import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
+import com.meteroid.models.CreateCustomer;
+import com.meteroid.models.CreatePortalToken;
 import com.meteroid.models.Customer;
-import com.meteroid.models.CustomerCreateRequest;
-import com.meteroid.models.CustomerListResponse;
-import com.meteroid.models.CustomerPatchRequest;
-import com.meteroid.models.CustomerPortalTokenRequest;
-import com.meteroid.models.CustomerPortalTokenResponse;
-import com.meteroid.models.CustomerUpdateRequest;
-import com.meteroid.models.EntitlementSnapshot;
+import com.meteroid.models.CustomerList;
+import com.meteroid.models.PortalToken;
+import com.meteroid.models.UpdateCustomer;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -23,6 +21,8 @@ public final class CustomersAsync {
     private final Customers sync;
     private final WithRawResponse withRawResponse;
 
+    private final CustomersPaymentMethodsAsync paymentMethods;
+
     /**
      * The operations, sending through {@code sync}.
      *
@@ -31,6 +31,8 @@ public final class CustomersAsync {
     public CustomersAsync(Customers sync) {
         this.sync = sync;
         this.withRawResponse = new WithRawResponse();
+
+        this.paymentMethods = new CustomersPaymentMethodsAsync(sync.paymentMethods());
     }
 
     /**
@@ -43,7 +45,19 @@ public final class CustomersAsync {
     }
 
     /**
-     * List customers with optional pagination and search filtering.
+     * The {@code payment_methods} operations.
+     *
+     * @return the operations
+     */
+    public CustomersPaymentMethodsAsync paymentMethods() {
+        return paymentMethods;
+    }
+
+    /**
+     * List customers
+     *
+     * <p>The tenant's live customers, newest first unless <code>order=asc</code>, paged by cursor;
+     * the archived ones too with <code>include_archived=true</code>.
      *
      * @return the page, once received
      */
@@ -52,7 +66,10 @@ public final class CustomersAsync {
     }
 
     /**
-     * List customers with optional pagination and search filtering.
+     * List customers
+     *
+     * <p>The tenant's live customers, newest first unless <code>order=asc</code>, paged by cursor;
+     * the archived ones too with <code>include_archived=true</code>.
      *
      * @param options the optional parameters
      * @return the page, once received
@@ -62,7 +79,10 @@ public final class CustomersAsync {
     }
 
     /**
-     * List customers with optional pagination and search filtering.
+     * List customers
+     *
+     * <p>The tenant's live customers, newest first unless <code>order=asc</code>, paged by cursor;
+     * the archived ones too with <code>include_archived=true</code>.
      *
      * @param requestOptions headers, timeout and retries of this call
      * @return the page, once received
@@ -72,7 +92,10 @@ public final class CustomersAsync {
     }
 
     /**
-     * List customers with optional pagination and search filtering.
+     * List customers
+     *
+     * <p>The tenant's live customers, newest first unless <code>order=asc</code>, paged by cursor;
+     * the archived ones too with <code>include_archived=true</code>.
      *
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
@@ -86,286 +109,372 @@ public final class CustomersAsync {
     }
 
     private CustomersListAsyncPage pageOfList(
-            CustomerListResponse response,
+            CustomerList response,
             final CustomersListOptions options,
             final RequestOptions requestOptions) {
         List<Customer> items = Customers.itemsOfList(response);
-        Integer next = Customers.nextOfList(response, items, options.page().orElse(0));
+        String next = Customers.nextOfList(response, items, options.after().orElse(null));
         return new CustomersListAsyncPage(
                 response,
                 items,
                 next == null
                         ? null
-                        : () -> list(options.toBuilder().page(next).build(), requestOptions));
+                        : () -> list(options.toBuilder().after(next).build(), requestOptions));
     }
 
     /**
-     * Create customer
+     * Create a customer
      *
-     * @param customerCreateRequest the request body
+     * <p>Answers the customer created. A company needs a <code>name</code>; an individual a <code>
+     * first_name</code>, a <code>last_name</code> and a billing country, its <code>name</code> made
+     * of them. <code>currency</code> is one of the tenant's, else set by the customer's first
+     * subscription, invoice or wallet credit, and fixed once it has one of them; the invoicing
+     * entity is the tenant's default unless <code>invoicing.entity</code> names another. An <code>
+     * external_id</code> another customer has is refused (<code>409 code_taken</code> at <code>
+     * /external_id</code>). With <code>signup</code>, the customer is subscribed to a product
+     * family's sign-up plan in the same transaction: a plan that cannot sign it up refuses the
+     * customer too (<code>422</code> under <code>/signup</code>).
+     *
+     * @param createCustomer the request body
      * @return the response body, once received
      */
-    public CompletableFuture<Customer> create(final CustomerCreateRequest customerCreateRequest) {
-        return create(customerCreateRequest, RequestOptions.none());
+    public CompletableFuture<Customer> create(final CreateCustomer createCustomer) {
+        return create(createCustomer, CustomersCreateOptions.none(), RequestOptions.none());
     }
 
     /**
-     * Create customer
+     * Create a customer
      *
-     * @param customerCreateRequest the request body
+     * <p>Answers the customer created. A company needs a <code>name</code>; an individual a <code>
+     * first_name</code>, a <code>last_name</code> and a billing country, its <code>name</code> made
+     * of them. <code>currency</code> is one of the tenant's, else set by the customer's first
+     * subscription, invoice or wallet credit, and fixed once it has one of them; the invoicing
+     * entity is the tenant's default unless <code>invoicing.entity</code> names another. An <code>
+     * external_id</code> another customer has is refused (<code>409 code_taken</code> at <code>
+     * /external_id</code>). With <code>signup</code>, the customer is subscribed to a product
+     * family's sign-up plan in the same transaction: a plan that cannot sign it up refuses the
+     * customer too (<code>422</code> under <code>/signup</code>).
+     *
+     * @param createCustomer the request body
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<Customer> create(
+            final CreateCustomer createCustomer, final CustomersCreateOptions options) {
+        return create(createCustomer, options, RequestOptions.none());
+    }
+
+    /**
+     * Create a customer
+     *
+     * <p>Answers the customer created. A company needs a <code>name</code>; an individual a <code>
+     * first_name</code>, a <code>last_name</code> and a billing country, its <code>name</code> made
+     * of them. <code>currency</code> is one of the tenant's, else set by the customer's first
+     * subscription, invoice or wallet credit, and fixed once it has one of them; the invoicing
+     * entity is the tenant's default unless <code>invoicing.entity</code> names another. An <code>
+     * external_id</code> another customer has is refused (<code>409 code_taken</code> at <code>
+     * /external_id</code>). With <code>signup</code>, the customer is subscribed to a product
+     * family's sign-up plan in the same transaction: a plan that cannot sign it up refuses the
+     * customer too (<code>422</code> under <code>/signup</code>).
+     *
+     * @param createCustomer the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
     public CompletableFuture<Customer> create(
-            final CustomerCreateRequest customerCreateRequest,
-            final RequestOptions requestOptions) {
-        return sync.exchangeCreate(customerCreateRequest, requestOptions).sendAsync();
+            final CreateCustomer createCustomer, final RequestOptions requestOptions) {
+        return create(createCustomer, CustomersCreateOptions.none(), requestOptions);
     }
 
     /**
-     * Get customer
+     * Create a customer
      *
-     * <p>Retrieve a single customer by ID or alias.
+     * <p>Answers the customer created. A company needs a <code>name</code>; an individual a <code>
+     * first_name</code>, a <code>last_name</code> and a billing country, its <code>name</code> made
+     * of them. <code>currency</code> is one of the tenant's, else set by the customer's first
+     * subscription, invoice or wallet credit, and fixed once it has one of them; the invoicing
+     * entity is the tenant's default unless <code>invoicing.entity</code> names another. An <code>
+     * external_id</code> another customer has is refused (<code>409 code_taken</code> at <code>
+     * /external_id</code>). With <code>signup</code>, the customer is subscribed to a product
+     * family's sign-up plan in the same transaction: a plan that cannot sign it up refuses the
+     * customer too (<code>422</code> under <code>/signup</code>).
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param createCustomer the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<Customer> retrieve(final String idOrAlias) {
-        return retrieve(idOrAlias, RequestOptions.none());
+    public CompletableFuture<Customer> create(
+            final CreateCustomer createCustomer,
+            final CustomersCreateOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeCreate(createCustomer, options, requestOptions).sendAsync();
     }
 
     /**
-     * Get customer
+     * Get a customer
      *
-     * <p>Retrieve a single customer by ID or alias.
+     * <p>By id or external id; an archived one too.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @return the response body, once received
+     */
+    public CompletableFuture<Customer> retrieve(final String idOrExternalId) {
+        return retrieve(idOrExternalId, RequestOptions.none());
+    }
+
+    /**
+     * Get a customer
+     *
+     * <p>By id or external id; an archived one too.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
     public CompletableFuture<Customer> retrieve(
-            final String idOrAlias, final RequestOptions requestOptions) {
-        return sync.exchangeRetrieve(idOrAlias, requestOptions).sendAsync();
+            final String idOrExternalId, final RequestOptions requestOptions) {
+        return sync.exchangeRetrieve(idOrExternalId, requestOptions).sendAsync();
     }
 
     /**
-     * Update customer
+     * Update a customer
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
-     * @param customerUpdateRequest the request body
+     * <p>A JSON merge patch of the customer as written (<code>POST /customers</code>): a field left
+     * out is unchanged, <code>null</code> clears it, an object (an address, <code>tax</code>,
+     * <code>invoicing</code>, <code>custom_properties</code>) is merged field by field and a list
+     * is replaced.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param updateCustomer the request body
      * @return the response body, once received
      */
-    public CompletableFuture<Customer> replace(
-            final String idOrAlias, final CustomerUpdateRequest customerUpdateRequest) {
-        return replace(idOrAlias, customerUpdateRequest, RequestOptions.none());
+    public CompletableFuture<Customer> update(
+            final String idOrExternalId, final UpdateCustomer updateCustomer) {
+        return update(idOrExternalId, updateCustomer, RequestOptions.none());
     }
 
     /**
-     * Update customer
+     * Update a customer
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
-     * @param customerUpdateRequest the request body
+     * <p>A JSON merge patch of the customer as written (<code>POST /customers</code>): a field left
+     * out is unchanged, <code>null</code> clears it, an object (an address, <code>tax</code>,
+     * <code>invoicing</code>, <code>custom_properties</code>) is merged field by field and a list
+     * is replaced.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param updateCustomer the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<Customer> replace(
-            final String idOrAlias,
-            final CustomerUpdateRequest customerUpdateRequest,
+    public CompletableFuture<Customer> update(
+            final String idOrExternalId,
+            final UpdateCustomer updateCustomer,
             final RequestOptions requestOptions) {
-        return sync.exchangeReplace(idOrAlias, customerUpdateRequest, requestOptions).sendAsync();
+        return sync.exchangeUpdate(idOrExternalId, updateCustomer, requestOptions).sendAsync();
     }
 
     /**
      * Archive a customer
      *
-     * <p>No linked entity will be deleted. You need to terminate all active subscriptions before
-     * archiving a customer, or the call will fail.
+     * <p>Nothing linked to it is deleted. A customer with a subscription that is active, in trial
+     * or waiting for its activation is refused: cancel them first.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @return the response body, once received
      */
-    public CompletableFuture<Void> archive(final String idOrAlias) {
-        return archive(idOrAlias, RequestOptions.none());
+    public CompletableFuture<Customer> archive(final String idOrExternalId) {
+        return archive(idOrExternalId, CustomersArchiveOptions.none(), RequestOptions.none());
     }
 
     /**
      * Archive a customer
      *
-     * <p>No linked entity will be deleted. You need to terminate all active subscriptions before
-     * archiving a customer, or the call will fail.
+     * <p>Nothing linked to it is deleted. A customer with a subscription that is active, in trial
+     * or waiting for its activation is refused: cancel them first.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
-     * @param requestOptions headers, timeout and retries of this call
-     * @return the response body, once received
-     */
-    public CompletableFuture<Void> archive(
-            final String idOrAlias, final RequestOptions requestOptions) {
-        return sync.exchangeArchive(idOrAlias, requestOptions).sendAsync();
-    }
-
-    /**
-     * Patch customer
-     *
-     * <p>Partially update a customer. Only provided fields will be updated.
-     *
-     * @param idOrAlias the {@code id_or_alias} path parameter
-     * @param customerPatchRequest the request body
-     * @return the response body, once received
-     */
-    public CompletableFuture<Customer> update(
-            final String idOrAlias, final CustomerPatchRequest customerPatchRequest) {
-        return update(idOrAlias, customerPatchRequest, RequestOptions.none());
-    }
-
-    /**
-     * Patch customer
-     *
-     * <p>Partially update a customer. Only provided fields will be updated.
-     *
-     * @param idOrAlias the {@code id_or_alias} path parameter
-     * @param customerPatchRequest the request body
-     * @param requestOptions headers, timeout and retries of this call
-     * @return the response body, once received
-     */
-    public CompletableFuture<Customer> update(
-            final String idOrAlias,
-            final CustomerPatchRequest customerPatchRequest,
-            final RequestOptions requestOptions) {
-        return sync.exchangeUpdate(idOrAlias, customerPatchRequest, requestOptions).sendAsync();
-    }
-
-    /**
-     * List customer entitlements
-     *
-     * <p>Every feature with a row in force, with its levels: the customer, and the resource named
-     * by <code>resources</code>, each with its value, usage and policy. The <code>ETag</code>
-     * header changes with the values, not the usage: send it back as <code>If-None-Match</code> to
-     * get a 304 while nothing changed. A level whose usage cannot be read has no <code>used</code>,
-     * and the warning <code>usage_unavailable</code>.
-     *
-     * @param idOrAlias the {@code id_or_alias} path parameter
-     * @return the response body, once received
-     */
-    public CompletableFuture<EntitlementSnapshot> listEntitlements(final String idOrAlias) {
-        return listEntitlements(
-                idOrAlias, CustomersListEntitlementsOptions.none(), RequestOptions.none());
-    }
-
-    /**
-     * List customer entitlements
-     *
-     * <p>Every feature with a row in force, with its levels: the customer, and the resource named
-     * by <code>resources</code>, each with its value, usage and policy. The <code>ETag</code>
-     * header changes with the values, not the usage: send it back as <code>If-None-Match</code> to
-     * get a 304 while nothing changed. A level whose usage cannot be read has no <code>used</code>,
-     * and the warning <code>usage_unavailable</code>.
-     *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param options the optional parameters
      * @return the response body, once received
      */
-    public CompletableFuture<EntitlementSnapshot> listEntitlements(
-            final String idOrAlias, final CustomersListEntitlementsOptions options) {
-        return listEntitlements(idOrAlias, options, RequestOptions.none());
+    public CompletableFuture<Customer> archive(
+            final String idOrExternalId, final CustomersArchiveOptions options) {
+        return archive(idOrExternalId, options, RequestOptions.none());
     }
 
     /**
-     * List customer entitlements
+     * Archive a customer
      *
-     * <p>Every feature with a row in force, with its levels: the customer, and the resource named
-     * by <code>resources</code>, each with its value, usage and policy. The <code>ETag</code>
-     * header changes with the values, not the usage: send it back as <code>If-None-Match</code> to
-     * get a 304 while nothing changed. A level whose usage cannot be read has no <code>used</code>,
-     * and the warning <code>usage_unavailable</code>.
+     * <p>Nothing linked to it is deleted. A customer with a subscription that is active, in trial
+     * or waiting for its activation is refused: cancel them first.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<EntitlementSnapshot> listEntitlements(
-            final String idOrAlias, final RequestOptions requestOptions) {
-        return listEntitlements(idOrAlias, CustomersListEntitlementsOptions.none(), requestOptions);
+    public CompletableFuture<Customer> archive(
+            final String idOrExternalId, final RequestOptions requestOptions) {
+        return archive(idOrExternalId, CustomersArchiveOptions.none(), requestOptions);
     }
 
     /**
-     * List customer entitlements
+     * Archive a customer
      *
-     * <p>Every feature with a row in force, with its levels: the customer, and the resource named
-     * by <code>resources</code>, each with its value, usage and policy. The <code>ETag</code>
-     * header changes with the values, not the usage: send it back as <code>If-None-Match</code> to
-     * get a 304 while nothing changed. A level whose usage cannot be read has no <code>used</code>,
-     * and the warning <code>usage_unavailable</code>.
+     * <p>Nothing linked to it is deleted. A customer with a subscription that is active, in trial
+     * or waiting for its activation is refused: cancel them first.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<EntitlementSnapshot> listEntitlements(
-            final String idOrAlias,
-            final CustomersListEntitlementsOptions options,
+    public CompletableFuture<Customer> archive(
+            final String idOrExternalId,
+            final CustomersArchiveOptions options,
             final RequestOptions requestOptions) {
-        return sync.exchangeListEntitlements(idOrAlias, options, requestOptions).sendAsync();
+        return sync.exchangeArchive(idOrExternalId, options, requestOptions).sendAsync();
     }
 
     /**
-     * Generate a portal token for a customer
+     * Issue a portal token
      *
-     * <p>Generates an opaque token that grants access to the customer portal. A call may return the
-     * token of an earlier call with the same scopes, with up to 10% less lifetime: rely on <code>
-     * expires_at</code>. The token can be used to access invoices, payment methods, and other
-     * portal features.
+     * <p>A token opening the customer portal, or reading the customer's billing state from a
+     * browser with the read scope. The body may be left out: a day, every scope.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
-     * @param customerPortalTokenRequest the request body
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param createPortalToken the request body
      * @return the response body, once received
      */
-    public CompletableFuture<CustomerPortalTokenResponse> createPortalToken(
-            final String idOrAlias, final CustomerPortalTokenRequest customerPortalTokenRequest) {
-        return createPortalToken(idOrAlias, customerPortalTokenRequest, RequestOptions.none());
+    public CompletableFuture<PortalToken> createPortalToken(
+            final String idOrExternalId, final CreatePortalToken createPortalToken) {
+        return createPortalToken(
+                idOrExternalId,
+                createPortalToken,
+                CustomersCreatePortalTokenOptions.none(),
+                RequestOptions.none());
     }
 
     /**
-     * Generate a portal token for a customer
+     * Issue a portal token
      *
-     * <p>Generates an opaque token that grants access to the customer portal. A call may return the
-     * token of an earlier call with the same scopes, with up to 10% less lifetime: rely on <code>
-     * expires_at</code>. The token can be used to access invoices, payment methods, and other
-     * portal features.
+     * <p>A token opening the customer portal, or reading the customer's billing state from a
+     * browser with the read scope. The body may be left out: a day, every scope.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
-     * @param customerPortalTokenRequest the request body
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param createPortalToken the request body
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<PortalToken> createPortalToken(
+            final String idOrExternalId,
+            final CreatePortalToken createPortalToken,
+            final CustomersCreatePortalTokenOptions options) {
+        return createPortalToken(idOrExternalId, createPortalToken, options, RequestOptions.none());
+    }
+
+    /**
+     * Issue a portal token
+     *
+     * <p>A token opening the customer portal, or reading the customer's billing state from a
+     * browser with the read scope. The body may be left out: a day, every scope.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param createPortalToken the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<CustomerPortalTokenResponse> createPortalToken(
-            final String idOrAlias,
-            final CustomerPortalTokenRequest customerPortalTokenRequest,
+    public CompletableFuture<PortalToken> createPortalToken(
+            final String idOrExternalId,
+            final CreatePortalToken createPortalToken,
             final RequestOptions requestOptions) {
-        return sync.exchangeCreatePortalToken(idOrAlias, customerPortalTokenRequest, requestOptions)
+        return createPortalToken(
+                idOrExternalId,
+                createPortalToken,
+                CustomersCreatePortalTokenOptions.none(),
+                requestOptions);
+    }
+
+    /**
+     * Issue a portal token
+     *
+     * <p>A token opening the customer portal, or reading the customer's billing state from a
+     * browser with the read scope. The body may be left out: a day, every scope.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param createPortalToken the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<PortalToken> createPortalToken(
+            final String idOrExternalId,
+            final CreatePortalToken createPortalToken,
+            final CustomersCreatePortalTokenOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeCreatePortalToken(
+                        idOrExternalId, createPortalToken, options, requestOptions)
                 .sendAsync();
     }
 
     /**
      * Restore an archived customer
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * <p>Brings the customer back into lists and new uses, and answers it. Restoring a live
+     * customer changes nothing.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @return the response body, once received
      */
-    public CompletableFuture<Void> unarchive(final String idOrAlias) {
-        return unarchive(idOrAlias, RequestOptions.none());
+    public CompletableFuture<Customer> unarchive(final String idOrExternalId) {
+        return unarchive(idOrExternalId, CustomersUnarchiveOptions.none(), RequestOptions.none());
     }
 
     /**
      * Restore an archived customer
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * <p>Brings the customer back into lists and new uses, and answers it. Restoring a live
+     * customer changes nothing.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<Customer> unarchive(
+            final String idOrExternalId, final CustomersUnarchiveOptions options) {
+        return unarchive(idOrExternalId, options, RequestOptions.none());
+    }
+
+    /**
+     * Restore an archived customer
+     *
+     * <p>Brings the customer back into lists and new uses, and answers it. Restoring a live
+     * customer changes nothing.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<Void> unarchive(
-            final String idOrAlias, final RequestOptions requestOptions) {
-        return sync.exchangeUnarchive(idOrAlias, requestOptions).sendAsync();
+    public CompletableFuture<Customer> unarchive(
+            final String idOrExternalId, final RequestOptions requestOptions) {
+        return unarchive(idOrExternalId, CustomersUnarchiveOptions.none(), requestOptions);
+    }
+
+    /**
+     * Restore an archived customer
+     *
+     * <p>Brings the customer back into lists and new uses, and answers it. Restoring a live
+     * customer changes nothing.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Customer> unarchive(
+            final String idOrExternalId,
+            final CustomersUnarchiveOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeUnarchive(idOrExternalId, options, requestOptions).sendAsync();
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -373,7 +482,19 @@ public final class CustomersAsync {
         private WithRawResponse() {}
 
         /**
-         * List customers with optional pagination and search filtering.
+         * The {@code payment_methods} operations.
+         *
+         * @return the operations
+         */
+        public CustomersPaymentMethodsAsync.WithRawResponse paymentMethods() {
+            return CustomersAsync.this.paymentMethods.withRawResponse();
+        }
+
+        /**
+         * List customers
+         *
+         * <p>The tenant's live customers, newest first unless <code>order=asc</code>, paged by
+         * cursor; the archived ones too with <code>include_archived=true</code>.
          *
          * @return the status, headers and page, once received
          */
@@ -382,7 +503,10 @@ public final class CustomersAsync {
         }
 
         /**
-         * List customers with optional pagination and search filtering.
+         * List customers
+         *
+         * <p>The tenant's live customers, newest first unless <code>order=asc</code>, paged by
+         * cursor; the archived ones too with <code>include_archived=true</code>.
          *
          * @param options the optional parameters
          * @return the status, headers and page, once received
@@ -393,7 +517,10 @@ public final class CustomersAsync {
         }
 
         /**
-         * List customers with optional pagination and search filtering.
+         * List customers
+         *
+         * <p>The tenant's live customers, newest first unless <code>order=asc</code>, paged by
+         * cursor; the archived ones too with <code>include_archived=true</code>.
          *
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page, once received
@@ -404,7 +531,10 @@ public final class CustomersAsync {
         }
 
         /**
-         * List customers with optional pagination and search filtering.
+         * List customers
+         *
+         * <p>The tenant's live customers, newest first unless <code>order=asc</code>, paged by
+         * cursor; the archived ones too with <code>include_archived=true</code>.
          *
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
@@ -423,279 +553,366 @@ public final class CustomersAsync {
         }
 
         /**
-         * Create customer
+         * Create a customer
          *
-         * @param customerCreateRequest the request body
+         * <p>Answers the customer created. A company needs a <code>name</code>; an individual a
+         * <code>first_name</code>, a <code>last_name</code> and a billing country, its <code>name
+         * </code> made of them. <code>currency</code> is one of the tenant's, else set by the
+         * customer's first subscription, invoice or wallet credit, and fixed once it has one of
+         * them; the invoicing entity is the tenant's default unless <code>invoicing.entity</code>
+         * names another. An <code>external_id</code> another customer has is refused (<code>
+         * 409 code_taken</code> at <code>/external_id</code>). With <code>signup</code>, the
+         * customer is subscribed to a product family's sign-up plan in the same transaction: a plan
+         * that cannot sign it up refuses the customer too (<code>422</code> under <code>/signup
+         * </code>).
+         *
+         * @param createCustomer the request body
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<Customer>> create(
-                final CustomerCreateRequest customerCreateRequest) {
-            return create(customerCreateRequest, RequestOptions.none());
+                final CreateCustomer createCustomer) {
+            return create(createCustomer, CustomersCreateOptions.none(), RequestOptions.none());
         }
 
         /**
-         * Create customer
+         * Create a customer
          *
-         * @param customerCreateRequest the request body
+         * <p>Answers the customer created. A company needs a <code>name</code>; an individual a
+         * <code>first_name</code>, a <code>last_name</code> and a billing country, its <code>name
+         * </code> made of them. <code>currency</code> is one of the tenant's, else set by the
+         * customer's first subscription, invoice or wallet credit, and fixed once it has one of
+         * them; the invoicing entity is the tenant's default unless <code>invoicing.entity</code>
+         * names another. An <code>external_id</code> another customer has is refused (<code>
+         * 409 code_taken</code> at <code>/external_id</code>). With <code>signup</code>, the
+         * customer is subscribed to a product family's sign-up plan in the same transaction: a plan
+         * that cannot sign it up refuses the customer too (<code>422</code> under <code>/signup
+         * </code>).
+         *
+         * @param createCustomer the request body
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Customer>> create(
+                final CreateCustomer createCustomer, final CustomersCreateOptions options) {
+            return create(createCustomer, options, RequestOptions.none());
+        }
+
+        /**
+         * Create a customer
+         *
+         * <p>Answers the customer created. A company needs a <code>name</code>; an individual a
+         * <code>first_name</code>, a <code>last_name</code> and a billing country, its <code>name
+         * </code> made of them. <code>currency</code> is one of the tenant's, else set by the
+         * customer's first subscription, invoice or wallet credit, and fixed once it has one of
+         * them; the invoicing entity is the tenant's default unless <code>invoicing.entity</code>
+         * names another. An <code>external_id</code> another customer has is refused (<code>
+         * 409 code_taken</code> at <code>/external_id</code>). With <code>signup</code>, the
+         * customer is subscribed to a product family's sign-up plan in the same transaction: a plan
+         * that cannot sign it up refuses the customer too (<code>422</code> under <code>/signup
+         * </code>).
+         *
+         * @param createCustomer the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<Customer>> create(
-                final CustomerCreateRequest customerCreateRequest,
-                final RequestOptions requestOptions) {
-            return sync.exchangeCreate(customerCreateRequest, requestOptions).sendRawAsync();
+                final CreateCustomer createCustomer, final RequestOptions requestOptions) {
+            return create(createCustomer, CustomersCreateOptions.none(), requestOptions);
         }
 
         /**
-         * Get customer
+         * Create a customer
          *
-         * <p>Retrieve a single customer by ID or alias.
+         * <p>Answers the customer created. A company needs a <code>name</code>; an individual a
+         * <code>first_name</code>, a <code>last_name</code> and a billing country, its <code>name
+         * </code> made of them. <code>currency</code> is one of the tenant's, else set by the
+         * customer's first subscription, invoice or wallet credit, and fixed once it has one of
+         * them; the invoicing entity is the tenant's default unless <code>invoicing.entity</code>
+         * names another. An <code>external_id</code> another customer has is refused (<code>
+         * 409 code_taken</code> at <code>/external_id</code>). With <code>signup</code>, the
+         * customer is subscribed to a product family's sign-up plan in the same transaction: a plan
+         * that cannot sign it up refuses the customer too (<code>422</code> under <code>/signup
+         * </code>).
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param createCustomer the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Customer>> retrieve(final String idOrAlias) {
-            return retrieve(idOrAlias, RequestOptions.none());
+        public CompletableFuture<ApiResponse<Customer>> create(
+                final CreateCustomer createCustomer,
+                final CustomersCreateOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeCreate(createCustomer, options, requestOptions).sendRawAsync();
         }
 
         /**
-         * Get customer
+         * Get a customer
          *
-         * <p>Retrieve a single customer by ID or alias.
+         * <p>By id or external id; an archived one too.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Customer>> retrieve(final String idOrExternalId) {
+            return retrieve(idOrExternalId, RequestOptions.none());
+        }
+
+        /**
+         * Get a customer
+         *
+         * <p>By id or external id; an archived one too.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<Customer>> retrieve(
-                final String idOrAlias, final RequestOptions requestOptions) {
-            return sync.exchangeRetrieve(idOrAlias, requestOptions).sendRawAsync();
+                final String idOrExternalId, final RequestOptions requestOptions) {
+            return sync.exchangeRetrieve(idOrExternalId, requestOptions).sendRawAsync();
         }
 
         /**
-         * Update customer
+         * Update a customer
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
-         * @param customerUpdateRequest the request body
+         * <p>A JSON merge patch of the customer as written (<code>POST /customers</code>): a field
+         * left out is unchanged, <code>null</code> clears it, an object (an address, <code>tax
+         * </code>, <code>invoicing</code>, <code>custom_properties</code>) is merged field by field
+         * and a list is replaced.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param updateCustomer the request body
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Customer>> replace(
-                final String idOrAlias, final CustomerUpdateRequest customerUpdateRequest) {
-            return replace(idOrAlias, customerUpdateRequest, RequestOptions.none());
+        public CompletableFuture<ApiResponse<Customer>> update(
+                final String idOrExternalId, final UpdateCustomer updateCustomer) {
+            return update(idOrExternalId, updateCustomer, RequestOptions.none());
         }
 
         /**
-         * Update customer
+         * Update a customer
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
-         * @param customerUpdateRequest the request body
+         * <p>A JSON merge patch of the customer as written (<code>POST /customers</code>): a field
+         * left out is unchanged, <code>null</code> clears it, an object (an address, <code>tax
+         * </code>, <code>invoicing</code>, <code>custom_properties</code>) is merged field by field
+         * and a list is replaced.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param updateCustomer the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Customer>> replace(
-                final String idOrAlias,
-                final CustomerUpdateRequest customerUpdateRequest,
+        public CompletableFuture<ApiResponse<Customer>> update(
+                final String idOrExternalId,
+                final UpdateCustomer updateCustomer,
                 final RequestOptions requestOptions) {
-            return sync.exchangeReplace(idOrAlias, customerUpdateRequest, requestOptions)
+            return sync.exchangeUpdate(idOrExternalId, updateCustomer, requestOptions)
                     .sendRawAsync();
         }
 
         /**
          * Archive a customer
          *
-         * <p>No linked entity will be deleted. You need to terminate all active subscriptions
-         * before archiving a customer, or the call will fail.
+         * <p>Nothing linked to it is deleted. A customer with a subscription that is active, in
+         * trial or waiting for its activation is refused: cancel them first.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Void>> archive(final String idOrAlias) {
-            return archive(idOrAlias, RequestOptions.none());
+        public CompletableFuture<ApiResponse<Customer>> archive(final String idOrExternalId) {
+            return archive(idOrExternalId, CustomersArchiveOptions.none(), RequestOptions.none());
         }
 
         /**
          * Archive a customer
          *
-         * <p>No linked entity will be deleted. You need to terminate all active subscriptions
-         * before archiving a customer, or the call will fail.
+         * <p>Nothing linked to it is deleted. A customer with a subscription that is active, in
+         * trial or waiting for its activation is refused: cancel them first.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
-         * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body, once received
-         */
-        public CompletableFuture<ApiResponse<Void>> archive(
-                final String idOrAlias, final RequestOptions requestOptions) {
-            return sync.exchangeArchive(idOrAlias, requestOptions).sendRawAsync();
-        }
-
-        /**
-         * Patch customer
-         *
-         * <p>Partially update a customer. Only provided fields will be updated.
-         *
-         * @param idOrAlias the {@code id_or_alias} path parameter
-         * @param customerPatchRequest the request body
-         * @return the status, headers and body, once received
-         */
-        public CompletableFuture<ApiResponse<Customer>> update(
-                final String idOrAlias, final CustomerPatchRequest customerPatchRequest) {
-            return update(idOrAlias, customerPatchRequest, RequestOptions.none());
-        }
-
-        /**
-         * Patch customer
-         *
-         * <p>Partially update a customer. Only provided fields will be updated.
-         *
-         * @param idOrAlias the {@code id_or_alias} path parameter
-         * @param customerPatchRequest the request body
-         * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body, once received
-         */
-        public CompletableFuture<ApiResponse<Customer>> update(
-                final String idOrAlias,
-                final CustomerPatchRequest customerPatchRequest,
-                final RequestOptions requestOptions) {
-            return sync.exchangeUpdate(idOrAlias, customerPatchRequest, requestOptions)
-                    .sendRawAsync();
-        }
-
-        /**
-         * List customer entitlements
-         *
-         * <p>Every feature with a row in force, with its levels: the customer, and the resource
-         * named by <code>resources</code>, each with its value, usage and policy. The <code>ETag
-         * </code> header changes with the values, not the usage: send it back as <code>
-         * If-None-Match</code> to get a 304 while nothing changed. A level whose usage cannot be
-         * read has no <code>used</code>, and the warning <code>usage_unavailable</code>.
-         *
-         * @param idOrAlias the {@code id_or_alias} path parameter
-         * @return the status, headers and body, once received
-         */
-        public CompletableFuture<ApiResponse<EntitlementSnapshot>> listEntitlements(
-                final String idOrAlias) {
-            return listEntitlements(
-                    idOrAlias, CustomersListEntitlementsOptions.none(), RequestOptions.none());
-        }
-
-        /**
-         * List customer entitlements
-         *
-         * <p>Every feature with a row in force, with its levels: the customer, and the resource
-         * named by <code>resources</code>, each with its value, usage and policy. The <code>ETag
-         * </code> header changes with the values, not the usage: send it back as <code>
-         * If-None-Match</code> to get a 304 while nothing changed. A level whose usage cannot be
-         * read has no <code>used</code>, and the warning <code>usage_unavailable</code>.
-         *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param options the optional parameters
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<EntitlementSnapshot>> listEntitlements(
-                final String idOrAlias, final CustomersListEntitlementsOptions options) {
-            return listEntitlements(idOrAlias, options, RequestOptions.none());
+        public CompletableFuture<ApiResponse<Customer>> archive(
+                final String idOrExternalId, final CustomersArchiveOptions options) {
+            return archive(idOrExternalId, options, RequestOptions.none());
         }
 
         /**
-         * List customer entitlements
+         * Archive a customer
          *
-         * <p>Every feature with a row in force, with its levels: the customer, and the resource
-         * named by <code>resources</code>, each with its value, usage and policy. The <code>ETag
-         * </code> header changes with the values, not the usage: send it back as <code>
-         * If-None-Match</code> to get a 304 while nothing changed. A level whose usage cannot be
-         * read has no <code>used</code>, and the warning <code>usage_unavailable</code>.
+         * <p>Nothing linked to it is deleted. A customer with a subscription that is active, in
+         * trial or waiting for its activation is refused: cancel them first.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<EntitlementSnapshot>> listEntitlements(
-                final String idOrAlias, final RequestOptions requestOptions) {
-            return listEntitlements(
-                    idOrAlias, CustomersListEntitlementsOptions.none(), requestOptions);
+        public CompletableFuture<ApiResponse<Customer>> archive(
+                final String idOrExternalId, final RequestOptions requestOptions) {
+            return archive(idOrExternalId, CustomersArchiveOptions.none(), requestOptions);
         }
 
         /**
-         * List customer entitlements
+         * Archive a customer
          *
-         * <p>Every feature with a row in force, with its levels: the customer, and the resource
-         * named by <code>resources</code>, each with its value, usage and policy. The <code>ETag
-         * </code> header changes with the values, not the usage: send it back as <code>
-         * If-None-Match</code> to get a 304 while nothing changed. A level whose usage cannot be
-         * read has no <code>used</code>, and the warning <code>usage_unavailable</code>.
+         * <p>Nothing linked to it is deleted. A customer with a subscription that is active, in
+         * trial or waiting for its activation is refused: cancel them first.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<EntitlementSnapshot>> listEntitlements(
-                final String idOrAlias,
-                final CustomersListEntitlementsOptions options,
+        public CompletableFuture<ApiResponse<Customer>> archive(
+                final String idOrExternalId,
+                final CustomersArchiveOptions options,
                 final RequestOptions requestOptions) {
-            return sync.exchangeListEntitlements(idOrAlias, options, requestOptions).sendRawAsync();
+            return sync.exchangeArchive(idOrExternalId, options, requestOptions).sendRawAsync();
         }
 
         /**
-         * Generate a portal token for a customer
+         * Issue a portal token
          *
-         * <p>Generates an opaque token that grants access to the customer portal. A call may return
-         * the token of an earlier call with the same scopes, with up to 10% less lifetime: rely on
-         * <code>expires_at</code>. The token can be used to access invoices, payment methods, and
-         * other portal features.
+         * <p>A token opening the customer portal, or reading the customer's billing state from a
+         * browser with the read scope. The body may be left out: a day, every scope.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
-         * @param customerPortalTokenRequest the request body
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param createPortalToken the request body
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<CustomerPortalTokenResponse>> createPortalToken(
-                final String idOrAlias,
-                final CustomerPortalTokenRequest customerPortalTokenRequest) {
-            return createPortalToken(idOrAlias, customerPortalTokenRequest, RequestOptions.none());
+        public CompletableFuture<ApiResponse<PortalToken>> createPortalToken(
+                final String idOrExternalId, final CreatePortalToken createPortalToken) {
+            return createPortalToken(
+                    idOrExternalId,
+                    createPortalToken,
+                    CustomersCreatePortalTokenOptions.none(),
+                    RequestOptions.none());
         }
 
         /**
-         * Generate a portal token for a customer
+         * Issue a portal token
          *
-         * <p>Generates an opaque token that grants access to the customer portal. A call may return
-         * the token of an earlier call with the same scopes, with up to 10% less lifetime: rely on
-         * <code>expires_at</code>. The token can be used to access invoices, payment methods, and
-         * other portal features.
+         * <p>A token opening the customer portal, or reading the customer's billing state from a
+         * browser with the read scope. The body may be left out: a day, every scope.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
-         * @param customerPortalTokenRequest the request body
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param createPortalToken the request body
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<PortalToken>> createPortalToken(
+                final String idOrExternalId,
+                final CreatePortalToken createPortalToken,
+                final CustomersCreatePortalTokenOptions options) {
+            return createPortalToken(
+                    idOrExternalId, createPortalToken, options, RequestOptions.none());
+        }
+
+        /**
+         * Issue a portal token
+         *
+         * <p>A token opening the customer portal, or reading the customer's billing state from a
+         * browser with the read scope. The body may be left out: a day, every scope.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param createPortalToken the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<CustomerPortalTokenResponse>> createPortalToken(
-                final String idOrAlias,
-                final CustomerPortalTokenRequest customerPortalTokenRequest,
+        public CompletableFuture<ApiResponse<PortalToken>> createPortalToken(
+                final String idOrExternalId,
+                final CreatePortalToken createPortalToken,
+                final RequestOptions requestOptions) {
+            return createPortalToken(
+                    idOrExternalId,
+                    createPortalToken,
+                    CustomersCreatePortalTokenOptions.none(),
+                    requestOptions);
+        }
+
+        /**
+         * Issue a portal token
+         *
+         * <p>A token opening the customer portal, or reading the customer's billing state from a
+         * browser with the read scope. The body may be left out: a day, every scope.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param createPortalToken the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<PortalToken>> createPortalToken(
+                final String idOrExternalId,
+                final CreatePortalToken createPortalToken,
+                final CustomersCreatePortalTokenOptions options,
                 final RequestOptions requestOptions) {
             return sync.exchangeCreatePortalToken(
-                            idOrAlias, customerPortalTokenRequest, requestOptions)
+                            idOrExternalId, createPortalToken, options, requestOptions)
                     .sendRawAsync();
         }
 
         /**
          * Restore an archived customer
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * <p>Brings the customer back into lists and new uses, and answers it. Restoring a live
+         * customer changes nothing.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Void>> unarchive(final String idOrAlias) {
-            return unarchive(idOrAlias, RequestOptions.none());
+        public CompletableFuture<ApiResponse<Customer>> unarchive(final String idOrExternalId) {
+            return unarchive(
+                    idOrExternalId, CustomersUnarchiveOptions.none(), RequestOptions.none());
         }
 
         /**
          * Restore an archived customer
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * <p>Brings the customer back into lists and new uses, and answers it. Restoring a live
+         * customer changes nothing.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Customer>> unarchive(
+                final String idOrExternalId, final CustomersUnarchiveOptions options) {
+            return unarchive(idOrExternalId, options, RequestOptions.none());
+        }
+
+        /**
+         * Restore an archived customer
+         *
+         * <p>Brings the customer back into lists and new uses, and answers it. Restoring a live
+         * customer changes nothing.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Void>> unarchive(
-                final String idOrAlias, final RequestOptions requestOptions) {
-            return sync.exchangeUnarchive(idOrAlias, requestOptions).sendRawAsync();
+        public CompletableFuture<ApiResponse<Customer>> unarchive(
+                final String idOrExternalId, final RequestOptions requestOptions) {
+            return unarchive(idOrExternalId, CustomersUnarchiveOptions.none(), requestOptions);
+        }
+
+        /**
+         * Restore an archived customer
+         *
+         * <p>Brings the customer back into lists and new uses, and answers it. Restoring a live
+         * customer changes nothing.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Customer>> unarchive(
+                final String idOrExternalId,
+                final CustomersUnarchiveOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeUnarchive(idOrExternalId, options, requestOptions).sendRawAsync();
         }
     }
 }

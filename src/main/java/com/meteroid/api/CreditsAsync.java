@@ -3,10 +3,10 @@ package com.meteroid.api;
 
 import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
-import com.meteroid.models.CreateTopUpRequest;
+import com.meteroid.models.CreateTopUp;
 import com.meteroid.models.LedgerEntry;
-import com.meteroid.models.LedgerListResponse;
-import com.meteroid.models.TopUpResponse;
+import com.meteroid.models.LedgerEntryList;
+import com.meteroid.models.TopUp;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -65,144 +65,142 @@ public final class CreditsAsync {
     }
 
     /**
-     * List credit ledger entries
+     * List a customer's credit ledger
      *
-     * <p>Every movement of a customer's credit in one currency or credit unit, newest first, with
-     * the credit on account after it: credit granted, applied to invoices, given back, expired or
-     * rolled over.
+     * <p>Every movement of the customer's credit in one currency or credit unit, newest first (by
+     * when it took effect, then when it was recorded), with the credit on account after it. Paged
+     * by cursor: a movement recorded meanwhile with an earlier date shows on the page its date puts
+     * it on, and no page skips or repeats one.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @return the page, once received
      */
-    public CompletableFuture<CreditsListCustomerCreditLedgerAsyncPage> listCustomerCreditLedger(
-            final String idOrAlias) {
-        return listCustomerCreditLedger(
-                idOrAlias, CreditsListCustomerCreditLedgerOptions.none(), RequestOptions.none());
+    public CompletableFuture<CreditsListLedgerAsyncPage> listLedger(final String idOrExternalId) {
+        return listLedger(idOrExternalId, CreditsListLedgerOptions.none(), RequestOptions.none());
     }
 
     /**
-     * List credit ledger entries
+     * List a customer's credit ledger
      *
-     * <p>Every movement of a customer's credit in one currency or credit unit, newest first, with
-     * the credit on account after it: credit granted, applied to invoices, given back, expired or
-     * rolled over.
+     * <p>Every movement of the customer's credit in one currency or credit unit, newest first (by
+     * when it took effect, then when it was recorded), with the credit on account after it. Paged
+     * by cursor: a movement recorded meanwhile with an earlier date shows on the page its date puts
+     * it on, and no page skips or repeats one.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param options the optional parameters
      * @return the page, once received
      */
-    public CompletableFuture<CreditsListCustomerCreditLedgerAsyncPage> listCustomerCreditLedger(
-            final String idOrAlias, final CreditsListCustomerCreditLedgerOptions options) {
-        return listCustomerCreditLedger(idOrAlias, options, RequestOptions.none());
+    public CompletableFuture<CreditsListLedgerAsyncPage> listLedger(
+            final String idOrExternalId, final CreditsListLedgerOptions options) {
+        return listLedger(idOrExternalId, options, RequestOptions.none());
     }
 
     /**
-     * List credit ledger entries
+     * List a customer's credit ledger
      *
-     * <p>Every movement of a customer's credit in one currency or credit unit, newest first, with
-     * the credit on account after it: credit granted, applied to invoices, given back, expired or
-     * rolled over.
+     * <p>Every movement of the customer's credit in one currency or credit unit, newest first (by
+     * when it took effect, then when it was recorded), with the credit on account after it. Paged
+     * by cursor: a movement recorded meanwhile with an earlier date shows on the page its date puts
+     * it on, and no page skips or repeats one.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the page, once received
      */
-    public CompletableFuture<CreditsListCustomerCreditLedgerAsyncPage> listCustomerCreditLedger(
-            final String idOrAlias, final RequestOptions requestOptions) {
-        return listCustomerCreditLedger(
-                idOrAlias, CreditsListCustomerCreditLedgerOptions.none(), requestOptions);
+    public CompletableFuture<CreditsListLedgerAsyncPage> listLedger(
+            final String idOrExternalId, final RequestOptions requestOptions) {
+        return listLedger(idOrExternalId, CreditsListLedgerOptions.none(), requestOptions);
     }
 
     /**
-     * List credit ledger entries
+     * List a customer's credit ledger
      *
-     * <p>Every movement of a customer's credit in one currency or credit unit, newest first, with
-     * the credit on account after it: credit granted, applied to invoices, given back, expired or
-     * rolled over.
+     * <p>Every movement of the customer's credit in one currency or credit unit, newest first (by
+     * when it took effect, then when it was recorded), with the credit on account after it. Paged
+     * by cursor: a movement recorded meanwhile with an earlier date shows on the page its date puts
+     * it on, and no page skips or repeats one.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
      * @return the page, once received
      */
-    public CompletableFuture<CreditsListCustomerCreditLedgerAsyncPage> listCustomerCreditLedger(
-            final String idOrAlias,
-            final CreditsListCustomerCreditLedgerOptions options,
+    public CompletableFuture<CreditsListLedgerAsyncPage> listLedger(
+            final String idOrExternalId,
+            final CreditsListLedgerOptions options,
             final RequestOptions requestOptions) {
-        return sync.exchangeListCustomerCreditLedger(idOrAlias, options, requestOptions)
+        return sync.exchangeListLedger(idOrExternalId, options, requestOptions)
                 .sendAsync()
                 .thenApply(
                         response ->
-                                pageOfListCustomerCreditLedger(
-                                        response, idOrAlias, options, requestOptions));
+                                pageOfListLedger(
+                                        response, idOrExternalId, options, requestOptions));
     }
 
-    private CreditsListCustomerCreditLedgerAsyncPage pageOfListCustomerCreditLedger(
-            LedgerListResponse response,
-            final String idOrAlias,
-            final CreditsListCustomerCreditLedgerOptions options,
+    private CreditsListLedgerAsyncPage pageOfListLedger(
+            LedgerEntryList response,
+            final String idOrExternalId,
+            final CreditsListLedgerOptions options,
             final RequestOptions requestOptions) {
-        List<LedgerEntry> items = Credits.itemsOfListCustomerCreditLedger(response);
-        Integer next =
-                Credits.nextOfListCustomerCreditLedger(response, items, options.page().orElse(0));
-        return new CreditsListCustomerCreditLedgerAsyncPage(
+        List<LedgerEntry> items = Credits.itemsOfListLedger(response);
+        String next = Credits.nextOfListLedger(response, items, options.after().orElse(null));
+        return new CreditsListLedgerAsyncPage(
                 response,
                 items,
                 next == null
                         ? null
                         : () ->
-                                listCustomerCreditLedger(
-                                        idOrAlias,
-                                        options.toBuilder().page(next).build(),
+                                listLedger(
+                                        idOrExternalId,
+                                        options.toBuilder().after(next).build(),
                                         requestOptions));
     }
 
     /**
-     * Create a top-up
+     * Top up a wallet
      *
-     * <p>Sells credit: CHARGE bills a saved payment method now, SEND_INVOICE grants it once paid.
-     * The credit is PAID and applies to ALL charges. Currency credit is sold one for one, untaxed,
-     * as its usage is taxed when invoiced. With <code>credit_unit</code>, sells credits of that
-     * unit at its selling price in the customer's currency, taxed at purchase under the unit's
-     * product; refused when the unit has no price in that currency or no product. Without a saved
-     * payment method, CHARGE returns a hosted <code>checkout_url</code> where the customer pays.
+     * <p>Sells credit: <code>charge</code> bills a saved payment method now (or answers a <code>
+     * checkout_url</code> without one), <code>send_invoice</code> grants it once the invoice is
+     * paid. Credit pays usage from when it takes effect: usage of a period that ended before it,
+     * back-billed later, stays due (back-billed fixed fees are paid). An <code>Idempotency-Key
+     * </code> is required. A credit unit is sold once it has a <code>product</code> (<code>
+     * PATCH /api/v2/credit-units/{id_or_code}</code>).
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @param createTopUpRequest the request body
+     * @param createTopUp the request body
      * @return the response body, once received
      */
-    public CompletableFuture<TopUpResponse> createCustomerTopUp(
-            final String idOrAlias,
+    public CompletableFuture<TopUp> createTopUp(
+            final String idOrExternalId,
             final String idempotencyKey,
-            final CreateTopUpRequest createTopUpRequest) {
-        return createCustomerTopUp(
-                idOrAlias, idempotencyKey, createTopUpRequest, RequestOptions.none());
+            final CreateTopUp createTopUp) {
+        return createTopUp(idOrExternalId, idempotencyKey, createTopUp, RequestOptions.none());
     }
 
     /**
-     * Create a top-up
+     * Top up a wallet
      *
-     * <p>Sells credit: CHARGE bills a saved payment method now, SEND_INVOICE grants it once paid.
-     * The credit is PAID and applies to ALL charges. Currency credit is sold one for one, untaxed,
-     * as its usage is taxed when invoiced. With <code>credit_unit</code>, sells credits of that
-     * unit at its selling price in the customer's currency, taxed at purchase under the unit's
-     * product; refused when the unit has no price in that currency or no product. Without a saved
-     * payment method, CHARGE returns a hosted <code>checkout_url</code> where the customer pays.
+     * <p>Sells credit: <code>charge</code> bills a saved payment method now (or answers a <code>
+     * checkout_url</code> without one), <code>send_invoice</code> grants it once the invoice is
+     * paid. Credit pays usage from when it takes effect: usage of a period that ended before it,
+     * back-billed later, stays due (back-billed fixed fees are paid). An <code>Idempotency-Key
+     * </code> is required. A credit unit is sold once it has a <code>product</code> (<code>
+     * PATCH /api/v2/credit-units/{id_or_code}</code>).
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @param createTopUpRequest the request body
+     * @param createTopUp the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<TopUpResponse> createCustomerTopUp(
-            final String idOrAlias,
+    public CompletableFuture<TopUp> createTopUp(
+            final String idOrExternalId,
             final String idempotencyKey,
-            final CreateTopUpRequest createTopUpRequest,
+            final CreateTopUp createTopUp,
             final RequestOptions requestOptions) {
-        return sync.exchangeCreateCustomerTopUp(
-                        idOrAlias, idempotencyKey, createTopUpRequest, requestOptions)
+        return sync.exchangeCreateTopUp(idOrExternalId, idempotencyKey, createTopUp, requestOptions)
                 .sendAsync();
     }
 
@@ -229,138 +227,132 @@ public final class CreditsAsync {
         }
 
         /**
-         * List credit ledger entries
+         * List a customer's credit ledger
          *
-         * <p>Every movement of a customer's credit in one currency or credit unit, newest first,
-         * with the credit on account after it: credit granted, applied to invoices, given back,
-         * expired or rolled over.
+         * <p>Every movement of the customer's credit in one currency or credit unit, newest first
+         * (by when it took effect, then when it was recorded), with the credit on account after it.
+         * Paged by cursor: a movement recorded meanwhile with an earlier date shows on the page its
+         * date puts it on, and no page skips or repeats one.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @return the status, headers and page, once received
          */
-        public CompletableFuture<ApiResponse<CreditsListCustomerCreditLedgerAsyncPage>>
-                listCustomerCreditLedger(final String idOrAlias) {
-            return listCustomerCreditLedger(
-                    idOrAlias,
-                    CreditsListCustomerCreditLedgerOptions.none(),
-                    RequestOptions.none());
+        public CompletableFuture<ApiResponse<CreditsListLedgerAsyncPage>> listLedger(
+                final String idOrExternalId) {
+            return listLedger(
+                    idOrExternalId, CreditsListLedgerOptions.none(), RequestOptions.none());
         }
 
         /**
-         * List credit ledger entries
+         * List a customer's credit ledger
          *
-         * <p>Every movement of a customer's credit in one currency or credit unit, newest first,
-         * with the credit on account after it: credit granted, applied to invoices, given back,
-         * expired or rolled over.
+         * <p>Every movement of the customer's credit in one currency or credit unit, newest first
+         * (by when it took effect, then when it was recorded), with the credit on account after it.
+         * Paged by cursor: a movement recorded meanwhile with an earlier date shows on the page its
+         * date puts it on, and no page skips or repeats one.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param options the optional parameters
          * @return the status, headers and page, once received
          */
-        public CompletableFuture<ApiResponse<CreditsListCustomerCreditLedgerAsyncPage>>
-                listCustomerCreditLedger(
-                        final String idOrAlias,
-                        final CreditsListCustomerCreditLedgerOptions options) {
-            return listCustomerCreditLedger(idOrAlias, options, RequestOptions.none());
+        public CompletableFuture<ApiResponse<CreditsListLedgerAsyncPage>> listLedger(
+                final String idOrExternalId, final CreditsListLedgerOptions options) {
+            return listLedger(idOrExternalId, options, RequestOptions.none());
         }
 
         /**
-         * List credit ledger entries
+         * List a customer's credit ledger
          *
-         * <p>Every movement of a customer's credit in one currency or credit unit, newest first,
-         * with the credit on account after it: credit granted, applied to invoices, given back,
-         * expired or rolled over.
+         * <p>Every movement of the customer's credit in one currency or credit unit, newest first
+         * (by when it took effect, then when it was recorded), with the credit on account after it.
+         * Paged by cursor: a movement recorded meanwhile with an earlier date shows on the page its
+         * date puts it on, and no page skips or repeats one.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page, once received
          */
-        public CompletableFuture<ApiResponse<CreditsListCustomerCreditLedgerAsyncPage>>
-                listCustomerCreditLedger(
-                        final String idOrAlias, final RequestOptions requestOptions) {
-            return listCustomerCreditLedger(
-                    idOrAlias, CreditsListCustomerCreditLedgerOptions.none(), requestOptions);
+        public CompletableFuture<ApiResponse<CreditsListLedgerAsyncPage>> listLedger(
+                final String idOrExternalId, final RequestOptions requestOptions) {
+            return listLedger(idOrExternalId, CreditsListLedgerOptions.none(), requestOptions);
         }
 
         /**
-         * List credit ledger entries
+         * List a customer's credit ledger
          *
-         * <p>Every movement of a customer's credit in one currency or credit unit, newest first,
-         * with the credit on account after it: credit granted, applied to invoices, given back,
-         * expired or rolled over.
+         * <p>Every movement of the customer's credit in one currency or credit unit, newest first
+         * (by when it took effect, then when it was recorded), with the credit on account after it.
+         * Paged by cursor: a movement recorded meanwhile with an earlier date shows on the page its
+         * date puts it on, and no page skips or repeats one.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page, once received
          */
-        public CompletableFuture<ApiResponse<CreditsListCustomerCreditLedgerAsyncPage>>
-                listCustomerCreditLedger(
-                        final String idOrAlias,
-                        final CreditsListCustomerCreditLedgerOptions options,
-                        final RequestOptions requestOptions) {
-            return sync.exchangeListCustomerCreditLedger(idOrAlias, options, requestOptions)
+        public CompletableFuture<ApiResponse<CreditsListLedgerAsyncPage>> listLedger(
+                final String idOrExternalId,
+                final CreditsListLedgerOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeListLedger(idOrExternalId, options, requestOptions)
                     .sendRawAsync()
                     .thenApply(
                             response ->
                                     new ApiResponse<>(
                                             response.statusCode(),
                                             response.headers(),
-                                            pageOfListCustomerCreditLedger(
+                                            pageOfListLedger(
                                                     response.body(),
-                                                    idOrAlias,
+                                                    idOrExternalId,
                                                     options,
                                                     requestOptions)));
         }
 
         /**
-         * Create a top-up
+         * Top up a wallet
          *
-         * <p>Sells credit: CHARGE bills a saved payment method now, SEND_INVOICE grants it once
-         * paid. The credit is PAID and applies to ALL charges. Currency credit is sold one for one,
-         * untaxed, as its usage is taxed when invoiced. With <code>credit_unit</code>, sells
-         * credits of that unit at its selling price in the customer's currency, taxed at purchase
-         * under the unit's product; refused when the unit has no price in that currency or no
-         * product. Without a saved payment method, CHARGE returns a hosted <code>checkout_url
-         * </code> where the customer pays.
+         * <p>Sells credit: <code>charge</code> bills a saved payment method now (or answers a
+         * <code>checkout_url</code> without one), <code>send_invoice</code> grants it once the
+         * invoice is paid. Credit pays usage from when it takes effect: usage of a period that
+         * ended before it, back-billed later, stays due (back-billed fixed fees are paid). An
+         * <code>Idempotency-Key</code> is required. A credit unit is sold once it has a <code>
+         * product</code> (<code>PATCH /api/v2/credit-units/{id_or_code}</code>).
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param idempotencyKey the {@code Idempotency-Key} required parameter
-         * @param createTopUpRequest the request body
+         * @param createTopUp the request body
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<TopUpResponse>> createCustomerTopUp(
-                final String idOrAlias,
+        public CompletableFuture<ApiResponse<TopUp>> createTopUp(
+                final String idOrExternalId,
                 final String idempotencyKey,
-                final CreateTopUpRequest createTopUpRequest) {
-            return createCustomerTopUp(
-                    idOrAlias, idempotencyKey, createTopUpRequest, RequestOptions.none());
+                final CreateTopUp createTopUp) {
+            return createTopUp(idOrExternalId, idempotencyKey, createTopUp, RequestOptions.none());
         }
 
         /**
-         * Create a top-up
+         * Top up a wallet
          *
-         * <p>Sells credit: CHARGE bills a saved payment method now, SEND_INVOICE grants it once
-         * paid. The credit is PAID and applies to ALL charges. Currency credit is sold one for one,
-         * untaxed, as its usage is taxed when invoiced. With <code>credit_unit</code>, sells
-         * credits of that unit at its selling price in the customer's currency, taxed at purchase
-         * under the unit's product; refused when the unit has no price in that currency or no
-         * product. Without a saved payment method, CHARGE returns a hosted <code>checkout_url
-         * </code> where the customer pays.
+         * <p>Sells credit: <code>charge</code> bills a saved payment method now (or answers a
+         * <code>checkout_url</code> without one), <code>send_invoice</code> grants it once the
+         * invoice is paid. Credit pays usage from when it takes effect: usage of a period that
+         * ended before it, back-billed later, stays due (back-billed fixed fees are paid). An
+         * <code>Idempotency-Key</code> is required. A credit unit is sold once it has a <code>
+         * product</code> (<code>PATCH /api/v2/credit-units/{id_or_code}</code>).
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param idempotencyKey the {@code Idempotency-Key} required parameter
-         * @param createTopUpRequest the request body
+         * @param createTopUp the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<TopUpResponse>> createCustomerTopUp(
-                final String idOrAlias,
+        public CompletableFuture<ApiResponse<TopUp>> createTopUp(
+                final String idOrExternalId,
                 final String idempotencyKey,
-                final CreateTopUpRequest createTopUpRequest,
+                final CreateTopUp createTopUp,
                 final RequestOptions requestOptions) {
-            return sync.exchangeCreateCustomerTopUp(
-                            idOrAlias, idempotencyKey, createTopUpRequest, requestOptions)
+            return sync.exchangeCreateTopUp(
+                            idOrExternalId, idempotencyKey, createTopUp, requestOptions)
                     .sendRawAsync();
         }
     }

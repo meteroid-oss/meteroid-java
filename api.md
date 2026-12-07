@@ -14,7 +14,7 @@ item from that page on, and `pages()` every page, fetching the next ones on dema
 the response body as received. The async client's pages have `nextPage()`, `forEach(...)`,
 `forEachPage(...)` and `toList()`, returning `CompletableFuture`s.
 
-[Add ons](#add-ons) · [Add ons entitlements](#add-ons-entitlements) · [Batch jobs](#batch-jobs) · [Checkout sessions](#checkout-sessions) · [Checks](#checks) · [Connect](#connect) · [Coupons](#coupons) · [Credit notes](#credit-notes) · [Credit units](#credit-units) · [Credit units prices](#credit-units-prices) · [Credits](#credits) · [Credits grants](#credits-grants) · [Credits wallets](#credits-wallets) · [Custom properties](#custom-properties) · [Customers](#customers) · [Entitlements](#entitlements) · [Events](#events) · [Features](#features) · [Invoices](#invoices) · [Invoices payments](#invoices-payments) · [Licenses](#licenses) · [Metrics](#metrics) · [Oauth](#oauth) · [Oauth apps](#oauth-apps) · [Plans](#plans) · [Plans versions](#plans-versions) · [Product families](#product-families) · [Products](#products) · [Products entitlements](#products-entitlements) · [Subscriptions](#subscriptions) · [Usage](#usage) · [Usage customer](#usage-customer) · [Usage costs](#usage-costs) · [Usage costs customer](#usage-costs-customer) · [Usage costs subscription](#usage-costs-subscription) · [Webhook endpoints](#webhook-endpoints) · [Webhook endpoints endpoints](#webhook-endpoints-endpoints)
+[Add ons](#add-ons) · [Adoption](#adoption) · [Cancellation flow](#cancellation-flow) · [Cancellation flow retention offers](#cancellation-flow-retention-offers) · [Cancellation flow retention reasons](#cancellation-flow-retention-reasons) · [Checkout sessions](#checkout-sessions) · [Connected accounts](#connected-accounts) · [Coupons](#coupons) · [Credit notes](#credit-notes) · [Credit units](#credit-units) · [Credits](#credits) · [Credits grants](#credits-grants) · [Credits wallets](#credits-wallets) · [Custom property definitions](#custom-property-definitions) · [Customers](#customers) · [Customers payment methods](#customers-payment-methods) · [Entitlements](#entitlements) · [Entitlements overrides](#entitlements-overrides) · [Events](#events) · [Feature requests](#feature-requests) · [Features](#features) · [Invoices](#invoices) · [Invoices payments](#invoices-payments) · [Invoicing entities](#invoicing-entities) · [Licenses](#licenses) · [Managed quantities](#managed-quantities) · [Me](#me) · [Metrics](#metrics) · [Oauth apps](#oauth-apps) · [Offers](#offers) · [Plans](#plans) · [Plans draft](#plans-draft) · [Pricing pages](#pricing-pages) · [Product families](#product-families) · [Products](#products) · [Quotes](#quotes) · [Rate cards](#rate-cards) · [Resource types](#resource-types) · [Resources](#resources) · [Rollouts](#rollouts) · [Spend limits](#spend-limits) · [Subscriptions](#subscriptions) · [Subscriptions amendments](#subscriptions-amendments) · [Subscriptions coupons](#subscriptions-coupons) · [Subscriptions levels](#subscriptions-levels) · [Subscriptions phases](#subscriptions-phases) · [Subscriptions plan change](#subscriptions-plan-change) · [Subscriptions quantities](#subscriptions-quantities) · [Subscriptions schedule](#subscriptions-schedule) · [Subscriptions trial](#subscriptions-trial) · [Usage](#usage) · [Usage costs api](#usage-costs-api) · [Usage events](#usage-events) · [Webhooks](#webhooks) · [Webhooks deliveries](#webhooks-deliveries) · [Webhooks endpoints](#webhooks-endpoints) · [Webhooks events](#webhooks-events)
 
 ## Add ons
 
@@ -22,31 +22,61 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `AddOnsListPage client.addOns().list([AddOnsListOptions options])` | `GET /api/v1/addons` | [page](src/main/java/com/meteroid/api/AddOnsListPage.java) of [`AddOn`](src/main/java/com/meteroid/models/AddOn.java), with the properties of [`AddOnListResponse`](src/main/java/com/meteroid/models/AddOnListResponse.java) |
-| `AddOn client.addOns().create(CreateAddOnRequest createAddOnRequest)` | `POST /api/v1/addons` | [`AddOn`](src/main/java/com/meteroid/models/AddOn.java) |
-| `AddOn client.addOns().retrieve(String addonId)` | `GET /api/v1/addons/{addon_id}` | [`AddOn`](src/main/java/com/meteroid/models/AddOn.java) |
-| `AddOn client.addOns().update(String addonId, UpdateAddOnRequest updateAddOnRequest)` | `PATCH /api/v1/addons/{addon_id}` | [`AddOn`](src/main/java/com/meteroid/models/AddOn.java) |
-| `void client.addOns().archive(String addonId)` | `POST /api/v1/addons/{addon_id}/archive` | nothing |
-| `void client.addOns().unarchive(String addonId)` | `POST /api/v1/addons/{addon_id}/unarchive` | nothing |
+| `AddOnsListPage client.addOns().list([AddOnsListOptions options])` | `GET /api/v2/add-ons` | [page](src/main/java/com/meteroid/api/AddOnsListPage.java) of [`AddOn`](src/main/java/com/meteroid/models/AddOn.java), with the properties of [`AddOnList`](src/main/java/com/meteroid/models/AddOnList.java) |
+| `AddOn client.addOns().create(CreateAddOn createAddOn, [AddOnsCreateOptions options])` | `POST /api/v2/add-ons` | [`AddOn`](src/main/java/com/meteroid/models/AddOn.java) |
+| `AddOn client.addOns().retrieve(String idOrCode)` | `GET /api/v2/add-ons/{id_or_code}` | [`AddOn`](src/main/java/com/meteroid/models/AddOn.java) |
+| `AddOn client.addOns().update(String idOrCode, UpdateAddOn updateAddOn)` | `PATCH /api/v2/add-ons/{id_or_code}` | [`AddOn`](src/main/java/com/meteroid/models/AddOn.java) |
+| `AddOn client.addOns().archive(String idOrCode, [AddOnsArchiveOptions options])` | `POST /api/v2/add-ons/{id_or_code}/archive` | [`AddOn`](src/main/java/com/meteroid/models/AddOn.java) |
+| `AddOn client.addOns().unarchive(String idOrCode, [AddOnsUnarchiveOptions options])` | `POST /api/v2/add-ons/{id_or_code}/unarchive` | [`AddOn`](src/main/java/com/meteroid/models/AddOn.java) |
 
-### Add ons entitlements
+## Adoption
 
-[`client.addOns().entitlements()`](src/main/java/com/meteroid/api/AddOnsEntitlements.java)
-
-| Method | Request | Returns |
-| --- | --- | --- |
-| `ResolvedEntitlementListResponse client.addOns().entitlements().list(String addonId)` | `GET /api/v1/addons/{addon_id}/entitlements` | [`ResolvedEntitlementListResponse`](src/main/java/com/meteroid/models/ResolvedEntitlementListResponse.java) |
-| `EntitlementListResponse client.addOns().entitlements().create(String addonId, CreateEntitlementsRequest createEntitlementsRequest)` | `POST /api/v1/addons/{addon_id}/entitlements` | [`EntitlementListResponse`](src/main/java/com/meteroid/models/EntitlementListResponse.java) |
-
-## Batch jobs
-
-[`client.batchJobs()`](src/main/java/com/meteroid/api/BatchJobs.java)
+[`client.adoption()`](src/main/java/com/meteroid/api/Adoption.java)
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `BatchJobsListPage client.batchJobs().list([BatchJobsListOptions options])` | `GET /api/v1/batch-jobs` | [page](src/main/java/com/meteroid/api/BatchJobsListPage.java) of [`BatchJobResponse`](src/main/java/com/meteroid/models/BatchJobResponse.java), with the properties of [`BatchJobListResponse`](src/main/java/com/meteroid/models/BatchJobListResponse.java) |
-| `BatchJobDetailResponse client.batchJobs().retrieve(String batchJobId)` | `GET /api/v1/batch-jobs/{batch_job_id}` | [`BatchJobDetailResponse`](src/main/java/com/meteroid/models/BatchJobDetailResponse.java) |
-| `BatchJobsListFailuresPage client.batchJobs().listFailures(String batchJobId, [BatchJobsListFailuresOptions options])` | `GET /api/v1/batch-jobs/{batch_job_id}/failures` | [page](src/main/java/com/meteroid/api/BatchJobsListFailuresPage.java) of [`BatchJobItemFailureResponse`](src/main/java/com/meteroid/models/BatchJobItemFailureResponse.java), with the properties of [`BatchJobFailuresResponse`](src/main/java/com/meteroid/models/BatchJobFailuresResponse.java) |
+| `AdoptionListAccountsPage client.adoption().listAccounts([AdoptionListAccountsOptions options])` | `GET /api/v2/adoption/accounts` | [page](src/main/java/com/meteroid/api/AdoptionListAccountsPage.java) of [`AdoptionAccount`](src/main/java/com/meteroid/models/AdoptionAccount.java), with the properties of [`AdoptionAccountList`](src/main/java/com/meteroid/models/AdoptionAccountList.java) |
+| `CustomerAdoption client.adoption().retrieve(String idOrExternalId)` | `GET /api/v2/customers/{id_or_external_id}/adoption` | [`CustomerAdoption`](src/main/java/com/meteroid/models/CustomerAdoption.java) |
+| `ReportedMilestone client.adoption().reportMilestone(String idOrExternalId, ReportMilestone reportMilestone, [AdoptionReportMilestoneOptions options])` | `POST /api/v2/customers/{id_or_external_id}/milestones` | [`ReportedMilestone`](src/main/java/com/meteroid/models/ReportedMilestone.java) |
+| `void client.adoption().deleteMilestone(String idOrExternalId, String code)` | `DELETE /api/v2/customers/{id_or_external_id}/milestones/{code}` | nothing |
+
+## Cancellation flow
+
+[`client.cancellationFlow()`](src/main/java/com/meteroid/api/CancellationFlow.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `RetentionOfferAccepted client.cancellationFlow().acceptOffer(String id, [CancellationFlowAcceptOfferOptions options])` | `POST /api/v2/cancellation-sessions/{id}/accept` | [`RetentionOfferAccepted`](src/main/java/com/meteroid/models/RetentionOfferAccepted.java) |
+| `CancellationConfirmed client.cancellationFlow().confirm(String id, [CancellationFlowConfirmOptions options])` | `POST /api/v2/cancellation-sessions/{id}/confirm` | [`CancellationConfirmed`](src/main/java/com/meteroid/models/CancellationConfirmed.java) |
+| `CancellationReasonRecorded client.cancellationFlow().submitReason(String id, CancellationReasonInput cancellationReasonInput, [CancellationFlowSubmitReasonOptions options])` | `POST /api/v2/cancellation-sessions/{id}/reason` | [`CancellationReasonRecorded`](src/main/java/com/meteroid/models/CancellationReasonRecorded.java) |
+| `RetentionSettings client.cancellationFlow().retrieveSettings()` | `GET /api/v2/retention-settings` | [`RetentionSettings`](src/main/java/com/meteroid/models/RetentionSettings.java) |
+| `RetentionSettings client.cancellationFlow().updateSettings(UpdateRetentionSettings updateRetentionSettings)` | `PATCH /api/v2/retention-settings` | [`RetentionSettings`](src/main/java/com/meteroid/models/RetentionSettings.java) |
+| `CancellationSession client.cancellationFlow().start(String idOrExternalId, [CancellationFlowStartOptions options])` | `POST /api/v2/subscriptions/{id_or_external_id}/cancellation-flow` | [`CancellationSession`](src/main/java/com/meteroid/models/CancellationSession.java) |
+
+### Cancellation flow retention offers
+
+[`client.cancellationFlow().retentionOffers()`](src/main/java/com/meteroid/api/CancellationFlowRetentionOffers.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `RetentionOfferList client.cancellationFlow().retentionOffers().list([CancellationFlowRetentionOffersListOptions options])` | `GET /api/v2/retention-offers` | [`RetentionOfferList`](src/main/java/com/meteroid/models/RetentionOfferList.java) |
+| `RetentionOfferDefinition client.cancellationFlow().retentionOffers().create(CreateRetentionOffer createRetentionOffer, [CancellationFlowRetentionOffersCreateOptions options])` | `POST /api/v2/retention-offers` | [`RetentionOfferDefinition`](src/main/java/com/meteroid/models/RetentionOfferDefinition.java) |
+| `RetentionOfferDefinition client.cancellationFlow().retentionOffers().retrieve(String id)` | `GET /api/v2/retention-offers/{id}` | [`RetentionOfferDefinition`](src/main/java/com/meteroid/models/RetentionOfferDefinition.java) |
+| `RetentionOfferDefinition client.cancellationFlow().retentionOffers().update(String id, UpdateRetentionOffer updateRetentionOffer)` | `PATCH /api/v2/retention-offers/{id}` | [`RetentionOfferDefinition`](src/main/java/com/meteroid/models/RetentionOfferDefinition.java) |
+| `RetentionOfferDefinition client.cancellationFlow().retentionOffers().archive(String id, [CancellationFlowRetentionOffersArchiveOptions options])` | `POST /api/v2/retention-offers/{id}/archive` | [`RetentionOfferDefinition`](src/main/java/com/meteroid/models/RetentionOfferDefinition.java) |
+
+### Cancellation flow retention reasons
+
+[`client.cancellationFlow().retentionReasons()`](src/main/java/com/meteroid/api/CancellationFlowRetentionReasons.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `RetentionReasonList client.cancellationFlow().retentionReasons().list([CancellationFlowRetentionReasonsListOptions options])` | `GET /api/v2/retention-reasons` | [`RetentionReasonList`](src/main/java/com/meteroid/models/RetentionReasonList.java) |
+| `RetentionReason client.cancellationFlow().retentionReasons().create(CreateRetentionReason createRetentionReason, [CancellationFlowRetentionReasonsCreateOptions options])` | `POST /api/v2/retention-reasons` | [`RetentionReason`](src/main/java/com/meteroid/models/RetentionReason.java) |
+| `RetentionReasonList client.cancellationFlow().retentionReasons().reorder(ReorderRetentionReasons reorderRetentionReasons, [CancellationFlowRetentionReasonsReorderOptions options])` | `POST /api/v2/retention-reasons/reorder` | [`RetentionReasonList`](src/main/java/com/meteroid/models/RetentionReasonList.java) |
+| `RetentionReason client.cancellationFlow().retentionReasons().retrieve(String id)` | `GET /api/v2/retention-reasons/{id}` | [`RetentionReason`](src/main/java/com/meteroid/models/RetentionReason.java) |
+| `RetentionReason client.cancellationFlow().retentionReasons().update(String id, UpdateRetentionReason updateRetentionReason)` | `PATCH /api/v2/retention-reasons/{id}` | [`RetentionReason`](src/main/java/com/meteroid/models/RetentionReason.java) |
+| `RetentionReason client.cancellationFlow().retentionReasons().archive(String id, [CancellationFlowRetentionReasonsArchiveOptions options])` | `POST /api/v2/retention-reasons/{id}/archive` | [`RetentionReason`](src/main/java/com/meteroid/models/RetentionReason.java) |
 
 ## Checkout sessions
 
@@ -54,30 +84,23 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `ListCheckoutSessionsResponse client.checkoutSessions().list([CheckoutSessionsListOptions options])` | `GET /api/v1/checkout-sessions` | [`ListCheckoutSessionsResponse`](src/main/java/com/meteroid/models/ListCheckoutSessionsResponse.java) |
-| `CreateCheckoutSessionResponse client.checkoutSessions().create(CreateCheckoutSessionRequest createCheckoutSessionRequest)` | `POST /api/v1/checkout-sessions` | [`CreateCheckoutSessionResponse`](src/main/java/com/meteroid/models/CreateCheckoutSessionResponse.java) |
-| `GetCheckoutSessionResponse client.checkoutSessions().retrieve(String id)` | `GET /api/v1/checkout-sessions/{id}` | [`GetCheckoutSessionResponse`](src/main/java/com/meteroid/models/GetCheckoutSessionResponse.java) |
-| `CancelCheckoutSessionResponse client.checkoutSessions().cancel(String id)` | `POST /api/v1/checkout-sessions/{id}/cancel` | [`CancelCheckoutSessionResponse`](src/main/java/com/meteroid/models/CancelCheckoutSessionResponse.java) |
+| `CheckoutSessionsListPage client.checkoutSessions().list([CheckoutSessionsListOptions options])` | `GET /api/v2/checkout-sessions` | [page](src/main/java/com/meteroid/api/CheckoutSessionsListPage.java) of [`CheckoutSession`](src/main/java/com/meteroid/models/CheckoutSession.java), with the properties of [`CheckoutSessionList`](src/main/java/com/meteroid/models/CheckoutSessionList.java) |
+| `CheckoutSession client.checkoutSessions().create(CreateCheckoutSession createCheckoutSession, [CheckoutSessionsCreateOptions options])` | `POST /api/v2/checkout-sessions` | [`CheckoutSession`](src/main/java/com/meteroid/models/CheckoutSession.java) |
+| `CheckoutSession client.checkoutSessions().retrieve(String id)` | `GET /api/v2/checkout-sessions/{id}` | [`CheckoutSession`](src/main/java/com/meteroid/models/CheckoutSession.java) |
+| `CheckoutSession client.checkoutSessions().cancel(String id, [CheckoutSessionsCancelOptions options])` | `POST /api/v2/checkout-sessions/{id}/cancel` | [`CheckoutSession`](src/main/java/com/meteroid/models/CheckoutSession.java) |
+| `CheckoutSession client.checkoutSessions().complete(String id, [CheckoutSessionsCompleteOptions options])` | `POST /api/v2/checkout-sessions/{id}/complete` | [`CheckoutSession`](src/main/java/com/meteroid/models/CheckoutSession.java) |
 
-## Checks
+## Connected accounts
 
-[`client.checks()`](src/main/java/com/meteroid/api/Checks.java)
-
-| Method | Request | Returns |
-| --- | --- | --- |
-| `EntitlementCheck client.checks().checkEntitlement(String idOrAlias, String featureIdOrCode, [ChecksCheckEntitlementOptions options])` (beta) | `GET /api/v1/customers/{id_or_alias}/entitlements/{feature_id_or_code}/check` | [`EntitlementCheck`](src/main/java/com/meteroid/models/EntitlementCheck.java) |
-
-## Connect
-
-[`client.connect()`](src/main/java/com/meteroid/api/Connect.java)
+[`client.connectedAccounts()`](src/main/java/com/meteroid/api/ConnectedAccounts.java)
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `ConnectedAccountsResponse client.connect().listConnectedAccounts()` | `GET /api/v1/connected-accounts` | [`ConnectedAccountsResponse`](src/main/java/com/meteroid/models/ConnectedAccountsResponse.java) |
-| `CreateConnectedAccountResponse client.connect().createConnectedAccount(CreateConnectedAccountRequest createConnectedAccountRequest)` | `POST /api/v1/connected-accounts` | [`CreateConnectedAccountResponse`](src/main/java/com/meteroid/models/CreateConnectedAccountResponse.java) |
-| `ConnectedAccount client.connect().retrieveConnectedAccount(String id)` | `GET /api/v1/connected-accounts/{id}` | [`ConnectedAccount`](src/main/java/com/meteroid/models/ConnectedAccount.java) |
-| `void client.connect().disconnectAccount(String id)` | `DELETE /api/v1/connected-accounts/{id}` | nothing |
-| `OnboardingLinkResponse client.connect().createOnboardingLink(String id, CreateOnboardingLinkRequest createOnboardingLinkRequest)` | `POST /api/v1/connected-accounts/{id}/onboarding` | [`OnboardingLinkResponse`](src/main/java/com/meteroid/models/OnboardingLinkResponse.java) |
+| `ConnectedAccountsListPage client.connectedAccounts().list([ConnectedAccountsListOptions options])` | `GET /api/v2/connected-accounts` | [page](src/main/java/com/meteroid/api/ConnectedAccountsListPage.java) of [`ConnectedAccount`](src/main/java/com/meteroid/models/ConnectedAccount.java), with the properties of [`ConnectedAccountList`](src/main/java/com/meteroid/models/ConnectedAccountList.java) |
+| `CreatedConnectedAccount client.connectedAccounts().create(CreateConnectedAccount createConnectedAccount, [ConnectedAccountsCreateOptions options])` | `POST /api/v2/connected-accounts` | [`CreatedConnectedAccount`](src/main/java/com/meteroid/models/CreatedConnectedAccount.java) |
+| `ConnectedAccount client.connectedAccounts().retrieve(String id)` | `GET /api/v2/connected-accounts/{id}` | [`ConnectedAccount`](src/main/java/com/meteroid/models/ConnectedAccount.java) |
+| `void client.connectedAccounts().disconnect(String id)` | `DELETE /api/v2/connected-accounts/{id}` | nothing |
+| `OnboardingLink client.connectedAccounts().createOnboardingLink(String id, CreateOnboardingLink createOnboardingLink, [ConnectedAccountsCreateOnboardingLinkOptions options])` | `POST /api/v2/connected-accounts/{id}/onboarding-links` | [`OnboardingLink`](src/main/java/com/meteroid/models/OnboardingLink.java) |
 
 ## Coupons
 
@@ -85,14 +108,15 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `CouponsListPage client.coupons().list([CouponsListOptions options])` | `GET /api/v1/coupons` | [page](src/main/java/com/meteroid/api/CouponsListPage.java) of [`Coupon`](src/main/java/com/meteroid/models/Coupon.java), with the properties of [`CouponListResponse`](src/main/java/com/meteroid/models/CouponListResponse.java) |
-| `Coupon client.coupons().create(CreateCouponRequest createCouponRequest)` | `POST /api/v1/coupons` | [`Coupon`](src/main/java/com/meteroid/models/Coupon.java) |
-| `Coupon client.coupons().retrieve(String couponId)` | `GET /api/v1/coupons/{coupon_id}` | [`Coupon`](src/main/java/com/meteroid/models/Coupon.java) |
-| `Coupon client.coupons().update(String couponId, UpdateCouponRequest updateCouponRequest)` | `PATCH /api/v1/coupons/{coupon_id}` | [`Coupon`](src/main/java/com/meteroid/models/Coupon.java) |
-| `void client.coupons().archive(String couponId)` | `POST /api/v1/coupons/{coupon_id}/archive` | nothing |
-| `void client.coupons().disable(String couponId)` | `POST /api/v1/coupons/{coupon_id}/disable` | nothing |
-| `void client.coupons().enable(String couponId)` | `POST /api/v1/coupons/{coupon_id}/enable` | nothing |
-| `void client.coupons().unarchive(String couponId)` | `POST /api/v1/coupons/{coupon_id}/unarchive` | nothing |
+| `CouponsListPage client.coupons().list([CouponsListOptions options])` | `GET /api/v2/coupons` | [page](src/main/java/com/meteroid/api/CouponsListPage.java) of [`Coupon`](src/main/java/com/meteroid/models/Coupon.java), with the properties of [`CouponList`](src/main/java/com/meteroid/models/CouponList.java) |
+| `Coupon client.coupons().create(CreateCoupon createCoupon, [CouponsCreateOptions options])` | `POST /api/v2/coupons` | [`Coupon`](src/main/java/com/meteroid/models/Coupon.java) |
+| `Coupon client.coupons().retrieve(String idOrCode)` | `GET /api/v2/coupons/{id_or_code}` | [`Coupon`](src/main/java/com/meteroid/models/Coupon.java) |
+| `Coupon client.coupons().update(String idOrCode, UpdateCoupon updateCoupon)` | `PATCH /api/v2/coupons/{id_or_code}` | [`Coupon`](src/main/java/com/meteroid/models/Coupon.java) |
+| `Coupon client.coupons().archive(String idOrCode, [CouponsArchiveOptions options])` | `POST /api/v2/coupons/{id_or_code}/archive` | [`Coupon`](src/main/java/com/meteroid/models/Coupon.java) |
+| `CouponCheck client.coupons().check(String idOrCode, CheckCoupon checkCoupon)` | `POST /api/v2/coupons/{id_or_code}/check` | [`CouponCheck`](src/main/java/com/meteroid/models/CouponCheck.java) |
+| `Coupon client.coupons().disable(String idOrCode, [CouponsDisableOptions options])` | `POST /api/v2/coupons/{id_or_code}/disable` | [`Coupon`](src/main/java/com/meteroid/models/Coupon.java) |
+| `Coupon client.coupons().enable(String idOrCode, [CouponsEnableOptions options])` | `POST /api/v2/coupons/{id_or_code}/enable` | [`Coupon`](src/main/java/com/meteroid/models/Coupon.java) |
+| `Coupon client.coupons().unarchive(String idOrCode, [CouponsUnarchiveOptions options])` | `POST /api/v2/coupons/{id_or_code}/unarchive` | [`Coupon`](src/main/java/com/meteroid/models/Coupon.java) |
 
 ## Credit notes
 
@@ -100,11 +124,12 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `CreditNotesListPage client.creditNotes().list([CreditNotesListOptions options])` | `GET /api/v1/credit-notes` | [page](src/main/java/com/meteroid/api/CreditNotesListPage.java) of [`CreditNote`](src/main/java/com/meteroid/models/CreditNote.java), with the properties of [`CreditNoteListResponse`](src/main/java/com/meteroid/models/CreditNoteListResponse.java) |
-| `CreditNote client.creditNotes().retrieve(String creditNoteId)` | `GET /api/v1/credit-notes/{credit_note_id}` | [`CreditNote`](src/main/java/com/meteroid/models/CreditNote.java) |
-| `CreditNote client.creditNotes().updateCustomProperties(String creditNoteId, CreditNoteCustomPropertiesRequest creditNoteCustomPropertiesRequest)` | `PATCH /api/v1/credit-notes/{credit_note_id}/custom-properties` | [`CreditNote`](src/main/java/com/meteroid/models/CreditNote.java) |
-| `BinaryResponse client.creditNotes().download(String creditNoteId)` | `GET /api/v1/credit-notes/{credit_note_id}/download` | streamed bytes |
-| `BinaryResponse client.creditNotes().downloadXml(String creditNoteId)` | `GET /api/v1/credit-notes/{credit_note_id}/xml` | streamed bytes |
+| `CreditNotesListPage client.creditNotes().list([CreditNotesListOptions options])` | `GET /api/v2/credit-notes` | [page](src/main/java/com/meteroid/api/CreditNotesListPage.java) of [`CreditNote`](src/main/java/com/meteroid/models/CreditNote.java), with the properties of [`CreditNoteList`](src/main/java/com/meteroid/models/CreditNoteList.java) |
+| `CreditNote client.creditNotes().create(String idempotencyKey, IssueCreditNote issueCreditNote)` | `POST /api/v2/credit-notes` | [`CreditNote`](src/main/java/com/meteroid/models/CreditNote.java) |
+| `CreditNote client.creditNotes().retrieve(String id)` | `GET /api/v2/credit-notes/{id}` | [`CreditNote`](src/main/java/com/meteroid/models/CreditNote.java) |
+| `CreditNote client.creditNotes().update(String id, UpdateCreditNote updateCreditNote)` | `PATCH /api/v2/credit-notes/{id}` | [`CreditNote`](src/main/java/com/meteroid/models/CreditNote.java) |
+| `BinaryResponse client.creditNotes().downloadPdf(String id)` | `GET /api/v2/credit-notes/{id}/pdf` | streamed bytes |
+| `BinaryResponse client.creditNotes().downloadXml(String id)` | `GET /api/v2/credit-notes/{id}/xml` | streamed bytes |
 
 ## Credit units
 
@@ -112,20 +137,12 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `CreditUnitListResponse client.creditUnits().list([CreditUnitsListOptions options])` | `GET /api/v1/credit-units` | [`CreditUnitListResponse`](src/main/java/com/meteroid/models/CreditUnitListResponse.java) |
-| `CreditUnit client.creditUnits().create(CreditUnitCreateRequest creditUnitCreateRequest)` | `POST /api/v1/credit-units` | [`CreditUnit`](src/main/java/com/meteroid/models/CreditUnit.java) |
-| `CreditUnit client.creditUnits().retrieve(String id)` | `GET /api/v1/credit-units/{id}` | [`CreditUnit`](src/main/java/com/meteroid/models/CreditUnit.java) |
-| `CreditUnit client.creditUnits().update(String id, CreditUnitUpdateRequest creditUnitUpdateRequest)` | `PATCH /api/v1/credit-units/{id}` | [`CreditUnit`](src/main/java/com/meteroid/models/CreditUnit.java) |
-
-### Credit units prices
-
-[`client.creditUnits().prices()`](src/main/java/com/meteroid/api/CreditUnitsPrices.java)
-
-| Method | Request | Returns |
-| --- | --- | --- |
-| `CreditUnitPriceListResponse client.creditUnits().prices().list(String id, [CreditUnitsPricesListOptions options])` | `GET /api/v1/credit-units/{id}/prices` | [`CreditUnitPriceListResponse`](src/main/java/com/meteroid/models/CreditUnitPriceListResponse.java) |
-| `CreditUnitPrice client.creditUnits().prices().update(String id, String currency, CreditUnitPriceSetRequest creditUnitPriceSetRequest)` | `PUT /api/v1/credit-units/{id}/prices/{currency}` | [`CreditUnitPrice`](src/main/java/com/meteroid/models/CreditUnitPrice.java) |
-| `CreditUnitPrice client.creditUnits().prices().archive(String id, String currency)` | `DELETE /api/v1/credit-units/{id}/prices/{currency}` | [`CreditUnitPrice`](src/main/java/com/meteroid/models/CreditUnitPrice.java) |
+| `CreditUnitsListPage client.creditUnits().list([CreditUnitsListOptions options])` | `GET /api/v2/credit-units` | [page](src/main/java/com/meteroid/api/CreditUnitsListPage.java) of [`CreditUnit`](src/main/java/com/meteroid/models/CreditUnit.java), with the properties of [`CreditUnitList`](src/main/java/com/meteroid/models/CreditUnitList.java) |
+| `CreditUnit client.creditUnits().create(CreateCreditUnit createCreditUnit, [CreditUnitsCreateOptions options])` | `POST /api/v2/credit-units` | [`CreditUnit`](src/main/java/com/meteroid/models/CreditUnit.java) |
+| `CreditUnit client.creditUnits().retrieve(String idOrCode)` | `GET /api/v2/credit-units/{id_or_code}` | [`CreditUnit`](src/main/java/com/meteroid/models/CreditUnit.java) |
+| `CreditUnit client.creditUnits().update(String idOrCode, UpdateCreditUnit updateCreditUnit)` | `PATCH /api/v2/credit-units/{id_or_code}` | [`CreditUnit`](src/main/java/com/meteroid/models/CreditUnit.java) |
+| `CreditUnit client.creditUnits().archive(String idOrCode, [CreditUnitsArchiveOptions options])` | `POST /api/v2/credit-units/{id_or_code}/archive` | [`CreditUnit`](src/main/java/com/meteroid/models/CreditUnit.java) |
+| `CreditUnit client.creditUnits().unarchive(String idOrCode, [CreditUnitsUnarchiveOptions options])` | `POST /api/v2/credit-units/{id_or_code}/unarchive` | [`CreditUnit`](src/main/java/com/meteroid/models/CreditUnit.java) |
 
 ## Credits
 
@@ -133,8 +150,8 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `CreditsListCustomerCreditLedgerPage client.credits().listCustomerCreditLedger(String idOrAlias, [CreditsListCustomerCreditLedgerOptions options])` | `GET /api/v1/customers/{id_or_alias}/credit-ledger` | [page](src/main/java/com/meteroid/api/CreditsListCustomerCreditLedgerPage.java) of [`LedgerEntry`](src/main/java/com/meteroid/models/LedgerEntry.java), with the properties of [`LedgerListResponse`](src/main/java/com/meteroid/models/LedgerListResponse.java) |
-| `TopUpResponse client.credits().createCustomerTopUp(String idOrAlias, String idempotencyKey, CreateTopUpRequest createTopUpRequest)` | `POST /api/v1/customers/{id_or_alias}/top-ups` | [`TopUpResponse`](src/main/java/com/meteroid/models/TopUpResponse.java) |
+| `CreditsListLedgerPage client.credits().listLedger(String idOrExternalId, [CreditsListLedgerOptions options])` | `GET /api/v2/customers/{id_or_external_id}/credit-ledger` | [page](src/main/java/com/meteroid/api/CreditsListLedgerPage.java) of [`LedgerEntry`](src/main/java/com/meteroid/models/LedgerEntry.java), with the properties of [`LedgerEntryList`](src/main/java/com/meteroid/models/LedgerEntryList.java) |
+| `TopUp client.credits().createTopUp(String idOrExternalId, String idempotencyKey, CreateTopUp createTopUp)` | `POST /api/v2/customers/{id_or_external_id}/top-ups` | [`TopUp`](src/main/java/com/meteroid/models/TopUp.java) |
 
 ### Credits grants
 
@@ -142,8 +159,9 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `CreditsGrantsListPage client.credits().grants().list(String idOrAlias, [CreditsGrantsListOptions options])` | `GET /api/v1/customers/{id_or_alias}/credit-grants` | [page](src/main/java/com/meteroid/api/CreditsGrantsListPage.java) of [`CreditGrant`](src/main/java/com/meteroid/models/CreditGrant.java), with the properties of [`CreditGrantListResponse`](src/main/java/com/meteroid/models/CreditGrantListResponse.java) |
-| `CreditGrant client.credits().grants().create(String idOrAlias, String idempotencyKey, CreateCreditGrantRequest createCreditGrantRequest)` | `POST /api/v1/customers/{id_or_alias}/credit-grants` | [`CreditGrant`](src/main/java/com/meteroid/models/CreditGrant.java) |
+| `CreditsGrantsListPage client.credits().grants().list(String idOrExternalId, [CreditsGrantsListOptions options])` | `GET /api/v2/customers/{id_or_external_id}/credit-grants` | [page](src/main/java/com/meteroid/api/CreditsGrantsListPage.java) of [`CustomerCreditGrant`](src/main/java/com/meteroid/models/CustomerCreditGrant.java), with the properties of [`CustomerCreditGrantList`](src/main/java/com/meteroid/models/CustomerCreditGrantList.java) |
+| `CustomerCreditGrant client.credits().grants().create(String idOrExternalId, String idempotencyKey, CreateCreditGrant createCreditGrant)` | `POST /api/v2/customers/{id_or_external_id}/credit-grants` | [`CustomerCreditGrant`](src/main/java/com/meteroid/models/CustomerCreditGrant.java) |
+| `CustomerCreditGrant client.credits().grants().retrieve(String idOrExternalId, String id)` | `GET /api/v2/customers/{id_or_external_id}/credit-grants/{id}` | [`CustomerCreditGrant`](src/main/java/com/meteroid/models/CustomerCreditGrant.java) |
 
 ### Credits wallets
 
@@ -151,21 +169,23 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `WalletListResponse client.credits().wallets().list(String idOrAlias, [CreditsWalletsListOptions options])` | `GET /api/v1/customers/{id_or_alias}/wallets` | [`WalletListResponse`](src/main/java/com/meteroid/models/WalletListResponse.java) |
-| `WalletCheck client.credits().wallets().check(String idOrAlias, [CreditsWalletsCheckOptions options])` | `GET /api/v1/customers/{id_or_alias}/wallets/check` | [`WalletCheck`](src/main/java/com/meteroid/models/WalletCheck.java) |
-| `Wallet client.credits().wallets().update(String idOrAlias, String currency, String idempotencyKey, PatchWalletRequest patchWalletRequest)` | `PATCH /api/v1/customers/{id_or_alias}/wallets/{currency}` | [`Wallet`](src/main/java/com/meteroid/models/Wallet.java) |
+| `WalletList client.credits().wallets().list(String idOrExternalId)` | `GET /api/v2/customers/{id_or_external_id}/wallets` | [`WalletList`](src/main/java/com/meteroid/models/WalletList.java) |
+| `WalletCheck client.credits().wallets().check(String idOrExternalId, [CreditsWalletsCheckOptions options])` | `GET /api/v2/customers/{id_or_external_id}/wallets/check` | [`WalletCheck`](src/main/java/com/meteroid/models/WalletCheck.java) |
+| `Wallet client.credits().wallets().retrieve(String idOrExternalId, String wallet)` | `GET /api/v2/customers/{id_or_external_id}/wallets/{wallet}` | [`Wallet`](src/main/java/com/meteroid/models/Wallet.java) |
+| `Wallet client.credits().wallets().update(String idOrExternalId, String wallet, UpdateWallet updateWallet)` | `PATCH /api/v2/customers/{id_or_external_id}/wallets/{wallet}` | [`Wallet`](src/main/java/com/meteroid/models/Wallet.java) |
 
-## Custom properties
+## Custom property definitions
 
-[`client.customProperties()`](src/main/java/com/meteroid/api/CustomProperties.java)
+[`client.customPropertyDefinitions()`](src/main/java/com/meteroid/api/CustomPropertyDefinitions.java)
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `CustomPropertiesListCustomPropertyDefinitionsPage client.customProperties().listCustomPropertyDefinitions([CustomPropertiesListCustomPropertyDefinitionsOptions options])` | `GET /api/v1/custom-property-definitions` | [page](src/main/java/com/meteroid/api/CustomPropertiesListCustomPropertyDefinitionsPage.java) of [`CustomPropertyDefinition`](src/main/java/com/meteroid/models/CustomPropertyDefinition.java), with the properties of [`CustomPropertyDefinitionListResponse`](src/main/java/com/meteroid/models/CustomPropertyDefinitionListResponse.java) |
-| `CustomPropertyDefinition client.customProperties().createCustomPropertyDefinition(CustomPropertyDefinitionCreateRequest customPropertyDefinitionCreateRequest)` | `POST /api/v1/custom-property-definitions` | [`CustomPropertyDefinition`](src/main/java/com/meteroid/models/CustomPropertyDefinition.java) |
-| `CustomPropertyDefinition client.customProperties().retrieveCustomPropertyDefinition(String id)` | `GET /api/v1/custom-property-definitions/{id}` | [`CustomPropertyDefinition`](src/main/java/com/meteroid/models/CustomPropertyDefinition.java) |
-| `CustomPropertyDefinition client.customProperties().updateCustomPropertyDefinition(String id, CustomPropertyDefinitionUpdateRequest customPropertyDefinitionUpdateRequest)` | `PUT /api/v1/custom-property-definitions/{id}` | [`CustomPropertyDefinition`](src/main/java/com/meteroid/models/CustomPropertyDefinition.java) |
-| `CustomPropertyDefinition client.customProperties().archiveDefinition(String id)` | `DELETE /api/v1/custom-property-definitions/{id}` | [`CustomPropertyDefinition`](src/main/java/com/meteroid/models/CustomPropertyDefinition.java) |
+| `CustomPropertyDefinitionsListPage client.customPropertyDefinitions().list([CustomPropertyDefinitionsListOptions options])` | `GET /api/v2/custom-property-definitions` | [page](src/main/java/com/meteroid/api/CustomPropertyDefinitionsListPage.java) of [`CustomPropertyDefinition`](src/main/java/com/meteroid/models/CustomPropertyDefinition.java), with the properties of [`CustomPropertyDefinitionList`](src/main/java/com/meteroid/models/CustomPropertyDefinitionList.java) |
+| `CustomPropertyDefinition client.customPropertyDefinitions().create(CreateCustomPropertyDefinition createCustomPropertyDefinition, [CustomPropertyDefinitionsCreateOptions options])` | `POST /api/v2/custom-property-definitions` | [`CustomPropertyDefinition`](src/main/java/com/meteroid/models/CustomPropertyDefinition.java) |
+| `CustomPropertyDefinition client.customPropertyDefinitions().retrieve(String id)` | `GET /api/v2/custom-property-definitions/{id}` | [`CustomPropertyDefinition`](src/main/java/com/meteroid/models/CustomPropertyDefinition.java) |
+| `CustomPropertyDefinition client.customPropertyDefinitions().update(String id, UpdateCustomPropertyDefinition updateCustomPropertyDefinition)` | `PATCH /api/v2/custom-property-definitions/{id}` | [`CustomPropertyDefinition`](src/main/java/com/meteroid/models/CustomPropertyDefinition.java) |
+| `CustomPropertyDefinition client.customPropertyDefinitions().archive(String id, [CustomPropertyDefinitionsArchiveOptions options])` | `POST /api/v2/custom-property-definitions/{id}/archive` | [`CustomPropertyDefinition`](src/main/java/com/meteroid/models/CustomPropertyDefinition.java) |
+| `CustomPropertyDefinition client.customPropertyDefinitions().unarchive(String id, [CustomPropertyDefinitionsUnarchiveOptions options])` | `POST /api/v2/custom-property-definitions/{id}/unarchive` | [`CustomPropertyDefinition`](src/main/java/com/meteroid/models/CustomPropertyDefinition.java) |
 
 ## Customers
 
@@ -173,15 +193,22 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `CustomersListPage client.customers().list([CustomersListOptions options])` | `GET /api/v1/customers` | [page](src/main/java/com/meteroid/api/CustomersListPage.java) of [`Customer`](src/main/java/com/meteroid/models/Customer.java), with the properties of [`CustomerListResponse`](src/main/java/com/meteroid/models/CustomerListResponse.java) |
-| `Customer client.customers().create(CustomerCreateRequest customerCreateRequest)` | `POST /api/v1/customers` | [`Customer`](src/main/java/com/meteroid/models/Customer.java) |
-| `Customer client.customers().retrieve(String idOrAlias)` | `GET /api/v1/customers/{id_or_alias}` | [`Customer`](src/main/java/com/meteroid/models/Customer.java) |
-| `Customer client.customers().replace(String idOrAlias, CustomerUpdateRequest customerUpdateRequest)` | `PUT /api/v1/customers/{id_or_alias}` | [`Customer`](src/main/java/com/meteroid/models/Customer.java) |
-| `void client.customers().archive(String idOrAlias)` | `DELETE /api/v1/customers/{id_or_alias}` | nothing |
-| `Customer client.customers().update(String idOrAlias, CustomerPatchRequest customerPatchRequest)` | `PATCH /api/v1/customers/{id_or_alias}` | [`Customer`](src/main/java/com/meteroid/models/Customer.java) |
-| `EntitlementSnapshot client.customers().listEntitlements(String idOrAlias, [CustomersListEntitlementsOptions options])` | `GET /api/v1/customers/{id_or_alias}/entitlements` | [`EntitlementSnapshot`](src/main/java/com/meteroid/models/EntitlementSnapshot.java) |
-| `CustomerPortalTokenResponse client.customers().createPortalToken(String idOrAlias, CustomerPortalTokenRequest customerPortalTokenRequest)` | `POST /api/v1/customers/{id_or_alias}/portal-token` | [`CustomerPortalTokenResponse`](src/main/java/com/meteroid/models/CustomerPortalTokenResponse.java) |
-| `void client.customers().unarchive(String idOrAlias)` | `POST /api/v1/customers/{id_or_alias}/unarchive` | nothing |
+| `CustomersListPage client.customers().list([CustomersListOptions options])` | `GET /api/v2/customers` | [page](src/main/java/com/meteroid/api/CustomersListPage.java) of [`Customer`](src/main/java/com/meteroid/models/Customer.java), with the properties of [`CustomerList`](src/main/java/com/meteroid/models/CustomerList.java) |
+| `Customer client.customers().create(CreateCustomer createCustomer, [CustomersCreateOptions options])` | `POST /api/v2/customers` | [`Customer`](src/main/java/com/meteroid/models/Customer.java) |
+| `Customer client.customers().retrieve(String idOrExternalId)` | `GET /api/v2/customers/{id_or_external_id}` | [`Customer`](src/main/java/com/meteroid/models/Customer.java) |
+| `Customer client.customers().update(String idOrExternalId, UpdateCustomer updateCustomer)` | `PATCH /api/v2/customers/{id_or_external_id}` | [`Customer`](src/main/java/com/meteroid/models/Customer.java) |
+| `Customer client.customers().archive(String idOrExternalId, [CustomersArchiveOptions options])` | `POST /api/v2/customers/{id_or_external_id}/archive` | [`Customer`](src/main/java/com/meteroid/models/Customer.java) |
+| `PortalToken client.customers().createPortalToken(String idOrExternalId, CreatePortalToken createPortalToken, [CustomersCreatePortalTokenOptions options])` | `POST /api/v2/customers/{id_or_external_id}/portal-token` | [`PortalToken`](src/main/java/com/meteroid/models/PortalToken.java) |
+| `Customer client.customers().unarchive(String idOrExternalId, [CustomersUnarchiveOptions options])` | `POST /api/v2/customers/{id_or_external_id}/unarchive` | [`Customer`](src/main/java/com/meteroid/models/Customer.java) |
+
+### Customers payment methods
+
+[`client.customers().paymentMethods()`](src/main/java/com/meteroid/api/CustomersPaymentMethods.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `CustomersPaymentMethodsListPage client.customers().paymentMethods().list(String idOrExternalId, [CustomersPaymentMethodsListOptions options])` | `GET /api/v2/customers/{id_or_external_id}/payment-methods` | [page](src/main/java/com/meteroid/api/CustomersPaymentMethodsListPage.java) of [`PaymentMethod`](src/main/java/com/meteroid/models/PaymentMethod.java), with the properties of [`PaymentMethodList`](src/main/java/com/meteroid/models/PaymentMethodList.java) |
+| `PaymentMethod client.customers().paymentMethods().retrieve(String idOrExternalId, String id)` | `GET /api/v2/customers/{id_or_external_id}/payment-methods/{id}` | [`PaymentMethod`](src/main/java/com/meteroid/models/PaymentMethod.java) |
 
 ## Entitlements
 
@@ -189,9 +216,27 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Entitlement client.entitlements().retrieve(String entitlementId)` | `GET /api/v1/entitlements/{entitlement_id}` | [`Entitlement`](src/main/java/com/meteroid/models/Entitlement.java) |
-| `void client.entitlements().delete(String entitlementId)` | `DELETE /api/v1/entitlements/{entitlement_id}` | nothing |
-| `Entitlement client.entitlements().update(String entitlementId, UpdateEntitlementRequest updateEntitlementRequest)` | `PATCH /api/v1/entitlements/{entitlement_id}` | [`Entitlement`](src/main/java/com/meteroid/models/Entitlement.java) |
+| `EntitlementSnapshot client.entitlements().listForCustomer(String idOrExternalId, [EntitlementsListForCustomerOptions options])` | `GET /api/v2/customers/{id_or_external_id}/entitlements` | [`EntitlementSnapshot`](src/main/java/com/meteroid/models/EntitlementSnapshot.java) |
+| `EntitlementCheck client.entitlements().check(String idOrExternalId, CheckEntitlement checkEntitlement)` | `POST /api/v2/customers/{id_or_external_id}/entitlements/check` | [`EntitlementCheck`](src/main/java/com/meteroid/models/EntitlementCheck.java) |
+| `CustomerEntitlementRead client.entitlements().retrieveForCustomer(String idOrExternalId, String feature, [EntitlementsRetrieveForCustomerOptions options])` | `GET /api/v2/customers/{id_or_external_id}/entitlements/{feature}` | [`CustomerEntitlementRead`](src/main/java/com/meteroid/models/CustomerEntitlementRead.java) |
+| `EntitlementCheck client.entitlements().checkByQuery(String idOrExternalId, String feature, [EntitlementsCheckByQueryOptions options])` | `GET /api/v2/customers/{id_or_external_id}/entitlements/{feature}/check` | [`EntitlementCheck`](src/main/java/com/meteroid/models/EntitlementCheck.java) |
+| `AppCount client.entitlements().reportUsage(String idOrExternalId, String feature, String idempotencyKey, ReportUsage reportUsage)` | `POST /api/v2/customers/{id_or_external_id}/entitlements/{feature}/usage` | [`AppCount`](src/main/java/com/meteroid/models/AppCount.java) |
+| `Entitlement client.entitlements().retrieve(String id)` | `GET /api/v2/entitlements/{id}` | [`Entitlement`](src/main/java/com/meteroid/models/Entitlement.java) |
+| `EntitlementsListHistoryPage client.entitlements().listHistory(String id, [EntitlementsListHistoryOptions options])` | `GET /api/v2/entitlements/{id}/history` | [page](src/main/java/com/meteroid/api/EntitlementsListHistoryPage.java) of [`Entitlement`](src/main/java/com/meteroid/models/Entitlement.java), with the properties of [`EntitlementHistory`](src/main/java/com/meteroid/models/EntitlementHistory.java) |
+| `SubscriptionEntitlementList client.entitlements().listForSubscription(String idOrExternalId)` | `GET /api/v2/subscriptions/{id_or_external_id}/entitlements` | [`SubscriptionEntitlementList`](src/main/java/com/meteroid/models/SubscriptionEntitlementList.java) |
+| `SubscriptionEntitlementList client.entitlements().retrieveForSubscription(String idOrExternalId, String feature)` | `GET /api/v2/subscriptions/{id_or_external_id}/entitlements/{feature}` | [`SubscriptionEntitlementList`](src/main/java/com/meteroid/models/SubscriptionEntitlementList.java) |
+
+### Entitlements overrides
+
+[`client.entitlements().overrides()`](src/main/java/com/meteroid/api/EntitlementsOverrides.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `EntitlementsOverridesListPage client.entitlements().overrides().list(String idOrExternalId, [EntitlementsOverridesListOptions options])` | `GET /api/v2/customers/{id_or_external_id}/entitlement-overrides` | [page](src/main/java/com/meteroid/api/EntitlementsOverridesListPage.java) of [`Entitlement`](src/main/java/com/meteroid/models/Entitlement.java), with the properties of [`EntitlementOverrideList`](src/main/java/com/meteroid/models/EntitlementOverrideList.java) |
+| `Entitlement client.entitlements().overrides().create(String idOrExternalId, CreateEntitlementOverride createEntitlementOverride, [EntitlementsOverridesCreateOptions options])` | `POST /api/v2/customers/{id_or_external_id}/entitlement-overrides` | [`Entitlement`](src/main/java/com/meteroid/models/Entitlement.java) |
+| `Entitlement client.entitlements().overrides().retrieve(String idOrExternalId, String id)` | `GET /api/v2/customers/{id_or_external_id}/entitlement-overrides/{id}` | [`Entitlement`](src/main/java/com/meteroid/models/Entitlement.java) |
+| `void client.entitlements().overrides().delete(String idOrExternalId, String id)` | `DELETE /api/v2/customers/{id_or_external_id}/entitlement-overrides/{id}` | nothing |
+| `Entitlement client.entitlements().overrides().update(String idOrExternalId, String id, UpdateEntitlementOverride updateEntitlementOverride)` | `PATCH /api/v2/customers/{id_or_external_id}/entitlement-overrides/{id}` | [`Entitlement`](src/main/java/com/meteroid/models/Entitlement.java) |
 
 ## Events
 
@@ -199,9 +244,22 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `IngestEventsResponse client.events().ingest(IngestEventsRequest ingestEventsRequest)` | `POST /api/v1/events/ingest` | [`IngestEventsResponse`](src/main/java/com/meteroid/models/IngestEventsResponse.java) |
-| `EventChangeResponse client.events().amend(String eventId, AmendEventRequest amendEventRequest)` | `POST /api/v1/events/{event_id}/amend` | [`EventChangeResponse`](src/main/java/com/meteroid/models/EventChangeResponse.java) |
-| `EventChangeResponse client.events().voidEvent(String eventId, VoidEventRequest voidEventRequest)` | `POST /api/v1/events/{event_id}/void` | [`EventChangeResponse`](src/main/java/com/meteroid/models/EventChangeResponse.java) |
+| `IngestEventsResult client.events().ingest(IngestEvents ingestEvents, [EventsIngestOptions options])` | `POST /api/v2/events/ingest` | [`IngestEventsResult`](src/main/java/com/meteroid/models/IngestEventsResult.java) |
+| `IngestEventsResult client.events().ingestSegment(List<SegmentTrackEvent> segmentTrackEvent, [EventsIngestSegmentOptions options])` | `POST /api/v2/events/segment` | [`IngestEventsResult`](src/main/java/com/meteroid/models/IngestEventsResult.java) |
+| `EventChange client.events().amend(String id, AmendEvent amendEvent, [EventsAmendOptions options])` | `POST /api/v2/events/{id}/amend` | [`EventChange`](src/main/java/com/meteroid/models/EventChange.java) |
+| `EventChange client.events().voidEvent(String id, VoidEvent voidEvent, [EventsVoidOptions options])` | `POST /api/v2/events/{id}/void` | [`EventChange`](src/main/java/com/meteroid/models/EventChange.java) |
+
+## Feature requests
+
+[`client.featureRequests()`](src/main/java/com/meteroid/api/FeatureRequests.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `FeatureRequestsListPage client.featureRequests().list([FeatureRequestsListOptions options])` | `GET /api/v2/feature-requests` | [page](src/main/java/com/meteroid/api/FeatureRequestsListPage.java) of [`FeatureRequest`](src/main/java/com/meteroid/models/FeatureRequest.java), with the properties of [`FeatureRequestList`](src/main/java/com/meteroid/models/FeatureRequestList.java) |
+| `FeatureRequest client.featureRequests().create(CreateFeatureRequest createFeatureRequest, [FeatureRequestsCreateOptions options])` | `POST /api/v2/feature-requests` | [`FeatureRequest`](src/main/java/com/meteroid/models/FeatureRequest.java) |
+| `FeatureRequest client.featureRequests().retrieve(String id)` | `GET /api/v2/feature-requests/{id}` | [`FeatureRequest`](src/main/java/com/meteroid/models/FeatureRequest.java) |
+| `FeatureRequest client.featureRequests().accept(String id, AcceptFeatureRequest acceptFeatureRequest, [FeatureRequestsAcceptOptions options])` | `POST /api/v2/feature-requests/{id}/accept` | [`FeatureRequest`](src/main/java/com/meteroid/models/FeatureRequest.java) |
+| `FeatureRequest client.featureRequests().decline(String id, DeclineFeatureRequest declineFeatureRequest, [FeatureRequestsDeclineOptions options])` | `POST /api/v2/feature-requests/{id}/decline` | [`FeatureRequest`](src/main/java/com/meteroid/models/FeatureRequest.java) |
 
 ## Features
 
@@ -209,12 +267,14 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `FeaturesListPage client.features().list([FeaturesListOptions options])` | `GET /api/v1/features` | [page](src/main/java/com/meteroid/api/FeaturesListPage.java) of [`Feature`](src/main/java/com/meteroid/models/Feature.java), with the properties of [`FeatureListResponse`](src/main/java/com/meteroid/models/FeatureListResponse.java) |
-| `Feature client.features().create(CreateFeatureRequest createFeatureRequest)` | `POST /api/v1/features` | [`Feature`](src/main/java/com/meteroid/models/Feature.java) |
-| `Feature client.features().retrieve(String idOrCode)` | `GET /api/v1/features/{id_or_code}` | [`Feature`](src/main/java/com/meteroid/models/Feature.java) |
-| `Feature client.features().update(String idOrCode, UpdateFeatureRequest updateFeatureRequest)` | `PATCH /api/v1/features/{id_or_code}` | [`Feature`](src/main/java/com/meteroid/models/Feature.java) |
-| `void client.features().archive(String idOrCode)` | `POST /api/v1/features/{id_or_code}/archive` | nothing |
-| `void client.features().unarchive(String idOrCode)` | `POST /api/v1/features/{id_or_code}/unarchive` | nothing |
+| `FeaturesListPage client.features().list([FeaturesListOptions options])` | `GET /api/v2/features` | [page](src/main/java/com/meteroid/api/FeaturesListPage.java) of [`Feature`](src/main/java/com/meteroid/models/Feature.java), with the properties of [`FeatureList`](src/main/java/com/meteroid/models/FeatureList.java) |
+| `Feature client.features().create(CreateFeature createFeature, [FeaturesCreateOptions options])` | `POST /api/v2/features` | [`Feature`](src/main/java/com/meteroid/models/Feature.java) |
+| `Feature client.features().retrieve(String idOrCode)` | `GET /api/v2/features/{id_or_code}` | [`Feature`](src/main/java/com/meteroid/models/Feature.java) |
+| `Feature client.features().update(String idOrCode, UpdateFeature updateFeature)` | `PATCH /api/v2/features/{id_or_code}` | [`Feature`](src/main/java/com/meteroid/models/Feature.java) |
+| `Feature client.features().archive(String idOrCode, [FeaturesArchiveOptions options])` | `POST /api/v2/features/{id_or_code}/archive` | [`Feature`](src/main/java/com/meteroid/models/Feature.java) |
+| `Feature client.features().disable(String idOrCode, [FeaturesDisableOptions options])` | `POST /api/v2/features/{id_or_code}/disable` | [`Feature`](src/main/java/com/meteroid/models/Feature.java) |
+| `Feature client.features().enable(String idOrCode, [FeaturesEnableOptions options])` | `POST /api/v2/features/{id_or_code}/enable` | [`Feature`](src/main/java/com/meteroid/models/Feature.java) |
+| `Feature client.features().unarchive(String idOrCode, [FeaturesUnarchiveOptions options])` | `POST /api/v2/features/{id_or_code}/unarchive` | [`Feature`](src/main/java/com/meteroid/models/Feature.java) |
 
 ## Invoices
 
@@ -222,14 +282,18 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `InvoicesListPage client.invoices().list([InvoicesListOptions options])` | `GET /api/v1/invoices` | [page](src/main/java/com/meteroid/api/InvoicesListPage.java) of [`Invoice`](src/main/java/com/meteroid/models/Invoice.java), with the properties of [`InvoiceListResponse`](src/main/java/com/meteroid/models/InvoiceListResponse.java) |
-| `Invoice client.invoices().retrieve(String invoiceId)` | `GET /api/v1/invoices/{invoice_id}` | [`Invoice`](src/main/java/com/meteroid/models/Invoice.java) |
-| `Invoice client.invoices().updateCustomProperties(String invoiceId, InvoiceCustomPropertiesRequest invoiceCustomPropertiesRequest)` | `PATCH /api/v1/invoices/{invoice_id}/custom-properties` | [`Invoice`](src/main/java/com/meteroid/models/Invoice.java) |
-| `BinaryResponse client.invoices().download(String invoiceId)` | `GET /api/v1/invoices/{invoice_id}/download` | streamed bytes |
-| `Transaction client.invoices().markPaid(String invoiceId, String idempotencyKey, RecordInvoicePaymentRequest recordInvoicePaymentRequest)` | `POST /api/v1/invoices/{invoice_id}/mark-paid` | [`Transaction`](src/main/java/com/meteroid/models/Transaction.java) |
-| `void client.invoices().markUncollectible(String invoiceId, String idempotencyKey)` | `POST /api/v1/invoices/{invoice_id}/mark-uncollectible` | nothing |
-| `Invoice client.invoices().refresh(String invoiceId)` | `POST /api/v1/invoices/{invoice_id}/refresh` | [`Invoice`](src/main/java/com/meteroid/models/Invoice.java) |
-| `BinaryResponse client.invoices().downloadXml(String invoiceId)` | `GET /api/v1/invoices/{invoice_id}/xml` | streamed bytes |
+| `InvoicesListPage client.invoices().list([InvoicesListOptions options])` | `GET /api/v2/invoices` | [page](src/main/java/com/meteroid/api/InvoicesListPage.java) of [`Invoice`](src/main/java/com/meteroid/models/Invoice.java), with the properties of [`InvoiceList`](src/main/java/com/meteroid/models/InvoiceList.java) |
+| `Invoice client.invoices().create(String idempotencyKey, CreateInvoice createInvoice)` | `POST /api/v2/invoices` | [`Invoice`](src/main/java/com/meteroid/models/Invoice.java) |
+| `Invoice client.invoices().retrieve(String id)` | `GET /api/v2/invoices/{id}` | [`Invoice`](src/main/java/com/meteroid/models/Invoice.java) |
+| `Invoice client.invoices().update(String id, UpdateInvoice updateInvoice)` | `PATCH /api/v2/invoices/{id}` | [`Invoice`](src/main/java/com/meteroid/models/Invoice.java) |
+| `Invoice client.invoices().finalizeInvoice(String id, [InvoicesFinalizeOptions options])` | `POST /api/v2/invoices/{id}/finalize` | [`Invoice`](src/main/java/com/meteroid/models/Invoice.java) |
+| `Invoice client.invoices().markPaid(String id, MarkPaid markPaid, [InvoicesMarkPaidOptions options])` | `POST /api/v2/invoices/{id}/mark-paid` | [`Invoice`](src/main/java/com/meteroid/models/Invoice.java) |
+| `Invoice client.invoices().markUncollectible(String id, [InvoicesMarkUncollectibleOptions options])` | `POST /api/v2/invoices/{id}/mark-uncollectible` | [`Invoice`](src/main/java/com/meteroid/models/Invoice.java) |
+| `InvoicePaymentLink client.invoices().createPaymentLink(String id)` | `POST /api/v2/invoices/{id}/payment-link` | [`InvoicePaymentLink`](src/main/java/com/meteroid/models/InvoicePaymentLink.java) |
+| `BinaryResponse client.invoices().downloadPdf(String id)` | `GET /api/v2/invoices/{id}/pdf` | streamed bytes |
+| `Invoice client.invoices().refresh(String id, [InvoicesRefreshOptions options])` | `POST /api/v2/invoices/{id}/refresh` | [`Invoice`](src/main/java/com/meteroid/models/Invoice.java) |
+| `Invoice client.invoices().voidInvoice(String id, [InvoicesVoidOptions options])` | `POST /api/v2/invoices/{id}/void` | [`Invoice`](src/main/java/com/meteroid/models/Invoice.java) |
+| `BinaryResponse client.invoices().downloadXml(String id)` | `GET /api/v2/invoices/{id}/xml` | streamed bytes |
 
 ### Invoices payments
 
@@ -237,8 +301,17 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `Transaction client.invoices().payments().create(String invoiceId, String idempotencyKey, RecordInvoicePaymentRequest recordInvoicePaymentRequest)` | `POST /api/v1/invoices/{invoice_id}/payments` | [`Transaction`](src/main/java/com/meteroid/models/Transaction.java) |
-| `Transaction client.invoices().payments().reverse(String invoiceId, String transactionId, String idempotencyKey, ReverseInvoicePaymentRequest reverseInvoicePaymentRequest)` | `POST /api/v1/invoices/{invoice_id}/payments/{transaction_id}/reverse` | [`Transaction`](src/main/java/com/meteroid/models/Transaction.java) |
+| `Invoice client.invoices().payments().create(String id, String idempotencyKey, RecordPayment recordPayment)` | `POST /api/v2/invoices/{id}/payments` | [`Invoice`](src/main/java/com/meteroid/models/Invoice.java) |
+| `Invoice client.invoices().payments().reverse(String id, String paymentId, String idempotencyKey, ReversePayment reversePayment)` | `POST /api/v2/invoices/{id}/payments/{payment_id}/reverse` | [`Invoice`](src/main/java/com/meteroid/models/Invoice.java) |
+
+## Invoicing entities
+
+[`client.invoicingEntities()`](src/main/java/com/meteroid/api/InvoicingEntities.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `InvoicingEntitiesListPage client.invoicingEntities().list([InvoicingEntitiesListOptions options])` | `GET /api/v2/invoicing-entities` | [page](src/main/java/com/meteroid/api/InvoicingEntitiesListPage.java) of [`InvoicingEntity`](src/main/java/com/meteroid/models/InvoicingEntity.java), with the properties of [`InvoicingEntityList`](src/main/java/com/meteroid/models/InvoicingEntityList.java) |
+| `InvoicingEntity client.invoicingEntities().retrieve(String id)` | `GET /api/v2/invoicing-entities/{id}` | [`InvoicingEntity`](src/main/java/com/meteroid/models/InvoicingEntity.java) |
 
 ## Licenses
 
@@ -246,13 +319,34 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `LicenseListResponse client.licenses().list([LicensesListOptions options])` | `GET /api/v1/licenses` | [`LicenseListResponse`](src/main/java/com/meteroid/models/LicenseListResponse.java) |
-| `IssueLicenseResponse client.licenses().create(IssueLicenseRequest issueLicenseRequest)` | `POST /api/v1/licenses` | [`IssueLicenseResponse`](src/main/java/com/meteroid/models/IssueLicenseResponse.java) |
-| `License client.licenses().retrieve(String licenseId)` | `GET /api/v1/licenses/{license_id}` | [`License`](src/main/java/com/meteroid/models/License.java) |
-| `LicenseActivationCode client.licenses().retrieveActivationCode(String licenseId)` | `GET /api/v1/licenses/{license_id}/activation-code` | [`LicenseActivationCode`](src/main/java/com/meteroid/models/LicenseActivationCode.java) |
-| `OfflineLicense client.licenses().offline(String licenseId, IssueOfflineLicenseRequest issueOfflineLicenseRequest)` | `POST /api/v1/licenses/{license_id}/offline` | [`OfflineLicense`](src/main/java/com/meteroid/models/OfflineLicense.java) |
-| `License client.licenses().revoke(String licenseId, RevokeLicenseRequest revokeLicenseRequest)` | `POST /api/v1/licenses/{license_id}/revoke` | [`License`](src/main/java/com/meteroid/models/License.java) |
-| `LicenseSigningKeysResponse client.licenses().listLicensingSigningKeys()` | `GET /api/v1/licensing/signing-keys` | [`LicenseSigningKeysResponse`](src/main/java/com/meteroid/models/LicenseSigningKeysResponse.java) |
+| `LicensesListPage client.licenses().list([LicensesListOptions options])` | `GET /api/v2/licenses` | [page](src/main/java/com/meteroid/api/LicensesListPage.java) of [`License`](src/main/java/com/meteroid/models/License.java), with the properties of [`LicenseList`](src/main/java/com/meteroid/models/LicenseList.java) |
+| `IssuedLicenseResponse client.licenses().create(CreateLicense createLicense, [LicensesCreateOptions options])` | `POST /api/v2/licenses` | [`IssuedLicenseResponse`](src/main/java/com/meteroid/models/IssuedLicenseResponse.java) |
+| `License client.licenses().retrieve(String id)` | `GET /api/v2/licenses/{id}` | [`License`](src/main/java/com/meteroid/models/License.java) |
+| `ActivationCode client.licenses().retrieveActivationCode(String id)` | `GET /api/v2/licenses/{id}/activation-code` | [`ActivationCode`](src/main/java/com/meteroid/models/ActivationCode.java) |
+| `OfflineLicense client.licenses().signOffline(String id, SignOfflineLicense signOfflineLicense, [LicensesSignOfflineOptions options])` | `POST /api/v2/licenses/{id}/offline` | [`OfflineLicense`](src/main/java/com/meteroid/models/OfflineLicense.java) |
+| `License client.licenses().revoke(String id, RevokeLicense revokeLicense, [LicensesRevokeOptions options])` | `POST /api/v2/licenses/{id}/revoke` | [`License`](src/main/java/com/meteroid/models/License.java) |
+| `SigningKeys client.licenses().listSigningKeys()` | `GET /api/v2/licensing/signing-keys` | [`SigningKeys`](src/main/java/com/meteroid/models/SigningKeys.java) |
+
+## Managed quantities
+
+[`client.managedQuantities()`](src/main/java/com/meteroid/api/ManagedQuantities.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `ManagedQuantitiesListPage client.managedQuantities().list([ManagedQuantitiesListOptions options])` | `GET /api/v2/managed-quantities` | [page](src/main/java/com/meteroid/api/ManagedQuantitiesListPage.java) of [`ManagedQuantity`](src/main/java/com/meteroid/models/ManagedQuantity.java), with the properties of [`ManagedQuantityList`](src/main/java/com/meteroid/models/ManagedQuantityList.java) |
+| `ManagedQuantity client.managedQuantities().create(CreateManagedQuantity createManagedQuantity, [ManagedQuantitiesCreateOptions options])` | `POST /api/v2/managed-quantities` | [`ManagedQuantity`](src/main/java/com/meteroid/models/ManagedQuantity.java) |
+| `ManagedQuantity client.managedQuantities().retrieve(String idOrCode)` | `GET /api/v2/managed-quantities/{id_or_code}` | [`ManagedQuantity`](src/main/java/com/meteroid/models/ManagedQuantity.java) |
+| `ManagedQuantity client.managedQuantities().update(String idOrCode, UpdateManagedQuantity updateManagedQuantity)` | `PATCH /api/v2/managed-quantities/{id_or_code}` | [`ManagedQuantity`](src/main/java/com/meteroid/models/ManagedQuantity.java) |
+| `ManagedQuantity client.managedQuantities().archive(String idOrCode, [ManagedQuantitiesArchiveOptions options])` | `POST /api/v2/managed-quantities/{id_or_code}/archive` | [`ManagedQuantity`](src/main/java/com/meteroid/models/ManagedQuantity.java) |
+| `ManagedQuantity client.managedQuantities().unarchive(String idOrCode, [ManagedQuantitiesUnarchiveOptions options])` | `POST /api/v2/managed-quantities/{id_or_code}/unarchive` | [`ManagedQuantity`](src/main/java/com/meteroid/models/ManagedQuantity.java) |
+
+## Me
+
+[`client.me()`](src/main/java/com/meteroid/api/Me.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Caller client.me().retrieve()` | `GET /api/v2/me` | [`Caller`](src/main/java/com/meteroid/models/Caller.java) |
 
 ## Metrics
 
@@ -260,22 +354,13 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `MetricsListPage client.metrics().list([MetricsListOptions options])` | `GET /api/v1/metrics` | [page](src/main/java/com/meteroid/api/MetricsListPage.java) of [`MetricSummary`](src/main/java/com/meteroid/models/MetricSummary.java), with the properties of [`MetricListResponse`](src/main/java/com/meteroid/models/MetricListResponse.java) |
-| `Metric client.metrics().create(CreateMetricRequest createMetricRequest)` | `POST /api/v1/metrics` | [`Metric`](src/main/java/com/meteroid/models/Metric.java) |
-| `Metric client.metrics().retrieve(String metricId)` | `GET /api/v1/metrics/{metric_id}` | [`Metric`](src/main/java/com/meteroid/models/Metric.java) |
-| `Metric client.metrics().update(String metricId, UpdateMetricRequest updateMetricRequest)` | `PATCH /api/v1/metrics/{metric_id}` | [`Metric`](src/main/java/com/meteroid/models/Metric.java) |
-| `void client.metrics().archive(String metricId)` | `POST /api/v1/metrics/{metric_id}/archive` | nothing |
-| `void client.metrics().unarchive(String metricId)` | `POST /api/v1/metrics/{metric_id}/unarchive` | nothing |
-
-## Oauth
-
-[`client.oauth()`](src/main/java/com/meteroid/api/Oauth.java)
-
-| Method | Request | Returns |
-| --- | --- | --- |
-| `TokenIntrospectionResponse client.oauth().introspect(IntrospectionRequest introspectionRequest)` | `POST /api/v1/oauth/introspect` | [`TokenIntrospectionResponse`](src/main/java/com/meteroid/models/TokenIntrospectionResponse.java) |
-| `void client.oauth().revoke(RevocationRequest revocationRequest)` | `POST /api/v1/oauth/revoke` | nothing |
-| `TokenResponse client.oauth().token(TokenRequest tokenRequest)` | `POST /api/v1/oauth/token` | [`TokenResponse`](src/main/java/com/meteroid/models/TokenResponse.java) |
+| `MetricsListPage client.metrics().list([MetricsListOptions options])` | `GET /api/v2/metrics` | [page](src/main/java/com/meteroid/api/MetricsListPage.java) of [`Metric`](src/main/java/com/meteroid/models/Metric.java), with the properties of [`MetricList`](src/main/java/com/meteroid/models/MetricList.java) |
+| `Metric client.metrics().create(CreateMetric createMetric, [MetricsCreateOptions options])` | `POST /api/v2/metrics` | [`Metric`](src/main/java/com/meteroid/models/Metric.java) |
+| `Metric client.metrics().retrieve(String idOrCode)` | `GET /api/v2/metrics/{id_or_code}` | [`Metric`](src/main/java/com/meteroid/models/Metric.java) |
+| `Metric client.metrics().update(String idOrCode, UpdateMetric updateMetric)` | `PATCH /api/v2/metrics/{id_or_code}` | [`Metric`](src/main/java/com/meteroid/models/Metric.java) |
+| `Metric client.metrics().archive(String idOrCode, [MetricsArchiveOptions options])` | `POST /api/v2/metrics/{id_or_code}/archive` | [`Metric`](src/main/java/com/meteroid/models/Metric.java) |
+| `AttributionPreview client.metrics().previewAttribution(String idOrCode, PreviewAttribution previewAttribution)` | `POST /api/v2/metrics/{id_or_code}/attribution/preview` | [`AttributionPreview`](src/main/java/com/meteroid/models/AttributionPreview.java) |
+| `Metric client.metrics().unarchive(String idOrCode, [MetricsUnarchiveOptions options])` | `POST /api/v2/metrics/{id_or_code}/unarchive` | [`Metric`](src/main/java/com/meteroid/models/Metric.java) |
 
 ## Oauth apps
 
@@ -283,11 +368,24 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `OAuthAppsResponse client.oauthApps().list()` | `GET /api/v1/oauth-apps` | [`OAuthAppsResponse`](src/main/java/com/meteroid/models/OAuthAppsResponse.java) |
-| `OAuthAppWithSecret client.oauthApps().create(CreateOAuthAppRequest createOAuthAppRequest)` | `POST /api/v1/oauth-apps` | [`OAuthAppWithSecret`](src/main/java/com/meteroid/models/OAuthAppWithSecret.java) |
-| `OAuthApp client.oauthApps().retrieve(String id)` | `GET /api/v1/oauth-apps/{id}` | [`OAuthApp`](src/main/java/com/meteroid/models/OAuthApp.java) |
-| `void client.oauthApps().delete(String id)` | `DELETE /api/v1/oauth-apps/{id}` | nothing |
-| `RotatedSecret client.oauthApps().rotate(String id)` | `POST /api/v1/oauth-apps/{id}/rotate` | [`RotatedSecret`](src/main/java/com/meteroid/models/RotatedSecret.java) |
+| `OauthAppsListPage client.oauthApps().list([OauthAppsListOptions options])` | `GET /api/v2/oauth-apps` | [page](src/main/java/com/meteroid/api/OauthAppsListPage.java) of [`OAuthApp`](src/main/java/com/meteroid/models/OAuthApp.java), with the properties of [`OAuthAppList`](src/main/java/com/meteroid/models/OAuthAppList.java) |
+| `CreatedOAuthApp client.oauthApps().create(CreateOAuthApp createOAuthApp, [OauthAppsCreateOptions options])` | `POST /api/v2/oauth-apps` | [`CreatedOAuthApp`](src/main/java/com/meteroid/models/CreatedOAuthApp.java) |
+| `OAuthApp client.oauthApps().retrieve(String id)` | `GET /api/v2/oauth-apps/{id}` | [`OAuthApp`](src/main/java/com/meteroid/models/OAuthApp.java) |
+| `void client.oauthApps().delete(String id)` | `DELETE /api/v2/oauth-apps/{id}` | nothing |
+| `OAuthAppSecret client.oauthApps().rotateSecret(String id, [OauthAppsRotateSecretOptions options])` | `POST /api/v2/oauth-apps/{id}/rotate-secret` | [`OAuthAppSecret`](src/main/java/com/meteroid/models/OAuthAppSecret.java) |
+
+## Offers
+
+[`client.offers()`](src/main/java/com/meteroid/api/Offers.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `OffersListPage client.offers().list([OffersListOptions options])` | `GET /api/v2/offers` | [page](src/main/java/com/meteroid/api/OffersListPage.java) of [`Offer`](src/main/java/com/meteroid/models/Offer.java), with the properties of [`OfferList`](src/main/java/com/meteroid/models/OfferList.java) |
+| `Offer client.offers().create(CreateOffer createOffer, [OffersCreateOptions options])` | `POST /api/v2/offers` | [`Offer`](src/main/java/com/meteroid/models/Offer.java) |
+| `Offer client.offers().retrieve(String idOrCode)` | `GET /api/v2/offers/{id_or_code}` | [`Offer`](src/main/java/com/meteroid/models/Offer.java) |
+| `Offer client.offers().update(String idOrCode, UpdateOffer updateOffer)` | `PATCH /api/v2/offers/{id_or_code}` | [`Offer`](src/main/java/com/meteroid/models/Offer.java) |
+| `Offer client.offers().archive(String idOrCode, [OffersArchiveOptions options])` | `POST /api/v2/offers/{id_or_code}/archive` | [`Offer`](src/main/java/com/meteroid/models/Offer.java) |
+| `Offer client.offers().unarchive(String idOrCode, [OffersUnarchiveOptions options])` | `POST /api/v2/offers/{id_or_code}/unarchive` | [`Offer`](src/main/java/com/meteroid/models/Offer.java) |
 
 ## Plans
 
@@ -295,26 +393,34 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `ResolvedEntitlementListResponse client.plans().listPlanVersionEntitlements(String planVersionId)` | `GET /api/v1/plan-versions/{plan_version_id}/entitlements` | [`ResolvedEntitlementListResponse`](src/main/java/com/meteroid/models/ResolvedEntitlementListResponse.java) |
-| `EntitlementListResponse client.plans().createPlanVersionEntitlement(String planVersionId, CreateEntitlementsRequest createEntitlementsRequest)` | `POST /api/v1/plan-versions/{plan_version_id}/entitlements` | [`EntitlementListResponse`](src/main/java/com/meteroid/models/EntitlementListResponse.java) |
-| `PlansListPage client.plans().list([PlansListOptions options])` | `GET /api/v1/plans` | [page](src/main/java/com/meteroid/api/PlansListPage.java) of [`Plan`](src/main/java/com/meteroid/models/Plan.java), with the properties of [`PlanListResponse`](src/main/java/com/meteroid/models/PlanListResponse.java) |
-| `Plan client.plans().create(CreatePlanRequest createPlanRequest)` | `POST /api/v1/plans` | [`Plan`](src/main/java/com/meteroid/models/Plan.java) |
-| `Plan client.plans().retrieve(String planId, [PlansRetrieveOptions options])` | `GET /api/v1/plans/{plan_id}` | [`Plan`](src/main/java/com/meteroid/models/Plan.java) |
-| `Plan client.plans().replace(String planId, ReplacePlanRequest replacePlanRequest)` | `PUT /api/v1/plans/{plan_id}` | [`Plan`](src/main/java/com/meteroid/models/Plan.java) |
-| `Plan client.plans().update(String planId, PatchPlanRequest patchPlanRequest)` | `PATCH /api/v1/plans/{plan_id}` | [`Plan`](src/main/java/com/meteroid/models/Plan.java) |
-| `void client.plans().archive(String planId)` | `POST /api/v1/plans/{plan_id}/archive` | nothing |
-| `Plan client.plans().publish(String planId)` | `POST /api/v1/plans/{plan_id}/publish` | [`Plan`](src/main/java/com/meteroid/models/Plan.java) |
-| `void client.plans().unarchive(String planId)` | `POST /api/v1/plans/{plan_id}/unarchive` | nothing |
+| `PlansListPage client.plans().list([PlansListOptions options])` | `GET /api/v2/plans` | [page](src/main/java/com/meteroid/api/PlansListPage.java) of [`Plan`](src/main/java/com/meteroid/models/Plan.java), with the properties of [`PlanList`](src/main/java/com/meteroid/models/PlanList.java) |
+| `Plan client.plans().create(CreatePlan createPlan, [PlansCreateOptions options])` | `POST /api/v2/plans` | [`Plan`](src/main/java/com/meteroid/models/Plan.java) |
+| `Plan client.plans().retrieve(String idOrCode, [PlansRetrieveOptions options])` | `GET /api/v2/plans/{id_or_code}` | [`Plan`](src/main/java/com/meteroid/models/Plan.java) |
+| `Plan client.plans().update(String idOrCode, UpdatePlan updatePlan)` | `PATCH /api/v2/plans/{id_or_code}` | [`Plan`](src/main/java/com/meteroid/models/Plan.java) |
+| `Plan client.plans().archive(String idOrCode, [PlansArchiveOptions options])` | `POST /api/v2/plans/{id_or_code}/archive` | [`Plan`](src/main/java/com/meteroid/models/Plan.java) |
+| `Plan client.plans().unarchive(String idOrCode, [PlansUnarchiveOptions options])` | `POST /api/v2/plans/{id_or_code}/unarchive` | [`Plan`](src/main/java/com/meteroid/models/Plan.java) |
+| `PlansListVersionsPage client.plans().listVersions(String idOrCode, [PlansListVersionsOptions options])` | `GET /api/v2/plans/{id_or_code}/versions` | [page](src/main/java/com/meteroid/api/PlansListVersionsPage.java) of [`PlanVersionSummary`](src/main/java/com/meteroid/models/PlanVersionSummary.java), with the properties of [`PlanVersionList`](src/main/java/com/meteroid/models/PlanVersionList.java) |
 
-### Plans versions
+### Plans draft
 
-[`client.plans().versions()`](src/main/java/com/meteroid/api/PlansVersions.java)
+[`client.plans().draft()`](src/main/java/com/meteroid/api/PlansDraft.java)
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `MinimumCommitment client.plans().versions().updateMinimum(String planVersionId, MinimumCommitment minimumCommitment)` | `PUT /api/v1/plans/versions/{plan_version_id}/minimum` | [`MinimumCommitment`](src/main/java/com/meteroid/models/MinimumCommitment.java) |
-| `void client.plans().versions().deleteMinimum(String planVersionId)` | `DELETE /api/v1/plans/versions/{plan_version_id}/minimum` | nothing |
-| `PlansVersionsListPage client.plans().versions().list(String planId, [PlansVersionsListOptions options])` | `GET /api/v1/plans/{plan_id}/versions` | [page](src/main/java/com/meteroid/api/PlansVersionsListPage.java) of [`PlanVersionSummary`](src/main/java/com/meteroid/models/PlanVersionSummary.java), with the properties of [`PlanVersionListResponse`](src/main/java/com/meteroid/models/PlanVersionListResponse.java) |
+| `Plan client.plans().draft().update(String idOrCode, PlanDraft planDraft)` | `PUT /api/v2/plans/{id_or_code}/draft` | [`Plan`](src/main/java/com/meteroid/models/Plan.java) |
+| `void client.plans().draft().delete(String idOrCode)` | `DELETE /api/v2/plans/{id_or_code}/draft` | nothing |
+| `Plan client.plans().draft().updatePhases(String idOrCode, PlanPhasesInput planPhasesInput)` | `PUT /api/v2/plans/{id_or_code}/draft/phases` | [`Plan`](src/main/java/com/meteroid/models/Plan.java) |
+| `Plan client.plans().draft().publish(String idOrCode, [PlansDraftPublishOptions options])` | `POST /api/v2/plans/{id_or_code}/draft/publish` | [`Plan`](src/main/java/com/meteroid/models/Plan.java) |
+| `Plan client.plans().draft().updateTerm(String idOrCode, QuoteTerm quoteTerm)` | `PUT /api/v2/plans/{id_or_code}/draft/term` | [`Plan`](src/main/java/com/meteroid/models/Plan.java) |
+| `Plan client.plans().draft().deleteTerm(String idOrCode)` | `DELETE /api/v2/plans/{id_or_code}/draft/term` | [`Plan`](src/main/java/com/meteroid/models/Plan.java) |
+
+## Pricing pages
+
+[`client.pricingPages()`](src/main/java/com/meteroid/api/PricingPages.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `PricingPage client.pricingPages().retrieve(String family, [PricingPagesRetrieveOptions options])` | `GET /api/v2/pricing-pages/{family}` | [`PricingPage`](src/main/java/com/meteroid/models/PricingPage.java) |
 
 ## Product families
 
@@ -322,9 +428,12 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `ProductFamiliesListPage client.productFamilies().list([ProductFamiliesListOptions options])` | `GET /api/v1/product_families` | [page](src/main/java/com/meteroid/api/ProductFamiliesListPage.java) of [`ProductFamily`](src/main/java/com/meteroid/models/ProductFamily.java), with the properties of [`ProductFamilyListResponse`](src/main/java/com/meteroid/models/ProductFamilyListResponse.java) |
-| `ProductFamily client.productFamilies().create(ProductFamilyCreateRequest productFamilyCreateRequest)` | `POST /api/v1/product_families` | [`ProductFamily`](src/main/java/com/meteroid/models/ProductFamily.java) |
-| `ProductFamily client.productFamilies().retrieve(String idOrAlias)` | `GET /api/v1/product_families/{id_or_alias}` | [`ProductFamily`](src/main/java/com/meteroid/models/ProductFamily.java) |
+| `ProductFamiliesListPage client.productFamilies().list([ProductFamiliesListOptions options])` | `GET /api/v2/product-families` | [page](src/main/java/com/meteroid/api/ProductFamiliesListPage.java) of [`ProductFamily`](src/main/java/com/meteroid/models/ProductFamily.java), with the properties of [`ProductFamilyList`](src/main/java/com/meteroid/models/ProductFamilyList.java) |
+| `ProductFamily client.productFamilies().create(CreateProductFamily createProductFamily, [ProductFamiliesCreateOptions options])` | `POST /api/v2/product-families` | [`ProductFamily`](src/main/java/com/meteroid/models/ProductFamily.java) |
+| `ProductFamily client.productFamilies().retrieve(String idOrCode)` | `GET /api/v2/product-families/{id_or_code}` | [`ProductFamily`](src/main/java/com/meteroid/models/ProductFamily.java) |
+| `ProductFamily client.productFamilies().update(String idOrCode, UpdateProductFamily updateProductFamily)` | `PATCH /api/v2/product-families/{id_or_code}` | [`ProductFamily`](src/main/java/com/meteroid/models/ProductFamily.java) |
+| `ProductFamily client.productFamilies().archive(String idOrCode, [ProductFamiliesArchiveOptions options])` | `POST /api/v2/product-families/{id_or_code}/archive` | [`ProductFamily`](src/main/java/com/meteroid/models/ProductFamily.java) |
+| `ProductFamily client.productFamilies().unarchive(String idOrCode, [ProductFamiliesUnarchiveOptions options])` | `POST /api/v2/product-families/{id_or_code}/unarchive` | [`ProductFamily`](src/main/java/com/meteroid/models/ProductFamily.java) |
 
 ## Products
 
@@ -332,21 +441,96 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `ProductsListPage client.products().list([ProductsListOptions options])` | `GET /api/v1/products` | [page](src/main/java/com/meteroid/api/ProductsListPage.java) of [`Product`](src/main/java/com/meteroid/models/Product.java), with the properties of [`ProductListResponse`](src/main/java/com/meteroid/models/ProductListResponse.java) |
-| `Product client.products().create(CreateProductRequest createProductRequest)` | `POST /api/v1/products` | [`Product`](src/main/java/com/meteroid/models/Product.java) |
-| `Product client.products().retrieve(String productId)` | `GET /api/v1/products/{product_id}` | [`Product`](src/main/java/com/meteroid/models/Product.java) |
-| `Product client.products().update(String productId, UpdateProductRequest updateProductRequest)` | `PATCH /api/v1/products/{product_id}` | [`Product`](src/main/java/com/meteroid/models/Product.java) |
-| `void client.products().archive(String productId)` | `POST /api/v1/products/{product_id}/archive` | nothing |
-| `void client.products().unarchive(String productId)` | `POST /api/v1/products/{product_id}/unarchive` | nothing |
+| `ProductsListPage client.products().list([ProductsListOptions options])` | `GET /api/v2/products` | [page](src/main/java/com/meteroid/api/ProductsListPage.java) of [`Product`](src/main/java/com/meteroid/models/Product.java), with the properties of [`ProductList`](src/main/java/com/meteroid/models/ProductList.java) |
+| `Product client.products().create(CreateProduct createProduct, [ProductsCreateOptions options])` | `POST /api/v2/products` | [`Product`](src/main/java/com/meteroid/models/Product.java) |
+| `Product client.products().retrieve(String idOrCode)` | `GET /api/v2/products/{id_or_code}` | [`Product`](src/main/java/com/meteroid/models/Product.java) |
+| `Product client.products().update(String idOrCode, UpdateProduct updateProduct)` | `PATCH /api/v2/products/{id_or_code}` | [`Product`](src/main/java/com/meteroid/models/Product.java) |
+| `Product client.products().archive(String idOrCode, [ProductsArchiveOptions options])` | `POST /api/v2/products/{id_or_code}/archive` | [`Product`](src/main/java/com/meteroid/models/Product.java) |
+| `Product client.products().unarchive(String idOrCode, [ProductsUnarchiveOptions options])` | `POST /api/v2/products/{id_or_code}/unarchive` | [`Product`](src/main/java/com/meteroid/models/Product.java) |
 
-### Products entitlements
+## Quotes
 
-[`client.products().entitlements()`](src/main/java/com/meteroid/api/ProductsEntitlements.java)
+[`client.quotes()`](src/main/java/com/meteroid/api/Quotes.java)
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `ResolvedEntitlementListResponse client.products().entitlements().list(String productId)` | `GET /api/v1/products/{product_id}/entitlements` | [`ResolvedEntitlementListResponse`](src/main/java/com/meteroid/models/ResolvedEntitlementListResponse.java) |
-| `EntitlementListResponse client.products().entitlements().create(String productId, CreateEntitlementsRequest createEntitlementsRequest)` | `POST /api/v1/products/{product_id}/entitlements` | [`EntitlementListResponse`](src/main/java/com/meteroid/models/EntitlementListResponse.java) |
+| `QuotesListPage client.quotes().list([QuotesListOptions options])` | `GET /api/v2/quotes` | [page](src/main/java/com/meteroid/api/QuotesListPage.java) of [`Quote`](src/main/java/com/meteroid/models/Quote.java), with the properties of [`QuoteList`](src/main/java/com/meteroid/models/QuoteList.java) |
+| `Quote client.quotes().create(CreateQuote createQuote, [QuotesCreateOptions options])` | `POST /api/v2/quotes` | [`Quote`](src/main/java/com/meteroid/models/Quote.java) |
+| `Quote client.quotes().retrieve(String id)` | `GET /api/v2/quotes/{id}` | [`Quote`](src/main/java/com/meteroid/models/Quote.java) |
+| `Quote client.quotes().update(String id, CreateQuote createQuote)` | `PUT /api/v2/quotes/{id}` | [`Quote`](src/main/java/com/meteroid/models/Quote.java) |
+| `Quote client.quotes().accept(String id, AcceptQuote acceptQuote, [QuotesAcceptOptions options])` | `POST /api/v2/quotes/{id}/accept` | [`Quote`](src/main/java/com/meteroid/models/Quote.java) |
+| `Quote client.quotes().cancel(String id, CancelQuote cancelQuote, [QuotesCancelOptions options])` | `POST /api/v2/quotes/{id}/cancel` | [`Quote`](src/main/java/com/meteroid/models/Quote.java) |
+| `Quote client.quotes().convert(String id, [QuotesConvertOptions options])` | `POST /api/v2/quotes/{id}/convert` | [`Quote`](src/main/java/com/meteroid/models/Quote.java) |
+| `Quote client.quotes().duplicate(String id, DuplicateQuote duplicateQuote, [QuotesDuplicateOptions options])` | `POST /api/v2/quotes/{id}/duplicate` | [`Quote`](src/main/java/com/meteroid/models/Quote.java) |
+| `SentQuote client.quotes().send(String id, SendQuote sendQuote, [QuotesSendOptions options])` | `POST /api/v2/quotes/{id}/send` | [`SentQuote`](src/main/java/com/meteroid/models/SentQuote.java) |
+
+## Rate cards
+
+[`client.rateCards()`](src/main/java/com/meteroid/api/RateCards.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `RateCardsListPage client.rateCards().list([RateCardsListOptions options])` (beta) | `GET /api/v2/rate-cards` | [page](src/main/java/com/meteroid/api/RateCardsListPage.java) of [`RateCardSummary`](src/main/java/com/meteroid/models/RateCardSummary.java), with the properties of [`RateCardList`](src/main/java/com/meteroid/models/RateCardList.java) |
+| `RateCard client.rateCards().create(CreateRateCard createRateCard, [RateCardsCreateOptions options])` (beta) | `POST /api/v2/rate-cards` | [`RateCard`](src/main/java/com/meteroid/models/RateCard.java) |
+| `RateCard client.rateCards().retrieve(String idOrCode, [RateCardsRetrieveOptions options])` (beta) | `GET /api/v2/rate-cards/{id_or_code}` | [`RateCard`](src/main/java/com/meteroid/models/RateCard.java) |
+| `RateCard client.rateCards().update(String idOrCode, UpdateRateCard updateRateCard)` (beta) | `PATCH /api/v2/rate-cards/{id_or_code}` | [`RateCard`](src/main/java/com/meteroid/models/RateCard.java) |
+| `RateCard client.rateCards().archive(String idOrCode, [RateCardsArchiveOptions options])` (beta) | `POST /api/v2/rate-cards/{id_or_code}/archive` | [`RateCard`](src/main/java/com/meteroid/models/RateCard.java) |
+| `RateCardsListChangesPage client.rateCards().listChanges(String idOrCode, [RateCardsListChangesOptions options])` (beta) | `GET /api/v2/rate-cards/{id_or_code}/changes` | [page](src/main/java/com/meteroid/api/RateCardsListChangesPage.java) of [`RateCardChange`](src/main/java/com/meteroid/models/RateCardChange.java), with the properties of [`RateCardChangeList`](src/main/java/com/meteroid/models/RateCardChangeList.java) |
+| `RatesSet client.rateCards().updateRates(String idOrCode, SetRates setRates, [RateCardsUpdateRatesOptions options])` (beta) | `PATCH /api/v2/rate-cards/{id_or_code}/rates` | [`RatesSet`](src/main/java/com/meteroid/models/RatesSet.java) |
+| `RateCard client.rateCards().unarchive(String idOrCode, [RateCardsUnarchiveOptions options])` (beta) | `POST /api/v2/rate-cards/{id_or_code}/unarchive` | [`RateCard`](src/main/java/com/meteroid/models/RateCard.java) |
+
+## Resource types
+
+[`client.resourceTypes()`](src/main/java/com/meteroid/api/ResourceTypes.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `ResourceTypeList client.resourceTypes().list([ResourceTypesListOptions options])` | `GET /api/v2/resource-types` | [`ResourceTypeList`](src/main/java/com/meteroid/models/ResourceTypeList.java) |
+| `ResourceType client.resourceTypes().create(CreateResourceType createResourceType, [ResourceTypesCreateOptions options])` | `POST /api/v2/resource-types` | [`ResourceType`](src/main/java/com/meteroid/models/ResourceType.java) |
+| `ResourceType client.resourceTypes().retrieve(String idOrCode)` | `GET /api/v2/resource-types/{id_or_code}` | [`ResourceType`](src/main/java/com/meteroid/models/ResourceType.java) |
+| `ResourceType client.resourceTypes().update(String idOrCode, UpdateResourceType updateResourceType)` | `PATCH /api/v2/resource-types/{id_or_code}` | [`ResourceType`](src/main/java/com/meteroid/models/ResourceType.java) |
+| `ResourceType client.resourceTypes().archive(String idOrCode, [ResourceTypesArchiveOptions options])` | `POST /api/v2/resource-types/{id_or_code}/archive` | [`ResourceType`](src/main/java/com/meteroid/models/ResourceType.java) |
+| `ResourceType client.resourceTypes().unarchive(String idOrCode, [ResourceTypesUnarchiveOptions options])` | `POST /api/v2/resource-types/{id_or_code}/unarchive` | [`ResourceType`](src/main/java/com/meteroid/models/ResourceType.java) |
+
+## Resources
+
+[`client.resources()`](src/main/java/com/meteroid/api/Resources.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `ResourcesListPage client.resources().list(String idOrExternalId, [ResourcesListOptions options])` | `GET /api/v2/customers/{id_or_external_id}/resources` | [page](src/main/java/com/meteroid/api/ResourcesListPage.java) of [`Resource`](src/main/java/com/meteroid/models/Resource.java), with the properties of [`ResourceList`](src/main/java/com/meteroid/models/ResourceList.java) |
+| `Resource client.resources().retrieve(String idOrExternalId, String type, String key)` | `GET /api/v2/customers/{id_or_external_id}/resources/{type}/{key}` | [`Resource`](src/main/java/com/meteroid/models/Resource.java) |
+| `Resource client.resources().update(String idOrExternalId, String type, String key, PutResource putResource)` | `PUT /api/v2/customers/{id_or_external_id}/resources/{type}/{key}` | [`Resource`](src/main/java/com/meteroid/models/Resource.java) |
+| `void client.resources().delete(String idOrExternalId, String type, String key)` | `DELETE /api/v2/customers/{id_or_external_id}/resources/{type}/{key}` | nothing |
+| `Resource client.resources().archive(String idOrExternalId, String type, String key, [ResourcesArchiveOptions options])` | `POST /api/v2/customers/{id_or_external_id}/resources/{type}/{key}/archive` | [`Resource`](src/main/java/com/meteroid/models/Resource.java) |
+| `Resource client.resources().unarchive(String idOrExternalId, String type, String key, [ResourcesUnarchiveOptions options])` | `POST /api/v2/customers/{id_or_external_id}/resources/{type}/{key}/unarchive` | [`Resource`](src/main/java/com/meteroid/models/Resource.java) |
+
+## Rollouts
+
+[`client.rollouts()`](src/main/java/com/meteroid/api/Rollouts.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `RolloutsListPage client.rollouts().list([RolloutsListOptions options])` | `GET /api/v2/rollouts` | [page](src/main/java/com/meteroid/api/RolloutsListPage.java) of [`Rollout`](src/main/java/com/meteroid/models/Rollout.java), with the properties of [`RolloutList`](src/main/java/com/meteroid/models/RolloutList.java) |
+| `Rollout client.rollouts().create(CreateRollout createRollout, [RolloutsCreateOptions options])` | `POST /api/v2/rollouts` | [`Rollout`](src/main/java/com/meteroid/models/Rollout.java) |
+| `Rollout client.rollouts().retrieve(String id)` | `GET /api/v2/rollouts/{id}` | [`Rollout`](src/main/java/com/meteroid/models/Rollout.java) |
+| `Rollout client.rollouts().cancel(String id, CancelRollout cancelRollout, [RolloutsCancelOptions options])` | `POST /api/v2/rollouts/{id}/cancel` | [`Rollout`](src/main/java/com/meteroid/models/Rollout.java) |
+| `Rollout client.rollouts().schedule(String id, ScheduleRollout scheduleRollout, [RolloutsScheduleOptions options])` | `POST /api/v2/rollouts/{id}/schedule` | [`Rollout`](src/main/java/com/meteroid/models/Rollout.java) |
+| `RolloutsListSubscriptionsPage client.rollouts().listSubscriptions(String id, [RolloutsListSubscriptionsOptions options])` | `GET /api/v2/rollouts/{id}/subscriptions` | [page](src/main/java/com/meteroid/api/RolloutsListSubscriptionsPage.java) of [`RolloutSubscription`](src/main/java/com/meteroid/models/RolloutSubscription.java), with the properties of [`RolloutSubscriptionList`](src/main/java/com/meteroid/models/RolloutSubscriptionList.java) |
+| `PriceChangeList client.rollouts().listSubscriptionPriceChanges(String idOrExternalId)` | `GET /api/v2/subscriptions/{id_or_external_id}/price-changes` | [`PriceChangeList`](src/main/java/com/meteroid/models/PriceChangeList.java) |
+
+## Spend limits
+
+[`client.spendLimits()`](src/main/java/com/meteroid/api/SpendLimits.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `SpendLimitsListPage client.spendLimits().list(String idOrExternalId, [SpendLimitsListOptions options])` | `GET /api/v2/customers/{id_or_external_id}/spend-limits` | [page](src/main/java/com/meteroid/api/SpendLimitsListPage.java) of [`SpendLimit`](src/main/java/com/meteroid/models/SpendLimit.java), with the properties of [`SpendLimitList`](src/main/java/com/meteroid/models/SpendLimitList.java) |
+| `SpendLimit client.spendLimits().create(String idOrExternalId, CreateSpendLimit createSpendLimit, [SpendLimitsCreateOptions options])` | `POST /api/v2/customers/{id_or_external_id}/spend-limits` | [`SpendLimit`](src/main/java/com/meteroid/models/SpendLimit.java) |
+| `SpendLimit client.spendLimits().retrieve(String idOrExternalId, String id)` | `GET /api/v2/customers/{id_or_external_id}/spend-limits/{id}` | [`SpendLimit`](src/main/java/com/meteroid/models/SpendLimit.java) |
+| `SpendLimit client.spendLimits().update(String idOrExternalId, String id, UpdateSpendLimit updateSpendLimit)` | `PATCH /api/v2/customers/{id_or_external_id}/spend-limits/{id}` | [`SpendLimit`](src/main/java/com/meteroid/models/SpendLimit.java) |
+| `SpendLimit client.spendLimits().archive(String idOrExternalId, String id, [SpendLimitsArchiveOptions options])` | `POST /api/v2/customers/{id_or_external_id}/spend-limits/{id}/archive` | [`SpendLimit`](src/main/java/com/meteroid/models/SpendLimit.java) |
+| `SpendLimit client.spendLimits().unarchive(String idOrExternalId, String id, [SpendLimitsUnarchiveOptions options])` | `POST /api/v2/customers/{id_or_external_id}/spend-limits/{id}/unarchive` | [`SpendLimit`](src/main/java/com/meteroid/models/SpendLimit.java) |
 
 ## Subscriptions
 
@@ -354,13 +538,91 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `SubscriptionsListPage client.subscriptions().list([SubscriptionsListOptions options])` | `GET /api/v1/subscriptions` | [page](src/main/java/com/meteroid/api/SubscriptionsListPage.java) of [`Subscription`](src/main/java/com/meteroid/models/Subscription.java), with the properties of [`SubscriptionListResponse`](src/main/java/com/meteroid/models/SubscriptionListResponse.java) |
-| `SubscriptionDetails client.subscriptions().create(SubscriptionCreateRequest subscriptionCreateRequest)` | `POST /api/v1/subscriptions` | [`SubscriptionDetails`](src/main/java/com/meteroid/models/SubscriptionDetails.java) |
-| `SubscriptionDetails client.subscriptions().retrieve(String subscriptionId)` | `GET /api/v1/subscriptions/{subscription_id}` | [`SubscriptionDetails`](src/main/java/com/meteroid/models/SubscriptionDetails.java) |
-| `SubscriptionUpdateResponse client.subscriptions().update(String subscriptionId, SubscriptionUpdateRequest subscriptionUpdateRequest)` | `PATCH /api/v1/subscriptions/{subscription_id}` | [`SubscriptionUpdateResponse`](src/main/java/com/meteroid/models/SubscriptionUpdateResponse.java) |
-| `CancelSubscriptionResponse client.subscriptions().cancel(String subscriptionId, CancelSubscriptionRequest cancelSubscriptionRequest)` | `POST /api/v1/subscriptions/{subscription_id}/cancel` | [`CancelSubscriptionResponse`](src/main/java/com/meteroid/models/CancelSubscriptionResponse.java) |
-| `EffectiveEntitlementListResponse client.subscriptions().listEntitlements(String subscriptionId)` | `GET /api/v1/subscriptions/{subscription_id}/entitlements` | [`EffectiveEntitlementListResponse`](src/main/java/com/meteroid/models/EffectiveEntitlementListResponse.java) |
-| `Subscription client.subscriptions().retrieveSummary(String subscriptionId)` | `GET /api/v1/subscriptions/{subscription_id}/summary` | [`Subscription`](src/main/java/com/meteroid/models/Subscription.java) |
+| `SubscriptionsListPage client.subscriptions().list([SubscriptionsListOptions options])` | `GET /api/v2/subscriptions` | [page](src/main/java/com/meteroid/api/SubscriptionsListPage.java) of [`SubscriptionSummary`](src/main/java/com/meteroid/models/SubscriptionSummary.java), with the properties of [`SubscriptionList`](src/main/java/com/meteroid/models/SubscriptionList.java) |
+| `Subscription client.subscriptions().create(String idempotencyKey, CreateSubscription createSubscription)` | `POST /api/v2/subscriptions` | [`Subscription`](src/main/java/com/meteroid/models/Subscription.java) |
+| `Subscription client.subscriptions().retrieve(String idOrExternalId)` | `GET /api/v2/subscriptions/{id_or_external_id}` | [`Subscription`](src/main/java/com/meteroid/models/Subscription.java) |
+| `Subscription client.subscriptions().update(String idOrExternalId, UpdateSubscription updateSubscription)` | `PATCH /api/v2/subscriptions/{id_or_external_id}` | [`Subscription`](src/main/java/com/meteroid/models/Subscription.java) |
+| `ChangeResult client.subscriptions().activate(String idOrExternalId, String idempotencyKey)` | `POST /api/v2/subscriptions/{id_or_external_id}/activate` | [`ChangeResult`](src/main/java/com/meteroid/models/ChangeResult.java) |
+| `ChangeResult client.subscriptions().cancel(String idOrExternalId, String idempotencyKey, CancelSubscription cancelSubscription)` | `POST /api/v2/subscriptions/{id_or_external_id}/cancel` | [`ChangeResult`](src/main/java/com/meteroid/models/ChangeResult.java) |
+| `ChangePreview client.subscriptions().previewCancellation(String idOrExternalId, CancelSubscription cancelSubscription)` | `POST /api/v2/subscriptions/{id_or_external_id}/cancel/preview` | [`ChangePreview`](src/main/java/com/meteroid/models/ChangePreview.java) |
+| `Subscription client.subscriptions().revokeCancellation(String idOrExternalId, [SubscriptionsRevokeCancellationOptions options])` | `POST /api/v2/subscriptions/{id_or_external_id}/cancel/revoke` | [`Subscription`](src/main/java/com/meteroid/models/Subscription.java) |
+| `Subscription client.subscriptions().endGrant(String idOrExternalId, String id, [SubscriptionsEndGrantOptions options])` | `POST /api/v2/subscriptions/{id_or_external_id}/grants/{id}/end` | [`Subscription`](src/main/java/com/meteroid/models/Subscription.java) |
+| `Subscription client.subscriptions().applyOffer(String idOrExternalId, String idempotencyKey, ApplyOffer applyOffer)` | `POST /api/v2/subscriptions/{id_or_external_id}/offers` | [`Subscription`](src/main/java/com/meteroid/models/Subscription.java) |
+| `UpcomingInvoice client.subscriptions().retrieveUpcomingInvoice(String idOrExternalId)` | `GET /api/v2/subscriptions/{id_or_external_id}/upcoming-invoice` | [`UpcomingInvoice`](src/main/java/com/meteroid/models/UpcomingInvoice.java) |
+
+### Subscriptions amendments
+
+[`client.subscriptions().amendments()`](src/main/java/com/meteroid/api/SubscriptionsAmendments.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `ChangeResult client.subscriptions().amendments().create(String idOrExternalId, String idempotencyKey, AmendSubscription amendSubscription)` | `POST /api/v2/subscriptions/{id_or_external_id}/amendments` | [`ChangeResult`](src/main/java/com/meteroid/models/ChangeResult.java) |
+| `ChangePreview client.subscriptions().amendments().preview(String idOrExternalId, AmendSubscription amendSubscription)` | `POST /api/v2/subscriptions/{id_or_external_id}/amendments/preview` | [`ChangePreview`](src/main/java/com/meteroid/models/ChangePreview.java) |
+
+### Subscriptions coupons
+
+[`client.subscriptions().coupons()`](src/main/java/com/meteroid/api/SubscriptionsCoupons.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Subscription client.subscriptions().coupons().redeem(String idOrExternalId, String idempotencyKey, RedeemCoupon redeemCoupon)` | `POST /api/v2/subscriptions/{id_or_external_id}/coupons` | [`Subscription`](src/main/java/com/meteroid/models/Subscription.java) |
+| `Subscription client.subscriptions().coupons().end(String idOrExternalId, String coupon, [SubscriptionsCouponsEndOptions options])` | `POST /api/v2/subscriptions/{id_or_external_id}/coupons/{coupon}/end` | [`Subscription`](src/main/java/com/meteroid/models/Subscription.java) |
+
+### Subscriptions levels
+
+[`client.subscriptions().levels()`](src/main/java/com/meteroid/api/SubscriptionsLevels.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `ChangeResult client.subscriptions().levels().update(String idOrExternalId, String product, String idempotencyKey, ChangeLevel changeLevel)` | `POST /api/v2/subscriptions/{id_or_external_id}/levels/{product}` | [`ChangeResult`](src/main/java/com/meteroid/models/ChangeResult.java) |
+| `ChangePreview client.subscriptions().levels().preview(String idOrExternalId, String product, ChangeLevel changeLevel)` | `POST /api/v2/subscriptions/{id_or_external_id}/levels/{product}/preview` | [`ChangePreview`](src/main/java/com/meteroid/models/ChangePreview.java) |
+
+### Subscriptions phases
+
+[`client.subscriptions().phases()`](src/main/java/com/meteroid/api/SubscriptionsPhases.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Timeline client.subscriptions().phases().retrieve(String idOrExternalId, [SubscriptionsPhasesRetrieveOptions options])` | `GET /api/v2/subscriptions/{id_or_external_id}/phases` | [`Timeline`](src/main/java/com/meteroid/models/Timeline.java) |
+| `Timeline client.subscriptions().phases().edit(String idOrExternalId, TimelineEdit timelineEdit, [SubscriptionsPhasesEditOptions options])` | `POST /api/v2/subscriptions/{id_or_external_id}/phases` | [`Timeline`](src/main/java/com/meteroid/models/Timeline.java) |
+| `TimelinePreview client.subscriptions().phases().preview(String idOrExternalId, TimelineEdit timelineEdit)` | `POST /api/v2/subscriptions/{id_or_external_id}/phases/preview` | [`TimelinePreview`](src/main/java/com/meteroid/models/TimelinePreview.java) |
+
+### Subscriptions plan change
+
+[`client.subscriptions().planChange()`](src/main/java/com/meteroid/api/SubscriptionsPlanChange.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `ChangeResult client.subscriptions().planChange().create(String idOrExternalId, String idempotencyKey, ChangePlan changePlan)` | `POST /api/v2/subscriptions/{id_or_external_id}/plan-change` | [`ChangeResult`](src/main/java/com/meteroid/models/ChangeResult.java) |
+| `ChangePreview client.subscriptions().planChange().preview(String idOrExternalId, ChangePlan changePlan)` | `POST /api/v2/subscriptions/{id_or_external_id}/plan-change/preview` | [`ChangePreview`](src/main/java/com/meteroid/models/ChangePreview.java) |
+
+### Subscriptions quantities
+
+[`client.subscriptions().quantities()`](src/main/java/com/meteroid/api/SubscriptionsQuantities.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `ChangeResult client.subscriptions().quantities().update(String idOrExternalId, String quantity, String idempotencyKey, ChangeQuantity changeQuantity)` | `POST /api/v2/subscriptions/{id_or_external_id}/quantities/{quantity}` | [`ChangeResult`](src/main/java/com/meteroid/models/ChangeResult.java) |
+| `ChangePreview client.subscriptions().quantities().preview(String idOrExternalId, String quantity, ChangeQuantity changeQuantity)` | `POST /api/v2/subscriptions/{id_or_external_id}/quantities/{quantity}/preview` | [`ChangePreview`](src/main/java/com/meteroid/models/ChangePreview.java) |
+
+### Subscriptions schedule
+
+[`client.subscriptions().schedule()`](src/main/java/com/meteroid/api/SubscriptionsSchedule.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Schedule client.subscriptions().schedule().retrieve(String idOrExternalId)` | `GET /api/v2/subscriptions/{id_or_external_id}/schedule` | [`Schedule`](src/main/java/com/meteroid/models/Schedule.java) |
+| `Subscription client.subscriptions().schedule().revoke(String idOrExternalId, String id)` | `DELETE /api/v2/subscriptions/{id_or_external_id}/schedule/{id}` | [`Subscription`](src/main/java/com/meteroid/models/Subscription.java) |
+
+### Subscriptions trial
+
+[`client.subscriptions().trial()`](src/main/java/com/meteroid/api/SubscriptionsTrial.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `Subscription client.subscriptions().trial().end(String idOrExternalId, String idempotencyKey)` | `POST /api/v2/subscriptions/{id_or_external_id}/trial/end` | [`Subscription`](src/main/java/com/meteroid/models/Subscription.java) |
+| `TrialEndPreview client.subscriptions().trial().previewEnd(String idOrExternalId)` | `POST /api/v2/subscriptions/{id_or_external_id}/trial/end/preview` | [`TrialEndPreview`](src/main/java/com/meteroid/models/TrialEndPreview.java) |
+| `Subscription client.subscriptions().trial().extend(String idOrExternalId, ExtendTrial extendTrial, [SubscriptionsTrialExtendOptions options])` | `POST /api/v2/subscriptions/{id_or_external_id}/trial/extend` | [`Subscription`](src/main/java/com/meteroid/models/Subscription.java) |
 
 ## Usage
 
@@ -368,62 +630,67 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `UsageResponse client.usage().retrieveSubscription(String subscriptionId, [UsageRetrieveSubscriptionOptions options])` | `GET /api/v1/usage/subscription/{subscription_id}` | [`UsageResponse`](src/main/java/com/meteroid/models/UsageResponse.java) |
-| `UsageResponse client.usage().retrieveSummary(LocalDate startDate, LocalDate endDate, [UsageRetrieveSummaryOptions options])` | `GET /api/v1/usage/summary` | [`UsageResponse`](src/main/java/com/meteroid/models/UsageResponse.java) |
+| `UsageReport client.usage().retrieveForCustomer(String idOrExternalId, String from, String to, [UsageRetrieveForCustomerOptions options])` | `GET /api/v2/customers/{id_or_external_id}/usage` | [`UsageReport`](src/main/java/com/meteroid/models/UsageReport.java) |
+| `UnattributedUsage client.usage().retrieveUnattributed(String idOrExternalId, [UsageRetrieveUnattributedOptions options])` | `GET /api/v2/customers/{id_or_external_id}/usage/unattributed` | [`UnattributedUsage`](src/main/java/com/meteroid/models/UnattributedUsage.java) |
+| `UsageReport client.usage().retrieveForSubscription(String idOrExternalId, [UsageRetrieveForSubscriptionOptions options])` | `GET /api/v2/subscriptions/{id_or_external_id}/usage` | [`UsageReport`](src/main/java/com/meteroid/models/UsageReport.java) |
+| `UsageEstimate client.usage().estimate(String idOrExternalId, EstimateUsage estimateUsage)` | `POST /api/v2/subscriptions/{id_or_external_id}/usage/estimate` | [`UsageEstimate`](src/main/java/com/meteroid/models/UsageEstimate.java) |
+| `UsageReport client.usage().retrieveSummary(String from, String to, [UsageRetrieveSummaryOptions options])` | `GET /api/v2/usage/summary` | [`UsageReport`](src/main/java/com/meteroid/models/UsageReport.java) |
 
-### Usage customer
+### Usage costs api
 
-[`client.usage().customer()`](src/main/java/com/meteroid/api/UsageCustomer.java)
-
-| Method | Request | Returns |
-| --- | --- | --- |
-| `UsageResponse client.usage().customer().retrieve(String customerId, LocalDate startDate, LocalDate endDate, [UsageCustomerRetrieveOptions options])` | `GET /api/v1/usage/customer/{customer_id}` | [`UsageResponse`](src/main/java/com/meteroid/models/UsageResponse.java) |
-| `UnattributedUsageResponse client.usage().customer().retrieveUnattributed(String customerId, [UsageCustomerRetrieveUnattributedOptions options])` | `GET /api/v1/usage/customer/{customer_id}/unattributed` | [`UnattributedUsageResponse`](src/main/java/com/meteroid/models/UnattributedUsageResponse.java) |
-
-## Usage costs
-
-[`client.usageCosts()`](src/main/java/com/meteroid/api/UsageCosts.java)
+[`client.usage().costs()`](src/main/java/com/meteroid/api/UsageCostsApi.java)
 
 | Method | Request | Returns |
 | --- | --- | --- |
+| `UsageCosts client.usage().costs().listForCustomer(String idOrExternalId, String metric, Granularity granularity, String from, String to, [UsageCostsApiListForCustomerOptions options])` | `GET /api/v2/customers/{id_or_external_id}/usage/costs` | [`UsageCosts`](src/main/java/com/meteroid/models/UsageCosts.java) |
+| `UsageCosts client.usage().costs().listForSubscription(String idOrExternalId, String metric, Granularity granularity, String from, String to, [UsageCostsApiListForSubscriptionOptions options])` | `GET /api/v2/subscriptions/{id_or_external_id}/usage/costs` | [`UsageCosts`](src/main/java/com/meteroid/models/UsageCosts.java) |
 
-### Usage costs customer
+### Usage events
 
-[`client.usageCosts().customer()`](src/main/java/com/meteroid/api/UsageCostsCustomer.java)
-
-| Method | Request | Returns |
-| --- | --- | --- |
-| `UsageCostListResponse client.usageCosts().customer().listCosts(String customerId, String metric, ListCustomerUsageCostsGranularity granularity, OffsetDateTime from, OffsetDateTime to, [UsageCostsCustomerListCostsOptions options])` (beta) | `GET /api/v1/usage/customer/{customer_id}/costs` | [`UsageCostListResponse`](src/main/java/com/meteroid/models/UsageCostListResponse.java) |
-| `UsageCostsCustomerListEventsPage client.usageCosts().customer().listEvents(String customerId, String metric, OffsetDateTime from, OffsetDateTime to, [UsageCostsCustomerListEventsOptions options])` (beta) | `GET /api/v1/usage/customer/{customer_id}/events` | [page](src/main/java/com/meteroid/api/UsageCostsCustomerListEventsPage.java) of [`UsageEvent`](src/main/java/com/meteroid/models/UsageEvent.java), with the properties of [`UsageEventListResponse`](src/main/java/com/meteroid/models/UsageEventListResponse.java) |
-
-### Usage costs subscription
-
-[`client.usageCosts().subscription()`](src/main/java/com/meteroid/api/UsageCostsSubscription.java)
+[`client.usage().events()`](src/main/java/com/meteroid/api/UsageEvents.java)
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `UsageCostListResponse client.usageCosts().subscription().listCosts(String subscriptionId, String metric, ListSubscriptionUsageCostsGranularity granularity, OffsetDateTime from, OffsetDateTime to, [UsageCostsSubscriptionListCostsOptions options])` (beta) | `GET /api/v1/usage/subscription/{subscription_id}/costs` | [`UsageCostListResponse`](src/main/java/com/meteroid/models/UsageCostListResponse.java) |
-| `UsageCostsSubscriptionListEventsPage client.usageCosts().subscription().listEvents(String subscriptionId, String metric, OffsetDateTime from, OffsetDateTime to, [UsageCostsSubscriptionListEventsOptions options])` (beta) | `GET /api/v1/usage/subscription/{subscription_id}/events` | [page](src/main/java/com/meteroid/api/UsageCostsSubscriptionListEventsPage.java) of [`UsageEvent`](src/main/java/com/meteroid/models/UsageEvent.java), with the properties of [`UsageEventListResponse`](src/main/java/com/meteroid/models/UsageEventListResponse.java) |
+| `UsageEventsListForCustomerPage client.usage().events().listForCustomer(String idOrExternalId, String metric, String from, String to, [UsageEventsListForCustomerOptions options])` | `GET /api/v2/customers/{id_or_external_id}/usage/events` | [page](src/main/java/com/meteroid/api/UsageEventsListForCustomerPage.java) of [`UsageEvent`](src/main/java/com/meteroid/models/UsageEvent.java), with the properties of [`UsageEventList`](src/main/java/com/meteroid/models/UsageEventList.java) |
+| `UsageEventsListForSubscriptionPage client.usage().events().listForSubscription(String idOrExternalId, String metric, String from, String to, [UsageEventsListForSubscriptionOptions options])` | `GET /api/v2/subscriptions/{id_or_external_id}/usage/events` | [page](src/main/java/com/meteroid/api/UsageEventsListForSubscriptionPage.java) of [`UsageEvent`](src/main/java/com/meteroid/models/UsageEvent.java), with the properties of [`UsageEventList`](src/main/java/com/meteroid/models/UsageEventList.java) |
 
-## Webhook endpoints
+## Webhooks
 
-[`client.webhookEndpoints()`](src/main/java/com/meteroid/api/WebhookEndpoints.java)
-
-| Method | Request | Returns |
-| --- | --- | --- |
-| `WebhookDelivery client.webhookEndpoints().resendWebhookDelivery(String deliveryId)` | `POST /api/v1/webhooks/deliveries/{delivery_id}/resend` | [`WebhookDelivery`](src/main/java/com/meteroid/models/WebhookDelivery.java) |
-
-### Webhook endpoints endpoints
-
-[`client.webhookEndpoints().endpoints()`](src/main/java/com/meteroid/api/WebhookEndpointsEndpoints.java)
+[`client.webhooks()`](src/main/java/com/meteroid/api/Webhooks.java)
 
 | Method | Request | Returns |
 | --- | --- | --- |
-| `WebhookEndpointListResponse client.webhookEndpoints().endpoints().list()` | `GET /api/v1/webhooks/endpoints` | [`WebhookEndpointListResponse`](src/main/java/com/meteroid/models/WebhookEndpointListResponse.java) |
-| `CreatedWebhookEndpoint client.webhookEndpoints().endpoints().create(CreateWebhookEndpointRequest createWebhookEndpointRequest)` | `POST /api/v1/webhooks/endpoints` | [`CreatedWebhookEndpoint`](src/main/java/com/meteroid/models/CreatedWebhookEndpoint.java) |
-| `WebhookEndpoint client.webhookEndpoints().endpoints().retrieve(String endpointId)` | `GET /api/v1/webhooks/endpoints/{endpoint_id}` | [`WebhookEndpoint`](src/main/java/com/meteroid/models/WebhookEndpoint.java) |
-| `void client.webhookEndpoints().endpoints().delete(String endpointId)` | `DELETE /api/v1/webhooks/endpoints/{endpoint_id}` | nothing |
-| `WebhookEndpoint client.webhookEndpoints().endpoints().update(String endpointId, UpdateWebhookEndpointRequest updateWebhookEndpointRequest)` | `PATCH /api/v1/webhooks/endpoints/{endpoint_id}` | [`WebhookEndpoint`](src/main/java/com/meteroid/models/WebhookEndpoint.java) |
-| `WebhookEndpointsEndpointsListDeliveriesPage client.webhookEndpoints().endpoints().listDeliveries(String endpointId, [WebhookEndpointsEndpointsListDeliveriesOptions options])` | `GET /api/v1/webhooks/endpoints/{endpoint_id}/deliveries` | [page](src/main/java/com/meteroid/api/WebhookEndpointsEndpointsListDeliveriesPage.java) of [`WebhookDelivery`](src/main/java/com/meteroid/models/WebhookDelivery.java), with the properties of [`WebhookDeliveryListResponse`](src/main/java/com/meteroid/models/WebhookDeliveryListResponse.java) |
-| `WebhookEndpointSecret client.webhookEndpoints().endpoints().rotateSecret(String endpointId)` | `POST /api/v1/webhooks/endpoints/{endpoint_id}/rotate-secret` | [`WebhookEndpointSecret`](src/main/java/com/meteroid/models/WebhookEndpointSecret.java) |
-| `WebhookEndpointSecret client.webhookEndpoints().endpoints().retrieveSecret(String endpointId)` | `GET /api/v1/webhooks/endpoints/{endpoint_id}/secret` | [`WebhookEndpointSecret`](src/main/java/com/meteroid/models/WebhookEndpointSecret.java) |
+
+### Webhooks deliveries
+
+[`client.webhooks().deliveries()`](src/main/java/com/meteroid/api/WebhooksDeliveries.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `WebhookDelivery client.webhooks().deliveries().retrieve(String id)` | `GET /api/v2/webhooks/deliveries/{id}` | [`WebhookDelivery`](src/main/java/com/meteroid/models/WebhookDelivery.java) |
+| `WebhookDelivery client.webhooks().deliveries().resend(String id, [WebhooksDeliveriesResendOptions options])` | `POST /api/v2/webhooks/deliveries/{id}/resend` | [`WebhookDelivery`](src/main/java/com/meteroid/models/WebhookDelivery.java) |
+
+### Webhooks endpoints
+
+[`client.webhooks().endpoints()`](src/main/java/com/meteroid/api/WebhooksEndpoints.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `WebhooksEndpointsListPage client.webhooks().endpoints().list([WebhooksEndpointsListOptions options])` | `GET /api/v2/webhooks/endpoints` | [page](src/main/java/com/meteroid/api/WebhooksEndpointsListPage.java) of [`WebhookEndpoint`](src/main/java/com/meteroid/models/WebhookEndpoint.java), with the properties of [`WebhookEndpointList`](src/main/java/com/meteroid/models/WebhookEndpointList.java) |
+| `CreatedWebhookEndpoint client.webhooks().endpoints().create(CreateWebhookEndpoint createWebhookEndpoint, [WebhooksEndpointsCreateOptions options])` | `POST /api/v2/webhooks/endpoints` | [`CreatedWebhookEndpoint`](src/main/java/com/meteroid/models/CreatedWebhookEndpoint.java) |
+| `WebhookEndpoint client.webhooks().endpoints().retrieve(String id)` | `GET /api/v2/webhooks/endpoints/{id}` | [`WebhookEndpoint`](src/main/java/com/meteroid/models/WebhookEndpoint.java) |
+| `WebhookEndpoint client.webhooks().endpoints().update(String id, UpdateWebhookEndpoint updateWebhookEndpoint)` | `PATCH /api/v2/webhooks/endpoints/{id}` | [`WebhookEndpoint`](src/main/java/com/meteroid/models/WebhookEndpoint.java) |
+| `WebhookEndpoint client.webhooks().endpoints().archive(String id, [WebhooksEndpointsArchiveOptions options])` | `POST /api/v2/webhooks/endpoints/{id}/archive` | [`WebhookEndpoint`](src/main/java/com/meteroid/models/WebhookEndpoint.java) |
+| `WebhooksEndpointsListDeliveriesPage client.webhooks().endpoints().listDeliveries(String id, [WebhooksEndpointsListDeliveriesOptions options])` | `GET /api/v2/webhooks/endpoints/{id}/deliveries` | [page](src/main/java/com/meteroid/api/WebhooksEndpointsListDeliveriesPage.java) of [`WebhookDelivery`](src/main/java/com/meteroid/models/WebhookDelivery.java), with the properties of [`WebhookDeliveryList`](src/main/java/com/meteroid/models/WebhookDeliveryList.java) |
+| `WebhookSecret client.webhooks().endpoints().rotateSecret(String id, [WebhooksEndpointsRotateSecretOptions options])` | `POST /api/v2/webhooks/endpoints/{id}/rotate-secret` | [`WebhookSecret`](src/main/java/com/meteroid/models/WebhookSecret.java) |
+| `WebhookSecret client.webhooks().endpoints().retrieveSecret(String id)` | `GET /api/v2/webhooks/endpoints/{id}/secret` | [`WebhookSecret`](src/main/java/com/meteroid/models/WebhookSecret.java) |
+| `WebhookDelivery client.webhooks().endpoints().test(String id, [WebhooksEndpointsTestOptions options])` | `POST /api/v2/webhooks/endpoints/{id}/test` | [`WebhookDelivery`](src/main/java/com/meteroid/models/WebhookDelivery.java) |
+
+### Webhooks events
+
+[`client.webhooks().events()`](src/main/java/com/meteroid/api/WebhooksEvents.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `WebhooksEventsListPage client.webhooks().events().list([WebhooksEventsListOptions options])` | `GET /api/v2/webhooks/events` | [page](src/main/java/com/meteroid/api/WebhooksEventsListPage.java) of [`WebhookEvent`](src/main/java/com/meteroid/models/WebhookEvent.java), with the properties of [`WebhookEventList`](src/main/java/com/meteroid/models/WebhookEventList.java) |
+| `WebhookEvent client.webhooks().events().retrieve(String id)` | `GET /api/v2/webhooks/events/{id}` | [`WebhookEvent`](src/main/java/com/meteroid/models/WebhookEvent.java) |

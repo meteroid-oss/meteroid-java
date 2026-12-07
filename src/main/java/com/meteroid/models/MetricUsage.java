@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.math.BigDecimal;
@@ -21,7 +20,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * One metric's usage over the report's range.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -30,35 +33,38 @@ import java.util.Optional;
         setterVisibility = Visibility.NONE)
 public final class MetricUsage {
     @JsonProperty("costs")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<List<UsageCost>> costs = JsonField.missing();
+    private List<UsageAmount> costs;
 
-    @JsonProperty("grouped_usage")
-    private List<GroupedUsage> groupedUsage;
+    @JsonProperty("groups")
+    private List<UsageGroup> groups;
 
-    @JsonProperty("metric_code")
-    private String metricCode;
+    @JsonProperty("metric")
+    private MetricRef metric;
 
-    @JsonProperty("metric_id")
-    private String metricId;
+    @JsonProperty("name")
+    private String name;
 
-    @JsonProperty("metric_name")
-    private String metricName;
+    @JsonProperty("projected_costs")
+    private List<UsageAmount> projectedCosts;
 
-    @JsonProperty("total_value")
-    private BigDecimal totalValue;
+    @JsonProperty("projected_quantity")
+    private BigDecimal projectedQuantity;
+
+    @JsonProperty("quantity")
+    private BigDecimal quantity;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private MetricUsage() {}
 
     private MetricUsage(Builder builder) {
-        this.costs = builder.costs.map(Utils::copyList);
-        this.groupedUsage = Utils.copyList(builder.groupedUsage);
-        this.metricCode = builder.metricCode;
-        this.metricId = builder.metricId;
-        this.metricName = builder.metricName;
-        this.totalValue = builder.totalValue;
+        this.costs = Utils.copyList(builder.costs);
+        this.groups = Utils.copyList(builder.groups);
+        this.metric = builder.metric;
+        this.name = builder.name;
+        this.projectedCosts = Utils.copyList(builder.projectedCosts);
+        this.projectedQuantity = builder.projectedQuantity;
+        this.quantity = builder.quantity;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -78,70 +84,83 @@ public final class MetricUsage {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.costs = costs.map(Utils::mutableList);
-        builder.groupedUsage = Utils.mutableList(groupedUsage);
-        builder.metricCode = metricCode;
-        builder.metricId = metricId;
-        builder.metricName = metricName;
-        builder.totalValue = totalValue;
+        builder.costs = Utils.mutableList(costs);
+        builder.groups = Utils.mutableList(groups);
+        builder.metric = metric;
+        builder.name = name;
+        builder.projectedCosts = Utils.mutableList(projectedCosts);
+        builder.projectedQuantity = projectedQuantity;
+        builder.quantity = quantity;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * Beta: what the metric's usage adds so far to the subscription's next invoice, before
-     * discounts and credits, per currency or credit unit; empty while it bills nothing, as during a
-     * free trial or once cancelled.
+     * Beta, on a subscription's current period only: what the usage adds so far to its next
+     * invoice, before discounts and credits; empty while it bills nothing (a free trial).
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<List<UsageCost>> costs() {
-        return costs.asOptional();
+    public Optional<List<UsageAmount>> costs() {
+        return Optional.ofNullable(costs);
     }
 
     /**
-     * The {@code grouped_usage} property.
+     * The usage by the values of the metric's dimensions.
      *
      * @return the value, never null
      */
-    public List<GroupedUsage> groupedUsage() {
-        return Utils.required(groupedUsage, "grouped_usage");
+    public List<UsageGroup> groups() {
+        return Utils.required(groups, "groups");
     }
 
     /**
-     * The {@code metric_code} property.
+     * The metric.
      *
      * @return the value, never null
      */
-    public String metricCode() {
-        return Utils.required(metricCode, "metric_code");
+    public MetricRef metric() {
+        return Utils.required(metric, "metric");
     }
 
     /**
-     * The {@code metric_id} property.
+     * The metric's name.
      *
      * @return the value, never null
      */
-    public String metricId() {
-        return Utils.required(metricId, "metric_id");
+    public String name() {
+        return Utils.required(name, "name");
     }
 
     /**
-     * The {@code metric_name} property.
+     * Beta: what <code>costs</code> would reach at that pace, each usage window priced whole as its
+     * invoice prices it (tiers and volumes included). Usage priced in credit counts its credits:
+     * the money billed once the wallet runs out is not projected.
      *
-     * @return the value, never null
+     * @return the value, empty when unset
      */
-    public String metricName() {
-        return Utils.required(metricName, "metric_name");
+    public Optional<List<UsageAmount>> projectedCosts() {
+        return Optional.ofNullable(projectedCosts);
     }
 
     /**
-     * The {@code total_value} property.
+     * Beta, on a subscription's current period only: <code>quantity</code> at its pace so far, at
+     * the period's end. Sums and counts grow linearly; max, latest, mean and unique counts stay as
+     * they are. Absent until an hour and 5% of every usage window have elapsed.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<BigDecimal> projectedQuantity() {
+        return Optional.ofNullable(projectedQuantity);
+    }
+
+    /**
+     * The usage, aggregated as the metric aggregates.
      *
      * @return the value, never null
      */
-    public BigDecimal totalValue() {
-        return Utils.required(totalValue, "total_value");
+    public BigDecimal quantity() {
+        return Utils.required(quantity, "quantity");
     }
 
     /**
@@ -173,11 +192,12 @@ public final class MetricUsage {
         }
         MetricUsage that = (MetricUsage) o;
         return Objects.equals(costs, that.costs)
-                && Objects.equals(groupedUsage, that.groupedUsage)
-                && Objects.equals(metricCode, that.metricCode)
-                && Objects.equals(metricId, that.metricId)
-                && Objects.equals(metricName, that.metricName)
-                && Objects.equals(totalValue, that.totalValue)
+                && Objects.equals(groups, that.groups)
+                && Objects.equals(metric, that.metric)
+                && Objects.equals(name, that.name)
+                && Objects.equals(projectedCosts, that.projectedCosts)
+                && Objects.equals(projectedQuantity, that.projectedQuantity)
+                && Objects.equals(quantity, that.quantity)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
@@ -185,11 +205,12 @@ public final class MetricUsage {
     public int hashCode() {
         return Objects.hash(
                 costs,
-                groupedUsage,
-                metricCode,
-                metricId,
-                metricName,
-                totalValue,
+                groups,
+                metric,
+                name,
+                projectedCosts,
+                projectedQuantity,
+                quantity,
                 additionalProperties);
     }
 
@@ -198,16 +219,18 @@ public final class MetricUsage {
         return "MetricUsage{"
                 + "costs="
                 + costs
-                + ", groupedUsage="
-                + groupedUsage
-                + ", metricCode="
-                + metricCode
-                + ", metricId="
-                + metricId
-                + ", metricName="
-                + metricName
-                + ", totalValue="
-                + totalValue
+                + ", groups="
+                + groups
+                + ", metric="
+                + metric
+                + ", name="
+                + name
+                + ", projectedCosts="
+                + projectedCosts
+                + ", projectedQuantity="
+                + projectedQuantity
+                + ", quantity="
+                + quantity
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -215,26 +238,26 @@ public final class MetricUsage {
 
     /** Builds {@link MetricUsage}. */
     public static final class Builder {
-        private JsonField<List<UsageCost>> costs = JsonField.missing();
-        private List<GroupedUsage> groupedUsage;
-        private String metricCode;
-        private String metricId;
-        private String metricName;
-        private BigDecimal totalValue;
+        private List<UsageAmount> costs;
+        private List<UsageGroup> groups;
+        private MetricRef metric;
+        private String name;
+        private List<UsageAmount> projectedCosts;
+        private BigDecimal projectedQuantity;
+        private BigDecimal quantity;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * Beta: what the metric's usage adds so far to the subscription's next invoice, before
-         * discounts and credits, per currency or credit unit; empty while it bills nothing, as
-         * during a free trial or once cancelled.
+         * Beta, on a subscription's current period only: what the usage adds so far to its next
+         * invoice, before discounts and credits; empty while it bills nothing (a free trial).
          *
-         * @param costs the value, null to send an explicit {@code null}
+         * @param costs the value
          * @return this builder
          */
-        public Builder costs(List<UsageCost> costs) {
-            this.costs = JsonField.ofNullable(Utils.mutableList(costs));
+        public Builder costs(List<UsageAmount> costs) {
+            this.costs = Utils.mutableList(costs);
             return this;
         }
 
@@ -244,82 +267,109 @@ public final class MetricUsage {
          * @param item the item
          * @return this builder
          */
-        public Builder addCostsItem(UsageCost item) {
-            List<UsageCost> items = this.costs.orNull();
-            if (items == null) {
-                items = new ArrayList<>();
-                this.costs = JsonField.ofNullable(items);
+        public Builder addCostsItem(UsageAmount item) {
+            if (this.costs == null) {
+                this.costs = new ArrayList<>();
             }
-            items.add(item);
+            this.costs.add(item);
             return this;
         }
 
         /**
-         * The {@code grouped_usage} property.
+         * The usage by the values of the metric's dimensions.
          *
-         * @param groupedUsage the value
+         * @param groups the value
          * @return this builder
          */
-        public Builder groupedUsage(List<GroupedUsage> groupedUsage) {
-            this.groupedUsage = Utils.mutableList(groupedUsage);
+        public Builder groups(List<UsageGroup> groups) {
+            this.groups = Utils.mutableList(groups);
             return this;
         }
 
         /**
-         * Adds an item to {@code grouped_usage}.
+         * Adds an item to {@code groups}.
          *
          * @param item the item
          * @return this builder
          */
-        public Builder addGroupedUsageItem(GroupedUsage item) {
-            if (this.groupedUsage == null) {
-                this.groupedUsage = new ArrayList<>();
+        public Builder addGroupsItem(UsageGroup item) {
+            if (this.groups == null) {
+                this.groups = new ArrayList<>();
             }
-            this.groupedUsage.add(item);
+            this.groups.add(item);
             return this;
         }
 
         /**
-         * The {@code metric_code} property.
+         * The metric.
          *
-         * @param metricCode the value
+         * @param metric the value
          * @return this builder
          */
-        public Builder metricCode(String metricCode) {
-            this.metricCode = metricCode;
+        public Builder metric(MetricRef metric) {
+            this.metric = metric;
             return this;
         }
 
         /**
-         * The {@code metric_id} property.
+         * The metric's name.
          *
-         * @param metricId the value
+         * @param name the value
          * @return this builder
          */
-        public Builder metricId(String metricId) {
-            this.metricId = metricId;
+        public Builder name(String name) {
+            this.name = name;
             return this;
         }
 
         /**
-         * The {@code metric_name} property.
+         * Beta: what <code>costs</code> would reach at that pace, each usage window priced whole as
+         * its invoice prices it (tiers and volumes included). Usage priced in credit counts its
+         * credits: the money billed once the wallet runs out is not projected.
          *
-         * @param metricName the value
+         * @param projectedCosts the value
          * @return this builder
          */
-        public Builder metricName(String metricName) {
-            this.metricName = metricName;
+        public Builder projectedCosts(List<UsageAmount> projectedCosts) {
+            this.projectedCosts = Utils.mutableList(projectedCosts);
             return this;
         }
 
         /**
-         * The {@code total_value} property.
+         * Adds an item to {@code projected_costs}.
          *
-         * @param totalValue the value
+         * @param item the item
          * @return this builder
          */
-        public Builder totalValue(BigDecimal totalValue) {
-            this.totalValue = totalValue;
+        public Builder addProjectedCostsItem(UsageAmount item) {
+            if (this.projectedCosts == null) {
+                this.projectedCosts = new ArrayList<>();
+            }
+            this.projectedCosts.add(item);
+            return this;
+        }
+
+        /**
+         * Beta, on a subscription's current period only: <code>quantity</code> at its pace so far,
+         * at the period's end. Sums and counts grow linearly; max, latest, mean and unique counts
+         * stay as they are. Absent until an hour and 5% of every usage window have elapsed.
+         *
+         * @param projectedQuantity the value
+         * @return this builder
+         */
+        public Builder projectedQuantity(BigDecimal projectedQuantity) {
+            this.projectedQuantity = projectedQuantity;
+            return this;
+        }
+
+        /**
+         * The usage, aggregated as the metric aggregates.
+         *
+         * @param quantity the value
+         * @return this builder
+         */
+        public Builder quantity(BigDecimal quantity) {
+            this.quantity = quantity;
             return this;
         }
 
@@ -364,11 +414,10 @@ public final class MetricUsage {
          * @throws IllegalStateException when a required property is not set
          */
         public MetricUsage build() {
-            Utils.checkRequired(groupedUsage, "grouped_usage");
-            Utils.checkRequired(metricCode, "metric_code");
-            Utils.checkRequired(metricId, "metric_id");
-            Utils.checkRequired(metricName, "metric_name");
-            Utils.checkRequired(totalValue, "total_value");
+            Utils.checkRequired(groups, "groups");
+            Utils.checkRequired(metric, "metric");
+            Utils.checkRequired(name, "name");
+            Utils.checkRequired(quantity, "quantity");
             return new MetricUsage(this);
         }
     }

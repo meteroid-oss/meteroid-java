@@ -3,16 +3,17 @@ package com.meteroid.api;
 
 import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
-import com.meteroid.models.IssueLicenseRequest;
-import com.meteroid.models.IssueLicenseResponse;
-import com.meteroid.models.IssueOfflineLicenseRequest;
+import com.meteroid.models.ActivationCode;
+import com.meteroid.models.CreateLicense;
+import com.meteroid.models.IssuedLicenseResponse;
 import com.meteroid.models.License;
-import com.meteroid.models.LicenseActivationCode;
-import com.meteroid.models.LicenseListResponse;
-import com.meteroid.models.LicenseSigningKeysResponse;
+import com.meteroid.models.LicenseList;
 import com.meteroid.models.OfflineLicense;
-import com.meteroid.models.RevokeLicenseRequest;
+import com.meteroid.models.RevokeLicense;
+import com.meteroid.models.SignOfflineLicense;
+import com.meteroid.models.SigningKeys;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -47,9 +48,12 @@ public final class LicensesAsync {
      *
      * <p>Plan feature.
      *
-     * @return the response body, once received
+     * <p>Newest first unless <code>order=asc</code>, paged in SQL. Revoked licenses are left out
+     * unless asked.
+     *
+     * @return the page, once received
      */
-    public CompletableFuture<LicenseListResponse> list() {
+    public CompletableFuture<LicensesListAsyncPage> list() {
         return list(LicensesListOptions.none(), RequestOptions.none());
     }
 
@@ -58,10 +62,13 @@ public final class LicensesAsync {
      *
      * <p>Plan feature.
      *
+     * <p>Newest first unless <code>order=asc</code>, paged in SQL. Revoked licenses are left out
+     * unless asked.
+     *
      * @param options the optional parameters
-     * @return the response body, once received
+     * @return the page, once received
      */
-    public CompletableFuture<LicenseListResponse> list(final LicensesListOptions options) {
+    public CompletableFuture<LicensesListAsyncPage> list(final LicensesListOptions options) {
         return list(options, RequestOptions.none());
     }
 
@@ -70,10 +77,13 @@ public final class LicensesAsync {
      *
      * <p>Plan feature.
      *
+     * <p>Newest first unless <code>order=asc</code>, paged in SQL. Revoked licenses are left out
+     * unless asked.
+     *
      * @param requestOptions headers, timeout and retries of this call
-     * @return the response body, once received
+     * @return the page, once received
      */
-    public CompletableFuture<LicenseListResponse> list(final RequestOptions requestOptions) {
+    public CompletableFuture<LicensesListAsyncPage> list(final RequestOptions requestOptions) {
         return list(LicensesListOptions.none(), requestOptions);
     }
 
@@ -82,48 +92,109 @@ public final class LicensesAsync {
      *
      * <p>Plan feature.
      *
+     * <p>Newest first unless <code>order=asc</code>, paged in SQL. Revoked licenses are left out
+     * unless asked.
+     *
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the page, once received
+     */
+    public CompletableFuture<LicensesListAsyncPage> list(
+            final LicensesListOptions options, final RequestOptions requestOptions) {
+        return sync.exchangeList(options, requestOptions)
+                .sendAsync()
+                .thenApply(response -> pageOfList(response, options, requestOptions));
+    }
+
+    private LicensesListAsyncPage pageOfList(
+            LicenseList response,
+            final LicensesListOptions options,
+            final RequestOptions requestOptions) {
+        List<License> items = Licenses.itemsOfList(response);
+        String next = Licenses.nextOfList(response, items, options.after().orElse(null));
+        return new LicensesListAsyncPage(
+                response,
+                items,
+                next == null
+                        ? null
+                        : () -> list(options.toBuilder().after(next).build(), requestOptions));
+    }
+
+    /**
+     * Issue a license
+     *
+     * <p>Plan feature.
+     *
+     * <p>To a customer, tied to one of its subscriptions or not. Online, it is pending until the
+     * installation activates it with the answered code; offline, it is answered signed; ephemeral,
+     * its reusable code is answered. The code or the signed license is answered this once: a retry
+     * under the same <code>Idempotency-Key</code> issues no other license and answers neither.
+     *
+     * @param createLicense the request body
+     * @return the response body, once received
+     */
+    public CompletableFuture<IssuedLicenseResponse> create(final CreateLicense createLicense) {
+        return create(createLicense, LicensesCreateOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Issue a license
+     *
+     * <p>Plan feature.
+     *
+     * <p>To a customer, tied to one of its subscriptions or not. Online, it is pending until the
+     * installation activates it with the answered code; offline, it is answered signed; ephemeral,
+     * its reusable code is answered. The code or the signed license is answered this once: a retry
+     * under the same <code>Idempotency-Key</code> issues no other license and answers neither.
+     *
+     * @param createLicense the request body
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<IssuedLicenseResponse> create(
+            final CreateLicense createLicense, final LicensesCreateOptions options) {
+        return create(createLicense, options, RequestOptions.none());
+    }
+
+    /**
+     * Issue a license
+     *
+     * <p>Plan feature.
+     *
+     * <p>To a customer, tied to one of its subscriptions or not. Online, it is pending until the
+     * installation activates it with the answered code; offline, it is answered signed; ephemeral,
+     * its reusable code is answered. The code or the signed license is answered this once: a retry
+     * under the same <code>Idempotency-Key</code> issues no other license and answers neither.
+     *
+     * @param createLicense the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<IssuedLicenseResponse> create(
+            final CreateLicense createLicense, final RequestOptions requestOptions) {
+        return create(createLicense, LicensesCreateOptions.none(), requestOptions);
+    }
+
+    /**
+     * Issue a license
+     *
+     * <p>Plan feature.
+     *
+     * <p>To a customer, tied to one of its subscriptions or not. Online, it is pending until the
+     * installation activates it with the answered code; offline, it is answered signed; ephemeral,
+     * its reusable code is answered. The code or the signed license is answered this once: a retry
+     * under the same <code>Idempotency-Key</code> issues no other license and answers neither.
+     *
+     * @param createLicense the request body
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<LicenseListResponse> list(
-            final LicensesListOptions options, final RequestOptions requestOptions) {
-        return sync.exchangeList(options, requestOptions).sendAsync();
-    }
-
-    /**
-     * Issue a license
-     *
-     * <p>Plan feature.
-     *
-     * <p>Issues a license to a customer, optionally tied to one of its subscriptions. Online, the
-     * license is pending until their installation activates it with the returned one-time code.
-     * Offline, it is returned signed at once, for an installation that can't reach the server.
-     *
-     * @param issueLicenseRequest the request body
-     * @return the response body, once received
-     */
-    public CompletableFuture<IssueLicenseResponse> create(
-            final IssueLicenseRequest issueLicenseRequest) {
-        return create(issueLicenseRequest, RequestOptions.none());
-    }
-
-    /**
-     * Issue a license
-     *
-     * <p>Plan feature.
-     *
-     * <p>Issues a license to a customer, optionally tied to one of its subscriptions. Online, the
-     * license is pending until their installation activates it with the returned one-time code.
-     * Offline, it is returned signed at once, for an installation that can't reach the server.
-     *
-     * @param issueLicenseRequest the request body
-     * @param requestOptions headers, timeout and retries of this call
-     * @return the response body, once received
-     */
-    public CompletableFuture<IssueLicenseResponse> create(
-            final IssueLicenseRequest issueLicenseRequest, final RequestOptions requestOptions) {
-        return sync.exchangeCreate(issueLicenseRequest, requestOptions).sendAsync();
+    public CompletableFuture<IssuedLicenseResponse> create(
+            final CreateLicense createLicense,
+            final LicensesCreateOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeCreate(createLicense, options, requestOptions).sendAsync();
     }
 
     /**
@@ -131,11 +202,14 @@ public final class LicensesAsync {
      *
      * <p>Plan feature.
      *
-     * @param licenseId the {@code license_id} path parameter
+     * <p>By id, revoked ones included, without its activation code: read it with <code>GET
+     * …/activation-code</code>.
+     *
+     * @param id the {@code id} path parameter
      * @return the response body, once received
      */
-    public CompletableFuture<License> retrieve(final String licenseId) {
-        return retrieve(licenseId, RequestOptions.none());
+    public CompletableFuture<License> retrieve(final String id) {
+        return retrieve(id, RequestOptions.none());
     }
 
     /**
@@ -143,13 +217,16 @@ public final class LicensesAsync {
      *
      * <p>Plan feature.
      *
-     * @param licenseId the {@code license_id} path parameter
+     * <p>By id, revoked ones included, without its activation code: read it with <code>GET
+     * …/activation-code</code>.
+     *
+     * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
     public CompletableFuture<License> retrieve(
-            final String licenseId, final RequestOptions requestOptions) {
-        return sync.exchangeRetrieve(licenseId, requestOptions).sendAsync();
+            final String id, final RequestOptions requestOptions) {
+        return sync.exchangeRetrieve(id, requestOptions).sendAsync();
     }
 
     /**
@@ -157,14 +234,13 @@ public final class LicensesAsync {
      *
      * <p>Plan feature.
      *
-     * <p>Available until the license is activated or revoked; for an ephemeral license, until
-     * revoked.
+     * <p>Until the license is activated or revoked; an ephemeral license's, until it is revoked.
      *
-     * @param licenseId the {@code license_id} path parameter
+     * @param id the {@code id} path parameter
      * @return the response body, once received
      */
-    public CompletableFuture<LicenseActivationCode> retrieveActivationCode(final String licenseId) {
-        return retrieveActivationCode(licenseId, RequestOptions.none());
+    public CompletableFuture<ActivationCode> retrieveActivationCode(final String id) {
+        return retrieveActivationCode(id, RequestOptions.none());
     }
 
     /**
@@ -172,53 +248,104 @@ public final class LicensesAsync {
      *
      * <p>Plan feature.
      *
-     * <p>Available until the license is activated or revoked; for an ephemeral license, until
-     * revoked.
+     * <p>Until the license is activated or revoked; an ephemeral license's, until it is revoked.
      *
-     * @param licenseId the {@code license_id} path parameter
+     * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<LicenseActivationCode> retrieveActivationCode(
-            final String licenseId, final RequestOptions requestOptions) {
-        return sync.exchangeRetrieveActivationCode(licenseId, requestOptions).sendAsync();
+    public CompletableFuture<ActivationCode> retrieveActivationCode(
+            final String id, final RequestOptions requestOptions) {
+        return sync.exchangeRetrieveActivationCode(id, requestOptions).sendAsync();
     }
 
     /**
-     * Issue an offline license
+     * Sign an offline license
      *
      * <p>Plan feature.
      *
-     * <p>Signs a long-lived license for an air-gapped installation from an existing license, e.g.
-     * to renew an offline license before it expires. Given an instance id, binds the license to it.
+     * <p>A long-lived license for an air-gapped installation, signed from an existing license (to
+     * renew an offline license before it expires, say). Given an installation id, the license is
+     * bound to it; a license bound already is signed for its installation only. Answered this once:
+     * a retry under the same <code>Idempotency-Key</code> answers no signed license; sign another.
      *
-     * @param licenseId the {@code license_id} path parameter
-     * @param issueOfflineLicenseRequest the request body
+     * @param id the {@code id} path parameter
+     * @param signOfflineLicense the request body
      * @return the response body, once received
      */
-    public CompletableFuture<OfflineLicense> offline(
-            final String licenseId, final IssueOfflineLicenseRequest issueOfflineLicenseRequest) {
-        return offline(licenseId, issueOfflineLicenseRequest, RequestOptions.none());
+    public CompletableFuture<OfflineLicense> signOffline(
+            final String id, final SignOfflineLicense signOfflineLicense) {
+        return signOffline(
+                id, signOfflineLicense, LicensesSignOfflineOptions.none(), RequestOptions.none());
     }
 
     /**
-     * Issue an offline license
+     * Sign an offline license
      *
      * <p>Plan feature.
      *
-     * <p>Signs a long-lived license for an air-gapped installation from an existing license, e.g.
-     * to renew an offline license before it expires. Given an instance id, binds the license to it.
+     * <p>A long-lived license for an air-gapped installation, signed from an existing license (to
+     * renew an offline license before it expires, say). Given an installation id, the license is
+     * bound to it; a license bound already is signed for its installation only. Answered this once:
+     * a retry under the same <code>Idempotency-Key</code> answers no signed license; sign another.
      *
-     * @param licenseId the {@code license_id} path parameter
-     * @param issueOfflineLicenseRequest the request body
+     * @param id the {@code id} path parameter
+     * @param signOfflineLicense the request body
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<OfflineLicense> signOffline(
+            final String id,
+            final SignOfflineLicense signOfflineLicense,
+            final LicensesSignOfflineOptions options) {
+        return signOffline(id, signOfflineLicense, options, RequestOptions.none());
+    }
+
+    /**
+     * Sign an offline license
+     *
+     * <p>Plan feature.
+     *
+     * <p>A long-lived license for an air-gapped installation, signed from an existing license (to
+     * renew an offline license before it expires, say). Given an installation id, the license is
+     * bound to it; a license bound already is signed for its installation only. Answered this once:
+     * a retry under the same <code>Idempotency-Key</code> answers no signed license; sign another.
+     *
+     * @param id the {@code id} path parameter
+     * @param signOfflineLicense the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<OfflineLicense> offline(
-            final String licenseId,
-            final IssueOfflineLicenseRequest issueOfflineLicenseRequest,
+    public CompletableFuture<OfflineLicense> signOffline(
+            final String id,
+            final SignOfflineLicense signOfflineLicense,
             final RequestOptions requestOptions) {
-        return sync.exchangeOffline(licenseId, issueOfflineLicenseRequest, requestOptions)
+        return signOffline(
+                id, signOfflineLicense, LicensesSignOfflineOptions.none(), requestOptions);
+    }
+
+    /**
+     * Sign an offline license
+     *
+     * <p>Plan feature.
+     *
+     * <p>A long-lived license for an air-gapped installation, signed from an existing license (to
+     * renew an offline license before it expires, say). Given an installation id, the license is
+     * bound to it; a license bound already is signed for its installation only. Answered this once:
+     * a retry under the same <code>Idempotency-Key</code> answers no signed license; sign another.
+     *
+     * @param id the {@code id} path parameter
+     * @param signOfflineLicense the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<OfflineLicense> signOffline(
+            final String id,
+            final SignOfflineLicense signOfflineLicense,
+            final LicensesSignOfflineOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeSignOffline(id, signOfflineLicense, options, requestOptions)
                 .sendAsync();
     }
 
@@ -227,13 +354,16 @@ public final class LicensesAsync {
      *
      * <p>Plan feature.
      *
-     * @param licenseId the {@code license_id} path parameter
-     * @param revokeLicenseRequest the request body
+     * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on its
+     * next refresh. Revoking a revoked license changes nothing, but to stop at once one left to run
+     * out. The body is optional.
+     *
+     * @param id the {@code id} path parameter
+     * @param revokeLicense the request body
      * @return the response body, once received
      */
-    public CompletableFuture<License> revoke(
-            final String licenseId, final RevokeLicenseRequest revokeLicenseRequest) {
-        return revoke(licenseId, revokeLicenseRequest, RequestOptions.none());
+    public CompletableFuture<License> revoke(final String id, final RevokeLicense revokeLicense) {
+        return revoke(id, revokeLicense, LicensesRevokeOptions.none(), RequestOptions.none());
     }
 
     /**
@@ -241,16 +371,64 @@ public final class LicensesAsync {
      *
      * <p>Plan feature.
      *
-     * @param licenseId the {@code license_id} path parameter
-     * @param revokeLicenseRequest the request body
+     * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on its
+     * next refresh. Revoking a revoked license changes nothing, but to stop at once one left to run
+     * out. The body is optional.
+     *
+     * @param id the {@code id} path parameter
+     * @param revokeLicense the request body
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<License> revoke(
+            final String id,
+            final RevokeLicense revokeLicense,
+            final LicensesRevokeOptions options) {
+        return revoke(id, revokeLicense, options, RequestOptions.none());
+    }
+
+    /**
+     * Revoke a license
+     *
+     * <p>Plan feature.
+     *
+     * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on its
+     * next refresh. Revoking a revoked license changes nothing, but to stop at once one left to run
+     * out. The body is optional.
+     *
+     * @param id the {@code id} path parameter
+     * @param revokeLicense the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
     public CompletableFuture<License> revoke(
-            final String licenseId,
-            final RevokeLicenseRequest revokeLicenseRequest,
+            final String id,
+            final RevokeLicense revokeLicense,
             final RequestOptions requestOptions) {
-        return sync.exchangeRevoke(licenseId, revokeLicenseRequest, requestOptions).sendAsync();
+        return revoke(id, revokeLicense, LicensesRevokeOptions.none(), requestOptions);
+    }
+
+    /**
+     * Revoke a license
+     *
+     * <p>Plan feature.
+     *
+     * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on its
+     * next refresh. Revoking a revoked license changes nothing, but to stop at once one left to run
+     * out. The body is optional.
+     *
+     * @param id the {@code id} path parameter
+     * @param revokeLicense the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<License> revoke(
+            final String id,
+            final RevokeLicense revokeLicense,
+            final LicensesRevokeOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeRevoke(id, revokeLicense, options, requestOptions).sendAsync();
     }
 
     /**
@@ -262,8 +440,8 @@ public final class LicensesAsync {
      *
      * @return the response body, once received
      */
-    public CompletableFuture<LicenseSigningKeysResponse> listLicensingSigningKeys() {
-        return listLicensingSigningKeys(RequestOptions.none());
+    public CompletableFuture<SigningKeys> listSigningKeys() {
+        return listSigningKeys(RequestOptions.none());
     }
 
     /**
@@ -276,9 +454,8 @@ public final class LicensesAsync {
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<LicenseSigningKeysResponse> listLicensingSigningKeys(
-            final RequestOptions requestOptions) {
-        return sync.exchangeListLicensingSigningKeys(requestOptions).sendAsync();
+    public CompletableFuture<SigningKeys> listSigningKeys(final RequestOptions requestOptions) {
+        return sync.exchangeListSigningKeys(requestOptions).sendAsync();
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -290,9 +467,12 @@ public final class LicensesAsync {
          *
          * <p>Plan feature.
          *
-         * @return the status, headers and body, once received
+         * <p>Newest first unless <code>order=asc</code>, paged in SQL. Revoked licenses are left
+         * out unless asked.
+         *
+         * @return the status, headers and page, once received
          */
-        public CompletableFuture<ApiResponse<LicenseListResponse>> list() {
+        public CompletableFuture<ApiResponse<LicensesListAsyncPage>> list() {
             return list(LicensesListOptions.none(), RequestOptions.none());
         }
 
@@ -301,10 +481,13 @@ public final class LicensesAsync {
          *
          * <p>Plan feature.
          *
+         * <p>Newest first unless <code>order=asc</code>, paged in SQL. Revoked licenses are left
+         * out unless asked.
+         *
          * @param options the optional parameters
-         * @return the status, headers and body, once received
+         * @return the status, headers and page, once received
          */
-        public CompletableFuture<ApiResponse<LicenseListResponse>> list(
+        public CompletableFuture<ApiResponse<LicensesListAsyncPage>> list(
                 final LicensesListOptions options) {
             return list(options, RequestOptions.none());
         }
@@ -314,10 +497,13 @@ public final class LicensesAsync {
          *
          * <p>Plan feature.
          *
+         * <p>Newest first unless <code>order=asc</code>, paged in SQL. Revoked licenses are left
+         * out unless asked.
+         *
          * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body, once received
+         * @return the status, headers and page, once received
          */
-        public CompletableFuture<ApiResponse<LicenseListResponse>> list(
+        public CompletableFuture<ApiResponse<LicensesListAsyncPage>> list(
                 final RequestOptions requestOptions) {
             return list(LicensesListOptions.none(), requestOptions);
         }
@@ -327,51 +513,105 @@ public final class LicensesAsync {
          *
          * <p>Plan feature.
          *
+         * <p>Newest first unless <code>order=asc</code>, paged in SQL. Revoked licenses are left
+         * out unless asked.
+         *
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and page, once received
+         */
+        public CompletableFuture<ApiResponse<LicensesListAsyncPage>> list(
+                final LicensesListOptions options, final RequestOptions requestOptions) {
+            return sync.exchangeList(options, requestOptions)
+                    .sendRawAsync()
+                    .thenApply(
+                            response ->
+                                    new ApiResponse<>(
+                                            response.statusCode(),
+                                            response.headers(),
+                                            pageOfList(response.body(), options, requestOptions)));
+        }
+
+        /**
+         * Issue a license
+         *
+         * <p>Plan feature.
+         *
+         * <p>To a customer, tied to one of its subscriptions or not. Online, it is pending until
+         * the installation activates it with the answered code; offline, it is answered signed;
+         * ephemeral, its reusable code is answered. The code or the signed license is answered this
+         * once: a retry under the same <code>Idempotency-Key</code> issues no other license and
+         * answers neither.
+         *
+         * @param createLicense the request body
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<IssuedLicenseResponse>> create(
+                final CreateLicense createLicense) {
+            return create(createLicense, LicensesCreateOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Issue a license
+         *
+         * <p>Plan feature.
+         *
+         * <p>To a customer, tied to one of its subscriptions or not. Online, it is pending until
+         * the installation activates it with the answered code; offline, it is answered signed;
+         * ephemeral, its reusable code is answered. The code or the signed license is answered this
+         * once: a retry under the same <code>Idempotency-Key</code> issues no other license and
+         * answers neither.
+         *
+         * @param createLicense the request body
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<IssuedLicenseResponse>> create(
+                final CreateLicense createLicense, final LicensesCreateOptions options) {
+            return create(createLicense, options, RequestOptions.none());
+        }
+
+        /**
+         * Issue a license
+         *
+         * <p>Plan feature.
+         *
+         * <p>To a customer, tied to one of its subscriptions or not. Online, it is pending until
+         * the installation activates it with the answered code; offline, it is answered signed;
+         * ephemeral, its reusable code is answered. The code or the signed license is answered this
+         * once: a retry under the same <code>Idempotency-Key</code> issues no other license and
+         * answers neither.
+         *
+         * @param createLicense the request body
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<IssuedLicenseResponse>> create(
+                final CreateLicense createLicense, final RequestOptions requestOptions) {
+            return create(createLicense, LicensesCreateOptions.none(), requestOptions);
+        }
+
+        /**
+         * Issue a license
+         *
+         * <p>Plan feature.
+         *
+         * <p>To a customer, tied to one of its subscriptions or not. Online, it is pending until
+         * the installation activates it with the answered code; offline, it is answered signed;
+         * ephemeral, its reusable code is answered. The code or the signed license is answered this
+         * once: a retry under the same <code>Idempotency-Key</code> issues no other license and
+         * answers neither.
+         *
+         * @param createLicense the request body
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<LicenseListResponse>> list(
-                final LicensesListOptions options, final RequestOptions requestOptions) {
-            return sync.exchangeList(options, requestOptions).sendRawAsync();
-        }
-
-        /**
-         * Issue a license
-         *
-         * <p>Plan feature.
-         *
-         * <p>Issues a license to a customer, optionally tied to one of its subscriptions. Online,
-         * the license is pending until their installation activates it with the returned one-time
-         * code. Offline, it is returned signed at once, for an installation that can't reach the
-         * server.
-         *
-         * @param issueLicenseRequest the request body
-         * @return the status, headers and body, once received
-         */
-        public CompletableFuture<ApiResponse<IssueLicenseResponse>> create(
-                final IssueLicenseRequest issueLicenseRequest) {
-            return create(issueLicenseRequest, RequestOptions.none());
-        }
-
-        /**
-         * Issue a license
-         *
-         * <p>Plan feature.
-         *
-         * <p>Issues a license to a customer, optionally tied to one of its subscriptions. Online,
-         * the license is pending until their installation activates it with the returned one-time
-         * code. Offline, it is returned signed at once, for an installation that can't reach the
-         * server.
-         *
-         * @param issueLicenseRequest the request body
-         * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body, once received
-         */
-        public CompletableFuture<ApiResponse<IssueLicenseResponse>> create(
-                final IssueLicenseRequest issueLicenseRequest,
+        public CompletableFuture<ApiResponse<IssuedLicenseResponse>> create(
+                final CreateLicense createLicense,
+                final LicensesCreateOptions options,
                 final RequestOptions requestOptions) {
-            return sync.exchangeCreate(issueLicenseRequest, requestOptions).sendRawAsync();
+            return sync.exchangeCreate(createLicense, options, requestOptions).sendRawAsync();
         }
 
         /**
@@ -379,11 +619,14 @@ public final class LicensesAsync {
          *
          * <p>Plan feature.
          *
-         * @param licenseId the {@code license_id} path parameter
+         * <p>By id, revoked ones included, without its activation code: read it with <code>GET
+         * …/activation-code</code>.
+         *
+         * @param id the {@code id} path parameter
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<License>> retrieve(final String licenseId) {
-            return retrieve(licenseId, RequestOptions.none());
+        public CompletableFuture<ApiResponse<License>> retrieve(final String id) {
+            return retrieve(id, RequestOptions.none());
         }
 
         /**
@@ -391,13 +634,16 @@ public final class LicensesAsync {
          *
          * <p>Plan feature.
          *
-         * @param licenseId the {@code license_id} path parameter
+         * <p>By id, revoked ones included, without its activation code: read it with <code>GET
+         * …/activation-code</code>.
+         *
+         * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<License>> retrieve(
-                final String licenseId, final RequestOptions requestOptions) {
-            return sync.exchangeRetrieve(licenseId, requestOptions).sendRawAsync();
+                final String id, final RequestOptions requestOptions) {
+            return sync.exchangeRetrieve(id, requestOptions).sendRawAsync();
         }
 
         /**
@@ -405,15 +651,15 @@ public final class LicensesAsync {
          *
          * <p>Plan feature.
          *
-         * <p>Available until the license is activated or revoked; for an ephemeral license, until
+         * <p>Until the license is activated or revoked; an ephemeral license's, until it is
          * revoked.
          *
-         * @param licenseId the {@code license_id} path parameter
+         * @param id the {@code id} path parameter
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<LicenseActivationCode>> retrieveActivationCode(
-                final String licenseId) {
-            return retrieveActivationCode(licenseId, RequestOptions.none());
+        public CompletableFuture<ApiResponse<ActivationCode>> retrieveActivationCode(
+                final String id) {
+            return retrieveActivationCode(id, RequestOptions.none());
         }
 
         /**
@@ -421,56 +667,112 @@ public final class LicensesAsync {
          *
          * <p>Plan feature.
          *
-         * <p>Available until the license is activated or revoked; for an ephemeral license, until
+         * <p>Until the license is activated or revoked; an ephemeral license's, until it is
          * revoked.
          *
-         * @param licenseId the {@code license_id} path parameter
+         * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<LicenseActivationCode>> retrieveActivationCode(
-                final String licenseId, final RequestOptions requestOptions) {
-            return sync.exchangeRetrieveActivationCode(licenseId, requestOptions).sendRawAsync();
+        public CompletableFuture<ApiResponse<ActivationCode>> retrieveActivationCode(
+                final String id, final RequestOptions requestOptions) {
+            return sync.exchangeRetrieveActivationCode(id, requestOptions).sendRawAsync();
         }
 
         /**
-         * Issue an offline license
+         * Sign an offline license
          *
          * <p>Plan feature.
          *
-         * <p>Signs a long-lived license for an air-gapped installation from an existing license,
-         * e.g. to renew an offline license before it expires. Given an instance id, binds the
-         * license to it.
+         * <p>A long-lived license for an air-gapped installation, signed from an existing license
+         * (to renew an offline license before it expires, say). Given an installation id, the
+         * license is bound to it; a license bound already is signed for its installation only.
+         * Answered this once: a retry under the same <code>Idempotency-Key</code> answers no signed
+         * license; sign another.
          *
-         * @param licenseId the {@code license_id} path parameter
-         * @param issueOfflineLicenseRequest the request body
+         * @param id the {@code id} path parameter
+         * @param signOfflineLicense the request body
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<OfflineLicense>> offline(
-                final String licenseId,
-                final IssueOfflineLicenseRequest issueOfflineLicenseRequest) {
-            return offline(licenseId, issueOfflineLicenseRequest, RequestOptions.none());
+        public CompletableFuture<ApiResponse<OfflineLicense>> signOffline(
+                final String id, final SignOfflineLicense signOfflineLicense) {
+            return signOffline(
+                    id,
+                    signOfflineLicense,
+                    LicensesSignOfflineOptions.none(),
+                    RequestOptions.none());
         }
 
         /**
-         * Issue an offline license
+         * Sign an offline license
          *
          * <p>Plan feature.
          *
-         * <p>Signs a long-lived license for an air-gapped installation from an existing license,
-         * e.g. to renew an offline license before it expires. Given an instance id, binds the
-         * license to it.
+         * <p>A long-lived license for an air-gapped installation, signed from an existing license
+         * (to renew an offline license before it expires, say). Given an installation id, the
+         * license is bound to it; a license bound already is signed for its installation only.
+         * Answered this once: a retry under the same <code>Idempotency-Key</code> answers no signed
+         * license; sign another.
          *
-         * @param licenseId the {@code license_id} path parameter
-         * @param issueOfflineLicenseRequest the request body
+         * @param id the {@code id} path parameter
+         * @param signOfflineLicense the request body
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<OfflineLicense>> signOffline(
+                final String id,
+                final SignOfflineLicense signOfflineLicense,
+                final LicensesSignOfflineOptions options) {
+            return signOffline(id, signOfflineLicense, options, RequestOptions.none());
+        }
+
+        /**
+         * Sign an offline license
+         *
+         * <p>Plan feature.
+         *
+         * <p>A long-lived license for an air-gapped installation, signed from an existing license
+         * (to renew an offline license before it expires, say). Given an installation id, the
+         * license is bound to it; a license bound already is signed for its installation only.
+         * Answered this once: a retry under the same <code>Idempotency-Key</code> answers no signed
+         * license; sign another.
+         *
+         * @param id the {@code id} path parameter
+         * @param signOfflineLicense the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<OfflineLicense>> offline(
-                final String licenseId,
-                final IssueOfflineLicenseRequest issueOfflineLicenseRequest,
+        public CompletableFuture<ApiResponse<OfflineLicense>> signOffline(
+                final String id,
+                final SignOfflineLicense signOfflineLicense,
                 final RequestOptions requestOptions) {
-            return sync.exchangeOffline(licenseId, issueOfflineLicenseRequest, requestOptions)
+            return signOffline(
+                    id, signOfflineLicense, LicensesSignOfflineOptions.none(), requestOptions);
+        }
+
+        /**
+         * Sign an offline license
+         *
+         * <p>Plan feature.
+         *
+         * <p>A long-lived license for an air-gapped installation, signed from an existing license
+         * (to renew an offline license before it expires, say). Given an installation id, the
+         * license is bound to it; a license bound already is signed for its installation only.
+         * Answered this once: a retry under the same <code>Idempotency-Key</code> answers no signed
+         * license; sign another.
+         *
+         * @param id the {@code id} path parameter
+         * @param signOfflineLicense the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<OfflineLicense>> signOffline(
+                final String id,
+                final SignOfflineLicense signOfflineLicense,
+                final LicensesSignOfflineOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeSignOffline(id, signOfflineLicense, options, requestOptions)
                     .sendRawAsync();
         }
 
@@ -479,13 +781,17 @@ public final class LicensesAsync {
          *
          * <p>Plan feature.
          *
-         * @param licenseId the {@code license_id} path parameter
-         * @param revokeLicenseRequest the request body
+         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
+         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
+         * left to run out. The body is optional.
+         *
+         * @param id the {@code id} path parameter
+         * @param revokeLicense the request body
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<License>> revoke(
-                final String licenseId, final RevokeLicenseRequest revokeLicenseRequest) {
-            return revoke(licenseId, revokeLicenseRequest, RequestOptions.none());
+                final String id, final RevokeLicense revokeLicense) {
+            return revoke(id, revokeLicense, LicensesRevokeOptions.none(), RequestOptions.none());
         }
 
         /**
@@ -493,17 +799,64 @@ public final class LicensesAsync {
          *
          * <p>Plan feature.
          *
-         * @param licenseId the {@code license_id} path parameter
-         * @param revokeLicenseRequest the request body
+         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
+         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
+         * left to run out. The body is optional.
+         *
+         * @param id the {@code id} path parameter
+         * @param revokeLicense the request body
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<License>> revoke(
+                final String id,
+                final RevokeLicense revokeLicense,
+                final LicensesRevokeOptions options) {
+            return revoke(id, revokeLicense, options, RequestOptions.none());
+        }
+
+        /**
+         * Revoke a license
+         *
+         * <p>Plan feature.
+         *
+         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
+         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
+         * left to run out. The body is optional.
+         *
+         * @param id the {@code id} path parameter
+         * @param revokeLicense the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<License>> revoke(
-                final String licenseId,
-                final RevokeLicenseRequest revokeLicenseRequest,
+                final String id,
+                final RevokeLicense revokeLicense,
                 final RequestOptions requestOptions) {
-            return sync.exchangeRevoke(licenseId, revokeLicenseRequest, requestOptions)
-                    .sendRawAsync();
+            return revoke(id, revokeLicense, LicensesRevokeOptions.none(), requestOptions);
+        }
+
+        /**
+         * Revoke a license
+         *
+         * <p>Plan feature.
+         *
+         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
+         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
+         * left to run out. The body is optional.
+         *
+         * @param id the {@code id} path parameter
+         * @param revokeLicense the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<License>> revoke(
+                final String id,
+                final RevokeLicense revokeLicense,
+                final LicensesRevokeOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeRevoke(id, revokeLicense, options, requestOptions).sendRawAsync();
         }
 
         /**
@@ -515,9 +868,8 @@ public final class LicensesAsync {
          *
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<LicenseSigningKeysResponse>>
-                listLicensingSigningKeys() {
-            return listLicensingSigningKeys(RequestOptions.none());
+        public CompletableFuture<ApiResponse<SigningKeys>> listSigningKeys() {
+            return listSigningKeys(RequestOptions.none());
         }
 
         /**
@@ -530,9 +882,9 @@ public final class LicensesAsync {
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<LicenseSigningKeysResponse>> listLicensingSigningKeys(
+        public CompletableFuture<ApiResponse<SigningKeys>> listSigningKeys(
                 final RequestOptions requestOptions) {
-            return sync.exchangeListLicensingSigningKeys(requestOptions).sendRawAsync();
+            return sync.exchangeListSigningKeys(requestOptions).sendRawAsync();
         }
     }
 }

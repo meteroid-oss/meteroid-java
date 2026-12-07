@@ -16,7 +16,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * What a buyer picks when buying the version ("Monthly", "Annual", "Startup").
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -27,11 +31,11 @@ public final class PlanOption {
     @JsonProperty("alias")
     private String alias;
 
+    @JsonProperty("default")
+    private Boolean default_;
+
     @JsonProperty("hidden")
     private Boolean hidden;
-
-    @JsonProperty("id")
-    private String id;
 
     @JsonProperty("name")
     private String name;
@@ -42,8 +46,8 @@ public final class PlanOption {
 
     private PlanOption(Builder builder) {
         this.alias = builder.alias;
+        this.default_ = builder.default_;
         this.hidden = builder.hidden;
-        this.id = builder.id;
         this.name = builder.name;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
@@ -65,15 +69,15 @@ public final class PlanOption {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.alias = alias;
+        builder.default_ = default_;
         builder.hidden = hidden;
-        builder.id = id;
         builder.name = name;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The option's handle in the API, kept across plan versions (e.g. <code>annual</code>).
+     * The handle prices and subscriptions name it by, kept across versions.
      *
      * @return the value, never null
      */
@@ -82,7 +86,16 @@ public final class PlanOption {
     }
 
     /**
-     * Not on the pricing page or in the portal; still sold when named.
+     * Sold when no option is named; always the first, never hidden.
+     *
+     * @return the value, never null
+     */
+    public Boolean default_() {
+        return Utils.required(default_, "default");
+    }
+
+    /**
+     * Sold when named, never advertised (off the pricing page and the portal).
      *
      * @return the value, never null
      */
@@ -91,16 +104,7 @@ public final class PlanOption {
     }
 
     /**
-     * The {@code id} property.
-     *
-     * @return the value, never null
-     */
-    public String id() {
-        return Utils.required(id, "id");
-    }
-
-    /**
-     * The {@code name} property.
+     * What a buyer reads, on the pricing page, the portal and invoices.
      *
      * @return the value, never null
      */
@@ -137,15 +141,15 @@ public final class PlanOption {
         }
         PlanOption that = (PlanOption) o;
         return Objects.equals(alias, that.alias)
+                && Objects.equals(default_, that.default_)
                 && Objects.equals(hidden, that.hidden)
-                && Objects.equals(id, that.id)
                 && Objects.equals(name, that.name)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(alias, hidden, id, name, additionalProperties);
+        return Objects.hash(alias, default_, hidden, name, additionalProperties);
     }
 
     @Override
@@ -153,10 +157,10 @@ public final class PlanOption {
         return "PlanOption{"
                 + "alias="
                 + alias
+                + ", default_="
+                + default_
                 + ", hidden="
                 + hidden
-                + ", id="
-                + id
                 + ", name="
                 + name
                 + ", additionalProperties="
@@ -167,15 +171,15 @@ public final class PlanOption {
     /** Builds {@link PlanOption}. */
     public static final class Builder {
         private String alias;
+        private Boolean default_;
         private Boolean hidden;
-        private String id;
         private String name;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The option's handle in the API, kept across plan versions (e.g. <code>annual</code>).
+         * The handle prices and subscriptions name it by, kept across versions.
          *
          * @param alias the value
          * @return this builder
@@ -186,7 +190,18 @@ public final class PlanOption {
         }
 
         /**
-         * Not on the pricing page or in the portal; still sold when named.
+         * Sold when no option is named; always the first, never hidden.
+         *
+         * @param default_ the value
+         * @return this builder
+         */
+        public Builder default_(Boolean default_) {
+            this.default_ = default_;
+            return this;
+        }
+
+        /**
+         * Sold when named, never advertised (off the pricing page and the portal).
          *
          * @param hidden the value
          * @return this builder
@@ -197,18 +212,7 @@ public final class PlanOption {
         }
 
         /**
-         * The {@code id} property.
-         *
-         * @param id the value
-         * @return this builder
-         */
-        public Builder id(String id) {
-            this.id = id;
-            return this;
-        }
-
-        /**
-         * The {@code name} property.
+         * What a buyer reads, on the pricing page, the portal and invoices.
          *
          * @param name the value
          * @return this builder
@@ -260,8 +264,8 @@ public final class PlanOption {
          */
         public PlanOption build() {
             Utils.checkRequired(alias, "alias");
+            Utils.checkRequired(default_, "default");
             Utils.checkRequired(hidden, "hidden");
-            Utils.checkRequired(id, "id");
             Utils.checkRequired(name, "name");
             return new PlanOption(this);
         }

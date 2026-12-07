@@ -1,21 +1,23 @@
 // this file is @generated
 package com.meteroid.api;
 
+import com.meteroid.models.Order;
+
 import java.util.Objects;
 import java.util.Optional;
 
 /** Optional parameters of {@code list}, immutable: build them with {@link #builder()}. */
 public final class ProductFamiliesListOptions {
-    private final String orderBy;
-    private final Integer page;
-    private final Integer perPage;
-    private final String search;
+    private final Boolean includeArchived;
+    private final Integer limit;
+    private final String after;
+    private final Order order;
 
     private ProductFamiliesListOptions(Builder builder) {
-        this.orderBy = builder.orderBy;
-        this.page = builder.page;
-        this.perPage = builder.perPage;
-        this.search = builder.search;
+        this.includeArchived = builder.includeArchived;
+        this.limit = builder.limit;
+        this.after = builder.after;
+        this.order = builder.order;
     }
 
     /**
@@ -43,49 +45,50 @@ public final class ProductFamiliesListOptions {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.orderBy = orderBy;
-        builder.page = page;
-        builder.perPage = perPage;
-        builder.search = search;
+        builder.includeArchived = includeArchived;
+        builder.limit = limit;
+        builder.after = after;
+        builder.order = order;
         return builder;
     }
 
     /**
-     * Sort order. Format: <code>column.direction</code>. Allowed columns: <code>name</code>, <code>
-     * created_at</code>. Direction: <code>asc</code> or <code>desc</code>. Default: <code>
-     * created_at.desc</code>.
+     * Archived families too.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> orderBy() {
-        return Optional.ofNullable(orderBy);
+    public Optional<Boolean> includeArchived() {
+        return Optional.ofNullable(includeArchived);
     }
 
     /**
-     * Page number (0-indexed)
+     * How many items, 1 to 100; 20 by default.
      *
      * @return the value, empty when unset
      */
-    public Optional<Integer> page() {
-        return Optional.ofNullable(page);
+    public Optional<Integer> limit() {
+        return Optional.ofNullable(limit);
     }
 
     /**
-     * Number of items per page
+     * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it back
+     * as is, with the same filters and <code>order</code>: pages never repeat or skip an item as
+     * the list changes. A cursor from another list is refused (<code>422 validation_failed</code>,
+     * <code>invalid</code> at <code>after</code>).
      *
      * @return the value, empty when unset
      */
-    public Optional<Integer> perPage() {
-        return Optional.ofNullable(perPage);
+    public Optional<String> after() {
+        return Optional.ofNullable(after);
     }
 
     /**
-     * The {@code search} parameter.
+     * <code>desc</code>, newest first (the default), or <code>asc</code>, oldest first.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> search() {
-        return Optional.ofNullable(search);
+    public Optional<Order> order() {
+        return Optional.ofNullable(order);
     }
 
     @Override
@@ -97,83 +100,84 @@ public final class ProductFamiliesListOptions {
             return false;
         }
         ProductFamiliesListOptions that = (ProductFamiliesListOptions) o;
-        return Objects.equals(orderBy, that.orderBy)
-                && Objects.equals(page, that.page)
-                && Objects.equals(perPage, that.perPage)
-                && Objects.equals(search, that.search);
+        return Objects.equals(includeArchived, that.includeArchived)
+                && Objects.equals(limit, that.limit)
+                && Objects.equals(after, that.after)
+                && Objects.equals(order, that.order);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(orderBy, page, perPage, search);
+        return Objects.hash(includeArchived, limit, after, order);
     }
 
     @Override
     public String toString() {
         return "ProductFamiliesListOptions{"
-                + "orderBy="
-                + orderBy
-                + ", page="
-                + page
-                + ", perPage="
-                + perPage
-                + ", search="
-                + search
+                + "includeArchived="
+                + includeArchived
+                + ", limit="
+                + limit
+                + ", after="
+                + after
+                + ", order="
+                + order
                 + "}";
     }
 
     /** Builds {@link ProductFamiliesListOptions}. */
     public static final class Builder {
-        private String orderBy;
-        private Integer page;
-        private Integer perPage;
-        private String search;
+        private Boolean includeArchived;
+        private Integer limit;
+        private String after;
+        private Order order;
 
         private Builder() {}
 
         /**
-         * Sort order. Format: <code>column.direction</code>. Allowed columns: <code>name</code>,
-         * <code>created_at</code>. Direction: <code>asc</code> or <code>desc</code>. Default:
-         * <code>created_at.desc</code>.
+         * Archived families too.
          *
-         * @param orderBy the value, null to leave it out
+         * @param includeArchived the value, null to leave it out
          * @return this builder
          */
-        public Builder orderBy(String orderBy) {
-            this.orderBy = orderBy;
+        public Builder includeArchived(Boolean includeArchived) {
+            this.includeArchived = includeArchived;
             return this;
         }
 
         /**
-         * Page number (0-indexed)
+         * How many items, 1 to 100; 20 by default.
          *
-         * @param page the value, null to leave it out
+         * @param limit the value, null to leave it out
          * @return this builder
          */
-        public Builder page(Integer page) {
-            this.page = page;
+        public Builder limit(Integer limit) {
+            this.limit = limit;
             return this;
         }
 
         /**
-         * Number of items per page
+         * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it
+         * back as is, with the same filters and <code>order</code>: pages never repeat or skip an
+         * item as the list changes. A cursor from another list is refused (<code>
+         * 422 validation_failed</code>, <code>invalid</code> at <code>after</code>).
          *
-         * @param perPage the value, null to leave it out
+         * @param after the value, null to leave it out
          * @return this builder
          */
-        public Builder perPage(Integer perPage) {
-            this.perPage = perPage;
+        public Builder after(String after) {
+            this.after = after;
             return this;
         }
 
         /**
-         * The {@code search} parameter.
+         * <code>desc</code>, newest first (the default), or <code>asc</code>, oldest first.
          *
-         * @param search the value, null to leave it out
+         * @param order the value, null to leave it out
          * @return this builder
          */
-        public Builder search(String search) {
-            this.search = search;
+        public Builder order(Order order) {
+            this.order = order;
             return this;
         }
 

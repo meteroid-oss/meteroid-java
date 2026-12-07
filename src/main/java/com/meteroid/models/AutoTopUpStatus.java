@@ -9,25 +9,31 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Values this version of the SDK does not know are kept, and sent back unchanged: {@link #value()}
- * is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on them.
+ * Whether automatic top-up charges: <code>active</code> charges at the threshold; <code>disabled
+ * </code> is turned off, its terms kept; <code>suspended</code> stopped after failed or reversed
+ * payments, a price increase or a change of the customer's currency, or until the customer confirms
+ * terms an operator changed.
+ *
+ * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
+ * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
+ * them.
  */
 public final class AutoTopUpStatus implements ToQueryParam {
-    /** The value {@code "ACTIVE"}. */
-    public static final AutoTopUpStatus ACTIVE = new AutoTopUpStatus("ACTIVE", Value.ACTIVE);
+    /** The value {@code "active"}. */
+    public static final AutoTopUpStatus ACTIVE = new AutoTopUpStatus("active", Value.ACTIVE);
 
-    /** The value {@code "DISABLED"}. */
-    public static final AutoTopUpStatus DISABLED = new AutoTopUpStatus("DISABLED", Value.DISABLED);
+    /** The value {@code "disabled"}. */
+    public static final AutoTopUpStatus DISABLED = new AutoTopUpStatus("disabled", Value.DISABLED);
 
-    /** The value {@code "SUSPENDED"}. */
+    /** The value {@code "suspended"}. */
     public static final AutoTopUpStatus SUSPENDED =
-            new AutoTopUpStatus("SUSPENDED", Value.SUSPENDED);
+            new AutoTopUpStatus("suspended", Value.SUSPENDED);
 
     private static final Map<String, AutoTopUpStatus> constants =
             Map.ofEntries(
-                    Map.entry("ACTIVE", ACTIVE),
-                    Map.entry("DISABLED", DISABLED),
-                    Map.entry("SUSPENDED", SUSPENDED));
+                    Map.entry("active", ACTIVE),
+                    Map.entry("disabled", DISABLED),
+                    Map.entry("suspended", SUSPENDED));
 
     private final String value;
     private final Value variant;

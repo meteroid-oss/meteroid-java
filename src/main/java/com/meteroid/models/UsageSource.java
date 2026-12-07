@@ -9,9 +9,9 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Where the usage came from: <code>read</code> when checking, else <code>live</code>, kept up to
- * date as usage arrives. A credit balance read is the balance as invoiced, before the usage not
- * invoiced yet; a live one takes that usage out.
+ * Where the usage came from: <code>read</code> when checking, or <code>live</code>: kept up to date
+ * as usage events arrive (a plan feature). A credit balance read is the balance as invoiced, before
+ * the usage not invoiced yet; a live one takes that usage out.
  *
  * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
  * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on

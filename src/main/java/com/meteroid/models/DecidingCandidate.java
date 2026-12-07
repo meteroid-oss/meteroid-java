@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.util.Collections;
@@ -30,24 +29,22 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class DecidingCandidate {
-    @JsonProperty("resource_path")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> resourcePath = JsonField.missing();
+    @JsonProperty("resource")
+    private LevelResource resource;
 
-    @JsonProperty("subscription_id")
-    private String subscriptionId;
+    @JsonProperty("subscription")
+    private SubscriptionRef subscription;
 
     @JsonProperty("value")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<EntitlementValue> value = JsonField.missing();
+    private EntitlementValue value;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private DecidingCandidate() {}
 
     private DecidingCandidate(Builder builder) {
-        this.resourcePath = builder.resourcePath;
-        this.subscriptionId = builder.subscriptionId;
+        this.resource = builder.resource;
+        this.subscription = builder.subscription;
         this.value = builder.value;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
@@ -68,38 +65,38 @@ public final class DecidingCandidate {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.resourcePath = resourcePath;
-        builder.subscriptionId = subscriptionId;
+        builder.resource = resource;
+        builder.subscription = subscription;
         builder.value = value;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * Absent for the whole customer.
+     * The resource it is for; absent for a subscription of the customer as a whole.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<String> resourcePath() {
-        return resourcePath.asOptional();
+    public Optional<LevelResource> resource() {
+        return Optional.ofNullable(resource);
     }
 
     /**
-     * The {@code subscription_id} property.
+     * The {@code subscription} property.
      *
      * @return the value, never null
      */
-    public String subscriptionId() {
-        return Utils.required(subscriptionId, "subscription_id");
+    public SubscriptionRef subscription() {
+        return Utils.required(subscription, "subscription");
     }
 
     /**
      * The {@code value} property.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<EntitlementValue> value() {
-        return value.asOptional();
+        return Optional.ofNullable(value);
     }
 
     /**
@@ -130,24 +127,24 @@ public final class DecidingCandidate {
             return false;
         }
         DecidingCandidate that = (DecidingCandidate) o;
-        return Objects.equals(resourcePath, that.resourcePath)
-                && Objects.equals(subscriptionId, that.subscriptionId)
+        return Objects.equals(resource, that.resource)
+                && Objects.equals(subscription, that.subscription)
                 && Objects.equals(value, that.value)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(resourcePath, subscriptionId, value, additionalProperties);
+        return Objects.hash(resource, subscription, value, additionalProperties);
     }
 
     @Override
     public String toString() {
         return "DecidingCandidate{"
-                + "resourcePath="
-                + resourcePath
-                + ", subscriptionId="
-                + subscriptionId
+                + "resource="
+                + resource
+                + ", subscription="
+                + subscription
                 + ", value="
                 + value
                 + ", additionalProperties="
@@ -157,43 +154,43 @@ public final class DecidingCandidate {
 
     /** Builds {@link DecidingCandidate}. */
     public static final class Builder {
-        private JsonField<String> resourcePath = JsonField.missing();
-        private String subscriptionId;
-        private JsonField<EntitlementValue> value = JsonField.missing();
+        private LevelResource resource;
+        private SubscriptionRef subscription;
+        private EntitlementValue value;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * Absent for the whole customer.
+         * The resource it is for; absent for a subscription of the customer as a whole.
          *
-         * @param resourcePath the value, null to send an explicit {@code null}
+         * @param resource the value
          * @return this builder
          */
-        public Builder resourcePath(String resourcePath) {
-            this.resourcePath = JsonField.ofNullable(resourcePath);
+        public Builder resource(LevelResource resource) {
+            this.resource = resource;
             return this;
         }
 
         /**
-         * The {@code subscription_id} property.
+         * The {@code subscription} property.
          *
-         * @param subscriptionId the value
+         * @param subscription the value
          * @return this builder
          */
-        public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = subscriptionId;
+        public Builder subscription(SubscriptionRef subscription) {
+            this.subscription = subscription;
             return this;
         }
 
         /**
          * The {@code value} property.
          *
-         * @param value the value, null to send an explicit {@code null}
+         * @param value the value
          * @return this builder
          */
         public Builder value(EntitlementValue value) {
-            this.value = JsonField.ofNullable(value);
+            this.value = value;
             return this;
         }
 
@@ -238,7 +235,7 @@ public final class DecidingCandidate {
          * @throws IllegalStateException when a required property is not set
          */
         public DecidingCandidate build() {
-            Utils.checkRequired(subscriptionId, "subscription_id");
+            Utils.checkRequired(subscription, "subscription");
             return new DecidingCandidate(this);
         }
     }

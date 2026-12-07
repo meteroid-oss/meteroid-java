@@ -9,29 +9,30 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * What a customer's usage does once the credit it can use runs out: what the subscription's plan
- * says (<code>FOLLOW_PLAN</code>), or always or never refused for this customer.
+ * What a customer's usage does once the credit it can use runs out, in the words of a feature's
+ * <code>at_limit</code>: what each subscription's plan says, or for this customer always refused at
+ * zero or always invoiced past it.
  *
  * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
  * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
  * them.
  */
 public final class UsageAtZero implements ToQueryParam {
-    /** The value {@code "FOLLOW_PLAN"}. */
-    public static final UsageAtZero FOLLOW_PLAN = new UsageAtZero("FOLLOW_PLAN", Value.FOLLOW_PLAN);
+    /** The value {@code "follow_plan"}. */
+    public static final UsageAtZero FOLLOW_PLAN = new UsageAtZero("follow_plan", Value.FOLLOW_PLAN);
 
-    /** The value {@code "ALWAYS_PAUSE"}. */
-    public static final UsageAtZero ALWAYS_PAUSE =
-            new UsageAtZero("ALWAYS_PAUSE", Value.ALWAYS_PAUSE);
+    /** The value {@code "deny_new"}. */
+    public static final UsageAtZero DENY_NEW = new UsageAtZero("deny_new", Value.DENY_NEW);
 
-    /** The value {@code "NEVER_PAUSE"}. */
-    public static final UsageAtZero NEVER_PAUSE = new UsageAtZero("NEVER_PAUSE", Value.NEVER_PAUSE);
+    /** The value {@code "allow_and_bill"}. */
+    public static final UsageAtZero ALLOW_AND_BILL =
+            new UsageAtZero("allow_and_bill", Value.ALLOW_AND_BILL);
 
     private static final Map<String, UsageAtZero> constants =
             Map.ofEntries(
-                    Map.entry("FOLLOW_PLAN", FOLLOW_PLAN),
-                    Map.entry("ALWAYS_PAUSE", ALWAYS_PAUSE),
-                    Map.entry("NEVER_PAUSE", NEVER_PAUSE));
+                    Map.entry("follow_plan", FOLLOW_PLAN),
+                    Map.entry("deny_new", DENY_NEW),
+                    Map.entry("allow_and_bill", ALLOW_AND_BILL));
 
     private final String value;
     private final Value variant;
@@ -119,20 +120,20 @@ public final class UsageAtZero implements ToQueryParam {
     public enum Known {
         /** The {@code FOLLOW_PLAN} constant. */
         FOLLOW_PLAN,
-        /** The {@code ALWAYS_PAUSE} constant. */
-        ALWAYS_PAUSE,
-        /** The {@code NEVER_PAUSE} constant. */
-        NEVER_PAUSE
+        /** The {@code DENY_NEW} constant. */
+        DENY_NEW,
+        /** The {@code ALLOW_AND_BILL} constant. */
+        ALLOW_AND_BILL
     }
 
     /** The values this version of the SDK knows, and {@code _UNKNOWN} for the others. */
     public enum Value {
         /** The {@code FOLLOW_PLAN} constant. */
         FOLLOW_PLAN,
-        /** The {@code ALWAYS_PAUSE} constant. */
-        ALWAYS_PAUSE,
-        /** The {@code NEVER_PAUSE} constant. */
-        NEVER_PAUSE,
+        /** The {@code DENY_NEW} constant. */
+        DENY_NEW,
+        /** The {@code ALLOW_AND_BILL} constant. */
+        ALLOW_AND_BILL,
         /** A value this version of the SDK does not know. */
         _UNKNOWN
     }

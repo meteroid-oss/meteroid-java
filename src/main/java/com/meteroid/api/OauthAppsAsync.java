@@ -3,12 +3,13 @@ package com.meteroid.api;
 
 import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
-import com.meteroid.models.CreateOAuthAppRequest;
+import com.meteroid.models.CreateOAuthApp;
+import com.meteroid.models.CreatedOAuthApp;
 import com.meteroid.models.OAuthApp;
-import com.meteroid.models.OAuthAppWithSecret;
-import com.meteroid.models.OAuthAppsResponse;
-import com.meteroid.models.RotatedSecret;
+import com.meteroid.models.OAuthAppList;
+import com.meteroid.models.OAuthAppSecret;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -43,12 +44,12 @@ public final class OauthAppsAsync {
      *
      * <p>Plan feature.
      *
-     * <p>List all OAuth applications registered for this platform.
+     * <p>The platform's apps, newest first unless <code>order=asc</code>.
      *
-     * @return the response body, once received
+     * @return the page, once received
      */
-    public CompletableFuture<OAuthAppsResponse> list() {
-        return list(RequestOptions.none());
+    public CompletableFuture<OauthAppsListAsyncPage> list() {
+        return list(OauthAppsListOptions.none(), RequestOptions.none());
     }
 
     /**
@@ -56,55 +57,136 @@ public final class OauthAppsAsync {
      *
      * <p>Plan feature.
      *
-     * <p>List all OAuth applications registered for this platform.
+     * <p>The platform's apps, newest first unless <code>order=asc</code>.
      *
-     * @param requestOptions headers, timeout and retries of this call
-     * @return the response body, once received
+     * @param options the optional parameters
+     * @return the page, once received
      */
-    public CompletableFuture<OAuthAppsResponse> list(final RequestOptions requestOptions) {
-        return sync.exchangeList(requestOptions).sendAsync();
+    public CompletableFuture<OauthAppsListAsyncPage> list(final OauthAppsListOptions options) {
+        return list(options, RequestOptions.none());
     }
 
     /**
-     * Create OAuth app
+     * List OAuth apps
      *
      * <p>Plan feature.
      *
-     * <p>Register a new OAuth application. Returns the app with its client secret (only shown
-     * once).
+     * <p>The platform's apps, newest first unless <code>order=asc</code>.
      *
-     * @param createOAuthAppRequest the request body
-     * @return the response body, once received
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the page, once received
      */
-    public CompletableFuture<OAuthAppWithSecret> create(
-            final CreateOAuthAppRequest createOAuthAppRequest) {
-        return create(createOAuthAppRequest, RequestOptions.none());
+    public CompletableFuture<OauthAppsListAsyncPage> list(final RequestOptions requestOptions) {
+        return list(OauthAppsListOptions.none(), requestOptions);
     }
 
     /**
-     * Create OAuth app
+     * List OAuth apps
      *
      * <p>Plan feature.
      *
-     * <p>Register a new OAuth application. Returns the app with its client secret (only shown
-     * once).
+     * <p>The platform's apps, newest first unless <code>order=asc</code>.
      *
-     * @param createOAuthAppRequest the request body
+     * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
-     * @return the response body, once received
+     * @return the page, once received
      */
-    public CompletableFuture<OAuthAppWithSecret> create(
-            final CreateOAuthAppRequest createOAuthAppRequest,
+    public CompletableFuture<OauthAppsListAsyncPage> list(
+            final OauthAppsListOptions options, final RequestOptions requestOptions) {
+        return sync.exchangeList(options, requestOptions)
+                .sendAsync()
+                .thenApply(response -> pageOfList(response, options, requestOptions));
+    }
+
+    private OauthAppsListAsyncPage pageOfList(
+            OAuthAppList response,
+            final OauthAppsListOptions options,
             final RequestOptions requestOptions) {
-        return sync.exchangeCreate(createOAuthAppRequest, requestOptions).sendAsync();
+        List<OAuthApp> items = OauthApps.itemsOfList(response);
+        String next = OauthApps.nextOfList(response, items, options.after().orElse(null));
+        return new OauthAppsListAsyncPage(
+                response,
+                items,
+                next == null
+                        ? null
+                        : () -> list(options.toBuilder().after(next).build(), requestOptions));
     }
 
     /**
-     * Get OAuth app
+     * Create an OAuth app
      *
      * <p>Plan feature.
      *
-     * <p>Retrieve an OAuth application by ID.
+     * <p>Answers the app with its client secret, shown this once. A retry under the same <code>
+     * Idempotency-Key</code> creates no other app and does not answer the secret again: rotate it.
+     *
+     * @param createOAuthApp the request body
+     * @return the response body, once received
+     */
+    public CompletableFuture<CreatedOAuthApp> create(final CreateOAuthApp createOAuthApp) {
+        return create(createOAuthApp, OauthAppsCreateOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Create an OAuth app
+     *
+     * <p>Plan feature.
+     *
+     * <p>Answers the app with its client secret, shown this once. A retry under the same <code>
+     * Idempotency-Key</code> creates no other app and does not answer the secret again: rotate it.
+     *
+     * @param createOAuthApp the request body
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<CreatedOAuthApp> create(
+            final CreateOAuthApp createOAuthApp, final OauthAppsCreateOptions options) {
+        return create(createOAuthApp, options, RequestOptions.none());
+    }
+
+    /**
+     * Create an OAuth app
+     *
+     * <p>Plan feature.
+     *
+     * <p>Answers the app with its client secret, shown this once. A retry under the same <code>
+     * Idempotency-Key</code> creates no other app and does not answer the secret again: rotate it.
+     *
+     * @param createOAuthApp the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<CreatedOAuthApp> create(
+            final CreateOAuthApp createOAuthApp, final RequestOptions requestOptions) {
+        return create(createOAuthApp, OauthAppsCreateOptions.none(), requestOptions);
+    }
+
+    /**
+     * Create an OAuth app
+     *
+     * <p>Plan feature.
+     *
+     * <p>Answers the app with its client secret, shown this once. A retry under the same <code>
+     * Idempotency-Key</code> creates no other app and does not answer the secret again: rotate it.
+     *
+     * @param createOAuthApp the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<CreatedOAuthApp> create(
+            final CreateOAuthApp createOAuthApp,
+            final OauthAppsCreateOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeCreate(createOAuthApp, options, requestOptions).sendAsync();
+    }
+
+    /**
+     * Get an OAuth app
+     *
+     * <p>Plan feature.
+     *
+     * <p>One of the platform's apps, by id, without its client secret (only its hint).
      *
      * @param id the {@code id} path parameter
      * @return the response body, once received
@@ -114,11 +196,11 @@ public final class OauthAppsAsync {
     }
 
     /**
-     * Get OAuth app
+     * Get an OAuth app
      *
      * <p>Plan feature.
      *
-     * <p>Retrieve an OAuth application by ID.
+     * <p>One of the platform's apps, by id, without its client secret (only its hint).
      *
      * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
@@ -130,11 +212,11 @@ public final class OauthAppsAsync {
     }
 
     /**
-     * Delete OAuth app
+     * Delete an OAuth app
      *
      * <p>Plan feature.
      *
-     * <p>Delete an OAuth application and revoke all associated tokens.
+     * <p>The tokens issued to it stop working.
      *
      * @param id the {@code id} path parameter
      * @return the response body, once received
@@ -144,11 +226,11 @@ public final class OauthAppsAsync {
     }
 
     /**
-     * Delete OAuth app
+     * Delete an OAuth app
      *
      * <p>Plan feature.
      *
-     * <p>Delete an OAuth application and revoke all associated tokens.
+     * <p>The tokens issued to it stop working.
      *
      * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
@@ -159,33 +241,72 @@ public final class OauthAppsAsync {
     }
 
     /**
-     * Rotate client secret
+     * Rotate an OAuth app's client secret
      *
      * <p>Plan feature.
      *
-     * <p>Generate a new client secret for an OAuth app. The old secret is immediately invalidated.
+     * <p>The previous secret stops working at once. Answered this once: a retry under the same
+     * <code>Idempotency-Key</code> rotates nothing and does not answer the secret again.
      *
      * @param id the {@code id} path parameter
      * @return the response body, once received
      */
-    public CompletableFuture<RotatedSecret> rotate(final String id) {
-        return rotate(id, RequestOptions.none());
+    public CompletableFuture<OAuthAppSecret> rotateSecret(final String id) {
+        return rotateSecret(id, OauthAppsRotateSecretOptions.none(), RequestOptions.none());
     }
 
     /**
-     * Rotate client secret
+     * Rotate an OAuth app's client secret
      *
      * <p>Plan feature.
      *
-     * <p>Generate a new client secret for an OAuth app. The old secret is immediately invalidated.
+     * <p>The previous secret stops working at once. Answered this once: a retry under the same
+     * <code>Idempotency-Key</code> rotates nothing and does not answer the secret again.
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<OAuthAppSecret> rotateSecret(
+            final String id, final OauthAppsRotateSecretOptions options) {
+        return rotateSecret(id, options, RequestOptions.none());
+    }
+
+    /**
+     * Rotate an OAuth app's client secret
+     *
+     * <p>Plan feature.
+     *
+     * <p>The previous secret stops working at once. Answered this once: a retry under the same
+     * <code>Idempotency-Key</code> rotates nothing and does not answer the secret again.
      *
      * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<RotatedSecret> rotate(
+    public CompletableFuture<OAuthAppSecret> rotateSecret(
             final String id, final RequestOptions requestOptions) {
-        return sync.exchangeRotate(id, requestOptions).sendAsync();
+        return rotateSecret(id, OauthAppsRotateSecretOptions.none(), requestOptions);
+    }
+
+    /**
+     * Rotate an OAuth app's client secret
+     *
+     * <p>Plan feature.
+     *
+     * <p>The previous secret stops working at once. Answered this once: a retry under the same
+     * <code>Idempotency-Key</code> rotates nothing and does not answer the secret again.
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<OAuthAppSecret> rotateSecret(
+            final String id,
+            final OauthAppsRotateSecretOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeRotateSecret(id, options, requestOptions).sendAsync();
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -197,12 +318,12 @@ public final class OauthAppsAsync {
          *
          * <p>Plan feature.
          *
-         * <p>List all OAuth applications registered for this platform.
+         * <p>The platform's apps, newest first unless <code>order=asc</code>.
          *
-         * @return the status, headers and body, once received
+         * @return the status, headers and page, once received
          */
-        public CompletableFuture<ApiResponse<OAuthAppsResponse>> list() {
-            return list(RequestOptions.none());
+        public CompletableFuture<ApiResponse<OauthAppsListAsyncPage>> list() {
+            return list(OauthAppsListOptions.none(), RequestOptions.none());
         }
 
         /**
@@ -210,56 +331,134 @@ public final class OauthAppsAsync {
          *
          * <p>Plan feature.
          *
-         * <p>List all OAuth applications registered for this platform.
+         * <p>The platform's apps, newest first unless <code>order=asc</code>.
          *
+         * @param options the optional parameters
+         * @return the status, headers and page, once received
+         */
+        public CompletableFuture<ApiResponse<OauthAppsListAsyncPage>> list(
+                final OauthAppsListOptions options) {
+            return list(options, RequestOptions.none());
+        }
+
+        /**
+         * List OAuth apps
+         *
+         * <p>Plan feature.
+         *
+         * <p>The platform's apps, newest first unless <code>order=asc</code>.
+         *
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and page, once received
+         */
+        public CompletableFuture<ApiResponse<OauthAppsListAsyncPage>> list(
+                final RequestOptions requestOptions) {
+            return list(OauthAppsListOptions.none(), requestOptions);
+        }
+
+        /**
+         * List OAuth apps
+         *
+         * <p>Plan feature.
+         *
+         * <p>The platform's apps, newest first unless <code>order=asc</code>.
+         *
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and page, once received
+         */
+        public CompletableFuture<ApiResponse<OauthAppsListAsyncPage>> list(
+                final OauthAppsListOptions options, final RequestOptions requestOptions) {
+            return sync.exchangeList(options, requestOptions)
+                    .sendRawAsync()
+                    .thenApply(
+                            response ->
+                                    new ApiResponse<>(
+                                            response.statusCode(),
+                                            response.headers(),
+                                            pageOfList(response.body(), options, requestOptions)));
+        }
+
+        /**
+         * Create an OAuth app
+         *
+         * <p>Plan feature.
+         *
+         * <p>Answers the app with its client secret, shown this once. A retry under the same <code>
+         * Idempotency-Key</code> creates no other app and does not answer the secret again: rotate
+         * it.
+         *
+         * @param createOAuthApp the request body
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<CreatedOAuthApp>> create(
+                final CreateOAuthApp createOAuthApp) {
+            return create(createOAuthApp, OauthAppsCreateOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Create an OAuth app
+         *
+         * <p>Plan feature.
+         *
+         * <p>Answers the app with its client secret, shown this once. A retry under the same <code>
+         * Idempotency-Key</code> creates no other app and does not answer the secret again: rotate
+         * it.
+         *
+         * @param createOAuthApp the request body
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<CreatedOAuthApp>> create(
+                final CreateOAuthApp createOAuthApp, final OauthAppsCreateOptions options) {
+            return create(createOAuthApp, options, RequestOptions.none());
+        }
+
+        /**
+         * Create an OAuth app
+         *
+         * <p>Plan feature.
+         *
+         * <p>Answers the app with its client secret, shown this once. A retry under the same <code>
+         * Idempotency-Key</code> creates no other app and does not answer the secret again: rotate
+         * it.
+         *
+         * @param createOAuthApp the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<OAuthAppsResponse>> list(
-                final RequestOptions requestOptions) {
-            return sync.exchangeList(requestOptions).sendRawAsync();
+        public CompletableFuture<ApiResponse<CreatedOAuthApp>> create(
+                final CreateOAuthApp createOAuthApp, final RequestOptions requestOptions) {
+            return create(createOAuthApp, OauthAppsCreateOptions.none(), requestOptions);
         }
 
         /**
-         * Create OAuth app
+         * Create an OAuth app
          *
          * <p>Plan feature.
          *
-         * <p>Register a new OAuth application. Returns the app with its client secret (only shown
-         * once).
+         * <p>Answers the app with its client secret, shown this once. A retry under the same <code>
+         * Idempotency-Key</code> creates no other app and does not answer the secret again: rotate
+         * it.
          *
-         * @param createOAuthAppRequest the request body
-         * @return the status, headers and body, once received
-         */
-        public CompletableFuture<ApiResponse<OAuthAppWithSecret>> create(
-                final CreateOAuthAppRequest createOAuthAppRequest) {
-            return create(createOAuthAppRequest, RequestOptions.none());
-        }
-
-        /**
-         * Create OAuth app
-         *
-         * <p>Plan feature.
-         *
-         * <p>Register a new OAuth application. Returns the app with its client secret (only shown
-         * once).
-         *
-         * @param createOAuthAppRequest the request body
+         * @param createOAuthApp the request body
+         * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<OAuthAppWithSecret>> create(
-                final CreateOAuthAppRequest createOAuthAppRequest,
+        public CompletableFuture<ApiResponse<CreatedOAuthApp>> create(
+                final CreateOAuthApp createOAuthApp,
+                final OauthAppsCreateOptions options,
                 final RequestOptions requestOptions) {
-            return sync.exchangeCreate(createOAuthAppRequest, requestOptions).sendRawAsync();
+            return sync.exchangeCreate(createOAuthApp, options, requestOptions).sendRawAsync();
         }
 
         /**
-         * Get OAuth app
+         * Get an OAuth app
          *
          * <p>Plan feature.
          *
-         * <p>Retrieve an OAuth application by ID.
+         * <p>One of the platform's apps, by id, without its client secret (only its hint).
          *
          * @param id the {@code id} path parameter
          * @return the status, headers and body, once received
@@ -269,11 +468,11 @@ public final class OauthAppsAsync {
         }
 
         /**
-         * Get OAuth app
+         * Get an OAuth app
          *
          * <p>Plan feature.
          *
-         * <p>Retrieve an OAuth application by ID.
+         * <p>One of the platform's apps, by id, without its client secret (only its hint).
          *
          * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
@@ -285,11 +484,11 @@ public final class OauthAppsAsync {
         }
 
         /**
-         * Delete OAuth app
+         * Delete an OAuth app
          *
          * <p>Plan feature.
          *
-         * <p>Delete an OAuth application and revoke all associated tokens.
+         * <p>The tokens issued to it stop working.
          *
          * @param id the {@code id} path parameter
          * @return the status, headers and body, once received
@@ -299,11 +498,11 @@ public final class OauthAppsAsync {
         }
 
         /**
-         * Delete OAuth app
+         * Delete an OAuth app
          *
          * <p>Plan feature.
          *
-         * <p>Delete an OAuth application and revoke all associated tokens.
+         * <p>The tokens issued to it stop working.
          *
          * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
@@ -315,35 +514,72 @@ public final class OauthAppsAsync {
         }
 
         /**
-         * Rotate client secret
+         * Rotate an OAuth app's client secret
          *
          * <p>Plan feature.
          *
-         * <p>Generate a new client secret for an OAuth app. The old secret is immediately
-         * invalidated.
+         * <p>The previous secret stops working at once. Answered this once: a retry under the same
+         * <code>Idempotency-Key</code> rotates nothing and does not answer the secret again.
          *
          * @param id the {@code id} path parameter
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<RotatedSecret>> rotate(final String id) {
-            return rotate(id, RequestOptions.none());
+        public CompletableFuture<ApiResponse<OAuthAppSecret>> rotateSecret(final String id) {
+            return rotateSecret(id, OauthAppsRotateSecretOptions.none(), RequestOptions.none());
         }
 
         /**
-         * Rotate client secret
+         * Rotate an OAuth app's client secret
          *
          * <p>Plan feature.
          *
-         * <p>Generate a new client secret for an OAuth app. The old secret is immediately
-         * invalidated.
+         * <p>The previous secret stops working at once. Answered this once: a retry under the same
+         * <code>Idempotency-Key</code> rotates nothing and does not answer the secret again.
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<OAuthAppSecret>> rotateSecret(
+                final String id, final OauthAppsRotateSecretOptions options) {
+            return rotateSecret(id, options, RequestOptions.none());
+        }
+
+        /**
+         * Rotate an OAuth app's client secret
+         *
+         * <p>Plan feature.
+         *
+         * <p>The previous secret stops working at once. Answered this once: a retry under the same
+         * <code>Idempotency-Key</code> rotates nothing and does not answer the secret again.
          *
          * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<RotatedSecret>> rotate(
+        public CompletableFuture<ApiResponse<OAuthAppSecret>> rotateSecret(
                 final String id, final RequestOptions requestOptions) {
-            return sync.exchangeRotate(id, requestOptions).sendRawAsync();
+            return rotateSecret(id, OauthAppsRotateSecretOptions.none(), requestOptions);
+        }
+
+        /**
+         * Rotate an OAuth app's client secret
+         *
+         * <p>Plan feature.
+         *
+         * <p>The previous secret stops working at once. Answered this once: a retry under the same
+         * <code>Idempotency-Key</code> rotates nothing and does not answer the secret again.
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<OAuthAppSecret>> rotateSecret(
+                final String id,
+                final OauthAppsRotateSecretOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeRotateSecret(id, options, requestOptions).sendRawAsync();
         }
     }
 }

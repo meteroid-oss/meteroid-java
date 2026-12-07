@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
@@ -17,10 +16,10 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 
 /**
- * A grant of an offer applied to a subscription ended: its window over, or before it.
+ * A grant of an offer applied to a subscription ended: its window over, its subscription ended or
+ * never started, or ended early on request.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -31,40 +30,35 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class OfferGrantEndedEventData {
-    @JsonProperty("customer_id")
-    private String customerId;
+    @JsonProperty("customer")
+    private CustomerRef customer;
 
     @JsonProperty("ended_at")
     private OffsetDateTime endedAt;
 
-    @JsonProperty("grant_id")
-    private String grantId;
+    @JsonProperty("grant")
+    private SubscriptionGrant grant;
 
-    @JsonProperty("kind")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OfferGrantType> kind = JsonField.missing();
-
-    @JsonProperty("offer_id")
-    private String offerId;
+    @JsonProperty("offer")
+    private OfferRef offer;
 
     @JsonProperty("reason")
     private OfferGrantEndReason reason;
 
-    @JsonProperty("subscription_id")
-    private String subscriptionId;
+    @JsonProperty("subscription")
+    private Subscription subscription;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private OfferGrantEndedEventData() {}
 
     private OfferGrantEndedEventData(Builder builder) {
-        this.customerId = builder.customerId;
+        this.customer = builder.customer;
         this.endedAt = builder.endedAt;
-        this.grantId = builder.grantId;
-        this.kind = builder.kind;
-        this.offerId = builder.offerId;
+        this.grant = builder.grant;
+        this.offer = builder.offer;
         this.reason = builder.reason;
-        this.subscriptionId = builder.subscriptionId;
+        this.subscription = builder.subscription;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -84,28 +78,27 @@ public final class OfferGrantEndedEventData {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.customerId = customerId;
+        builder.customer = customer;
         builder.endedAt = endedAt;
-        builder.grantId = grantId;
-        builder.kind = kind;
-        builder.offerId = offerId;
+        builder.grant = grant;
+        builder.offer = offer;
         builder.reason = reason;
-        builder.subscriptionId = subscriptionId;
+        builder.subscription = subscription;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The {@code customer_id} property.
+     * The {@code customer} property.
      *
      * @return the value, never null
      */
-    public String customerId() {
-        return Utils.required(customerId, "customer_id");
+    public CustomerRef customer() {
+        return Utils.required(customer, "customer");
     }
 
     /**
-     * The {@code ended_at} property.
+     * When it ended.
      *
      * @return the value, never null
      */
@@ -114,30 +107,21 @@ public final class OfferGrantEndedEventData {
     }
 
     /**
-     * The {@code grant_id} property.
+     * The grant, as the subscription's <code>grants</code> read it.
      *
      * @return the value, never null
      */
-    public String grantId() {
-        return Utils.required(grantId, "grant_id");
+    public SubscriptionGrant grant() {
+        return Utils.required(grant, "grant");
     }
 
     /**
-     * What it gave; absent for a kind this version does not know.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<OfferGrantType> kind() {
-        return kind.asOptional();
-    }
-
-    /**
-     * The {@code offer_id} property.
+     * The offer that gave it.
      *
      * @return the value, never null
      */
-    public String offerId() {
-        return Utils.required(offerId, "offer_id");
+    public OfferRef offer() {
+        return Utils.required(offer, "offer");
     }
 
     /**
@@ -150,12 +134,12 @@ public final class OfferGrantEndedEventData {
     }
 
     /**
-     * The {@code subscription_id} property.
+     * The subscription, as <code>GET /subscriptions/{id}</code> reads it.
      *
      * @return the value, never null
      */
-    public String subscriptionId() {
-        return Utils.required(subscriptionId, "subscription_id");
+    public Subscription subscription() {
+        return Utils.required(subscription, "subscription");
     }
 
     /**
@@ -186,46 +170,36 @@ public final class OfferGrantEndedEventData {
             return false;
         }
         OfferGrantEndedEventData that = (OfferGrantEndedEventData) o;
-        return Objects.equals(customerId, that.customerId)
+        return Objects.equals(customer, that.customer)
                 && Objects.equals(endedAt, that.endedAt)
-                && Objects.equals(grantId, that.grantId)
-                && Objects.equals(kind, that.kind)
-                && Objects.equals(offerId, that.offerId)
+                && Objects.equals(grant, that.grant)
+                && Objects.equals(offer, that.offer)
                 && Objects.equals(reason, that.reason)
-                && Objects.equals(subscriptionId, that.subscriptionId)
+                && Objects.equals(subscription, that.subscription)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
-                customerId,
-                endedAt,
-                grantId,
-                kind,
-                offerId,
-                reason,
-                subscriptionId,
-                additionalProperties);
+                customer, endedAt, grant, offer, reason, subscription, additionalProperties);
     }
 
     @Override
     public String toString() {
         return "OfferGrantEndedEventData{"
-                + "customerId="
-                + customerId
+                + "customer="
+                + customer
                 + ", endedAt="
                 + endedAt
-                + ", grantId="
-                + grantId
-                + ", kind="
-                + kind
-                + ", offerId="
-                + offerId
+                + ", grant="
+                + grant
+                + ", offer="
+                + offer
                 + ", reason="
                 + reason
-                + ", subscriptionId="
-                + subscriptionId
+                + ", subscription="
+                + subscription
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -233,30 +207,29 @@ public final class OfferGrantEndedEventData {
 
     /** Builds {@link OfferGrantEndedEventData}. */
     public static final class Builder {
-        private String customerId;
+        private CustomerRef customer;
         private OffsetDateTime endedAt;
-        private String grantId;
-        private JsonField<OfferGrantType> kind = JsonField.missing();
-        private String offerId;
+        private SubscriptionGrant grant;
+        private OfferRef offer;
         private OfferGrantEndReason reason;
-        private String subscriptionId;
+        private Subscription subscription;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code customer_id} property.
+         * The {@code customer} property.
          *
-         * @param customerId the value
+         * @param customer the value
          * @return this builder
          */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
+        public Builder customer(CustomerRef customer) {
+            this.customer = customer;
             return this;
         }
 
         /**
-         * The {@code ended_at} property.
+         * When it ended.
          *
          * @param endedAt the value
          * @return this builder
@@ -267,35 +240,24 @@ public final class OfferGrantEndedEventData {
         }
 
         /**
-         * The {@code grant_id} property.
+         * The grant, as the subscription's <code>grants</code> read it.
          *
-         * @param grantId the value
+         * @param grant the value
          * @return this builder
          */
-        public Builder grantId(String grantId) {
-            this.grantId = grantId;
+        public Builder grant(SubscriptionGrant grant) {
+            this.grant = grant;
             return this;
         }
 
         /**
-         * What it gave; absent for a kind this version does not know.
+         * The offer that gave it.
          *
-         * @param kind the value, null to send an explicit {@code null}
+         * @param offer the value
          * @return this builder
          */
-        public Builder kind(OfferGrantType kind) {
-            this.kind = JsonField.ofNullable(kind);
-            return this;
-        }
-
-        /**
-         * The {@code offer_id} property.
-         *
-         * @param offerId the value
-         * @return this builder
-         */
-        public Builder offerId(String offerId) {
-            this.offerId = offerId;
+        public Builder offer(OfferRef offer) {
+            this.offer = offer;
             return this;
         }
 
@@ -311,13 +273,23 @@ public final class OfferGrantEndedEventData {
         }
 
         /**
-         * The {@code subscription_id} property.
+         * The {@code reason} property.
          *
-         * @param subscriptionId the value
+         * @param reason the value, known to this version of the SDK or not
          * @return this builder
          */
-        public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = subscriptionId;
+        public Builder reason(String reason) {
+            return reason(OfferGrantEndReason.of(reason));
+        }
+
+        /**
+         * The subscription, as <code>GET /subscriptions/{id}</code> reads it.
+         *
+         * @param subscription the value
+         * @return this builder
+         */
+        public Builder subscription(Subscription subscription) {
+            this.subscription = subscription;
             return this;
         }
 
@@ -362,12 +334,12 @@ public final class OfferGrantEndedEventData {
          * @throws IllegalStateException when a required property is not set
          */
         public OfferGrantEndedEventData build() {
-            Utils.checkRequired(customerId, "customer_id");
+            Utils.checkRequired(customer, "customer");
             Utils.checkRequired(endedAt, "ended_at");
-            Utils.checkRequired(grantId, "grant_id");
-            Utils.checkRequired(offerId, "offer_id");
+            Utils.checkRequired(grant, "grant");
+            Utils.checkRequired(offer, "offer");
             Utils.checkRequired(reason, "reason");
-            Utils.checkRequired(subscriptionId, "subscription_id");
+            Utils.checkRequired(subscription, "subscription");
             return new OfferGrantEndedEventData(this);
         }
     }

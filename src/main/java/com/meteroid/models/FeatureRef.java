@@ -9,16 +9,18 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A feature named by another resource.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -32,13 +34,6 @@ public final class FeatureRef {
     @JsonProperty("id")
     private String id;
 
-    @JsonProperty("name")
-    private String name;
-
-    @JsonProperty("product")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<EntitlementProductRef> product = JsonField.missing();
-
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private FeatureRef() {}
@@ -46,8 +41,6 @@ public final class FeatureRef {
     private FeatureRef(Builder builder) {
         this.code = builder.code;
         this.id = builder.id;
-        this.name = builder.name;
-        this.product = builder.product;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -69,14 +62,12 @@ public final class FeatureRef {
         Builder builder = new Builder();
         builder.code = code;
         builder.id = id;
-        builder.name = name;
-        builder.product = product;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * Unique key used to reference this feature in your code. Cannot be changed after creation.
+     * Its code; its id when the code cannot be read.
      *
      * @return the value, never null
      */
@@ -85,30 +76,12 @@ public final class FeatureRef {
     }
 
     /**
-     * The {@code id} property.
+     * Its id.
      *
      * @return the value, never null
      */
     public String id() {
         return Utils.required(id, "id");
-    }
-
-    /**
-     * The {@code name} property.
-     *
-     * @return the value, never null
-     */
-    public String name() {
-        return Utils.required(name, "name");
-    }
-
-    /**
-     * The {@code product} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<EntitlementProductRef> product() {
-        return product.asOptional();
     }
 
     /**
@@ -141,14 +114,12 @@ public final class FeatureRef {
         FeatureRef that = (FeatureRef) o;
         return Objects.equals(code, that.code)
                 && Objects.equals(id, that.id)
-                && Objects.equals(name, that.name)
-                && Objects.equals(product, that.product)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(code, id, name, product, additionalProperties);
+        return Objects.hash(code, id, additionalProperties);
     }
 
     @Override
@@ -158,10 +129,6 @@ public final class FeatureRef {
                 + code
                 + ", id="
                 + id
-                + ", name="
-                + name
-                + ", product="
-                + product
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -171,14 +138,12 @@ public final class FeatureRef {
     public static final class Builder {
         private String code;
         private String id;
-        private String name;
-        private JsonField<EntitlementProductRef> product = JsonField.missing();
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * Unique key used to reference this feature in your code. Cannot be changed after creation.
+         * Its code; its id when the code cannot be read.
          *
          * @param code the value
          * @return this builder
@@ -189,35 +154,13 @@ public final class FeatureRef {
         }
 
         /**
-         * The {@code id} property.
+         * Its id.
          *
          * @param id the value
          * @return this builder
          */
         public Builder id(String id) {
             this.id = id;
-            return this;
-        }
-
-        /**
-         * The {@code name} property.
-         *
-         * @param name the value
-         * @return this builder
-         */
-        public Builder name(String name) {
-            this.name = name;
-            return this;
-        }
-
-        /**
-         * The {@code product} property.
-         *
-         * @param product the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder product(EntitlementProductRef product) {
-            this.product = JsonField.ofNullable(product);
             return this;
         }
 
@@ -264,7 +207,6 @@ public final class FeatureRef {
         public FeatureRef build() {
             Utils.checkRequired(code, "code");
             Utils.checkRequired(id, "id");
-            Utils.checkRequired(name, "name");
             return new FeatureRef(this);
         }
     }

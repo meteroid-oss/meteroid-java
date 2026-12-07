@@ -3,12 +3,14 @@ package com.meteroid.api;
 
 import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
-import com.meteroid.models.AmendEventRequest;
-import com.meteroid.models.EventChangeResponse;
-import com.meteroid.models.IngestEventsRequest;
-import com.meteroid.models.IngestEventsResponse;
-import com.meteroid.models.VoidEventRequest;
+import com.meteroid.models.AmendEvent;
+import com.meteroid.models.EventChange;
+import com.meteroid.models.IngestEvents;
+import com.meteroid.models.IngestEventsResult;
+import com.meteroid.models.SegmentTrackEvent;
+import com.meteroid.models.VoidEvent;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 /**
@@ -41,44 +43,190 @@ public final class EventsAsync {
     /**
      * Ingest events
      *
-     * <p>Ingest usage events for metering and billing purposes.
+     * <p>1 to 500 events a request, the body 1 MB at most. Properties are stored as text (<code>
+     * 1048576</code>, <code>true</code>).
      *
-     * <p>Events are deduplicated by <code>(event_id, customer_id)</code> — re-sending the same pair
-     * will not be double-counted. The first copy received is kept and later copies are ignored,
-     * whatever they change.
+     * <p>Events are deduplicated by <code>event_id</code> and <code>customer</code> for 35 days:
+     * the first copy is kept, later ones are ignored even if they differ. An event dated in an
+     * invoiced period is stored but never billed.
      *
-     * <p>By default, any invalid event rejects the entire batch. Set <code>allow_partial_failures
-     * </code> to <code>true</code> to ingest valid events and receive per-event failure details in
-     * the response body.
+     * <p>One rejected event refuses the whole batch (<code>422 validation_failed</code>, each at
+     * its pointer in <code>errors</code>, like <code>/events/3/customer</code>); resending the
+     * fixed batch is safe. With <code>allow_partial_failures</code>, the others are ingested and
+     * <code>rejected</code> lists the refused ones.
      *
-     * @param ingestEventsRequest the request body
+     * @param ingestEvents the request body
      * @return the response body, once received
      */
-    public CompletableFuture<IngestEventsResponse> ingest(
-            final IngestEventsRequest ingestEventsRequest) {
-        return ingest(ingestEventsRequest, RequestOptions.none());
+    public CompletableFuture<IngestEventsResult> ingest(final IngestEvents ingestEvents) {
+        return ingest(ingestEvents, EventsIngestOptions.none(), RequestOptions.none());
     }
 
     /**
      * Ingest events
      *
-     * <p>Ingest usage events for metering and billing purposes.
+     * <p>1 to 500 events a request, the body 1 MB at most. Properties are stored as text (<code>
+     * 1048576</code>, <code>true</code>).
      *
-     * <p>Events are deduplicated by <code>(event_id, customer_id)</code> — re-sending the same pair
-     * will not be double-counted. The first copy received is kept and later copies are ignored,
-     * whatever they change.
+     * <p>Events are deduplicated by <code>event_id</code> and <code>customer</code> for 35 days:
+     * the first copy is kept, later ones are ignored even if they differ. An event dated in an
+     * invoiced period is stored but never billed.
      *
-     * <p>By default, any invalid event rejects the entire batch. Set <code>allow_partial_failures
-     * </code> to <code>true</code> to ingest valid events and receive per-event failure details in
-     * the response body.
+     * <p>One rejected event refuses the whole batch (<code>422 validation_failed</code>, each at
+     * its pointer in <code>errors</code>, like <code>/events/3/customer</code>); resending the
+     * fixed batch is safe. With <code>allow_partial_failures</code>, the others are ingested and
+     * <code>rejected</code> lists the refused ones.
      *
-     * @param ingestEventsRequest the request body
+     * @param ingestEvents the request body
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<IngestEventsResult> ingest(
+            final IngestEvents ingestEvents, final EventsIngestOptions options) {
+        return ingest(ingestEvents, options, RequestOptions.none());
+    }
+
+    /**
+     * Ingest events
+     *
+     * <p>1 to 500 events a request, the body 1 MB at most. Properties are stored as text (<code>
+     * 1048576</code>, <code>true</code>).
+     *
+     * <p>Events are deduplicated by <code>event_id</code> and <code>customer</code> for 35 days:
+     * the first copy is kept, later ones are ignored even if they differ. An event dated in an
+     * invoiced period is stored but never billed.
+     *
+     * <p>One rejected event refuses the whole batch (<code>422 validation_failed</code>, each at
+     * its pointer in <code>errors</code>, like <code>/events/3/customer</code>); resending the
+     * fixed batch is safe. With <code>allow_partial_failures</code>, the others are ingested and
+     * <code>rejected</code> lists the refused ones.
+     *
+     * @param ingestEvents the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<IngestEventsResponse> ingest(
-            final IngestEventsRequest ingestEventsRequest, final RequestOptions requestOptions) {
-        return sync.exchangeIngest(ingestEventsRequest, requestOptions).sendAsync();
+    public CompletableFuture<IngestEventsResult> ingest(
+            final IngestEvents ingestEvents, final RequestOptions requestOptions) {
+        return ingest(ingestEvents, EventsIngestOptions.none(), requestOptions);
+    }
+
+    /**
+     * Ingest events
+     *
+     * <p>1 to 500 events a request, the body 1 MB at most. Properties are stored as text (<code>
+     * 1048576</code>, <code>true</code>).
+     *
+     * <p>Events are deduplicated by <code>event_id</code> and <code>customer</code> for 35 days:
+     * the first copy is kept, later ones are ignored even if they differ. An event dated in an
+     * invoiced period is stored but never billed.
+     *
+     * <p>One rejected event refuses the whole batch (<code>422 validation_failed</code>, each at
+     * its pointer in <code>errors</code>, like <code>/events/3/customer</code>); resending the
+     * fixed batch is safe. With <code>allow_partial_failures</code>, the others are ingested and
+     * <code>rejected</code> lists the refused ones.
+     *
+     * @param ingestEvents the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<IngestEventsResult> ingest(
+            final IngestEvents ingestEvents,
+            final EventsIngestOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeIngest(ingestEvents, options, requestOptions).sendAsync();
+    }
+
+    /**
+     * Ingest Segment events
+     *
+     * <p>For Segment's Webhooks (Actions) destination: one <code>track</code> event or up to 4,000,
+     * the body 1 MB at most. <code>messageId</code> is the <code>event_id</code>, <code>event
+     * </code> the code, and the customer the alias in <code>context.groupId</code> (or <code>
+     * groupId</code>), or in <code>userId</code> with <code>customer=user</code>. Timestamps follow
+     * <code>/events/ingest</code>. <code>rejected</code> lists refused events at their pointer (
+     * <code>/3/userId</code>). A <code>429</code> ingests nothing; after a <code>503</code>, <code>
+     * detail</code> names the first event not ingested. Resending is safe: events are deduplicated
+     * by <code>messageId</code> and customer for 35 days. Pick <code>customer</code> once per
+     * source, or the same events are billed again to other customers.
+     *
+     * @param segmentTrackEvent the request body
+     * @return the response body, once received
+     */
+    public CompletableFuture<IngestEventsResult> ingestSegment(
+            final List<SegmentTrackEvent> segmentTrackEvent) {
+        return ingestSegment(
+                segmentTrackEvent, EventsIngestSegmentOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Ingest Segment events
+     *
+     * <p>For Segment's Webhooks (Actions) destination: one <code>track</code> event or up to 4,000,
+     * the body 1 MB at most. <code>messageId</code> is the <code>event_id</code>, <code>event
+     * </code> the code, and the customer the alias in <code>context.groupId</code> (or <code>
+     * groupId</code>), or in <code>userId</code> with <code>customer=user</code>. Timestamps follow
+     * <code>/events/ingest</code>. <code>rejected</code> lists refused events at their pointer (
+     * <code>/3/userId</code>). A <code>429</code> ingests nothing; after a <code>503</code>, <code>
+     * detail</code> names the first event not ingested. Resending is safe: events are deduplicated
+     * by <code>messageId</code> and customer for 35 days. Pick <code>customer</code> once per
+     * source, or the same events are billed again to other customers.
+     *
+     * @param segmentTrackEvent the request body
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<IngestEventsResult> ingestSegment(
+            final List<SegmentTrackEvent> segmentTrackEvent,
+            final EventsIngestSegmentOptions options) {
+        return ingestSegment(segmentTrackEvent, options, RequestOptions.none());
+    }
+
+    /**
+     * Ingest Segment events
+     *
+     * <p>For Segment's Webhooks (Actions) destination: one <code>track</code> event or up to 4,000,
+     * the body 1 MB at most. <code>messageId</code> is the <code>event_id</code>, <code>event
+     * </code> the code, and the customer the alias in <code>context.groupId</code> (or <code>
+     * groupId</code>), or in <code>userId</code> with <code>customer=user</code>. Timestamps follow
+     * <code>/events/ingest</code>. <code>rejected</code> lists refused events at their pointer (
+     * <code>/3/userId</code>). A <code>429</code> ingests nothing; after a <code>503</code>, <code>
+     * detail</code> names the first event not ingested. Resending is safe: events are deduplicated
+     * by <code>messageId</code> and customer for 35 days. Pick <code>customer</code> once per
+     * source, or the same events are billed again to other customers.
+     *
+     * @param segmentTrackEvent the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<IngestEventsResult> ingestSegment(
+            final List<SegmentTrackEvent> segmentTrackEvent, final RequestOptions requestOptions) {
+        return ingestSegment(segmentTrackEvent, EventsIngestSegmentOptions.none(), requestOptions);
+    }
+
+    /**
+     * Ingest Segment events
+     *
+     * <p>For Segment's Webhooks (Actions) destination: one <code>track</code> event or up to 4,000,
+     * the body 1 MB at most. <code>messageId</code> is the <code>event_id</code>, <code>event
+     * </code> the code, and the customer the alias in <code>context.groupId</code> (or <code>
+     * groupId</code>), or in <code>userId</code> with <code>customer=user</code>. Timestamps follow
+     * <code>/events/ingest</code>. <code>rejected</code> lists refused events at their pointer (
+     * <code>/3/userId</code>). A <code>429</code> ingests nothing; after a <code>503</code>, <code>
+     * detail</code> names the first event not ingested. Resending is safe: events are deduplicated
+     * by <code>messageId</code> and customer for 35 days. Pick <code>customer</code> once per
+     * source, or the same events are billed again to other customers.
+     *
+     * @param segmentTrackEvent the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<IngestEventsResult> ingestSegment(
+            final List<SegmentTrackEvent> segmentTrackEvent,
+            final EventsIngestSegmentOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeIngestSegment(segmentTrackEvent, options, requestOptions).sendAsync();
     }
 
     /**
@@ -86,25 +234,18 @@ public final class EventsAsync {
      *
      * <p>Plan feature.
      *
-     * <p>Replaces the timestamp and the properties of an ingested event. The code and the customer
-     * cannot change: void the event and send a new one instead. The change is applied
-     * asynchronously, in order with the event's other copies.
+     * <p>Replaces an ingested event's timestamp and properties, asynchronously. To change its code
+     * or customer, void it and send a new one. Only for events ingested in the last 35 days,
+     * neither timestamp in an invoiced period; tenants keeping the last copy of events resend
+     * instead. A just-ingested event can answer <code>404</code>: wait for one change to show
+     * before the next (the latest <code>ingested_at</code> wins).
      *
-     * <p>Only events ingested in the last 35 days can be amended, and neither their current nor
-     * their new timestamp can be in an invoiced period. Tenants that keep the last copy of an event
-     * correct it by sending it again instead.
-     *
-     * <p>An event is found once metering has stored it: a just-ingested event can still return
-     * <code>404</code>. Wait until an amend is visible before sending the next change to the same
-     * event; concurrent changes resolve by <code>ingested_at</code>, the latest wins.
-     *
-     * @param eventId the {@code event_id} path parameter
-     * @param amendEventRequest the request body
+     * @param id the {@code id} path parameter
+     * @param amendEvent the request body
      * @return the response body, once received
      */
-    public CompletableFuture<EventChangeResponse> amend(
-            final String eventId, final AmendEventRequest amendEventRequest) {
-        return amend(eventId, amendEventRequest, RequestOptions.none());
+    public CompletableFuture<EventChange> amend(final String id, final AmendEvent amendEvent) {
+        return amend(id, amendEvent, EventsAmendOptions.none(), RequestOptions.none());
     }
 
     /**
@@ -112,28 +253,66 @@ public final class EventsAsync {
      *
      * <p>Plan feature.
      *
-     * <p>Replaces the timestamp and the properties of an ingested event. The code and the customer
-     * cannot change: void the event and send a new one instead. The change is applied
-     * asynchronously, in order with the event's other copies.
+     * <p>Replaces an ingested event's timestamp and properties, asynchronously. To change its code
+     * or customer, void it and send a new one. Only for events ingested in the last 35 days,
+     * neither timestamp in an invoiced period; tenants keeping the last copy of events resend
+     * instead. A just-ingested event can answer <code>404</code>: wait for one change to show
+     * before the next (the latest <code>ingested_at</code> wins).
      *
-     * <p>Only events ingested in the last 35 days can be amended, and neither their current nor
-     * their new timestamp can be in an invoiced period. Tenants that keep the last copy of an event
-     * correct it by sending it again instead.
+     * @param id the {@code id} path parameter
+     * @param amendEvent the request body
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<EventChange> amend(
+            final String id, final AmendEvent amendEvent, final EventsAmendOptions options) {
+        return amend(id, amendEvent, options, RequestOptions.none());
+    }
+
+    /**
+     * Amend an event
      *
-     * <p>An event is found once metering has stored it: a just-ingested event can still return
-     * <code>404</code>. Wait until an amend is visible before sending the next change to the same
-     * event; concurrent changes resolve by <code>ingested_at</code>, the latest wins.
+     * <p>Plan feature.
      *
-     * @param eventId the {@code event_id} path parameter
-     * @param amendEventRequest the request body
+     * <p>Replaces an ingested event's timestamp and properties, asynchronously. To change its code
+     * or customer, void it and send a new one. Only for events ingested in the last 35 days,
+     * neither timestamp in an invoiced period; tenants keeping the last copy of events resend
+     * instead. A just-ingested event can answer <code>404</code>: wait for one change to show
+     * before the next (the latest <code>ingested_at</code> wins).
+     *
+     * @param id the {@code id} path parameter
+     * @param amendEvent the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<EventChangeResponse> amend(
-            final String eventId,
-            final AmendEventRequest amendEventRequest,
+    public CompletableFuture<EventChange> amend(
+            final String id, final AmendEvent amendEvent, final RequestOptions requestOptions) {
+        return amend(id, amendEvent, EventsAmendOptions.none(), requestOptions);
+    }
+
+    /**
+     * Amend an event
+     *
+     * <p>Plan feature.
+     *
+     * <p>Replaces an ingested event's timestamp and properties, asynchronously. To change its code
+     * or customer, void it and send a new one. Only for events ingested in the last 35 days,
+     * neither timestamp in an invoiced period; tenants keeping the last copy of events resend
+     * instead. A just-ingested event can answer <code>404</code>: wait for one change to show
+     * before the next (the latest <code>ingested_at</code> wins).
+     *
+     * @param id the {@code id} path parameter
+     * @param amendEvent the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<EventChange> amend(
+            final String id,
+            final AmendEvent amendEvent,
+            final EventsAmendOptions options,
             final RequestOptions requestOptions) {
-        return sync.exchangeAmend(eventId, amendEventRequest, requestOptions).sendAsync();
+        return sync.exchangeAmend(id, amendEvent, options, requestOptions).sendAsync();
     }
 
     /**
@@ -141,24 +320,17 @@ public final class EventsAsync {
      *
      * <p>Plan feature.
      *
-     * <p>Cancels an ingested event: it no longer counts in usage. The change is applied
-     * asynchronously, in order with the event's other copies.
+     * <p>Voids an ingested event, asynchronously. Only for events ingested in the last 35 days,
+     * outside an invoiced period; tenants keeping the last copy of events resend instead. A
+     * just-ingested event, or a retried void already applied, can answer <code>404</code>: wait for
+     * one change to show before the next.
      *
-     * <p>Only events ingested in the last 35 days, outside an invoiced period, can be voided.
-     * Tenants that keep the last copy of an event correct it by sending it again instead.
-     *
-     * <p>An event is found once metering has stored it: a just-ingested event can still return
-     * <code>404</code>, and so does a retried void once the first one is applied. Wait until a
-     * change is visible before sending the next one to the same event; concurrent changes resolve
-     * by <code>ingested_at</code>.
-     *
-     * @param eventId the {@code event_id} path parameter
-     * @param voidEventRequest the request body
+     * @param id the {@code id} path parameter
+     * @param voidEvent the request body
      * @return the response body, once received
      */
-    public CompletableFuture<EventChangeResponse> voidEvent(
-            final String eventId, final VoidEventRequest voidEventRequest) {
-        return voidEvent(eventId, voidEventRequest, RequestOptions.none());
+    public CompletableFuture<EventChange> voidEvent(final String id, final VoidEvent voidEvent) {
+        return voidEvent(id, voidEvent, EventsVoidOptions.none(), RequestOptions.none());
     }
 
     /**
@@ -166,27 +338,63 @@ public final class EventsAsync {
      *
      * <p>Plan feature.
      *
-     * <p>Cancels an ingested event: it no longer counts in usage. The change is applied
-     * asynchronously, in order with the event's other copies.
+     * <p>Voids an ingested event, asynchronously. Only for events ingested in the last 35 days,
+     * outside an invoiced period; tenants keeping the last copy of events resend instead. A
+     * just-ingested event, or a retried void already applied, can answer <code>404</code>: wait for
+     * one change to show before the next.
      *
-     * <p>Only events ingested in the last 35 days, outside an invoiced period, can be voided.
-     * Tenants that keep the last copy of an event correct it by sending it again instead.
+     * @param id the {@code id} path parameter
+     * @param voidEvent the request body
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<EventChange> voidEvent(
+            final String id, final VoidEvent voidEvent, final EventsVoidOptions options) {
+        return voidEvent(id, voidEvent, options, RequestOptions.none());
+    }
+
+    /**
+     * Void an event
      *
-     * <p>An event is found once metering has stored it: a just-ingested event can still return
-     * <code>404</code>, and so does a retried void once the first one is applied. Wait until a
-     * change is visible before sending the next one to the same event; concurrent changes resolve
-     * by <code>ingested_at</code>.
+     * <p>Plan feature.
      *
-     * @param eventId the {@code event_id} path parameter
-     * @param voidEventRequest the request body
+     * <p>Voids an ingested event, asynchronously. Only for events ingested in the last 35 days,
+     * outside an invoiced period; tenants keeping the last copy of events resend instead. A
+     * just-ingested event, or a retried void already applied, can answer <code>404</code>: wait for
+     * one change to show before the next.
+     *
+     * @param id the {@code id} path parameter
+     * @param voidEvent the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<EventChangeResponse> voidEvent(
-            final String eventId,
-            final VoidEventRequest voidEventRequest,
+    public CompletableFuture<EventChange> voidEvent(
+            final String id, final VoidEvent voidEvent, final RequestOptions requestOptions) {
+        return voidEvent(id, voidEvent, EventsVoidOptions.none(), requestOptions);
+    }
+
+    /**
+     * Void an event
+     *
+     * <p>Plan feature.
+     *
+     * <p>Voids an ingested event, asynchronously. Only for events ingested in the last 35 days,
+     * outside an invoiced period; tenants keeping the last copy of events resend instead. A
+     * just-ingested event, or a retried void already applied, can answer <code>404</code>: wait for
+     * one change to show before the next.
+     *
+     * @param id the {@code id} path parameter
+     * @param voidEvent the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<EventChange> voidEvent(
+            final String id,
+            final VoidEvent voidEvent,
+            final EventsVoidOptions options,
             final RequestOptions requestOptions) {
-        return sync.exchangeVoid(eventId, voidEventRequest, requestOptions).sendAsync();
+        return sync.exchangeVoid(id, voidEvent, options, requestOptions).sendAsync();
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -196,45 +404,198 @@ public final class EventsAsync {
         /**
          * Ingest events
          *
-         * <p>Ingest usage events for metering and billing purposes.
+         * <p>1 to 500 events a request, the body 1 MB at most. Properties are stored as text (
+         * <code>1048576</code>, <code>true</code>).
          *
-         * <p>Events are deduplicated by <code>(event_id, customer_id)</code> — re-sending the same
-         * pair will not be double-counted. The first copy received is kept and later copies are
-         * ignored, whatever they change.
+         * <p>Events are deduplicated by <code>event_id</code> and <code>customer</code> for 35
+         * days: the first copy is kept, later ones are ignored even if they differ. An event dated
+         * in an invoiced period is stored but never billed.
          *
-         * <p>By default, any invalid event rejects the entire batch. Set <code>
-         * allow_partial_failures</code> to <code>true</code> to ingest valid events and receive
-         * per-event failure details in the response body.
+         * <p>One rejected event refuses the whole batch (<code>422 validation_failed</code>, each
+         * at its pointer in <code>errors</code>, like <code>/events/3/customer</code>); resending
+         * the fixed batch is safe. With <code>allow_partial_failures</code>, the others are
+         * ingested and <code>rejected</code> lists the refused ones.
          *
-         * @param ingestEventsRequest the request body
+         * @param ingestEvents the request body
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<IngestEventsResponse>> ingest(
-                final IngestEventsRequest ingestEventsRequest) {
-            return ingest(ingestEventsRequest, RequestOptions.none());
+        public CompletableFuture<ApiResponse<IngestEventsResult>> ingest(
+                final IngestEvents ingestEvents) {
+            return ingest(ingestEvents, EventsIngestOptions.none(), RequestOptions.none());
         }
 
         /**
          * Ingest events
          *
-         * <p>Ingest usage events for metering and billing purposes.
+         * <p>1 to 500 events a request, the body 1 MB at most. Properties are stored as text (
+         * <code>1048576</code>, <code>true</code>).
          *
-         * <p>Events are deduplicated by <code>(event_id, customer_id)</code> — re-sending the same
-         * pair will not be double-counted. The first copy received is kept and later copies are
-         * ignored, whatever they change.
+         * <p>Events are deduplicated by <code>event_id</code> and <code>customer</code> for 35
+         * days: the first copy is kept, later ones are ignored even if they differ. An event dated
+         * in an invoiced period is stored but never billed.
          *
-         * <p>By default, any invalid event rejects the entire batch. Set <code>
-         * allow_partial_failures</code> to <code>true</code> to ingest valid events and receive
-         * per-event failure details in the response body.
+         * <p>One rejected event refuses the whole batch (<code>422 validation_failed</code>, each
+         * at its pointer in <code>errors</code>, like <code>/events/3/customer</code>); resending
+         * the fixed batch is safe. With <code>allow_partial_failures</code>, the others are
+         * ingested and <code>rejected</code> lists the refused ones.
          *
-         * @param ingestEventsRequest the request body
+         * @param ingestEvents the request body
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<IngestEventsResult>> ingest(
+                final IngestEvents ingestEvents, final EventsIngestOptions options) {
+            return ingest(ingestEvents, options, RequestOptions.none());
+        }
+
+        /**
+         * Ingest events
+         *
+         * <p>1 to 500 events a request, the body 1 MB at most. Properties are stored as text (
+         * <code>1048576</code>, <code>true</code>).
+         *
+         * <p>Events are deduplicated by <code>event_id</code> and <code>customer</code> for 35
+         * days: the first copy is kept, later ones are ignored even if they differ. An event dated
+         * in an invoiced period is stored but never billed.
+         *
+         * <p>One rejected event refuses the whole batch (<code>422 validation_failed</code>, each
+         * at its pointer in <code>errors</code>, like <code>/events/3/customer</code>); resending
+         * the fixed batch is safe. With <code>allow_partial_failures</code>, the others are
+         * ingested and <code>rejected</code> lists the refused ones.
+         *
+         * @param ingestEvents the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<IngestEventsResponse>> ingest(
-                final IngestEventsRequest ingestEventsRequest,
+        public CompletableFuture<ApiResponse<IngestEventsResult>> ingest(
+                final IngestEvents ingestEvents, final RequestOptions requestOptions) {
+            return ingest(ingestEvents, EventsIngestOptions.none(), requestOptions);
+        }
+
+        /**
+         * Ingest events
+         *
+         * <p>1 to 500 events a request, the body 1 MB at most. Properties are stored as text (
+         * <code>1048576</code>, <code>true</code>).
+         *
+         * <p>Events are deduplicated by <code>event_id</code> and <code>customer</code> for 35
+         * days: the first copy is kept, later ones are ignored even if they differ. An event dated
+         * in an invoiced period is stored but never billed.
+         *
+         * <p>One rejected event refuses the whole batch (<code>422 validation_failed</code>, each
+         * at its pointer in <code>errors</code>, like <code>/events/3/customer</code>); resending
+         * the fixed batch is safe. With <code>allow_partial_failures</code>, the others are
+         * ingested and <code>rejected</code> lists the refused ones.
+         *
+         * @param ingestEvents the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<IngestEventsResult>> ingest(
+                final IngestEvents ingestEvents,
+                final EventsIngestOptions options,
                 final RequestOptions requestOptions) {
-            return sync.exchangeIngest(ingestEventsRequest, requestOptions).sendRawAsync();
+            return sync.exchangeIngest(ingestEvents, options, requestOptions).sendRawAsync();
+        }
+
+        /**
+         * Ingest Segment events
+         *
+         * <p>For Segment's Webhooks (Actions) destination: one <code>track</code> event or up to
+         * 4,000, the body 1 MB at most. <code>messageId</code> is the <code>event_id</code>, <code>
+         * event</code> the code, and the customer the alias in <code>context.groupId</code> (or
+         * <code>groupId</code>), or in <code>userId</code> with <code>customer=user</code>.
+         * Timestamps follow <code>/events/ingest</code>. <code>rejected</code> lists refused events
+         * at their pointer (<code>/3/userId</code>). A <code>429</code> ingests nothing; after a
+         * <code>503</code>, <code>detail</code> names the first event not ingested. Resending is
+         * safe: events are deduplicated by <code>messageId</code> and customer for 35 days. Pick
+         * <code>customer</code> once per source, or the same events are billed again to other
+         * customers.
+         *
+         * @param segmentTrackEvent the request body
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<IngestEventsResult>> ingestSegment(
+                final List<SegmentTrackEvent> segmentTrackEvent) {
+            return ingestSegment(
+                    segmentTrackEvent, EventsIngestSegmentOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Ingest Segment events
+         *
+         * <p>For Segment's Webhooks (Actions) destination: one <code>track</code> event or up to
+         * 4,000, the body 1 MB at most. <code>messageId</code> is the <code>event_id</code>, <code>
+         * event</code> the code, and the customer the alias in <code>context.groupId</code> (or
+         * <code>groupId</code>), or in <code>userId</code> with <code>customer=user</code>.
+         * Timestamps follow <code>/events/ingest</code>. <code>rejected</code> lists refused events
+         * at their pointer (<code>/3/userId</code>). A <code>429</code> ingests nothing; after a
+         * <code>503</code>, <code>detail</code> names the first event not ingested. Resending is
+         * safe: events are deduplicated by <code>messageId</code> and customer for 35 days. Pick
+         * <code>customer</code> once per source, or the same events are billed again to other
+         * customers.
+         *
+         * @param segmentTrackEvent the request body
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<IngestEventsResult>> ingestSegment(
+                final List<SegmentTrackEvent> segmentTrackEvent,
+                final EventsIngestSegmentOptions options) {
+            return ingestSegment(segmentTrackEvent, options, RequestOptions.none());
+        }
+
+        /**
+         * Ingest Segment events
+         *
+         * <p>For Segment's Webhooks (Actions) destination: one <code>track</code> event or up to
+         * 4,000, the body 1 MB at most. <code>messageId</code> is the <code>event_id</code>, <code>
+         * event</code> the code, and the customer the alias in <code>context.groupId</code> (or
+         * <code>groupId</code>), or in <code>userId</code> with <code>customer=user</code>.
+         * Timestamps follow <code>/events/ingest</code>. <code>rejected</code> lists refused events
+         * at their pointer (<code>/3/userId</code>). A <code>429</code> ingests nothing; after a
+         * <code>503</code>, <code>detail</code> names the first event not ingested. Resending is
+         * safe: events are deduplicated by <code>messageId</code> and customer for 35 days. Pick
+         * <code>customer</code> once per source, or the same events are billed again to other
+         * customers.
+         *
+         * @param segmentTrackEvent the request body
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<IngestEventsResult>> ingestSegment(
+                final List<SegmentTrackEvent> segmentTrackEvent,
+                final RequestOptions requestOptions) {
+            return ingestSegment(
+                    segmentTrackEvent, EventsIngestSegmentOptions.none(), requestOptions);
+        }
+
+        /**
+         * Ingest Segment events
+         *
+         * <p>For Segment's Webhooks (Actions) destination: one <code>track</code> event or up to
+         * 4,000, the body 1 MB at most. <code>messageId</code> is the <code>event_id</code>, <code>
+         * event</code> the code, and the customer the alias in <code>context.groupId</code> (or
+         * <code>groupId</code>), or in <code>userId</code> with <code>customer=user</code>.
+         * Timestamps follow <code>/events/ingest</code>. <code>rejected</code> lists refused events
+         * at their pointer (<code>/3/userId</code>). A <code>429</code> ingests nothing; after a
+         * <code>503</code>, <code>detail</code> names the first event not ingested. Resending is
+         * safe: events are deduplicated by <code>messageId</code> and customer for 35 days. Pick
+         * <code>customer</code> once per source, or the same events are billed again to other
+         * customers.
+         *
+         * @param segmentTrackEvent the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<IngestEventsResult>> ingestSegment(
+                final List<SegmentTrackEvent> segmentTrackEvent,
+                final EventsIngestSegmentOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeIngestSegment(segmentTrackEvent, options, requestOptions)
+                    .sendRawAsync();
         }
 
         /**
@@ -242,25 +603,19 @@ public final class EventsAsync {
          *
          * <p>Plan feature.
          *
-         * <p>Replaces the timestamp and the properties of an ingested event. The code and the
-         * customer cannot change: void the event and send a new one instead. The change is applied
-         * asynchronously, in order with the event's other copies.
+         * <p>Replaces an ingested event's timestamp and properties, asynchronously. To change its
+         * code or customer, void it and send a new one. Only for events ingested in the last 35
+         * days, neither timestamp in an invoiced period; tenants keeping the last copy of events
+         * resend instead. A just-ingested event can answer <code>404</code>: wait for one change to
+         * show before the next (the latest <code>ingested_at</code> wins).
          *
-         * <p>Only events ingested in the last 35 days can be amended, and neither their current nor
-         * their new timestamp can be in an invoiced period. Tenants that keep the last copy of an
-         * event correct it by sending it again instead.
-         *
-         * <p>An event is found once metering has stored it: a just-ingested event can still return
-         * <code>404</code>. Wait until an amend is visible before sending the next change to the
-         * same event; concurrent changes resolve by <code>ingested_at</code>, the latest wins.
-         *
-         * @param eventId the {@code event_id} path parameter
-         * @param amendEventRequest the request body
+         * @param id the {@code id} path parameter
+         * @param amendEvent the request body
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<EventChangeResponse>> amend(
-                final String eventId, final AmendEventRequest amendEventRequest) {
-            return amend(eventId, amendEventRequest, RequestOptions.none());
+        public CompletableFuture<ApiResponse<EventChange>> amend(
+                final String id, final AmendEvent amendEvent) {
+            return amend(id, amendEvent, EventsAmendOptions.none(), RequestOptions.none());
         }
 
         /**
@@ -268,28 +623,66 @@ public final class EventsAsync {
          *
          * <p>Plan feature.
          *
-         * <p>Replaces the timestamp and the properties of an ingested event. The code and the
-         * customer cannot change: void the event and send a new one instead. The change is applied
-         * asynchronously, in order with the event's other copies.
+         * <p>Replaces an ingested event's timestamp and properties, asynchronously. To change its
+         * code or customer, void it and send a new one. Only for events ingested in the last 35
+         * days, neither timestamp in an invoiced period; tenants keeping the last copy of events
+         * resend instead. A just-ingested event can answer <code>404</code>: wait for one change to
+         * show before the next (the latest <code>ingested_at</code> wins).
          *
-         * <p>Only events ingested in the last 35 days can be amended, and neither their current nor
-         * their new timestamp can be in an invoiced period. Tenants that keep the last copy of an
-         * event correct it by sending it again instead.
+         * @param id the {@code id} path parameter
+         * @param amendEvent the request body
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<EventChange>> amend(
+                final String id, final AmendEvent amendEvent, final EventsAmendOptions options) {
+            return amend(id, amendEvent, options, RequestOptions.none());
+        }
+
+        /**
+         * Amend an event
          *
-         * <p>An event is found once metering has stored it: a just-ingested event can still return
-         * <code>404</code>. Wait until an amend is visible before sending the next change to the
-         * same event; concurrent changes resolve by <code>ingested_at</code>, the latest wins.
+         * <p>Plan feature.
          *
-         * @param eventId the {@code event_id} path parameter
-         * @param amendEventRequest the request body
+         * <p>Replaces an ingested event's timestamp and properties, asynchronously. To change its
+         * code or customer, void it and send a new one. Only for events ingested in the last 35
+         * days, neither timestamp in an invoiced period; tenants keeping the last copy of events
+         * resend instead. A just-ingested event can answer <code>404</code>: wait for one change to
+         * show before the next (the latest <code>ingested_at</code> wins).
+         *
+         * @param id the {@code id} path parameter
+         * @param amendEvent the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<EventChangeResponse>> amend(
-                final String eventId,
-                final AmendEventRequest amendEventRequest,
+        public CompletableFuture<ApiResponse<EventChange>> amend(
+                final String id, final AmendEvent amendEvent, final RequestOptions requestOptions) {
+            return amend(id, amendEvent, EventsAmendOptions.none(), requestOptions);
+        }
+
+        /**
+         * Amend an event
+         *
+         * <p>Plan feature.
+         *
+         * <p>Replaces an ingested event's timestamp and properties, asynchronously. To change its
+         * code or customer, void it and send a new one. Only for events ingested in the last 35
+         * days, neither timestamp in an invoiced period; tenants keeping the last copy of events
+         * resend instead. A just-ingested event can answer <code>404</code>: wait for one change to
+         * show before the next (the latest <code>ingested_at</code> wins).
+         *
+         * @param id the {@code id} path parameter
+         * @param amendEvent the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<EventChange>> amend(
+                final String id,
+                final AmendEvent amendEvent,
+                final EventsAmendOptions options,
                 final RequestOptions requestOptions) {
-            return sync.exchangeAmend(eventId, amendEventRequest, requestOptions).sendRawAsync();
+            return sync.exchangeAmend(id, amendEvent, options, requestOptions).sendRawAsync();
         }
 
         /**
@@ -297,24 +690,18 @@ public final class EventsAsync {
          *
          * <p>Plan feature.
          *
-         * <p>Cancels an ingested event: it no longer counts in usage. The change is applied
-         * asynchronously, in order with the event's other copies.
+         * <p>Voids an ingested event, asynchronously. Only for events ingested in the last 35 days,
+         * outside an invoiced period; tenants keeping the last copy of events resend instead. A
+         * just-ingested event, or a retried void already applied, can answer <code>404</code>: wait
+         * for one change to show before the next.
          *
-         * <p>Only events ingested in the last 35 days, outside an invoiced period, can be voided.
-         * Tenants that keep the last copy of an event correct it by sending it again instead.
-         *
-         * <p>An event is found once metering has stored it: a just-ingested event can still return
-         * <code>404</code>, and so does a retried void once the first one is applied. Wait until a
-         * change is visible before sending the next one to the same event; concurrent changes
-         * resolve by <code>ingested_at</code>.
-         *
-         * @param eventId the {@code event_id} path parameter
-         * @param voidEventRequest the request body
+         * @param id the {@code id} path parameter
+         * @param voidEvent the request body
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<EventChangeResponse>> voidEvent(
-                final String eventId, final VoidEventRequest voidEventRequest) {
-            return voidEvent(eventId, voidEventRequest, RequestOptions.none());
+        public CompletableFuture<ApiResponse<EventChange>> voidEvent(
+                final String id, final VoidEvent voidEvent) {
+            return voidEvent(id, voidEvent, EventsVoidOptions.none(), RequestOptions.none());
         }
 
         /**
@@ -322,27 +709,63 @@ public final class EventsAsync {
          *
          * <p>Plan feature.
          *
-         * <p>Cancels an ingested event: it no longer counts in usage. The change is applied
-         * asynchronously, in order with the event's other copies.
+         * <p>Voids an ingested event, asynchronously. Only for events ingested in the last 35 days,
+         * outside an invoiced period; tenants keeping the last copy of events resend instead. A
+         * just-ingested event, or a retried void already applied, can answer <code>404</code>: wait
+         * for one change to show before the next.
          *
-         * <p>Only events ingested in the last 35 days, outside an invoiced period, can be voided.
-         * Tenants that keep the last copy of an event correct it by sending it again instead.
+         * @param id the {@code id} path parameter
+         * @param voidEvent the request body
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<EventChange>> voidEvent(
+                final String id, final VoidEvent voidEvent, final EventsVoidOptions options) {
+            return voidEvent(id, voidEvent, options, RequestOptions.none());
+        }
+
+        /**
+         * Void an event
          *
-         * <p>An event is found once metering has stored it: a just-ingested event can still return
-         * <code>404</code>, and so does a retried void once the first one is applied. Wait until a
-         * change is visible before sending the next one to the same event; concurrent changes
-         * resolve by <code>ingested_at</code>.
+         * <p>Plan feature.
          *
-         * @param eventId the {@code event_id} path parameter
-         * @param voidEventRequest the request body
+         * <p>Voids an ingested event, asynchronously. Only for events ingested in the last 35 days,
+         * outside an invoiced period; tenants keeping the last copy of events resend instead. A
+         * just-ingested event, or a retried void already applied, can answer <code>404</code>: wait
+         * for one change to show before the next.
+         *
+         * @param id the {@code id} path parameter
+         * @param voidEvent the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<EventChangeResponse>> voidEvent(
-                final String eventId,
-                final VoidEventRequest voidEventRequest,
+        public CompletableFuture<ApiResponse<EventChange>> voidEvent(
+                final String id, final VoidEvent voidEvent, final RequestOptions requestOptions) {
+            return voidEvent(id, voidEvent, EventsVoidOptions.none(), requestOptions);
+        }
+
+        /**
+         * Void an event
+         *
+         * <p>Plan feature.
+         *
+         * <p>Voids an ingested event, asynchronously. Only for events ingested in the last 35 days,
+         * outside an invoiced period; tenants keeping the last copy of events resend instead. A
+         * just-ingested event, or a retried void already applied, can answer <code>404</code>: wait
+         * for one change to show before the next.
+         *
+         * @param id the {@code id} path parameter
+         * @param voidEvent the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<EventChange>> voidEvent(
+                final String id,
+                final VoidEvent voidEvent,
+                final EventsVoidOptions options,
                 final RequestOptions requestOptions) {
-            return sync.exchangeVoid(eventId, voidEventRequest, requestOptions).sendRawAsync();
+            return sync.exchangeVoid(id, voidEvent, options, requestOptions).sendRawAsync();
         }
     }
 }

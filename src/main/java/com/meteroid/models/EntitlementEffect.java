@@ -9,32 +9,33 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * How a row combines with the value below it.
+ * How a row combines with the value of the owners before it: the feature's defaults, then the plan
+ * and its version, the subscription, its add-ons and the customer's overrides, in that order.
  *
  * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
  * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
  * them.
  */
 public final class EntitlementEffect implements ToQueryParam {
-    /** The value {@code "SET"}. */
-    public static final EntitlementEffect SET = new EntitlementEffect("SET", Value.SET);
+    /** The value {@code "set"}. */
+    public static final EntitlementEffect SET = new EntitlementEffect("set", Value.SET);
 
-    /** The value {@code "ADD"}. */
-    public static final EntitlementEffect ADD = new EntitlementEffect("ADD", Value.ADD);
+    /** The value {@code "add"}. */
+    public static final EntitlementEffect ADD = new EntitlementEffect("add", Value.ADD);
 
-    /** The value {@code "RAISE_TO"}. */
+    /** The value {@code "raise_to"}. */
     public static final EntitlementEffect RAISE_TO =
-            new EntitlementEffect("RAISE_TO", Value.RAISE_TO);
+            new EntitlementEffect("raise_to", Value.RAISE_TO);
 
-    /** The value {@code "CAP_AT"}. */
-    public static final EntitlementEffect CAP_AT = new EntitlementEffect("CAP_AT", Value.CAP_AT);
+    /** The value {@code "cap_at"}. */
+    public static final EntitlementEffect CAP_AT = new EntitlementEffect("cap_at", Value.CAP_AT);
 
     private static final Map<String, EntitlementEffect> constants =
             Map.ofEntries(
-                    Map.entry("SET", SET),
-                    Map.entry("ADD", ADD),
-                    Map.entry("RAISE_TO", RAISE_TO),
-                    Map.entry("CAP_AT", CAP_AT));
+                    Map.entry("set", SET),
+                    Map.entry("add", ADD),
+                    Map.entry("raise_to", RAISE_TO),
+                    Map.entry("cap_at", CAP_AT));
 
     private final String value;
     private final Value variant;

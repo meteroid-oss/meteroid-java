@@ -3,10 +3,10 @@ package com.meteroid.api;
 
 import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
-import com.meteroid.models.CreateFeatureRequest;
+import com.meteroid.models.CreateFeature;
 import com.meteroid.models.Feature;
-import com.meteroid.models.FeatureListResponse;
-import com.meteroid.models.UpdateFeatureRequest;
+import com.meteroid.models.FeatureList;
+import com.meteroid.models.UpdateFeature;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -41,6 +41,10 @@ public final class FeaturesAsync {
     /**
      * List features
      *
+     * <p>The tenant's features, newest first unless <code>order=asc</code>, paged by cursor: the
+     * active and disabled ones, or those of <code>status</code> (<code>archived</code> to list the
+     * archived ones).
+     *
      * @return the page, once received
      */
     public CompletableFuture<FeaturesListAsyncPage> list() {
@@ -49,6 +53,10 @@ public final class FeaturesAsync {
 
     /**
      * List features
+     *
+     * <p>The tenant's features, newest first unless <code>order=asc</code>, paged by cursor: the
+     * active and disabled ones, or those of <code>status</code> (<code>archived</code> to list the
+     * archived ones).
      *
      * @param options the optional parameters
      * @return the page, once received
@@ -60,6 +68,10 @@ public final class FeaturesAsync {
     /**
      * List features
      *
+     * <p>The tenant's features, newest first unless <code>order=asc</code>, paged by cursor: the
+     * active and disabled ones, or those of <code>status</code> (<code>archived</code> to list the
+     * archived ones).
+     *
      * @param requestOptions headers, timeout and retries of this call
      * @return the page, once received
      */
@@ -69,6 +81,10 @@ public final class FeaturesAsync {
 
     /**
      * List features
+     *
+     * <p>The tenant's features, newest first unless <code>order=asc</code>, paged by cursor: the
+     * active and disabled ones, or those of <code>status</code> (<code>archived</code> to list the
+     * archived ones).
      *
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
@@ -82,43 +98,84 @@ public final class FeaturesAsync {
     }
 
     private FeaturesListAsyncPage pageOfList(
-            FeatureListResponse response,
+            FeatureList response,
             final FeaturesListOptions options,
             final RequestOptions requestOptions) {
         List<Feature> items = Features.itemsOfList(response);
-        Integer next = Features.nextOfList(response, items, options.page().orElse(0));
+        String next = Features.nextOfList(response, items, options.after().orElse(null));
         return new FeaturesListAsyncPage(
                 response,
                 items,
                 next == null
                         ? null
-                        : () -> list(options.toBuilder().page(next).build(), requestOptions));
+                        : () -> list(options.toBuilder().after(next).build(), requestOptions));
     }
 
     /**
      * Create a feature
      *
-     * @param createFeatureRequest the request body
+     * <p>The feature, the managed quantity its limit counts per unit of and its default rows, in
+     * one transaction.
+     *
+     * @param createFeature the request body
      * @return the response body, once received
      */
-    public CompletableFuture<Feature> create(final CreateFeatureRequest createFeatureRequest) {
-        return create(createFeatureRequest, RequestOptions.none());
+    public CompletableFuture<Feature> create(final CreateFeature createFeature) {
+        return create(createFeature, FeaturesCreateOptions.none(), RequestOptions.none());
     }
 
     /**
      * Create a feature
      *
-     * @param createFeatureRequest the request body
+     * <p>The feature, the managed quantity its limit counts per unit of and its default rows, in
+     * one transaction.
+     *
+     * @param createFeature the request body
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<Feature> create(
+            final CreateFeature createFeature, final FeaturesCreateOptions options) {
+        return create(createFeature, options, RequestOptions.none());
+    }
+
+    /**
+     * Create a feature
+     *
+     * <p>The feature, the managed quantity its limit counts per unit of and its default rows, in
+     * one transaction.
+     *
+     * @param createFeature the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
     public CompletableFuture<Feature> create(
-            final CreateFeatureRequest createFeatureRequest, final RequestOptions requestOptions) {
-        return sync.exchangeCreate(createFeatureRequest, requestOptions).sendAsync();
+            final CreateFeature createFeature, final RequestOptions requestOptions) {
+        return create(createFeature, FeaturesCreateOptions.none(), requestOptions);
     }
 
     /**
-     * Get feature details
+     * Create a feature
+     *
+     * <p>The feature, the managed quantity its limit counts per unit of and its default rows, in
+     * one transaction.
+     *
+     * @param createFeature the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Feature> create(
+            final CreateFeature createFeature,
+            final FeaturesCreateOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeCreate(createFeature, options, requestOptions).sendAsync();
+    }
+
+    /**
+     * Get a feature
+     *
+     * <p>By id, or by code: the live feature holding it, else the archived one that had it.
      *
      * @param idOrCode the {@code id_or_code} path parameter
      * @return the response body, once received
@@ -128,7 +185,9 @@ public final class FeaturesAsync {
     }
 
     /**
-     * Get feature details
+     * Get a feature
+     *
+     * <p>By id, or by code: the live feature holding it, else the archived one that had it.
      *
      * @param idOrCode the {@code id_or_code} path parameter
      * @param requestOptions headers, timeout and retries of this call
@@ -142,90 +201,274 @@ public final class FeaturesAsync {
     /**
      * Update a feature
      *
-     * <p>Partially update feature fields. Code, kind and product are immutable. Changing the level
-     * moves the rows on the feature's level with it.
+     * <p>A JSON merge patch of the feature as written, its fields, its quantity and its defaults in
+     * one transaction. Its type, value type, counting and metric are fixed (<code>422 invalid
+     * </code> when sent otherwise); an option a row still holds cannot be removed; <code>
+     * applies_per</code> changes only while the feature has no rows.
      *
      * @param idOrCode the {@code id_or_code} path parameter
-     * @param updateFeatureRequest the request body
+     * @param updateFeature the request body
      * @return the response body, once received
      */
     public CompletableFuture<Feature> update(
-            final String idOrCode, final UpdateFeatureRequest updateFeatureRequest) {
-        return update(idOrCode, updateFeatureRequest, RequestOptions.none());
+            final String idOrCode, final UpdateFeature updateFeature) {
+        return update(idOrCode, updateFeature, RequestOptions.none());
     }
 
     /**
      * Update a feature
      *
-     * <p>Partially update feature fields. Code, kind and product are immutable. Changing the level
-     * moves the rows on the feature's level with it.
+     * <p>A JSON merge patch of the feature as written, its fields, its quantity and its defaults in
+     * one transaction. Its type, value type, counting and metric are fixed (<code>422 invalid
+     * </code> when sent otherwise); an option a row still holds cannot be removed; <code>
+     * applies_per</code> changes only while the feature has no rows.
      *
      * @param idOrCode the {@code id_or_code} path parameter
-     * @param updateFeatureRequest the request body
+     * @param updateFeature the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
     public CompletableFuture<Feature> update(
             final String idOrCode,
-            final UpdateFeatureRequest updateFeatureRequest,
+            final UpdateFeature updateFeature,
             final RequestOptions requestOptions) {
-        return sync.exchangeUpdate(idOrCode, updateFeatureRequest, requestOptions).sendAsync();
+        return sync.exchangeUpdate(idOrCode, updateFeature, requestOptions).sendAsync();
     }
 
     /**
      * Archive a feature
      *
-     * <p>Turns the feature off and hides it and its entitlements until it is unarchived, and frees
-     * its code for a new feature.
+     * <p>It entitles no one, its code is free for a new feature, and it and its rows are hidden
+     * until it is unarchived. Archiving an archived feature changes nothing.
      *
      * @param idOrCode the {@code id_or_code} path parameter
      * @return the response body, once received
      */
-    public CompletableFuture<Void> archive(final String idOrCode) {
-        return archive(idOrCode, RequestOptions.none());
+    public CompletableFuture<Feature> archive(final String idOrCode) {
+        return archive(idOrCode, FeaturesArchiveOptions.none(), RequestOptions.none());
     }
 
     /**
      * Archive a feature
      *
-     * <p>Turns the feature off and hides it and its entitlements until it is unarchived, and frees
-     * its code for a new feature.
+     * <p>It entitles no one, its code is free for a new feature, and it and its rows are hidden
+     * until it is unarchived. Archiving an archived feature changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<Feature> archive(
+            final String idOrCode, final FeaturesArchiveOptions options) {
+        return archive(idOrCode, options, RequestOptions.none());
+    }
+
+    /**
+     * Archive a feature
+     *
+     * <p>It entitles no one, its code is free for a new feature, and it and its rows are hidden
+     * until it is unarchived. Archiving an archived feature changes nothing.
      *
      * @param idOrCode the {@code id_or_code} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<Void> archive(
+    public CompletableFuture<Feature> archive(
             final String idOrCode, final RequestOptions requestOptions) {
-        return sync.exchangeArchive(idOrCode, requestOptions).sendAsync();
+        return archive(idOrCode, FeaturesArchiveOptions.none(), requestOptions);
     }
 
     /**
-     * Unarchive a feature
+     * Archive a feature
      *
-     * <p>Makes the feature active again with all its entitlements. Fails while another feature uses
-     * its code.
+     * <p>It entitles no one, its code is free for a new feature, and it and its rows are hidden
+     * until it is unarchived. Archiving an archived feature changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Feature> archive(
+            final String idOrCode,
+            final FeaturesArchiveOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeArchive(idOrCode, options, requestOptions).sendAsync();
+    }
+
+    /**
+     * Disable a feature
+     *
+     * <p>It entitles no one; its rows and code stay. Disabling a disabled feature changes nothing.
      *
      * @param idOrCode the {@code id_or_code} path parameter
      * @return the response body, once received
      */
-    public CompletableFuture<Void> unarchive(final String idOrCode) {
-        return unarchive(idOrCode, RequestOptions.none());
+    public CompletableFuture<Feature> disable(final String idOrCode) {
+        return disable(idOrCode, FeaturesDisableOptions.none(), RequestOptions.none());
     }
 
     /**
-     * Unarchive a feature
+     * Disable a feature
      *
-     * <p>Makes the feature active again with all its entitlements. Fails while another feature uses
-     * its code.
+     * <p>It entitles no one; its rows and code stay. Disabling a disabled feature changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<Feature> disable(
+            final String idOrCode, final FeaturesDisableOptions options) {
+        return disable(idOrCode, options, RequestOptions.none());
+    }
+
+    /**
+     * Disable a feature
+     *
+     * <p>It entitles no one; its rows and code stay. Disabling a disabled feature changes nothing.
      *
      * @param idOrCode the {@code id_or_code} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<Void> unarchive(
+    public CompletableFuture<Feature> disable(
             final String idOrCode, final RequestOptions requestOptions) {
-        return sync.exchangeUnarchive(idOrCode, requestOptions).sendAsync();
+        return disable(idOrCode, FeaturesDisableOptions.none(), requestOptions);
+    }
+
+    /**
+     * Disable a feature
+     *
+     * <p>It entitles no one; its rows and code stay. Disabling a disabled feature changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Feature> disable(
+            final String idOrCode,
+            final FeaturesDisableOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeDisable(idOrCode, options, requestOptions).sendAsync();
+    }
+
+    /**
+     * Enable a feature
+     *
+     * <p>A disabled feature entitles again. Enabling an active feature changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @return the response body, once received
+     */
+    public CompletableFuture<Feature> enable(final String idOrCode) {
+        return enable(idOrCode, FeaturesEnableOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Enable a feature
+     *
+     * <p>A disabled feature entitles again. Enabling an active feature changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<Feature> enable(
+            final String idOrCode, final FeaturesEnableOptions options) {
+        return enable(idOrCode, options, RequestOptions.none());
+    }
+
+    /**
+     * Enable a feature
+     *
+     * <p>A disabled feature entitles again. Enabling an active feature changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Feature> enable(
+            final String idOrCode, final RequestOptions requestOptions) {
+        return enable(idOrCode, FeaturesEnableOptions.none(), requestOptions);
+    }
+
+    /**
+     * Enable a feature
+     *
+     * <p>A disabled feature entitles again. Enabling an active feature changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Feature> enable(
+            final String idOrCode,
+            final FeaturesEnableOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeEnable(idOrCode, options, requestOptions).sendAsync();
+    }
+
+    /**
+     * Unarchive a feature
+     *
+     * <p>Active again with its rows. By id, or by the code it had; <code>409 code_taken</code>
+     * while a live feature holds that code. Unarchiving a feature not archived changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @return the response body, once received
+     */
+    public CompletableFuture<Feature> unarchive(final String idOrCode) {
+        return unarchive(idOrCode, FeaturesUnarchiveOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Unarchive a feature
+     *
+     * <p>Active again with its rows. By id, or by the code it had; <code>409 code_taken</code>
+     * while a live feature holds that code. Unarchiving a feature not archived changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<Feature> unarchive(
+            final String idOrCode, final FeaturesUnarchiveOptions options) {
+        return unarchive(idOrCode, options, RequestOptions.none());
+    }
+
+    /**
+     * Unarchive a feature
+     *
+     * <p>Active again with its rows. By id, or by the code it had; <code>409 code_taken</code>
+     * while a live feature holds that code. Unarchiving a feature not archived changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Feature> unarchive(
+            final String idOrCode, final RequestOptions requestOptions) {
+        return unarchive(idOrCode, FeaturesUnarchiveOptions.none(), requestOptions);
+    }
+
+    /**
+     * Unarchive a feature
+     *
+     * <p>Active again with its rows. By id, or by the code it had; <code>409 code_taken</code>
+     * while a live feature holds that code. Unarchiving a feature not archived changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Feature> unarchive(
+            final String idOrCode,
+            final FeaturesUnarchiveOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeUnarchive(idOrCode, options, requestOptions).sendAsync();
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -235,6 +478,10 @@ public final class FeaturesAsync {
         /**
          * List features
          *
+         * <p>The tenant's features, newest first unless <code>order=asc</code>, paged by cursor:
+         * the active and disabled ones, or those of <code>status</code> (<code>archived</code> to
+         * list the archived ones).
+         *
          * @return the status, headers and page, once received
          */
         public CompletableFuture<ApiResponse<FeaturesListAsyncPage>> list() {
@@ -243,6 +490,10 @@ public final class FeaturesAsync {
 
         /**
          * List features
+         *
+         * <p>The tenant's features, newest first unless <code>order=asc</code>, paged by cursor:
+         * the active and disabled ones, or those of <code>status</code> (<code>archived</code> to
+         * list the archived ones).
          *
          * @param options the optional parameters
          * @return the status, headers and page, once received
@@ -255,6 +506,10 @@ public final class FeaturesAsync {
         /**
          * List features
          *
+         * <p>The tenant's features, newest first unless <code>order=asc</code>, paged by cursor:
+         * the active and disabled ones, or those of <code>status</code> (<code>archived</code> to
+         * list the archived ones).
+         *
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page, once received
          */
@@ -265,6 +520,10 @@ public final class FeaturesAsync {
 
         /**
          * List features
+         *
+         * <p>The tenant's features, newest first unless <code>order=asc</code>, paged by cursor:
+         * the active and disabled ones, or those of <code>status</code> (<code>archived</code> to
+         * list the archived ones).
          *
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
@@ -285,29 +544,68 @@ public final class FeaturesAsync {
         /**
          * Create a feature
          *
-         * @param createFeatureRequest the request body
+         * <p>The feature, the managed quantity its limit counts per unit of and its default rows,
+         * in one transaction.
+         *
+         * @param createFeature the request body
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Feature>> create(
-                final CreateFeatureRequest createFeatureRequest) {
-            return create(createFeatureRequest, RequestOptions.none());
+        public CompletableFuture<ApiResponse<Feature>> create(final CreateFeature createFeature) {
+            return create(createFeature, FeaturesCreateOptions.none(), RequestOptions.none());
         }
 
         /**
          * Create a feature
          *
-         * @param createFeatureRequest the request body
+         * <p>The feature, the managed quantity its limit counts per unit of and its default rows,
+         * in one transaction.
+         *
+         * @param createFeature the request body
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Feature>> create(
+                final CreateFeature createFeature, final FeaturesCreateOptions options) {
+            return create(createFeature, options, RequestOptions.none());
+        }
+
+        /**
+         * Create a feature
+         *
+         * <p>The feature, the managed quantity its limit counts per unit of and its default rows,
+         * in one transaction.
+         *
+         * @param createFeature the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<Feature>> create(
-                final CreateFeatureRequest createFeatureRequest,
-                final RequestOptions requestOptions) {
-            return sync.exchangeCreate(createFeatureRequest, requestOptions).sendRawAsync();
+                final CreateFeature createFeature, final RequestOptions requestOptions) {
+            return create(createFeature, FeaturesCreateOptions.none(), requestOptions);
         }
 
         /**
-         * Get feature details
+         * Create a feature
+         *
+         * <p>The feature, the managed quantity its limit counts per unit of and its default rows,
+         * in one transaction.
+         *
+         * @param createFeature the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Feature>> create(
+                final CreateFeature createFeature,
+                final FeaturesCreateOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeCreate(createFeature, options, requestOptions).sendRawAsync();
+        }
+
+        /**
+         * Get a feature
+         *
+         * <p>By id, or by code: the live feature holding it, else the archived one that had it.
          *
          * @param idOrCode the {@code id_or_code} path parameter
          * @return the status, headers and body, once received
@@ -317,7 +615,9 @@ public final class FeaturesAsync {
         }
 
         /**
-         * Get feature details
+         * Get a feature
+         *
+         * <p>By id, or by code: the live feature holding it, else the archived one that had it.
          *
          * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
@@ -331,91 +631,278 @@ public final class FeaturesAsync {
         /**
          * Update a feature
          *
-         * <p>Partially update feature fields. Code, kind and product are immutable. Changing the
-         * level moves the rows on the feature's level with it.
+         * <p>A JSON merge patch of the feature as written, its fields, its quantity and its
+         * defaults in one transaction. Its type, value type, counting and metric are fixed (<code>
+         * 422 invalid</code> when sent otherwise); an option a row still holds cannot be removed;
+         * <code>applies_per</code> changes only while the feature has no rows.
          *
          * @param idOrCode the {@code id_or_code} path parameter
-         * @param updateFeatureRequest the request body
+         * @param updateFeature the request body
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<Feature>> update(
-                final String idOrCode, final UpdateFeatureRequest updateFeatureRequest) {
-            return update(idOrCode, updateFeatureRequest, RequestOptions.none());
+                final String idOrCode, final UpdateFeature updateFeature) {
+            return update(idOrCode, updateFeature, RequestOptions.none());
         }
 
         /**
          * Update a feature
          *
-         * <p>Partially update feature fields. Code, kind and product are immutable. Changing the
-         * level moves the rows on the feature's level with it.
+         * <p>A JSON merge patch of the feature as written, its fields, its quantity and its
+         * defaults in one transaction. Its type, value type, counting and metric are fixed (<code>
+         * 422 invalid</code> when sent otherwise); an option a row still holds cannot be removed;
+         * <code>applies_per</code> changes only while the feature has no rows.
          *
          * @param idOrCode the {@code id_or_code} path parameter
-         * @param updateFeatureRequest the request body
+         * @param updateFeature the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<Feature>> update(
                 final String idOrCode,
-                final UpdateFeatureRequest updateFeatureRequest,
+                final UpdateFeature updateFeature,
                 final RequestOptions requestOptions) {
-            return sync.exchangeUpdate(idOrCode, updateFeatureRequest, requestOptions)
-                    .sendRawAsync();
+            return sync.exchangeUpdate(idOrCode, updateFeature, requestOptions).sendRawAsync();
         }
 
         /**
          * Archive a feature
          *
-         * <p>Turns the feature off and hides it and its entitlements until it is unarchived, and
-         * frees its code for a new feature.
+         * <p>It entitles no one, its code is free for a new feature, and it and its rows are hidden
+         * until it is unarchived. Archiving an archived feature changes nothing.
          *
          * @param idOrCode the {@code id_or_code} path parameter
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Void>> archive(final String idOrCode) {
-            return archive(idOrCode, RequestOptions.none());
+        public CompletableFuture<ApiResponse<Feature>> archive(final String idOrCode) {
+            return archive(idOrCode, FeaturesArchiveOptions.none(), RequestOptions.none());
         }
 
         /**
          * Archive a feature
          *
-         * <p>Turns the feature off and hides it and its entitlements until it is unarchived, and
-         * frees its code for a new feature.
+         * <p>It entitles no one, its code is free for a new feature, and it and its rows are hidden
+         * until it is unarchived. Archiving an archived feature changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Feature>> archive(
+                final String idOrCode, final FeaturesArchiveOptions options) {
+            return archive(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Archive a feature
+         *
+         * <p>It entitles no one, its code is free for a new feature, and it and its rows are hidden
+         * until it is unarchived. Archiving an archived feature changes nothing.
          *
          * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Void>> archive(
+        public CompletableFuture<ApiResponse<Feature>> archive(
                 final String idOrCode, final RequestOptions requestOptions) {
-            return sync.exchangeArchive(idOrCode, requestOptions).sendRawAsync();
+            return archive(idOrCode, FeaturesArchiveOptions.none(), requestOptions);
         }
 
         /**
-         * Unarchive a feature
+         * Archive a feature
          *
-         * <p>Makes the feature active again with all its entitlements. Fails while another feature
-         * uses its code.
+         * <p>It entitles no one, its code is free for a new feature, and it and its rows are hidden
+         * until it is unarchived. Archiving an archived feature changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Feature>> archive(
+                final String idOrCode,
+                final FeaturesArchiveOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeArchive(idOrCode, options, requestOptions).sendRawAsync();
+        }
+
+        /**
+         * Disable a feature
+         *
+         * <p>It entitles no one; its rows and code stay. Disabling a disabled feature changes
+         * nothing.
          *
          * @param idOrCode the {@code id_or_code} path parameter
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Void>> unarchive(final String idOrCode) {
-            return unarchive(idOrCode, RequestOptions.none());
+        public CompletableFuture<ApiResponse<Feature>> disable(final String idOrCode) {
+            return disable(idOrCode, FeaturesDisableOptions.none(), RequestOptions.none());
         }
 
         /**
-         * Unarchive a feature
+         * Disable a feature
          *
-         * <p>Makes the feature active again with all its entitlements. Fails while another feature
-         * uses its code.
+         * <p>It entitles no one; its rows and code stay. Disabling a disabled feature changes
+         * nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Feature>> disable(
+                final String idOrCode, final FeaturesDisableOptions options) {
+            return disable(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Disable a feature
+         *
+         * <p>It entitles no one; its rows and code stay. Disabling a disabled feature changes
+         * nothing.
          *
          * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Void>> unarchive(
+        public CompletableFuture<ApiResponse<Feature>> disable(
                 final String idOrCode, final RequestOptions requestOptions) {
-            return sync.exchangeUnarchive(idOrCode, requestOptions).sendRawAsync();
+            return disable(idOrCode, FeaturesDisableOptions.none(), requestOptions);
+        }
+
+        /**
+         * Disable a feature
+         *
+         * <p>It entitles no one; its rows and code stay. Disabling a disabled feature changes
+         * nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Feature>> disable(
+                final String idOrCode,
+                final FeaturesDisableOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeDisable(idOrCode, options, requestOptions).sendRawAsync();
+        }
+
+        /**
+         * Enable a feature
+         *
+         * <p>A disabled feature entitles again. Enabling an active feature changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Feature>> enable(final String idOrCode) {
+            return enable(idOrCode, FeaturesEnableOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Enable a feature
+         *
+         * <p>A disabled feature entitles again. Enabling an active feature changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Feature>> enable(
+                final String idOrCode, final FeaturesEnableOptions options) {
+            return enable(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Enable a feature
+         *
+         * <p>A disabled feature entitles again. Enabling an active feature changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Feature>> enable(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return enable(idOrCode, FeaturesEnableOptions.none(), requestOptions);
+        }
+
+        /**
+         * Enable a feature
+         *
+         * <p>A disabled feature entitles again. Enabling an active feature changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Feature>> enable(
+                final String idOrCode,
+                final FeaturesEnableOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeEnable(idOrCode, options, requestOptions).sendRawAsync();
+        }
+
+        /**
+         * Unarchive a feature
+         *
+         * <p>Active again with its rows. By id, or by the code it had; <code>409 code_taken</code>
+         * while a live feature holds that code. Unarchiving a feature not archived changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Feature>> unarchive(final String idOrCode) {
+            return unarchive(idOrCode, FeaturesUnarchiveOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Unarchive a feature
+         *
+         * <p>Active again with its rows. By id, or by the code it had; <code>409 code_taken</code>
+         * while a live feature holds that code. Unarchiving a feature not archived changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Feature>> unarchive(
+                final String idOrCode, final FeaturesUnarchiveOptions options) {
+            return unarchive(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Unarchive a feature
+         *
+         * <p>Active again with its rows. By id, or by the code it had; <code>409 code_taken</code>
+         * while a live feature holds that code. Unarchiving a feature not archived changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Feature>> unarchive(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return unarchive(idOrCode, FeaturesUnarchiveOptions.none(), requestOptions);
+        }
+
+        /**
+         * Unarchive a feature
+         *
+         * <p>Active again with its rows. By id, or by the code it had; <code>409 code_taken</code>
+         * while a live feature holds that code. Unarchiving a feature not archived changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Feature>> unarchive(
+                final String idOrCode,
+                final FeaturesUnarchiveOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeUnarchive(idOrCode, options, requestOptions).sendRawAsync();
         }
     }
 }

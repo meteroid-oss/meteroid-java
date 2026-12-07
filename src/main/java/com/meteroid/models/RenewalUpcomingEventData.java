@@ -9,17 +9,22 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A subscription reached a notice checkpoint before it renews, its term ends or it cancels (<code>
+ * subscription.renewal_upcoming</code>, R-157).
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -27,15 +32,8 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class RenewalUpcomingEventData {
-    @JsonProperty("auto_renew")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Boolean> autoRenew = JsonField.missing();
-
-    @JsonProperty("currency")
-    private String currency;
-
-    @JsonProperty("customer_id")
-    private String customerId;
+    @JsonProperty("customer")
+    private CustomerRef customer;
 
     @JsonProperty("days_before")
     private Integer daysBefore;
@@ -43,56 +41,42 @@ public final class RenewalUpcomingEventData {
     @JsonProperty("mode")
     private RenewalMode mode;
 
-    @JsonProperty("mrr_cents")
-    private Long mrrCents;
+    @JsonProperty("mrr")
+    private Money mrr;
 
-    @JsonProperty("notice_days")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> noticeDays = JsonField.missing();
+    @JsonProperty("notified_at")
+    private OffsetDateTime notifiedAt;
 
     @JsonProperty("opt_out_deadline")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<LocalDate> optOutDeadline = JsonField.missing();
-
-    @JsonProperty("plan_name")
-    private String planName;
+    private LocalDate optOutDeadline;
 
     @JsonProperty("renewal_date")
     private LocalDate renewalDate;
 
-    @JsonProperty("renewal_months")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> renewalMonths = JsonField.missing();
-
     @JsonProperty("source")
     private RenewalSource source;
 
-    @JsonProperty("subscription_id")
-    private String subscriptionId;
+    @JsonProperty("subscription")
+    private Subscription subscription;
 
-    @JsonProperty("uplift_percent")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> upliftPercent = JsonField.missing();
+    @JsonProperty("term")
+    private RenewalTerm term;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private RenewalUpcomingEventData() {}
 
     private RenewalUpcomingEventData(Builder builder) {
-        this.autoRenew = builder.autoRenew;
-        this.currency = builder.currency;
-        this.customerId = builder.customerId;
+        this.customer = builder.customer;
         this.daysBefore = builder.daysBefore;
         this.mode = builder.mode;
-        this.mrrCents = builder.mrrCents;
-        this.noticeDays = builder.noticeDays;
+        this.mrr = builder.mrr;
+        this.notifiedAt = builder.notifiedAt;
         this.optOutDeadline = builder.optOutDeadline;
-        this.planName = builder.planName;
         this.renewalDate = builder.renewalDate;
-        this.renewalMonths = builder.renewalMonths;
         this.source = builder.source;
-        this.subscriptionId = builder.subscriptionId;
-        this.upliftPercent = builder.upliftPercent;
+        this.subscription = builder.subscription;
+        this.term = builder.term;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -112,49 +96,27 @@ public final class RenewalUpcomingEventData {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.autoRenew = autoRenew;
-        builder.currency = currency;
-        builder.customerId = customerId;
+        builder.customer = customer;
         builder.daysBefore = daysBefore;
         builder.mode = mode;
-        builder.mrrCents = mrrCents;
-        builder.noticeDays = noticeDays;
+        builder.mrr = mrr;
+        builder.notifiedAt = notifiedAt;
         builder.optOutDeadline = optOutDeadline;
-        builder.planName = planName;
         builder.renewalDate = renewalDate;
-        builder.renewalMonths = renewalMonths;
         builder.source = source;
-        builder.subscriptionId = subscriptionId;
-        builder.upliftPercent = upliftPercent;
+        builder.subscription = subscription;
+        builder.term = term;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The term's renewal, for a subscription under a contract term.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<Boolean> autoRenew() {
-        return autoRenew.asOptional();
-    }
-
-    /**
-     * The {@code currency} property.
+     * The {@code customer} property.
      *
      * @return the value, never null
      */
-    public String currency() {
-        return Utils.required(currency, "currency");
-    }
-
-    /**
-     * The {@code customer_id} property.
-     *
-     * @return the value, never null
-     */
-    public String customerId() {
-        return Utils.required(customerId, "customer_id");
+    public CustomerRef customer() {
+        return Utils.required(customer, "customer");
     }
 
     /**
@@ -176,39 +138,30 @@ public final class RenewalUpcomingEventData {
     }
 
     /**
-     * The {@code mrr_cents} property.
+     * The subscription's monthly recurring revenue when the notice was made, tax excluded.
      *
      * @return the value, never null
      */
-    public Long mrrCents() {
-        return Utils.required(mrrCents, "mrr_cents");
+    public Money mrr() {
+        return Utils.required(mrr, "mrr");
     }
 
     /**
-     * The {@code notice_days} property.
+     * The {@code notified_at} property.
      *
-     * @return the value, empty when unset or null
+     * @return the value, never null
      */
-    public Optional<Integer> noticeDays() {
-        return noticeDays.asOptional();
+    public OffsetDateTime notifiedAt() {
+        return Utils.required(notifiedAt, "notified_at");
     }
 
     /**
      * The last day the renewal can be opted out of, for a term renewing with notice.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<LocalDate> optOutDeadline() {
-        return optOutDeadline.asOptional();
-    }
-
-    /**
-     * The {@code plan_name} property.
-     *
-     * @return the value, never null
-     */
-    public String planName() {
-        return Utils.required(planName, "plan_name");
+        return Optional.ofNullable(optOutDeadline);
     }
 
     /**
@@ -221,15 +174,6 @@ public final class RenewalUpcomingEventData {
     }
 
     /**
-     * The {@code renewal_months} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<Integer> renewalMonths() {
-        return renewalMonths.asOptional();
-    }
-
-    /**
      * The {@code source} property.
      *
      * @return the value, never null
@@ -239,21 +183,21 @@ public final class RenewalUpcomingEventData {
     }
 
     /**
-     * The {@code subscription_id} property.
+     * The subscription, as <code>GET /subscriptions/{id}</code> reads it.
      *
      * @return the value, never null
      */
-    public String subscriptionId() {
-        return Utils.required(subscriptionId, "subscription_id");
+    public Subscription subscription() {
+        return Utils.required(subscription, "subscription");
     }
 
     /**
-     * Percent added at the renewal to each fee priced by one amount, as a decimal string.
+     * The contract term, for a subscription under one.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<String> upliftPercent() {
-        return upliftPercent.asOptional();
+    public Optional<RenewalTerm> term() {
+        return Optional.ofNullable(term);
     }
 
     /**
@@ -284,74 +228,58 @@ public final class RenewalUpcomingEventData {
             return false;
         }
         RenewalUpcomingEventData that = (RenewalUpcomingEventData) o;
-        return Objects.equals(autoRenew, that.autoRenew)
-                && Objects.equals(currency, that.currency)
-                && Objects.equals(customerId, that.customerId)
+        return Objects.equals(customer, that.customer)
                 && Objects.equals(daysBefore, that.daysBefore)
                 && Objects.equals(mode, that.mode)
-                && Objects.equals(mrrCents, that.mrrCents)
-                && Objects.equals(noticeDays, that.noticeDays)
+                && Objects.equals(mrr, that.mrr)
+                && Objects.equals(notifiedAt, that.notifiedAt)
                 && Objects.equals(optOutDeadline, that.optOutDeadline)
-                && Objects.equals(planName, that.planName)
                 && Objects.equals(renewalDate, that.renewalDate)
-                && Objects.equals(renewalMonths, that.renewalMonths)
                 && Objects.equals(source, that.source)
-                && Objects.equals(subscriptionId, that.subscriptionId)
-                && Objects.equals(upliftPercent, that.upliftPercent)
+                && Objects.equals(subscription, that.subscription)
+                && Objects.equals(term, that.term)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
-                autoRenew,
-                currency,
-                customerId,
+                customer,
                 daysBefore,
                 mode,
-                mrrCents,
-                noticeDays,
+                mrr,
+                notifiedAt,
                 optOutDeadline,
-                planName,
                 renewalDate,
-                renewalMonths,
                 source,
-                subscriptionId,
-                upliftPercent,
+                subscription,
+                term,
                 additionalProperties);
     }
 
     @Override
     public String toString() {
         return "RenewalUpcomingEventData{"
-                + "autoRenew="
-                + autoRenew
-                + ", currency="
-                + currency
-                + ", customerId="
-                + customerId
+                + "customer="
+                + customer
                 + ", daysBefore="
                 + daysBefore
                 + ", mode="
                 + mode
-                + ", mrrCents="
-                + mrrCents
-                + ", noticeDays="
-                + noticeDays
+                + ", mrr="
+                + mrr
+                + ", notifiedAt="
+                + notifiedAt
                 + ", optOutDeadline="
                 + optOutDeadline
-                + ", planName="
-                + planName
                 + ", renewalDate="
                 + renewalDate
-                + ", renewalMonths="
-                + renewalMonths
                 + ", source="
                 + source
-                + ", subscriptionId="
-                + subscriptionId
-                + ", upliftPercent="
-                + upliftPercent
+                + ", subscription="
+                + subscription
+                + ", term="
+                + term
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -359,54 +287,28 @@ public final class RenewalUpcomingEventData {
 
     /** Builds {@link RenewalUpcomingEventData}. */
     public static final class Builder {
-        private JsonField<Boolean> autoRenew = JsonField.missing();
-        private String currency;
-        private String customerId;
+        private CustomerRef customer;
         private Integer daysBefore;
         private RenewalMode mode;
-        private Long mrrCents;
-        private JsonField<Integer> noticeDays = JsonField.missing();
-        private JsonField<LocalDate> optOutDeadline = JsonField.missing();
-        private String planName;
+        private Money mrr;
+        private OffsetDateTime notifiedAt;
+        private LocalDate optOutDeadline;
         private LocalDate renewalDate;
-        private JsonField<Integer> renewalMonths = JsonField.missing();
         private RenewalSource source;
-        private String subscriptionId;
-        private JsonField<String> upliftPercent = JsonField.missing();
+        private Subscription subscription;
+        private RenewalTerm term;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The term's renewal, for a subscription under a contract term.
+         * The {@code customer} property.
          *
-         * @param autoRenew the value, null to send an explicit {@code null}
+         * @param customer the value
          * @return this builder
          */
-        public Builder autoRenew(Boolean autoRenew) {
-            this.autoRenew = JsonField.ofNullable(autoRenew);
-            return this;
-        }
-
-        /**
-         * The {@code currency} property.
-         *
-         * @param currency the value
-         * @return this builder
-         */
-        public Builder currency(String currency) {
-            this.currency = currency;
-            return this;
-        }
-
-        /**
-         * The {@code customer_id} property.
-         *
-         * @param customerId the value
-         * @return this builder
-         */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
+        public Builder customer(CustomerRef customer) {
+            this.customer = customer;
             return this;
         }
 
@@ -433,46 +335,45 @@ public final class RenewalUpcomingEventData {
         }
 
         /**
-         * The {@code mrr_cents} property.
+         * The {@code mode} property.
          *
-         * @param mrrCents the value
+         * @param mode the value, known to this version of the SDK or not
          * @return this builder
          */
-        public Builder mrrCents(Long mrrCents) {
-            this.mrrCents = mrrCents;
+        public Builder mode(String mode) {
+            return mode(RenewalMode.of(mode));
+        }
+
+        /**
+         * The subscription's monthly recurring revenue when the notice was made, tax excluded.
+         *
+         * @param mrr the value
+         * @return this builder
+         */
+        public Builder mrr(Money mrr) {
+            this.mrr = mrr;
             return this;
         }
 
         /**
-         * The {@code notice_days} property.
+         * The {@code notified_at} property.
          *
-         * @param noticeDays the value, null to send an explicit {@code null}
+         * @param notifiedAt the value
          * @return this builder
          */
-        public Builder noticeDays(Integer noticeDays) {
-            this.noticeDays = JsonField.ofNullable(noticeDays);
+        public Builder notifiedAt(OffsetDateTime notifiedAt) {
+            this.notifiedAt = notifiedAt;
             return this;
         }
 
         /**
          * The last day the renewal can be opted out of, for a term renewing with notice.
          *
-         * @param optOutDeadline the value, null to send an explicit {@code null}
+         * @param optOutDeadline the value
          * @return this builder
          */
         public Builder optOutDeadline(LocalDate optOutDeadline) {
-            this.optOutDeadline = JsonField.ofNullable(optOutDeadline);
-            return this;
-        }
-
-        /**
-         * The {@code plan_name} property.
-         *
-         * @param planName the value
-         * @return this builder
-         */
-        public Builder planName(String planName) {
-            this.planName = planName;
+            this.optOutDeadline = optOutDeadline;
             return this;
         }
 
@@ -488,17 +389,6 @@ public final class RenewalUpcomingEventData {
         }
 
         /**
-         * The {@code renewal_months} property.
-         *
-         * @param renewalMonths the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder renewalMonths(Integer renewalMonths) {
-            this.renewalMonths = JsonField.ofNullable(renewalMonths);
-            return this;
-        }
-
-        /**
          * The {@code source} property.
          *
          * @param source the value
@@ -510,24 +400,34 @@ public final class RenewalUpcomingEventData {
         }
 
         /**
-         * The {@code subscription_id} property.
+         * The {@code source} property.
          *
-         * @param subscriptionId the value
+         * @param source the value, known to this version of the SDK or not
          * @return this builder
          */
-        public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = subscriptionId;
+        public Builder source(String source) {
+            return source(RenewalSource.of(source));
+        }
+
+        /**
+         * The subscription, as <code>GET /subscriptions/{id}</code> reads it.
+         *
+         * @param subscription the value
+         * @return this builder
+         */
+        public Builder subscription(Subscription subscription) {
+            this.subscription = subscription;
             return this;
         }
 
         /**
-         * Percent added at the renewal to each fee priced by one amount, as a decimal string.
+         * The contract term, for a subscription under one.
          *
-         * @param upliftPercent the value, null to send an explicit {@code null}
+         * @param term the value
          * @return this builder
          */
-        public Builder upliftPercent(String upliftPercent) {
-            this.upliftPercent = JsonField.ofNullable(upliftPercent);
+        public Builder term(RenewalTerm term) {
+            this.term = term;
             return this;
         }
 
@@ -572,15 +472,14 @@ public final class RenewalUpcomingEventData {
          * @throws IllegalStateException when a required property is not set
          */
         public RenewalUpcomingEventData build() {
-            Utils.checkRequired(currency, "currency");
-            Utils.checkRequired(customerId, "customer_id");
+            Utils.checkRequired(customer, "customer");
             Utils.checkRequired(daysBefore, "days_before");
             Utils.checkRequired(mode, "mode");
-            Utils.checkRequired(mrrCents, "mrr_cents");
-            Utils.checkRequired(planName, "plan_name");
+            Utils.checkRequired(mrr, "mrr");
+            Utils.checkRequired(notifiedAt, "notified_at");
             Utils.checkRequired(renewalDate, "renewal_date");
             Utils.checkRequired(source, "source");
-            Utils.checkRequired(subscriptionId, "subscription_id");
+            Utils.checkRequired(subscription, "subscription");
             return new RenewalUpcomingEventData(this);
         }
     }

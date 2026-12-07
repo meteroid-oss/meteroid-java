@@ -3,10 +3,10 @@ package com.meteroid.api;
 
 import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
-import com.meteroid.models.CreateProductRequest;
+import com.meteroid.models.CreateProduct;
 import com.meteroid.models.Product;
-import com.meteroid.models.ProductListResponse;
-import com.meteroid.models.UpdateProductRequest;
+import com.meteroid.models.ProductList;
+import com.meteroid.models.UpdateProduct;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -19,8 +19,6 @@ public final class ProductsAsync {
     private final Products sync;
     private final WithRawResponse withRawResponse;
 
-    private final ProductsEntitlementsAsync entitlements;
-
     /**
      * The operations, sending through {@code sync}.
      *
@@ -29,8 +27,6 @@ public final class ProductsAsync {
     public ProductsAsync(Products sync) {
         this.sync = sync;
         this.withRawResponse = new WithRawResponse();
-
-        this.entitlements = new ProductsEntitlementsAsync(sync.entitlements());
     }
 
     /**
@@ -43,16 +39,11 @@ public final class ProductsAsync {
     }
 
     /**
-     * The {@code entitlements} operations.
-     *
-     * @return the operations
-     */
-    public ProductsEntitlementsAsync entitlements() {
-        return entitlements;
-    }
-
-    /**
      * List products
+     *
+     * <p>The tenant's products, newest first unless <code>order=asc</code>, paged by cursor,
+     * narrowed to one <code>family</code>. Archived ones are left out unless <code>include_archived
+     * </code>.
      *
      * @return the page, once received
      */
@@ -62,6 +53,10 @@ public final class ProductsAsync {
 
     /**
      * List products
+     *
+     * <p>The tenant's products, newest first unless <code>order=asc</code>, paged by cursor,
+     * narrowed to one <code>family</code>. Archived ones are left out unless <code>include_archived
+     * </code>.
      *
      * @param options the optional parameters
      * @return the page, once received
@@ -73,6 +68,10 @@ public final class ProductsAsync {
     /**
      * List products
      *
+     * <p>The tenant's products, newest first unless <code>order=asc</code>, paged by cursor,
+     * narrowed to one <code>family</code>. Archived ones are left out unless <code>include_archived
+     * </code>.
+     *
      * @param requestOptions headers, timeout and retries of this call
      * @return the page, once received
      */
@@ -82,6 +81,10 @@ public final class ProductsAsync {
 
     /**
      * List products
+     *
+     * <p>The tenant's products, newest first unless <code>order=asc</code>, paged by cursor,
+     * narrowed to one <code>family</code>. Archived ones are left out unless <code>include_archived
+     * </code>.
      *
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
@@ -95,138 +98,253 @@ public final class ProductsAsync {
     }
 
     private ProductsListAsyncPage pageOfList(
-            ProductListResponse response,
+            ProductList response,
             final ProductsListOptions options,
             final RequestOptions requestOptions) {
         List<Product> items = Products.itemsOfList(response);
-        Integer next = Products.nextOfList(response, items, options.page().orElse(0));
+        String next = Products.nextOfList(response, items, options.after().orElse(null));
         return new ProductsListAsyncPage(
                 response,
                 items,
                 next == null
                         ? null
-                        : () -> list(options.toBuilder().page(next).build(), requestOptions));
+                        : () -> list(options.toBuilder().after(next).build(), requestOptions));
     }
 
     /**
      * Create a product
      *
-     * @param createProductRequest the request body
+     * <p>In the family named (live), else the tenant's default family. It grants nothing yet: its
+     * features are made with <code>POST /features</code>, then its entitlements set with <code>
+     * PATCH /products/{id_or_code}</code>.
+     *
+     * @param createProduct the request body
      * @return the response body, once received
      */
-    public CompletableFuture<Product> create(final CreateProductRequest createProductRequest) {
-        return create(createProductRequest, RequestOptions.none());
+    public CompletableFuture<Product> create(final CreateProduct createProduct) {
+        return create(createProduct, ProductsCreateOptions.none(), RequestOptions.none());
     }
 
     /**
      * Create a product
      *
-     * @param createProductRequest the request body
+     * <p>In the family named (live), else the tenant's default family. It grants nothing yet: its
+     * features are made with <code>POST /features</code>, then its entitlements set with <code>
+     * PATCH /products/{id_or_code}</code>.
+     *
+     * @param createProduct the request body
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<Product> create(
+            final CreateProduct createProduct, final ProductsCreateOptions options) {
+        return create(createProduct, options, RequestOptions.none());
+    }
+
+    /**
+     * Create a product
+     *
+     * <p>In the family named (live), else the tenant's default family. It grants nothing yet: its
+     * features are made with <code>POST /features</code>, then its entitlements set with <code>
+     * PATCH /products/{id_or_code}</code>.
+     *
+     * @param createProduct the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
     public CompletableFuture<Product> create(
-            final CreateProductRequest createProductRequest, final RequestOptions requestOptions) {
-        return sync.exchangeCreate(createProductRequest, requestOptions).sendAsync();
+            final CreateProduct createProduct, final RequestOptions requestOptions) {
+        return create(createProduct, ProductsCreateOptions.none(), requestOptions);
     }
 
     /**
-     * Get product details
+     * Create a product
      *
-     * @param productId the {@code product_id} path parameter
+     * <p>In the family named (live), else the tenant's default family. It grants nothing yet: its
+     * features are made with <code>POST /features</code>, then its entitlements set with <code>
+     * PATCH /products/{id_or_code}</code>.
+     *
+     * @param createProduct the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<Product> retrieve(final String productId) {
-        return retrieve(productId, RequestOptions.none());
+    public CompletableFuture<Product> create(
+            final CreateProduct createProduct,
+            final ProductsCreateOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeCreate(createProduct, options, requestOptions).sendAsync();
     }
 
     /**
-     * Get product details
+     * Get a product
      *
-     * @param productId the {@code product_id} path parameter
+     * <p>By id or code, archived or not, with what it grants.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @return the response body, once received
+     */
+    public CompletableFuture<Product> retrieve(final String idOrCode) {
+        return retrieve(idOrCode, RequestOptions.none());
+    }
+
+    /**
+     * Get a product
+     *
+     * <p>By id or code, archived or not, with what it grants.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
     public CompletableFuture<Product> retrieve(
-            final String productId, final RequestOptions requestOptions) {
-        return sync.exchangeRetrieve(productId, requestOptions).sendAsync();
+            final String idOrCode, final RequestOptions requestOptions) {
+        return sync.exchangeRetrieve(idOrCode, requestOptions).sendAsync();
     }
 
     /**
      * Update a product
      *
-     * <p>Partially update product fields. A <code>fee_structure</code> is ignored: the charges
-     * using the product own how it is billed.
+     * <p>A JSON merge patch; the code never changes.
      *
-     * @param productId the {@code product_id} path parameter
-     * @param updateProductRequest the request body
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param updateProduct the request body
      * @return the response body, once received
      */
     public CompletableFuture<Product> update(
-            final String productId, final UpdateProductRequest updateProductRequest) {
-        return update(productId, updateProductRequest, RequestOptions.none());
+            final String idOrCode, final UpdateProduct updateProduct) {
+        return update(idOrCode, updateProduct, RequestOptions.none());
     }
 
     /**
      * Update a product
      *
-     * <p>Partially update product fields. A <code>fee_structure</code> is ignored: the charges
-     * using the product own how it is billed.
+     * <p>A JSON merge patch; the code never changes.
      *
-     * @param productId the {@code product_id} path parameter
-     * @param updateProductRequest the request body
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param updateProduct the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
     public CompletableFuture<Product> update(
-            final String productId,
-            final UpdateProductRequest updateProductRequest,
+            final String idOrCode,
+            final UpdateProduct updateProduct,
             final RequestOptions requestOptions) {
-        return sync.exchangeUpdate(productId, updateProductRequest, requestOptions).sendAsync();
+        return sync.exchangeUpdate(idOrCode, updateProduct, requestOptions).sendAsync();
     }
 
     /**
      * Archive a product
      *
-     * @param productId the {@code product_id} path parameter
+     * <p>Off the catalog for new charges; the charges billing it keep billing it.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @return the response body, once received
      */
-    public CompletableFuture<Void> archive(final String productId) {
-        return archive(productId, RequestOptions.none());
+    public CompletableFuture<Product> archive(final String idOrCode) {
+        return archive(idOrCode, ProductsArchiveOptions.none(), RequestOptions.none());
     }
 
     /**
      * Archive a product
      *
-     * @param productId the {@code product_id} path parameter
+     * <p>Off the catalog for new charges; the charges billing it keep billing it.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<Product> archive(
+            final String idOrCode, final ProductsArchiveOptions options) {
+        return archive(idOrCode, options, RequestOptions.none());
+    }
+
+    /**
+     * Archive a product
+     *
+     * <p>Off the catalog for new charges; the charges billing it keep billing it.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<Void> archive(
-            final String productId, final RequestOptions requestOptions) {
-        return sync.exchangeArchive(productId, requestOptions).sendAsync();
+    public CompletableFuture<Product> archive(
+            final String idOrCode, final RequestOptions requestOptions) {
+        return archive(idOrCode, ProductsArchiveOptions.none(), requestOptions);
+    }
+
+    /**
+     * Archive a product
+     *
+     * <p>Off the catalog for new charges; the charges billing it keep billing it.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Product> archive(
+            final String idOrCode,
+            final ProductsArchiveOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeArchive(idOrCode, options, requestOptions).sendAsync();
     }
 
     /**
      * Unarchive a product
      *
-     * @param productId the {@code product_id} path parameter
+     * <p>Back on the catalog for new charges. Unarchiving a live product changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @return the response body, once received
      */
-    public CompletableFuture<Void> unarchive(final String productId) {
-        return unarchive(productId, RequestOptions.none());
+    public CompletableFuture<Product> unarchive(final String idOrCode) {
+        return unarchive(idOrCode, ProductsUnarchiveOptions.none(), RequestOptions.none());
     }
 
     /**
      * Unarchive a product
      *
-     * @param productId the {@code product_id} path parameter
+     * <p>Back on the catalog for new charges. Unarchiving a live product changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<Product> unarchive(
+            final String idOrCode, final ProductsUnarchiveOptions options) {
+        return unarchive(idOrCode, options, RequestOptions.none());
+    }
+
+    /**
+     * Unarchive a product
+     *
+     * <p>Back on the catalog for new charges. Unarchiving a live product changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<Void> unarchive(
-            final String productId, final RequestOptions requestOptions) {
-        return sync.exchangeUnarchive(productId, requestOptions).sendAsync();
+    public CompletableFuture<Product> unarchive(
+            final String idOrCode, final RequestOptions requestOptions) {
+        return unarchive(idOrCode, ProductsUnarchiveOptions.none(), requestOptions);
+    }
+
+    /**
+     * Unarchive a product
+     *
+     * <p>Back on the catalog for new charges. Unarchiving a live product changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Product> unarchive(
+            final String idOrCode,
+            final ProductsUnarchiveOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeUnarchive(idOrCode, options, requestOptions).sendAsync();
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -234,16 +352,11 @@ public final class ProductsAsync {
         private WithRawResponse() {}
 
         /**
-         * The {@code entitlements} operations.
-         *
-         * @return the operations
-         */
-        public ProductsEntitlementsAsync.WithRawResponse entitlements() {
-            return ProductsAsync.this.entitlements.withRawResponse();
-        }
-
-        /**
          * List products
+         *
+         * <p>The tenant's products, newest first unless <code>order=asc</code>, paged by cursor,
+         * narrowed to one <code>family</code>. Archived ones are left out unless <code>
+         * include_archived</code>.
          *
          * @return the status, headers and page, once received
          */
@@ -253,6 +366,10 @@ public final class ProductsAsync {
 
         /**
          * List products
+         *
+         * <p>The tenant's products, newest first unless <code>order=asc</code>, paged by cursor,
+         * narrowed to one <code>family</code>. Archived ones are left out unless <code>
+         * include_archived</code>.
          *
          * @param options the optional parameters
          * @return the status, headers and page, once received
@@ -265,6 +382,10 @@ public final class ProductsAsync {
         /**
          * List products
          *
+         * <p>The tenant's products, newest first unless <code>order=asc</code>, paged by cursor,
+         * narrowed to one <code>family</code>. Archived ones are left out unless <code>
+         * include_archived</code>.
+         *
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page, once received
          */
@@ -275,6 +396,10 @@ public final class ProductsAsync {
 
         /**
          * List products
+         *
+         * <p>The tenant's products, newest first unless <code>order=asc</code>, paged by cursor,
+         * narrowed to one <code>family</code>. Archived ones are left out unless <code>
+         * include_archived</code>.
          *
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
@@ -295,125 +420,237 @@ public final class ProductsAsync {
         /**
          * Create a product
          *
-         * @param createProductRequest the request body
+         * <p>In the family named (live), else the tenant's default family. It grants nothing yet:
+         * its features are made with <code>POST /features</code>, then its entitlements set with
+         * <code>PATCH /products/{id_or_code}</code>.
+         *
+         * @param createProduct the request body
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Product>> create(
-                final CreateProductRequest createProductRequest) {
-            return create(createProductRequest, RequestOptions.none());
+        public CompletableFuture<ApiResponse<Product>> create(final CreateProduct createProduct) {
+            return create(createProduct, ProductsCreateOptions.none(), RequestOptions.none());
         }
 
         /**
          * Create a product
          *
-         * @param createProductRequest the request body
+         * <p>In the family named (live), else the tenant's default family. It grants nothing yet:
+         * its features are made with <code>POST /features</code>, then its entitlements set with
+         * <code>PATCH /products/{id_or_code}</code>.
+         *
+         * @param createProduct the request body
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Product>> create(
+                final CreateProduct createProduct, final ProductsCreateOptions options) {
+            return create(createProduct, options, RequestOptions.none());
+        }
+
+        /**
+         * Create a product
+         *
+         * <p>In the family named (live), else the tenant's default family. It grants nothing yet:
+         * its features are made with <code>POST /features</code>, then its entitlements set with
+         * <code>PATCH /products/{id_or_code}</code>.
+         *
+         * @param createProduct the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<Product>> create(
-                final CreateProductRequest createProductRequest,
-                final RequestOptions requestOptions) {
-            return sync.exchangeCreate(createProductRequest, requestOptions).sendRawAsync();
+                final CreateProduct createProduct, final RequestOptions requestOptions) {
+            return create(createProduct, ProductsCreateOptions.none(), requestOptions);
         }
 
         /**
-         * Get product details
+         * Create a product
          *
-         * @param productId the {@code product_id} path parameter
+         * <p>In the family named (live), else the tenant's default family. It grants nothing yet:
+         * its features are made with <code>POST /features</code>, then its entitlements set with
+         * <code>PATCH /products/{id_or_code}</code>.
+         *
+         * @param createProduct the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Product>> retrieve(final String productId) {
-            return retrieve(productId, RequestOptions.none());
+        public CompletableFuture<ApiResponse<Product>> create(
+                final CreateProduct createProduct,
+                final ProductsCreateOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeCreate(createProduct, options, requestOptions).sendRawAsync();
         }
 
         /**
-         * Get product details
+         * Get a product
          *
-         * @param productId the {@code product_id} path parameter
+         * <p>By id or code, archived or not, with what it grants.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Product>> retrieve(final String idOrCode) {
+            return retrieve(idOrCode, RequestOptions.none());
+        }
+
+        /**
+         * Get a product
+         *
+         * <p>By id or code, archived or not, with what it grants.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<Product>> retrieve(
-                final String productId, final RequestOptions requestOptions) {
-            return sync.exchangeRetrieve(productId, requestOptions).sendRawAsync();
+                final String idOrCode, final RequestOptions requestOptions) {
+            return sync.exchangeRetrieve(idOrCode, requestOptions).sendRawAsync();
         }
 
         /**
          * Update a product
          *
-         * <p>Partially update product fields. A <code>fee_structure</code> is ignored: the charges
-         * using the product own how it is billed.
+         * <p>A JSON merge patch; the code never changes.
          *
-         * @param productId the {@code product_id} path parameter
-         * @param updateProductRequest the request body
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param updateProduct the request body
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<Product>> update(
-                final String productId, final UpdateProductRequest updateProductRequest) {
-            return update(productId, updateProductRequest, RequestOptions.none());
+                final String idOrCode, final UpdateProduct updateProduct) {
+            return update(idOrCode, updateProduct, RequestOptions.none());
         }
 
         /**
          * Update a product
          *
-         * <p>Partially update product fields. A <code>fee_structure</code> is ignored: the charges
-         * using the product own how it is billed.
+         * <p>A JSON merge patch; the code never changes.
          *
-         * @param productId the {@code product_id} path parameter
-         * @param updateProductRequest the request body
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param updateProduct the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<Product>> update(
-                final String productId,
-                final UpdateProductRequest updateProductRequest,
+                final String idOrCode,
+                final UpdateProduct updateProduct,
                 final RequestOptions requestOptions) {
-            return sync.exchangeUpdate(productId, updateProductRequest, requestOptions)
-                    .sendRawAsync();
+            return sync.exchangeUpdate(idOrCode, updateProduct, requestOptions).sendRawAsync();
         }
 
         /**
          * Archive a product
          *
-         * @param productId the {@code product_id} path parameter
+         * <p>Off the catalog for new charges; the charges billing it keep billing it.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Void>> archive(final String productId) {
-            return archive(productId, RequestOptions.none());
+        public CompletableFuture<ApiResponse<Product>> archive(final String idOrCode) {
+            return archive(idOrCode, ProductsArchiveOptions.none(), RequestOptions.none());
         }
 
         /**
          * Archive a product
          *
-         * @param productId the {@code product_id} path parameter
+         * <p>Off the catalog for new charges; the charges billing it keep billing it.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Product>> archive(
+                final String idOrCode, final ProductsArchiveOptions options) {
+            return archive(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Archive a product
+         *
+         * <p>Off the catalog for new charges; the charges billing it keep billing it.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Void>> archive(
-                final String productId, final RequestOptions requestOptions) {
-            return sync.exchangeArchive(productId, requestOptions).sendRawAsync();
+        public CompletableFuture<ApiResponse<Product>> archive(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return archive(idOrCode, ProductsArchiveOptions.none(), requestOptions);
+        }
+
+        /**
+         * Archive a product
+         *
+         * <p>Off the catalog for new charges; the charges billing it keep billing it.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Product>> archive(
+                final String idOrCode,
+                final ProductsArchiveOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeArchive(idOrCode, options, requestOptions).sendRawAsync();
         }
 
         /**
          * Unarchive a product
          *
-         * @param productId the {@code product_id} path parameter
+         * <p>Back on the catalog for new charges. Unarchiving a live product changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Void>> unarchive(final String productId) {
-            return unarchive(productId, RequestOptions.none());
+        public CompletableFuture<ApiResponse<Product>> unarchive(final String idOrCode) {
+            return unarchive(idOrCode, ProductsUnarchiveOptions.none(), RequestOptions.none());
         }
 
         /**
          * Unarchive a product
          *
-         * @param productId the {@code product_id} path parameter
+         * <p>Back on the catalog for new charges. Unarchiving a live product changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Product>> unarchive(
+                final String idOrCode, final ProductsUnarchiveOptions options) {
+            return unarchive(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Unarchive a product
+         *
+         * <p>Back on the catalog for new charges. Unarchiving a live product changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Void>> unarchive(
-                final String productId, final RequestOptions requestOptions) {
-            return sync.exchangeUnarchive(productId, requestOptions).sendRawAsync();
+        public CompletableFuture<ApiResponse<Product>> unarchive(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return unarchive(idOrCode, ProductsUnarchiveOptions.none(), requestOptions);
+        }
+
+        /**
+         * Unarchive a product
+         *
+         * <p>Back on the catalog for new charges. Unarchiving a live product changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Product>> unarchive(
+                final String idOrCode,
+                final ProductsUnarchiveOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeUnarchive(idOrCode, options, requestOptions).sendRawAsync();
         }
     }
 }

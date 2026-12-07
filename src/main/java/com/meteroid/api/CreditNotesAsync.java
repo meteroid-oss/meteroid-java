@@ -4,8 +4,9 @@ package com.meteroid.api;
 import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
 import com.meteroid.models.CreditNote;
-import com.meteroid.models.CreditNoteCustomPropertiesRequest;
-import com.meteroid.models.CreditNoteListResponse;
+import com.meteroid.models.CreditNoteList;
+import com.meteroid.models.IssueCreditNote;
+import com.meteroid.models.UpdateCreditNote;
 import com.meteroid.streaming.BinaryResponse;
 
 import java.util.List;
@@ -41,7 +42,8 @@ public final class CreditNotesAsync {
     /**
      * List credit notes
      *
-     * <p>List a tenant's credit notes, optionally filtered by customer, invoice or status.
+     * <p>The tenant's credit notes, newest first unless <code>order=asc</code>, paged by cursor,
+     * without their lines.
      *
      * @return the page, once received
      */
@@ -52,7 +54,8 @@ public final class CreditNotesAsync {
     /**
      * List credit notes
      *
-     * <p>List a tenant's credit notes, optionally filtered by customer, invoice or status.
+     * <p>The tenant's credit notes, newest first unless <code>order=asc</code>, paged by cursor,
+     * without their lines.
      *
      * @param options the optional parameters
      * @return the page, once received
@@ -64,7 +67,8 @@ public final class CreditNotesAsync {
     /**
      * List credit notes
      *
-     * <p>List a tenant's credit notes, optionally filtered by customer, invoice or status.
+     * <p>The tenant's credit notes, newest first unless <code>order=asc</code>, paged by cursor,
+     * without their lines.
      *
      * @param requestOptions headers, timeout and retries of this call
      * @return the page, once received
@@ -76,7 +80,8 @@ public final class CreditNotesAsync {
     /**
      * List credit notes
      *
-     * <p>List a tenant's credit notes, optionally filtered by customer, invoice or status.
+     * <p>The tenant's credit notes, newest first unless <code>order=asc</code>, paged by cursor,
+     * without their lines.
      *
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
@@ -90,134 +95,165 @@ public final class CreditNotesAsync {
     }
 
     private CreditNotesListAsyncPage pageOfList(
-            CreditNoteListResponse response,
+            CreditNoteList response,
             final CreditNotesListOptions options,
             final RequestOptions requestOptions) {
         List<CreditNote> items = CreditNotes.itemsOfList(response);
-        Integer next = CreditNotes.nextOfList(response, items, options.page().orElse(0));
+        String next = CreditNotes.nextOfList(response, items, options.after().orElse(null));
         return new CreditNotesListAsyncPage(
                 response,
                 items,
                 next == null
                         ? null
-                        : () -> list(options.toBuilder().page(next).build(), requestOptions));
+                        : () -> list(options.toBuilder().after(next).build(), requestOptions));
     }
 
     /**
-     * Get credit note
+     * Issue a credit note
      *
-     * <p>Retrieve a single credit note by ID.
+     * <p>Credits a finalized invoice, by line (<code>lines</code>, each by its id on the invoice)
+     * or in full, as the dashboard does: the credit goes back as <code>type</code> says (to the
+     * customer's balance, refunded, or the invoice's debt cancelled), its tax reversed as it was
+     * charged. Finalized at once unless <code>status: draft</code>. An <code>Idempotency-Key</code>
+     * is required: a retry never credits twice.
      *
-     * @param creditNoteId the {@code credit_note_id} path parameter
+     * @param idempotencyKey the {@code Idempotency-Key} required parameter
+     * @param issueCreditNote the request body
      * @return the response body, once received
      */
-    public CompletableFuture<CreditNote> retrieve(final String creditNoteId) {
-        return retrieve(creditNoteId, RequestOptions.none());
+    public CompletableFuture<CreditNote> create(
+            final String idempotencyKey, final IssueCreditNote issueCreditNote) {
+        return create(idempotencyKey, issueCreditNote, RequestOptions.none());
     }
 
     /**
-     * Get credit note
+     * Issue a credit note
      *
-     * <p>Retrieve a single credit note by ID.
+     * <p>Credits a finalized invoice, by line (<code>lines</code>, each by its id on the invoice)
+     * or in full, as the dashboard does: the credit goes back as <code>type</code> says (to the
+     * customer's balance, refunded, or the invoice's debt cancelled), its tax reversed as it was
+     * charged. Finalized at once unless <code>status: draft</code>. An <code>Idempotency-Key</code>
+     * is required: a retry never credits twice.
      *
-     * @param creditNoteId the {@code credit_note_id} path parameter
+     * @param idempotencyKey the {@code Idempotency-Key} required parameter
+     * @param issueCreditNote the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<CreditNote> create(
+            final String idempotencyKey,
+            final IssueCreditNote issueCreditNote,
+            final RequestOptions requestOptions) {
+        return sync.exchangeCreate(idempotencyKey, issueCreditNote, requestOptions).sendAsync();
+    }
+
+    /**
+     * Get a credit note
+     *
+     * <p>With its lines, rendered as an invoice's.
+     *
+     * @param id the {@code id} path parameter
+     * @return the response body, once received
+     */
+    public CompletableFuture<CreditNote> retrieve(final String id) {
+        return retrieve(id, RequestOptions.none());
+    }
+
+    /**
+     * Get a credit note
+     *
+     * <p>With its lines, rendered as an invoice's.
+     *
+     * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
     public CompletableFuture<CreditNote> retrieve(
-            final String creditNoteId, final RequestOptions requestOptions) {
-        return sync.exchangeRetrieve(creditNoteId, requestOptions).sendAsync();
+            final String id, final RequestOptions requestOptions) {
+        return sync.exchangeRetrieve(id, requestOptions).sendAsync();
     }
 
     /**
-     * Update credit note custom properties
+     * Update a credit note
      *
-     * <p>Merge custom property values onto a credit note (send a key with <code>null</code> to
-     * remove it). Values are validated against the tenant's <code>CREDIT_NOTE</code> property
-     * definitions. Allowed at any status — custom properties are external workflow metadata and
-     * stay editable after the credit note is finalized.
+     * <p>A JSON merge patch of its custom properties.
      *
-     * @param creditNoteId the {@code credit_note_id} path parameter
-     * @param creditNoteCustomPropertiesRequest the request body
+     * @param id the {@code id} path parameter
+     * @param updateCreditNote the request body
      * @return the response body, once received
      */
-    public CompletableFuture<CreditNote> updateCustomProperties(
-            final String creditNoteId,
-            final CreditNoteCustomPropertiesRequest creditNoteCustomPropertiesRequest) {
-        return updateCustomProperties(
-                creditNoteId, creditNoteCustomPropertiesRequest, RequestOptions.none());
+    public CompletableFuture<CreditNote> update(
+            final String id, final UpdateCreditNote updateCreditNote) {
+        return update(id, updateCreditNote, RequestOptions.none());
     }
 
     /**
-     * Update credit note custom properties
+     * Update a credit note
      *
-     * <p>Merge custom property values onto a credit note (send a key with <code>null</code> to
-     * remove it). Values are validated against the tenant's <code>CREDIT_NOTE</code> property
-     * definitions. Allowed at any status — custom properties are external workflow metadata and
-     * stay editable after the credit note is finalized.
+     * <p>A JSON merge patch of its custom properties.
      *
-     * @param creditNoteId the {@code credit_note_id} path parameter
-     * @param creditNoteCustomPropertiesRequest the request body
+     * @param id the {@code id} path parameter
+     * @param updateCreditNote the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<CreditNote> updateCustomProperties(
-            final String creditNoteId,
-            final CreditNoteCustomPropertiesRequest creditNoteCustomPropertiesRequest,
+    public CompletableFuture<CreditNote> update(
+            final String id,
+            final UpdateCreditNote updateCreditNote,
             final RequestOptions requestOptions) {
-        return sync.exchangeUpdateCustomProperties(
-                        creditNoteId, creditNoteCustomPropertiesRequest, requestOptions)
-                .sendAsync();
+        return sync.exchangeUpdate(id, updateCreditNote, requestOptions).sendAsync();
     }
 
     /**
-     * {@code GET /api/v1/credit-notes/{credit_note_id}/download}.
+     * Download a credit note's PDF <code>404</code> until it is generated, shortly after the note
+     * is finalized: see <code>files.pdf</code>.
      *
-     * @param creditNoteId the {@code credit_note_id} path parameter
+     * @param id the {@code id} path parameter
      * @return the response body, streamed as it arrives: close it, once received
      */
-    public CompletableFuture<BinaryResponse> download(final String creditNoteId) {
-        return download(creditNoteId, RequestOptions.none());
+    public CompletableFuture<BinaryResponse> downloadPdf(final String id) {
+        return downloadPdf(id, RequestOptions.none());
     }
 
     /**
-     * {@code GET /api/v1/credit-notes/{credit_note_id}/download}.
+     * Download a credit note's PDF <code>404</code> until it is generated, shortly after the note
+     * is finalized: see <code>files.pdf</code>.
      *
-     * @param creditNoteId the {@code credit_note_id} path parameter
+     * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, streamed as it arrives: close it, once received
      */
-    public CompletableFuture<BinaryResponse> download(
-            final String creditNoteId, final RequestOptions requestOptions) {
-        return sync.exchangeDownload(creditNoteId, requestOptions).sendAsync();
+    public CompletableFuture<BinaryResponse> downloadPdf(
+            final String id, final RequestOptions requestOptions) {
+        return sync.exchangeDownloadPdf(id, requestOptions).sendAsync();
     }
 
     /**
-     * Download credit note e-invoice XML
+     * Download a credit note's e-invoice
      *
-     * <p>Download the structured e-invoice (EN 16931 XML) issued with a credit note. For Factur-X
-     * the same XML is also embedded in the PDF.
+     * <p>The structured e-invoice (EN 16931 XML) issued with it. <code>404</code> when it was not
+     * issued as one.
      *
-     * @param creditNoteId the {@code credit_note_id} path parameter
+     * @param id the {@code id} path parameter
      * @return the response body, streamed as it arrives: close it, once received
      */
-    public CompletableFuture<BinaryResponse> downloadXml(final String creditNoteId) {
-        return downloadXml(creditNoteId, RequestOptions.none());
+    public CompletableFuture<BinaryResponse> downloadXml(final String id) {
+        return downloadXml(id, RequestOptions.none());
     }
 
     /**
-     * Download credit note e-invoice XML
+     * Download a credit note's e-invoice
      *
-     * <p>Download the structured e-invoice (EN 16931 XML) issued with a credit note. For Factur-X
-     * the same XML is also embedded in the PDF.
+     * <p>The structured e-invoice (EN 16931 XML) issued with it. <code>404</code> when it was not
+     * issued as one.
      *
-     * @param creditNoteId the {@code credit_note_id} path parameter
+     * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, streamed as it arrives: close it, once received
      */
     public CompletableFuture<BinaryResponse> downloadXml(
-            final String creditNoteId, final RequestOptions requestOptions) {
-        return sync.exchangeDownloadXml(creditNoteId, requestOptions).sendAsync();
+            final String id, final RequestOptions requestOptions) {
+        return sync.exchangeDownloadXml(id, requestOptions).sendAsync();
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -227,7 +263,8 @@ public final class CreditNotesAsync {
         /**
          * List credit notes
          *
-         * <p>List a tenant's credit notes, optionally filtered by customer, invoice or status.
+         * <p>The tenant's credit notes, newest first unless <code>order=asc</code>, paged by
+         * cursor, without their lines.
          *
          * @return the status, headers and page, once received
          */
@@ -238,7 +275,8 @@ public final class CreditNotesAsync {
         /**
          * List credit notes
          *
-         * <p>List a tenant's credit notes, optionally filtered by customer, invoice or status.
+         * <p>The tenant's credit notes, newest first unless <code>order=asc</code>, paged by
+         * cursor, without their lines.
          *
          * @param options the optional parameters
          * @return the status, headers and page, once received
@@ -251,7 +289,8 @@ public final class CreditNotesAsync {
         /**
          * List credit notes
          *
-         * <p>List a tenant's credit notes, optionally filtered by customer, invoice or status.
+         * <p>The tenant's credit notes, newest first unless <code>order=asc</code>, paged by
+         * cursor, without their lines.
          *
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page, once received
@@ -264,7 +303,8 @@ public final class CreditNotesAsync {
         /**
          * List credit notes
          *
-         * <p>List a tenant's credit notes, optionally filtered by customer, invoice or status.
+         * <p>The tenant's credit notes, newest first unless <code>order=asc</code>, paged by
+         * cursor, without their lines.
          *
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
@@ -283,121 +323,152 @@ public final class CreditNotesAsync {
         }
 
         /**
-         * Get credit note
+         * Issue a credit note
          *
-         * <p>Retrieve a single credit note by ID.
+         * <p>Credits a finalized invoice, by line (<code>lines</code>, each by its id on the
+         * invoice) or in full, as the dashboard does: the credit goes back as <code>type</code>
+         * says (to the customer's balance, refunded, or the invoice's debt cancelled), its tax
+         * reversed as it was charged. Finalized at once unless <code>status: draft</code>. An
+         * <code>Idempotency-Key</code> is required: a retry never credits twice.
          *
-         * @param creditNoteId the {@code credit_note_id} path parameter
+         * @param idempotencyKey the {@code Idempotency-Key} required parameter
+         * @param issueCreditNote the request body
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<CreditNote>> retrieve(final String creditNoteId) {
-            return retrieve(creditNoteId, RequestOptions.none());
+        public CompletableFuture<ApiResponse<CreditNote>> create(
+                final String idempotencyKey, final IssueCreditNote issueCreditNote) {
+            return create(idempotencyKey, issueCreditNote, RequestOptions.none());
         }
 
         /**
-         * Get credit note
+         * Issue a credit note
          *
-         * <p>Retrieve a single credit note by ID.
+         * <p>Credits a finalized invoice, by line (<code>lines</code>, each by its id on the
+         * invoice) or in full, as the dashboard does: the credit goes back as <code>type</code>
+         * says (to the customer's balance, refunded, or the invoice's debt cancelled), its tax
+         * reversed as it was charged. Finalized at once unless <code>status: draft</code>. An
+         * <code>Idempotency-Key</code> is required: a retry never credits twice.
          *
-         * @param creditNoteId the {@code credit_note_id} path parameter
+         * @param idempotencyKey the {@code Idempotency-Key} required parameter
+         * @param issueCreditNote the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<CreditNote>> retrieve(
-                final String creditNoteId, final RequestOptions requestOptions) {
-            return sync.exchangeRetrieve(creditNoteId, requestOptions).sendRawAsync();
-        }
-
-        /**
-         * Update credit note custom properties
-         *
-         * <p>Merge custom property values onto a credit note (send a key with <code>null</code> to
-         * remove it). Values are validated against the tenant's <code>CREDIT_NOTE</code> property
-         * definitions. Allowed at any status — custom properties are external workflow metadata and
-         * stay editable after the credit note is finalized.
-         *
-         * @param creditNoteId the {@code credit_note_id} path parameter
-         * @param creditNoteCustomPropertiesRequest the request body
-         * @return the status, headers and body, once received
-         */
-        public CompletableFuture<ApiResponse<CreditNote>> updateCustomProperties(
-                final String creditNoteId,
-                final CreditNoteCustomPropertiesRequest creditNoteCustomPropertiesRequest) {
-            return updateCustomProperties(
-                    creditNoteId, creditNoteCustomPropertiesRequest, RequestOptions.none());
-        }
-
-        /**
-         * Update credit note custom properties
-         *
-         * <p>Merge custom property values onto a credit note (send a key with <code>null</code> to
-         * remove it). Values are validated against the tenant's <code>CREDIT_NOTE</code> property
-         * definitions. Allowed at any status — custom properties are external workflow metadata and
-         * stay editable after the credit note is finalized.
-         *
-         * @param creditNoteId the {@code credit_note_id} path parameter
-         * @param creditNoteCustomPropertiesRequest the request body
-         * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body, once received
-         */
-        public CompletableFuture<ApiResponse<CreditNote>> updateCustomProperties(
-                final String creditNoteId,
-                final CreditNoteCustomPropertiesRequest creditNoteCustomPropertiesRequest,
+        public CompletableFuture<ApiResponse<CreditNote>> create(
+                final String idempotencyKey,
+                final IssueCreditNote issueCreditNote,
                 final RequestOptions requestOptions) {
-            return sync.exchangeUpdateCustomProperties(
-                            creditNoteId, creditNoteCustomPropertiesRequest, requestOptions)
+            return sync.exchangeCreate(idempotencyKey, issueCreditNote, requestOptions)
                     .sendRawAsync();
         }
 
         /**
-         * {@code GET /api/v1/credit-notes/{credit_note_id}/download}.
+         * Get a credit note
          *
-         * @param creditNoteId the {@code credit_note_id} path parameter
+         * <p>With its lines, rendered as an invoice's.
+         *
+         * @param id the {@code id} path parameter
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<BinaryResponse>> download(final String creditNoteId) {
-            return download(creditNoteId, RequestOptions.none());
+        public CompletableFuture<ApiResponse<CreditNote>> retrieve(final String id) {
+            return retrieve(id, RequestOptions.none());
         }
 
         /**
-         * {@code GET /api/v1/credit-notes/{credit_note_id}/download}.
+         * Get a credit note
          *
-         * @param creditNoteId the {@code credit_note_id} path parameter
+         * <p>With its lines, rendered as an invoice's.
+         *
+         * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<BinaryResponse>> download(
-                final String creditNoteId, final RequestOptions requestOptions) {
-            return sync.exchangeDownload(creditNoteId, requestOptions).sendRawAsync();
+        public CompletableFuture<ApiResponse<CreditNote>> retrieve(
+                final String id, final RequestOptions requestOptions) {
+            return sync.exchangeRetrieve(id, requestOptions).sendRawAsync();
         }
 
         /**
-         * Download credit note e-invoice XML
+         * Update a credit note
          *
-         * <p>Download the structured e-invoice (EN 16931 XML) issued with a credit note. For
-         * Factur-X the same XML is also embedded in the PDF.
+         * <p>A JSON merge patch of its custom properties.
          *
-         * @param creditNoteId the {@code credit_note_id} path parameter
+         * @param id the {@code id} path parameter
+         * @param updateCreditNote the request body
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<BinaryResponse>> downloadXml(
-                final String creditNoteId) {
-            return downloadXml(creditNoteId, RequestOptions.none());
+        public CompletableFuture<ApiResponse<CreditNote>> update(
+                final String id, final UpdateCreditNote updateCreditNote) {
+            return update(id, updateCreditNote, RequestOptions.none());
         }
 
         /**
-         * Download credit note e-invoice XML
+         * Update a credit note
          *
-         * <p>Download the structured e-invoice (EN 16931 XML) issued with a credit note. For
-         * Factur-X the same XML is also embedded in the PDF.
+         * <p>A JSON merge patch of its custom properties.
          *
-         * @param creditNoteId the {@code credit_note_id} path parameter
+         * @param id the {@code id} path parameter
+         * @param updateCreditNote the request body
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<CreditNote>> update(
+                final String id,
+                final UpdateCreditNote updateCreditNote,
+                final RequestOptions requestOptions) {
+            return sync.exchangeUpdate(id, updateCreditNote, requestOptions).sendRawAsync();
+        }
+
+        /**
+         * Download a credit note's PDF <code>404</code> until it is generated, shortly after the
+         * note is finalized: see <code>files.pdf</code>.
+         *
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<BinaryResponse>> downloadPdf(final String id) {
+            return downloadPdf(id, RequestOptions.none());
+        }
+
+        /**
+         * Download a credit note's PDF <code>404</code> until it is generated, shortly after the
+         * note is finalized: see <code>files.pdf</code>.
+         *
+         * @param id the {@code id} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<BinaryResponse>> downloadPdf(
+                final String id, final RequestOptions requestOptions) {
+            return sync.exchangeDownloadPdf(id, requestOptions).sendRawAsync();
+        }
+
+        /**
+         * Download a credit note's e-invoice
+         *
+         * <p>The structured e-invoice (EN 16931 XML) issued with it. <code>404</code> when it was
+         * not issued as one.
+         *
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<BinaryResponse>> downloadXml(final String id) {
+            return downloadXml(id, RequestOptions.none());
+        }
+
+        /**
+         * Download a credit note's e-invoice
+         *
+         * <p>The structured e-invoice (EN 16931 XML) issued with it. <code>404</code> when it was
+         * not issued as one.
+         *
+         * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<BinaryResponse>> downloadXml(
-                final String creditNoteId, final RequestOptions requestOptions) {
-            return sync.exchangeDownloadXml(creditNoteId, requestOptions).sendRawAsync();
+                final String id, final RequestOptions requestOptions) {
+            return sync.exchangeDownloadXml(id, requestOptions).sendRawAsync();
         }
     }
 }

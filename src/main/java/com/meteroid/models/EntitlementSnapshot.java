@@ -17,10 +17,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
- * Every feature with its levels. <code>etag</code> is also the <code>ETag</code> header: send it
- * back as <code>If-None-Match</code> to get a 304 while nothing changed.
+ * Every feature with its levels. <code>etag</code> is also the <code>ETag</code> header: sent back
+ * as <code>If-None-Match</code>, it answers <code>304</code> while the values are the same (usage
+ * is not part of it).
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -34,11 +36,14 @@ public final class EntitlementSnapshot {
     @JsonProperty("attributes_ignored")
     private List<String> attributesIgnored;
 
-    @JsonProperty("data")
-    private List<SnapshotEntitlement> data;
+    @JsonProperty("entitlements")
+    private List<CustomerEntitlement> entitlements;
 
     @JsonProperty("etag")
     private String etag;
+
+    @JsonProperty("resource")
+    private SnapshotResource resource;
 
     @JsonProperty("warnings")
     private List<String> warnings;
@@ -49,8 +54,9 @@ public final class EntitlementSnapshot {
 
     private EntitlementSnapshot(Builder builder) {
         this.attributesIgnored = Utils.copyList(builder.attributesIgnored);
-        this.data = Utils.copyList(builder.data);
+        this.entitlements = Utils.copyList(builder.entitlements);
         this.etag = builder.etag;
+        this.resource = builder.resource;
         this.warnings = Utils.copyList(builder.warnings);
         this.additionalProperties.putAll(builder.additionalProperties);
     }
@@ -72,15 +78,17 @@ public final class EntitlementSnapshot {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.attributesIgnored = Utils.mutableList(attributesIgnored);
-        builder.data = Utils.mutableList(data);
+        builder.entitlements = Utils.mutableList(entitlements);
         builder.etag = etag;
+        builder.resource = resource;
         builder.warnings = Utils.mutableList(warnings);
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * Asserted attributes the stored resource's own overrode.
+     * Attributes the request asserted that the stored resource holds other values of: the stored
+     * ones were used.
      *
      * @return the value, never null
      */
@@ -89,12 +97,12 @@ public final class EntitlementSnapshot {
     }
 
     /**
-     * The {@code data} property.
+     * The {@code entitlements} property.
      *
      * @return the value, never null
      */
-    public List<SnapshotEntitlement> data() {
-        return Utils.required(data, "data");
+    public List<CustomerEntitlement> entitlements() {
+        return Utils.required(entitlements, "entitlements");
     }
 
     /**
@@ -104,6 +112,15 @@ public final class EntitlementSnapshot {
      */
     public String etag() {
         return Utils.required(etag, "etag");
+    }
+
+    /**
+     * The {@code resource} property.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<SnapshotResource> resource() {
+        return Optional.ofNullable(resource);
     }
 
     /**
@@ -145,15 +162,17 @@ public final class EntitlementSnapshot {
         }
         EntitlementSnapshot that = (EntitlementSnapshot) o;
         return Objects.equals(attributesIgnored, that.attributesIgnored)
-                && Objects.equals(data, that.data)
+                && Objects.equals(entitlements, that.entitlements)
                 && Objects.equals(etag, that.etag)
+                && Objects.equals(resource, that.resource)
                 && Objects.equals(warnings, that.warnings)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(attributesIgnored, data, etag, warnings, additionalProperties);
+        return Objects.hash(
+                attributesIgnored, entitlements, etag, resource, warnings, additionalProperties);
     }
 
     @Override
@@ -161,10 +180,12 @@ public final class EntitlementSnapshot {
         return "EntitlementSnapshot{"
                 + "attributesIgnored="
                 + attributesIgnored
-                + ", data="
-                + data
+                + ", entitlements="
+                + entitlements
                 + ", etag="
                 + etag
+                + ", resource="
+                + resource
                 + ", warnings="
                 + warnings
                 + ", additionalProperties="
@@ -175,15 +196,17 @@ public final class EntitlementSnapshot {
     /** Builds {@link EntitlementSnapshot}. */
     public static final class Builder {
         private List<String> attributesIgnored;
-        private List<SnapshotEntitlement> data;
+        private List<CustomerEntitlement> entitlements;
         private String etag;
+        private SnapshotResource resource;
         private List<String> warnings;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * Asserted attributes the stored resource's own overrode.
+         * Attributes the request asserted that the stored resource holds other values of: the
+         * stored ones were used.
          *
          * @param attributesIgnored the value
          * @return this builder
@@ -208,27 +231,27 @@ public final class EntitlementSnapshot {
         }
 
         /**
-         * The {@code data} property.
+         * The {@code entitlements} property.
          *
-         * @param data the value
+         * @param entitlements the value
          * @return this builder
          */
-        public Builder data(List<SnapshotEntitlement> data) {
-            this.data = Utils.mutableList(data);
+        public Builder entitlements(List<CustomerEntitlement> entitlements) {
+            this.entitlements = Utils.mutableList(entitlements);
             return this;
         }
 
         /**
-         * Adds an item to {@code data}.
+         * Adds an item to {@code entitlements}.
          *
          * @param item the item
          * @return this builder
          */
-        public Builder addDataItem(SnapshotEntitlement item) {
-            if (this.data == null) {
-                this.data = new ArrayList<>();
+        public Builder addEntitlementsItem(CustomerEntitlement item) {
+            if (this.entitlements == null) {
+                this.entitlements = new ArrayList<>();
             }
-            this.data.add(item);
+            this.entitlements.add(item);
             return this;
         }
 
@@ -240,6 +263,17 @@ public final class EntitlementSnapshot {
          */
         public Builder etag(String etag) {
             this.etag = etag;
+            return this;
+        }
+
+        /**
+         * The {@code resource} property.
+         *
+         * @param resource the value
+         * @return this builder
+         */
+        public Builder resource(SnapshotResource resource) {
+            this.resource = resource;
             return this;
         }
 
@@ -311,7 +345,7 @@ public final class EntitlementSnapshot {
          */
         public EntitlementSnapshot build() {
             Utils.checkRequired(attributesIgnored, "attributes_ignored");
-            Utils.checkRequired(data, "data");
+            Utils.checkRequired(entitlements, "entitlements");
             Utils.checkRequired(etag, "etag");
             Utils.checkRequired(warnings, "warnings");
             return new EntitlementSnapshot(this);

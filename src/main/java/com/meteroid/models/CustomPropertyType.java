@@ -9,56 +9,62 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Values this version of the SDK does not know are kept, and sent back unchanged: {@link #value()}
- * is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on them.
+ * What a property's value is: <code>text</code>, <code>number</code>, <code>boolean</code>, <code>
+ * date</code> (<code>YYYY-MM-DD</code>), <code>datetime</code> (RFC 3339), <code>single_select
+ * </code> (one of <code>config.options</code>), <code>multi_select</code> (some of them), <code>
+ * json</code> (any JSON value), <code>url</code> or <code>email</code>.
+ *
+ * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
+ * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
+ * them.
  */
 public final class CustomPropertyType implements ToQueryParam {
-    /** The value {@code "TEXT"}. */
-    public static final CustomPropertyType TEXT = new CustomPropertyType("TEXT", Value.TEXT);
+    /** The value {@code "text"}. */
+    public static final CustomPropertyType TEXT = new CustomPropertyType("text", Value.TEXT);
 
-    /** The value {@code "NUMBER"}. */
-    public static final CustomPropertyType NUMBER = new CustomPropertyType("NUMBER", Value.NUMBER);
+    /** The value {@code "number"}. */
+    public static final CustomPropertyType NUMBER = new CustomPropertyType("number", Value.NUMBER);
 
-    /** The value {@code "BOOLEAN"}. */
+    /** The value {@code "boolean"}. */
     public static final CustomPropertyType BOOLEAN =
-            new CustomPropertyType("BOOLEAN", Value.BOOLEAN);
+            new CustomPropertyType("boolean", Value.BOOLEAN);
 
-    /** The value {@code "DATE"}. */
-    public static final CustomPropertyType DATE = new CustomPropertyType("DATE", Value.DATE);
+    /** The value {@code "date"}. */
+    public static final CustomPropertyType DATE = new CustomPropertyType("date", Value.DATE);
 
-    /** The value {@code "DATETIME"}. */
+    /** The value {@code "datetime"}. */
     public static final CustomPropertyType DATETIME =
-            new CustomPropertyType("DATETIME", Value.DATETIME);
+            new CustomPropertyType("datetime", Value.DATETIME);
 
-    /** The value {@code "SINGLE_SELECT"}. */
+    /** The value {@code "single_select"}. */
     public static final CustomPropertyType SINGLE_SELECT =
-            new CustomPropertyType("SINGLE_SELECT", Value.SINGLE_SELECT);
+            new CustomPropertyType("single_select", Value.SINGLE_SELECT);
 
-    /** The value {@code "MULTI_SELECT"}. */
+    /** The value {@code "multi_select"}. */
     public static final CustomPropertyType MULTI_SELECT =
-            new CustomPropertyType("MULTI_SELECT", Value.MULTI_SELECT);
+            new CustomPropertyType("multi_select", Value.MULTI_SELECT);
 
-    /** The value {@code "JSON"}. */
-    public static final CustomPropertyType JSON = new CustomPropertyType("JSON", Value.JSON);
+    /** The value {@code "json"}. */
+    public static final CustomPropertyType JSON = new CustomPropertyType("json", Value.JSON);
 
-    /** The value {@code "URL"}. */
-    public static final CustomPropertyType URL = new CustomPropertyType("URL", Value.URL);
+    /** The value {@code "url"}. */
+    public static final CustomPropertyType URL = new CustomPropertyType("url", Value.URL);
 
-    /** The value {@code "EMAIL"}. */
-    public static final CustomPropertyType EMAIL = new CustomPropertyType("EMAIL", Value.EMAIL);
+    /** The value {@code "email"}. */
+    public static final CustomPropertyType EMAIL = new CustomPropertyType("email", Value.EMAIL);
 
     private static final Map<String, CustomPropertyType> constants =
             Map.ofEntries(
-                    Map.entry("TEXT", TEXT),
-                    Map.entry("NUMBER", NUMBER),
-                    Map.entry("BOOLEAN", BOOLEAN),
-                    Map.entry("DATE", DATE),
-                    Map.entry("DATETIME", DATETIME),
-                    Map.entry("SINGLE_SELECT", SINGLE_SELECT),
-                    Map.entry("MULTI_SELECT", MULTI_SELECT),
-                    Map.entry("JSON", JSON),
-                    Map.entry("URL", URL),
-                    Map.entry("EMAIL", EMAIL));
+                    Map.entry("text", TEXT),
+                    Map.entry("number", NUMBER),
+                    Map.entry("boolean", BOOLEAN),
+                    Map.entry("date", DATE),
+                    Map.entry("datetime", DATETIME),
+                    Map.entry("single_select", SINGLE_SELECT),
+                    Map.entry("multi_select", MULTI_SELECT),
+                    Map.entry("json", JSON),
+                    Map.entry("url", URL),
+                    Map.entry("email", EMAIL));
 
     private final String value;
     private final Value variant;

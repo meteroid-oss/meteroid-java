@@ -5,13 +5,11 @@ import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
 import com.meteroid.internal.MeteroidHttpClient;
 import com.meteroid.internal.Utils;
-import com.meteroid.models.Currency;
-import com.meteroid.models.PatchWalletRequest;
+import com.meteroid.models.UpdateWallet;
 import com.meteroid.models.Wallet;
 import com.meteroid.models.WalletCheck;
-import com.meteroid.models.WalletListResponse;
+import com.meteroid.models.WalletList;
 
-import okhttp3.Headers;
 import okhttp3.HttpUrl;
 
 import java.util.Objects;
@@ -44,315 +42,304 @@ public final class CreditsWallets {
     }
 
     /**
-     * List wallets
+     * List a customer's wallets
      *
-     * <p>A customer's credit per currency and credit unit: the credit on account, the usage not
-     * invoiced yet and the balance left after it, with the wallet's alerts and automatic top-up.
-     * The customer's own currency comes first, even when empty. With <code>subscription_id</code>,
-     * each wallet counts only the credit that subscription can use.
+     * <p>The customer's credit per currency and credit unit: on account, upcoming, its balance
+     * after the usage not invoiced yet, with each wallet's alerts and automatic top-up. Credit pays
+     * usage from when it takes effect: usage of a period that ended before it, back-billed later,
+     * stays due (back-billed fixed fees are paid).
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @return the response body
      */
-    public WalletListResponse list(final String idOrAlias) {
-        return list(idOrAlias, CreditsWalletsListOptions.none(), RequestOptions.none());
+    public WalletList list(final String idOrExternalId) {
+        return list(idOrExternalId, RequestOptions.none());
     }
 
     /**
-     * List wallets
+     * List a customer's wallets
      *
-     * <p>A customer's credit per currency and credit unit: the credit on account, the usage not
-     * invoiced yet and the balance left after it, with the wallet's alerts and automatic top-up.
-     * The customer's own currency comes first, even when empty. With <code>subscription_id</code>,
-     * each wallet counts only the credit that subscription can use.
+     * <p>The customer's credit per currency and credit unit: on account, upcoming, its balance
+     * after the usage not invoiced yet, with each wallet's alerts and automatic top-up. Credit pays
+     * usage from when it takes effect: usage of a period that ended before it, back-billed later,
+     * stays due (back-billed fixed fees are paid).
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
-     * @param options the optional parameters
-     * @return the response body
-     */
-    public WalletListResponse list(
-            final String idOrAlias, final CreditsWalletsListOptions options) {
-        return list(idOrAlias, options, RequestOptions.none());
-    }
-
-    /**
-     * List wallets
-     *
-     * <p>A customer's credit per currency and credit unit: the credit on account, the usage not
-     * invoiced yet and the balance left after it, with the wallet's alerts and automatic top-up.
-     * The customer's own currency comes first, even when empty. With <code>subscription_id</code>,
-     * each wallet counts only the credit that subscription can use.
-     *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public WalletListResponse list(final String idOrAlias, final RequestOptions requestOptions) {
-        return list(idOrAlias, CreditsWalletsListOptions.none(), requestOptions);
+    public WalletList list(final String idOrExternalId, final RequestOptions requestOptions) {
+        return exchangeList(idOrExternalId, requestOptions).send();
     }
 
-    /**
-     * List wallets
-     *
-     * <p>A customer's credit per currency and credit unit: the credit on account, the usage not
-     * invoiced yet and the balance left after it, with the wallet's alerts and automatic top-up.
-     * The customer's own currency comes first, even when empty. With <code>subscription_id</code>,
-     * each wallet counts only the credit that subscription can use.
-     *
-     * @param idOrAlias the {@code id_or_alias} path parameter
-     * @param options the optional parameters
-     * @param requestOptions headers, timeout and retries of this call
-     * @return the response body
-     */
-    public WalletListResponse list(
-            final String idOrAlias,
-            final CreditsWalletsListOptions options,
-            final RequestOptions requestOptions) {
-        return exchangeList(idOrAlias, options, requestOptions).send();
-    }
-
-    MeteroidHttpClient.Exchange<WalletListResponse> exchangeList(
-            final String idOrAlias,
-            final CreditsWalletsListOptions options,
-            final RequestOptions requestOptions) {
-        Objects.requireNonNull(idOrAlias, "id_or_alias");
-        Objects.requireNonNull(options, "options");
-        HttpUrl.Builder url =
+    MeteroidHttpClient.Exchange<WalletList> exchangeList(
+            final String idOrExternalId, final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrExternalId, "id_or_external_id");
+        HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/customers")
-                        .addPathSegment(Utils.pathSegment("id_or_alias", idOrAlias))
-                        .addPathSegments("wallets");
-        String value1 = options.subscriptionId().orElse(null);
-        if (value1 != null) {
-            url.addQueryParameter("subscription_id", value1);
-        }
-        return client.call("GET", url.build())
+                        .addPathSegments("api/v2/customers")
+                        .addPathSegment(Utils.pathSegment("id_or_external_id", idOrExternalId))
+                        .addPathSegments("wallets")
+                        .build();
+        return client.call("GET", url)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
                         "400",
                         "401",
+                        "403",
                         "404",
                         "429",
                         "500",
-                        "503",
-                        "default")
+                        "503")
                 .options(requestOptions)
-                .returning(WalletListResponse.class);
+                .returning(WalletList.class);
     }
 
     /**
-     * Check wallet access
+     * Check a customer's wallet
      *
      * <p>Plan feature.
      *
-     * <p>Whether the customer's prepaid credit in a currency or credit unit still covers them, net
-     * of usage not invoiced yet. Denies only when the wallet blocks usage once its credit is used
-     * up; otherwise access stays allowed and <code>exhausted</code> signals the empty balance on
-     * its own. With <code>subscription_id</code>, only the credit that subscription can use counts:
-     * pass it when the customer has several subscriptions, since one subscription's credit cannot
-     * pay another's usage. The balance follows usage within a few seconds near zero or a threshold,
-     * within a minute otherwise, and the answer is cached for one second: use it to gate
-     * consumption, not to bill.
+     * <p>Whether the customer's prepaid credit still covers them, net of uninvoiced usage. Refuses
+     * only when usage stops at zero credit; otherwise <code>exhausted</code> flags an empty
+     * balance. Pass <code>subscription</code> if the customer has several: credit is per
+     * subscription. Lags usage by up to a minute (seconds near zero) and is cached a second: gate
+     * access with it, never bill from it.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @return the response body
      */
-    public WalletCheck check(final String idOrAlias) {
-        return check(idOrAlias, CreditsWalletsCheckOptions.none(), RequestOptions.none());
+    public WalletCheck check(final String idOrExternalId) {
+        return check(idOrExternalId, CreditsWalletsCheckOptions.none(), RequestOptions.none());
     }
 
     /**
-     * Check wallet access
+     * Check a customer's wallet
      *
      * <p>Plan feature.
      *
-     * <p>Whether the customer's prepaid credit in a currency or credit unit still covers them, net
-     * of usage not invoiced yet. Denies only when the wallet blocks usage once its credit is used
-     * up; otherwise access stays allowed and <code>exhausted</code> signals the empty balance on
-     * its own. With <code>subscription_id</code>, only the credit that subscription can use counts:
-     * pass it when the customer has several subscriptions, since one subscription's credit cannot
-     * pay another's usage. The balance follows usage within a few seconds near zero or a threshold,
-     * within a minute otherwise, and the answer is cached for one second: use it to gate
-     * consumption, not to bill.
+     * <p>Whether the customer's prepaid credit still covers them, net of uninvoiced usage. Refuses
+     * only when usage stops at zero credit; otherwise <code>exhausted</code> flags an empty
+     * balance. Pass <code>subscription</code> if the customer has several: credit is per
+     * subscription. Lags usage by up to a minute (seconds near zero) and is cached a second: gate
+     * access with it, never bill from it.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param options the optional parameters
      * @return the response body
      */
-    public WalletCheck check(final String idOrAlias, final CreditsWalletsCheckOptions options) {
-        return check(idOrAlias, options, RequestOptions.none());
+    public WalletCheck check(
+            final String idOrExternalId, final CreditsWalletsCheckOptions options) {
+        return check(idOrExternalId, options, RequestOptions.none());
     }
 
     /**
-     * Check wallet access
+     * Check a customer's wallet
      *
      * <p>Plan feature.
      *
-     * <p>Whether the customer's prepaid credit in a currency or credit unit still covers them, net
-     * of usage not invoiced yet. Denies only when the wallet blocks usage once its credit is used
-     * up; otherwise access stays allowed and <code>exhausted</code> signals the empty balance on
-     * its own. With <code>subscription_id</code>, only the credit that subscription can use counts:
-     * pass it when the customer has several subscriptions, since one subscription's credit cannot
-     * pay another's usage. The balance follows usage within a few seconds near zero or a threshold,
-     * within a minute otherwise, and the answer is cached for one second: use it to gate
-     * consumption, not to bill.
+     * <p>Whether the customer's prepaid credit still covers them, net of uninvoiced usage. Refuses
+     * only when usage stops at zero credit; otherwise <code>exhausted</code> flags an empty
+     * balance. Pass <code>subscription</code> if the customer has several: credit is per
+     * subscription. Lags usage by up to a minute (seconds near zero) and is cached a second: gate
+     * access with it, never bill from it.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public WalletCheck check(final String idOrAlias, final RequestOptions requestOptions) {
-        return check(idOrAlias, CreditsWalletsCheckOptions.none(), requestOptions);
+    public WalletCheck check(final String idOrExternalId, final RequestOptions requestOptions) {
+        return check(idOrExternalId, CreditsWalletsCheckOptions.none(), requestOptions);
     }
 
     /**
-     * Check wallet access
+     * Check a customer's wallet
      *
      * <p>Plan feature.
      *
-     * <p>Whether the customer's prepaid credit in a currency or credit unit still covers them, net
-     * of usage not invoiced yet. Denies only when the wallet blocks usage once its credit is used
-     * up; otherwise access stays allowed and <code>exhausted</code> signals the empty balance on
-     * its own. With <code>subscription_id</code>, only the credit that subscription can use counts:
-     * pass it when the customer has several subscriptions, since one subscription's credit cannot
-     * pay another's usage. The balance follows usage within a few seconds near zero or a threshold,
-     * within a minute otherwise, and the answer is cached for one second: use it to gate
-     * consumption, not to bill.
+     * <p>Whether the customer's prepaid credit still covers them, net of uninvoiced usage. Refuses
+     * only when usage stops at zero credit; otherwise <code>exhausted</code> flags an empty
+     * balance. Pass <code>subscription</code> if the customer has several: credit is per
+     * subscription. Lags usage by up to a minute (seconds near zero) and is cached a second: gate
+     * access with it, never bill from it.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
     public WalletCheck check(
-            final String idOrAlias,
+            final String idOrExternalId,
             final CreditsWalletsCheckOptions options,
             final RequestOptions requestOptions) {
-        return exchangeCheck(idOrAlias, options, requestOptions).send();
+        return exchangeCheck(idOrExternalId, options, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<WalletCheck> exchangeCheck(
-            final String idOrAlias,
+            final String idOrExternalId,
             final CreditsWalletsCheckOptions options,
             final RequestOptions requestOptions) {
-        Objects.requireNonNull(idOrAlias, "id_or_alias");
+        Objects.requireNonNull(idOrExternalId, "id_or_external_id");
         Objects.requireNonNull(options, "options");
         HttpUrl.Builder url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/customers")
-                        .addPathSegment(Utils.pathSegment("id_or_alias", idOrAlias))
+                        .addPathSegments("api/v2/customers")
+                        .addPathSegment(Utils.pathSegment("id_or_external_id", idOrExternalId))
                         .addPathSegments("wallets/check");
-        Currency value1 = options.currency().orElse(null);
+        String value1 = options.currency().orElse(null);
         if (value1 != null) {
-            url.addQueryParameter("currency", Utils.serializeQueryParam(value1));
+            url.addQueryParameter("currency", value1);
         }
         String value2 = options.creditUnit().orElse(null);
         if (value2 != null) {
             url.addQueryParameter("credit_unit", value2);
         }
-        String value3 = options.productId().orElse(null);
+        String value3 = options.product().orElse(null);
         if (value3 != null) {
-            url.addQueryParameter("product_id", value3);
+            url.addQueryParameter("product", value3);
         }
-        String value4 = options.subscriptionId().orElse(null);
+        String value4 = options.subscription().orElse(null);
         if (value4 != null) {
-            url.addQueryParameter("subscription_id", value4);
+            url.addQueryParameter("subscription", value4);
         }
         return client.call("GET", url.build())
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
                         "400",
                         "401",
+                        "403",
                         "404",
+                        "422",
                         "429",
                         "500",
-                        "default")
+                        "503")
                 .options(requestOptions)
                 .returning(WalletCheck.class);
     }
 
     /**
-     * Configure a wallet
+     * Get a customer's wallet
      *
-     * <p>Settings of a customer's wallet in one currency or credit unit: whether usage is refused
-     * once its credit is used up, the balances that fire <code>wallet.balance_low</code>, and its
-     * automatic top-up. Opens the wallet if it does not exist yet. Partial update: omit a field to
-     * leave it unchanged.
+     * <p>The customer's credit in one currency or credit unit, as its wallets list it. The
+     * customer's own currency always has one, even empty; another currency or credit unit has one
+     * once credit was granted, bought or configured in it.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
-     * @param currency the {@code currency} path parameter
-     * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @param patchWalletRequest the request body
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param wallet the {@code wallet} path parameter
      * @return the response body
      */
-    public Wallet update(
-            final String idOrAlias,
-            final String currency,
-            final String idempotencyKey,
-            final PatchWalletRequest patchWalletRequest) {
-        return update(
-                idOrAlias, currency, idempotencyKey, patchWalletRequest, RequestOptions.none());
+    public Wallet retrieve(final String idOrExternalId, final String wallet) {
+        return retrieve(idOrExternalId, wallet, RequestOptions.none());
+    }
+
+    /**
+     * Get a customer's wallet
+     *
+     * <p>The customer's credit in one currency or credit unit, as its wallets list it. The
+     * customer's own currency always has one, even empty; another currency or credit unit has one
+     * once credit was granted, bought or configured in it.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param wallet the {@code wallet} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Wallet retrieve(
+            final String idOrExternalId, final String wallet, final RequestOptions requestOptions) {
+        return exchangeRetrieve(idOrExternalId, wallet, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<Wallet> exchangeRetrieve(
+            final String idOrExternalId, final String wallet, final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrExternalId, "id_or_external_id");
+        Objects.requireNonNull(wallet, "wallet");
+        HttpUrl url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/customers")
+                        .addPathSegment(Utils.pathSegment("id_or_external_id", idOrExternalId))
+                        .addPathSegments("wallets")
+                        .addPathSegment(Utils.pathSegment("wallet", wallet))
+                        .build();
+        return client.call("GET", url)
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(Wallet.class);
     }
 
     /**
      * Configure a wallet
      *
-     * <p>Settings of a customer's wallet in one currency or credit unit: whether usage is refused
-     * once its credit is used up, the balances that fire <code>wallet.balance_low</code>, and its
-     * automatic top-up. Opens the wallet if it does not exist yet. Partial update: omit a field to
-     * leave it unchanged.
+     * <p>A merge patch of the settings of the customer's wallet in a currency or a credit unit:
+     * whether usage stops once its credit is used up, the balances alerting, its automatic top-up
+     * and agreed price per credit. Opens the wallet when it does not exist yet.
      *
-     * @param idOrAlias the {@code id_or_alias} path parameter
-     * @param currency the {@code currency} path parameter
-     * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @param patchWalletRequest the request body
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param wallet the {@code wallet} path parameter
+     * @param updateWallet the request body
+     * @return the response body
+     */
+    public Wallet update(
+            final String idOrExternalId, final String wallet, final UpdateWallet updateWallet) {
+        return update(idOrExternalId, wallet, updateWallet, RequestOptions.none());
+    }
+
+    /**
+     * Configure a wallet
+     *
+     * <p>A merge patch of the settings of the customer's wallet in a currency or a credit unit:
+     * whether usage stops once its credit is used up, the balances alerting, its automatic top-up
+     * and agreed price per credit. Opens the wallet when it does not exist yet.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param wallet the {@code wallet} path parameter
+     * @param updateWallet the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
     public Wallet update(
-            final String idOrAlias,
-            final String currency,
-            final String idempotencyKey,
-            final PatchWalletRequest patchWalletRequest,
+            final String idOrExternalId,
+            final String wallet,
+            final UpdateWallet updateWallet,
             final RequestOptions requestOptions) {
-        return exchangeUpdate(
-                        idOrAlias, currency, idempotencyKey, patchWalletRequest, requestOptions)
-                .send();
+        return exchangeUpdate(idOrExternalId, wallet, updateWallet, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<Wallet> exchangeUpdate(
-            final String idOrAlias,
-            final String currency,
-            final String idempotencyKey,
-            final PatchWalletRequest patchWalletRequest,
+            final String idOrExternalId,
+            final String wallet,
+            final UpdateWallet updateWallet,
             final RequestOptions requestOptions) {
-        Objects.requireNonNull(idOrAlias, "id_or_alias");
-        Objects.requireNonNull(currency, "currency");
-        Objects.requireNonNull(idempotencyKey, "Idempotency-Key");
-        Objects.requireNonNull(patchWalletRequest, "body");
+        Objects.requireNonNull(idOrExternalId, "id_or_external_id");
+        Objects.requireNonNull(wallet, "wallet");
+        Objects.requireNonNull(updateWallet, "body");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/customers")
-                        .addPathSegment(Utils.pathSegment("id_or_alias", idOrAlias))
+                        .addPathSegments("api/v2/customers")
+                        .addPathSegment(Utils.pathSegment("id_or_external_id", idOrExternalId))
                         .addPathSegments("wallets")
-                        .addPathSegment(Utils.pathSegment("currency", currency))
+                        .addPathSegment(Utils.pathSegment("wallet", wallet))
                         .build();
-        Headers.Builder headers = new Headers.Builder();
-        headers.set("Idempotency-Key", Utils.serializeQueryParam(idempotencyKey));
         return client.call("PATCH", url)
-                .headers(headers.build())
-                .json(patchWalletRequest)
+                .json(updateWallet)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
                         "400",
                         "401",
                         "403",
                         "404",
                         "409",
+                        "422",
                         "429",
                         "500",
-                        "503",
-                        "default")
+                        "503")
                 .options(requestOptions)
                 .returning(Wallet.class);
     }
@@ -362,214 +349,193 @@ public final class CreditsWallets {
         private WithRawResponse() {}
 
         /**
-         * List wallets
+         * List a customer's wallets
          *
-         * <p>A customer's credit per currency and credit unit: the credit on account, the usage not
-         * invoiced yet and the balance left after it, with the wallet's alerts and automatic
-         * top-up. The customer's own currency comes first, even when empty. With <code>
-         * subscription_id</code>, each wallet counts only the credit that subscription can use.
+         * <p>The customer's credit per currency and credit unit: on account, upcoming, its balance
+         * after the usage not invoiced yet, with each wallet's alerts and automatic top-up. Credit
+         * pays usage from when it takes effect: usage of a period that ended before it, back-billed
+         * later, stays due (back-billed fixed fees are paid).
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<WalletListResponse> list(final String idOrAlias) {
-            return list(idOrAlias, CreditsWalletsListOptions.none(), RequestOptions.none());
+        public ApiResponse<WalletList> list(final String idOrExternalId) {
+            return list(idOrExternalId, RequestOptions.none());
         }
 
         /**
-         * List wallets
+         * List a customer's wallets
          *
-         * <p>A customer's credit per currency and credit unit: the credit on account, the usage not
-         * invoiced yet and the balance left after it, with the wallet's alerts and automatic
-         * top-up. The customer's own currency comes first, even when empty. With <code>
-         * subscription_id</code>, each wallet counts only the credit that subscription can use.
+         * <p>The customer's credit per currency and credit unit: on account, upcoming, its balance
+         * after the usage not invoiced yet, with each wallet's alerts and automatic top-up. Credit
+         * pays usage from when it takes effect: usage of a period that ended before it, back-billed
+         * later, stays due (back-billed fixed fees are paid).
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
-         * @param options the optional parameters
-         * @return the status, headers and body
-         */
-        public ApiResponse<WalletListResponse> list(
-                final String idOrAlias, final CreditsWalletsListOptions options) {
-            return list(idOrAlias, options, RequestOptions.none());
-        }
-
-        /**
-         * List wallets
-         *
-         * <p>A customer's credit per currency and credit unit: the credit on account, the usage not
-         * invoiced yet and the balance left after it, with the wallet's alerts and automatic
-         * top-up. The customer's own currency comes first, even when empty. With <code>
-         * subscription_id</code>, each wallet counts only the credit that subscription can use.
-         *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<WalletListResponse> list(
-                final String idOrAlias, final RequestOptions requestOptions) {
-            return list(idOrAlias, CreditsWalletsListOptions.none(), requestOptions);
+        public ApiResponse<WalletList> list(
+                final String idOrExternalId, final RequestOptions requestOptions) {
+            return CreditsWallets.this.exchangeList(idOrExternalId, requestOptions).sendRaw();
         }
 
         /**
-         * List wallets
-         *
-         * <p>A customer's credit per currency and credit unit: the credit on account, the usage not
-         * invoiced yet and the balance left after it, with the wallet's alerts and automatic
-         * top-up. The customer's own currency comes first, even when empty. With <code>
-         * subscription_id</code>, each wallet counts only the credit that subscription can use.
-         *
-         * @param idOrAlias the {@code id_or_alias} path parameter
-         * @param options the optional parameters
-         * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body
-         */
-        public ApiResponse<WalletListResponse> list(
-                final String idOrAlias,
-                final CreditsWalletsListOptions options,
-                final RequestOptions requestOptions) {
-            return CreditsWallets.this.exchangeList(idOrAlias, options, requestOptions).sendRaw();
-        }
-
-        /**
-         * Check wallet access
+         * Check a customer's wallet
          *
          * <p>Plan feature.
          *
-         * <p>Whether the customer's prepaid credit in a currency or credit unit still covers them,
-         * net of usage not invoiced yet. Denies only when the wallet blocks usage once its credit
-         * is used up; otherwise access stays allowed and <code>exhausted</code> signals the empty
-         * balance on its own. With <code>subscription_id</code>, only the credit that subscription
-         * can use counts: pass it when the customer has several subscriptions, since one
-         * subscription's credit cannot pay another's usage. The balance follows usage within a few
-         * seconds near zero or a threshold, within a minute otherwise, and the answer is cached for
-         * one second: use it to gate consumption, not to bill.
+         * <p>Whether the customer's prepaid credit still covers them, net of uninvoiced usage.
+         * Refuses only when usage stops at zero credit; otherwise <code>exhausted</code> flags an
+         * empty balance. Pass <code>subscription</code> if the customer has several: credit is per
+         * subscription. Lags usage by up to a minute (seconds near zero) and is cached a second:
+         * gate access with it, never bill from it.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<WalletCheck> check(final String idOrAlias) {
-            return check(idOrAlias, CreditsWalletsCheckOptions.none(), RequestOptions.none());
+        public ApiResponse<WalletCheck> check(final String idOrExternalId) {
+            return check(idOrExternalId, CreditsWalletsCheckOptions.none(), RequestOptions.none());
         }
 
         /**
-         * Check wallet access
+         * Check a customer's wallet
          *
          * <p>Plan feature.
          *
-         * <p>Whether the customer's prepaid credit in a currency or credit unit still covers them,
-         * net of usage not invoiced yet. Denies only when the wallet blocks usage once its credit
-         * is used up; otherwise access stays allowed and <code>exhausted</code> signals the empty
-         * balance on its own. With <code>subscription_id</code>, only the credit that subscription
-         * can use counts: pass it when the customer has several subscriptions, since one
-         * subscription's credit cannot pay another's usage. The balance follows usage within a few
-         * seconds near zero or a threshold, within a minute otherwise, and the answer is cached for
-         * one second: use it to gate consumption, not to bill.
+         * <p>Whether the customer's prepaid credit still covers them, net of uninvoiced usage.
+         * Refuses only when usage stops at zero credit; otherwise <code>exhausted</code> flags an
+         * empty balance. Pass <code>subscription</code> if the customer has several: credit is per
+         * subscription. Lags usage by up to a minute (seconds near zero) and is cached a second:
+         * gate access with it, never bill from it.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param options the optional parameters
          * @return the status, headers and body
          */
         public ApiResponse<WalletCheck> check(
-                final String idOrAlias, final CreditsWalletsCheckOptions options) {
-            return check(idOrAlias, options, RequestOptions.none());
+                final String idOrExternalId, final CreditsWalletsCheckOptions options) {
+            return check(idOrExternalId, options, RequestOptions.none());
         }
 
         /**
-         * Check wallet access
+         * Check a customer's wallet
          *
          * <p>Plan feature.
          *
-         * <p>Whether the customer's prepaid credit in a currency or credit unit still covers them,
-         * net of usage not invoiced yet. Denies only when the wallet blocks usage once its credit
-         * is used up; otherwise access stays allowed and <code>exhausted</code> signals the empty
-         * balance on its own. With <code>subscription_id</code>, only the credit that subscription
-         * can use counts: pass it when the customer has several subscriptions, since one
-         * subscription's credit cannot pay another's usage. The balance follows usage within a few
-         * seconds near zero or a threshold, within a minute otherwise, and the answer is cached for
-         * one second: use it to gate consumption, not to bill.
+         * <p>Whether the customer's prepaid credit still covers them, net of uninvoiced usage.
+         * Refuses only when usage stops at zero credit; otherwise <code>exhausted</code> flags an
+         * empty balance. Pass <code>subscription</code> if the customer has several: credit is per
+         * subscription. Lags usage by up to a minute (seconds near zero) and is cached a second:
+         * gate access with it, never bill from it.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<WalletCheck> check(
-                final String idOrAlias, final RequestOptions requestOptions) {
-            return check(idOrAlias, CreditsWalletsCheckOptions.none(), requestOptions);
+                final String idOrExternalId, final RequestOptions requestOptions) {
+            return check(idOrExternalId, CreditsWalletsCheckOptions.none(), requestOptions);
         }
 
         /**
-         * Check wallet access
+         * Check a customer's wallet
          *
          * <p>Plan feature.
          *
-         * <p>Whether the customer's prepaid credit in a currency or credit unit still covers them,
-         * net of usage not invoiced yet. Denies only when the wallet blocks usage once its credit
-         * is used up; otherwise access stays allowed and <code>exhausted</code> signals the empty
-         * balance on its own. With <code>subscription_id</code>, only the credit that subscription
-         * can use counts: pass it when the customer has several subscriptions, since one
-         * subscription's credit cannot pay another's usage. The balance follows usage within a few
-         * seconds near zero or a threshold, within a minute otherwise, and the answer is cached for
-         * one second: use it to gate consumption, not to bill.
+         * <p>Whether the customer's prepaid credit still covers them, net of uninvoiced usage.
+         * Refuses only when usage stops at zero credit; otherwise <code>exhausted</code> flags an
+         * empty balance. Pass <code>subscription</code> if the customer has several: credit is per
+         * subscription. Lags usage by up to a minute (seconds near zero) and is cached a second:
+         * gate access with it, never bill from it.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<WalletCheck> check(
-                final String idOrAlias,
+                final String idOrExternalId,
                 final CreditsWalletsCheckOptions options,
                 final RequestOptions requestOptions) {
-            return CreditsWallets.this.exchangeCheck(idOrAlias, options, requestOptions).sendRaw();
+            return CreditsWallets.this
+                    .exchangeCheck(idOrExternalId, options, requestOptions)
+                    .sendRaw();
+        }
+
+        /**
+         * Get a customer's wallet
+         *
+         * <p>The customer's credit in one currency or credit unit, as its wallets list it. The
+         * customer's own currency always has one, even empty; another currency or credit unit has
+         * one once credit was granted, bought or configured in it.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param wallet the {@code wallet} path parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<Wallet> retrieve(final String idOrExternalId, final String wallet) {
+            return retrieve(idOrExternalId, wallet, RequestOptions.none());
+        }
+
+        /**
+         * Get a customer's wallet
+         *
+         * <p>The customer's credit in one currency or credit unit, as its wallets list it. The
+         * customer's own currency always has one, even empty; another currency or credit unit has
+         * one once credit was granted, bought or configured in it.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param wallet the {@code wallet} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Wallet> retrieve(
+                final String idOrExternalId,
+                final String wallet,
+                final RequestOptions requestOptions) {
+            return CreditsWallets.this
+                    .exchangeRetrieve(idOrExternalId, wallet, requestOptions)
+                    .sendRaw();
         }
 
         /**
          * Configure a wallet
          *
-         * <p>Settings of a customer's wallet in one currency or credit unit: whether usage is
-         * refused once its credit is used up, the balances that fire <code>wallet.balance_low
-         * </code>, and its automatic top-up. Opens the wallet if it does not exist yet. Partial
-         * update: omit a field to leave it unchanged.
+         * <p>A merge patch of the settings of the customer's wallet in a currency or a credit unit:
+         * whether usage stops once its credit is used up, the balances alerting, its automatic
+         * top-up and agreed price per credit. Opens the wallet when it does not exist yet.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
-         * @param currency the {@code currency} path parameter
-         * @param idempotencyKey the {@code Idempotency-Key} required parameter
-         * @param patchWalletRequest the request body
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param wallet the {@code wallet} path parameter
+         * @param updateWallet the request body
          * @return the status, headers and body
          */
         public ApiResponse<Wallet> update(
-                final String idOrAlias,
-                final String currency,
-                final String idempotencyKey,
-                final PatchWalletRequest patchWalletRequest) {
-            return update(
-                    idOrAlias, currency, idempotencyKey, patchWalletRequest, RequestOptions.none());
+                final String idOrExternalId, final String wallet, final UpdateWallet updateWallet) {
+            return update(idOrExternalId, wallet, updateWallet, RequestOptions.none());
         }
 
         /**
          * Configure a wallet
          *
-         * <p>Settings of a customer's wallet in one currency or credit unit: whether usage is
-         * refused once its credit is used up, the balances that fire <code>wallet.balance_low
-         * </code>, and its automatic top-up. Opens the wallet if it does not exist yet. Partial
-         * update: omit a field to leave it unchanged.
+         * <p>A merge patch of the settings of the customer's wallet in a currency or a credit unit:
+         * whether usage stops once its credit is used up, the balances alerting, its automatic
+         * top-up and agreed price per credit. Opens the wallet when it does not exist yet.
          *
-         * @param idOrAlias the {@code id_or_alias} path parameter
-         * @param currency the {@code currency} path parameter
-         * @param idempotencyKey the {@code Idempotency-Key} required parameter
-         * @param patchWalletRequest the request body
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param wallet the {@code wallet} path parameter
+         * @param updateWallet the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<Wallet> update(
-                final String idOrAlias,
-                final String currency,
-                final String idempotencyKey,
-                final PatchWalletRequest patchWalletRequest,
+                final String idOrExternalId,
+                final String wallet,
+                final UpdateWallet updateWallet,
                 final RequestOptions requestOptions) {
             return CreditsWallets.this
-                    .exchangeUpdate(
-                            idOrAlias, currency, idempotencyKey, patchWalletRequest, requestOptions)
+                    .exchangeUpdate(idOrExternalId, wallet, updateWallet, requestOptions)
                     .sendRaw();
         }
     }

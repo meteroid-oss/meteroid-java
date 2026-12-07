@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
@@ -20,7 +19,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * One movement of a customer's credit.
+ * One movement of the customer's credit.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -35,43 +34,37 @@ public final class LedgerEntry {
     private Long amount;
 
     @JsonProperty("applies_to")
-    private CreditAppliesTo appliesTo;
+    private AppliesTo appliesTo;
 
     @JsonProperty("balance_after")
     private Long balanceAfter;
 
     @JsonProperty("cost")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<CreditCost> cost = JsonField.missing();
+    private Money cost;
 
-    @JsonProperty("credit_grant_id")
-    private String creditGrantId;
-
-    @JsonProperty("credit_note_id")
-    @JsonInclude(JsonInclude.Include.ALWAYS)
-    private String creditNoteId;
+    @JsonProperty("credit_note")
+    private CreditNoteRef creditNote;
 
     @JsonProperty("credit_unit")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> creditUnit = JsonField.missing();
+    private CreditUnitRef creditUnit;
 
     @JsonProperty("credit_unit_precision")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> creditUnitPrecision = JsonField.missing();
+    private Integer creditUnitPrecision;
 
     @JsonProperty("currency")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Currency> currency = JsonField.missing();
+    private String currency;
 
     @JsonProperty("effective_at")
     private OffsetDateTime effectiveAt;
 
+    @JsonProperty("grant")
+    private String grant;
+
     @JsonProperty("id")
     private String id;
 
-    @JsonProperty("invoice_id")
-    @JsonInclude(JsonInclude.Include.ALWAYS)
-    private String invoiceId;
+    @JsonProperty("invoice")
+    private InvoiceRef invoice;
 
     @JsonProperty("reason")
     private String reason;
@@ -80,15 +73,13 @@ public final class LedgerEntry {
     private OffsetDateTime recordedAt;
 
     @JsonProperty("reference")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> reference = JsonField.missing();
+    private String reference;
 
     @JsonProperty("sequence")
     private Long sequence;
 
-    @JsonProperty("subscription_id")
-    @JsonInclude(JsonInclude.Include.ALWAYS)
-    private String subscriptionId;
+    @JsonProperty("subscription")
+    private SubscriptionRef subscription;
 
     @JsonProperty("type")
     private LedgerEntryType type;
@@ -102,19 +93,19 @@ public final class LedgerEntry {
         this.appliesTo = builder.appliesTo;
         this.balanceAfter = builder.balanceAfter;
         this.cost = builder.cost;
-        this.creditGrantId = builder.creditGrantId;
-        this.creditNoteId = builder.creditNoteId;
+        this.creditNote = builder.creditNote;
         this.creditUnit = builder.creditUnit;
         this.creditUnitPrecision = builder.creditUnitPrecision;
         this.currency = builder.currency;
         this.effectiveAt = builder.effectiveAt;
+        this.grant = builder.grant;
         this.id = builder.id;
-        this.invoiceId = builder.invoiceId;
+        this.invoice = builder.invoice;
         this.reason = builder.reason;
         this.recordedAt = builder.recordedAt;
         this.reference = builder.reference;
         this.sequence = builder.sequence;
-        this.subscriptionId = builder.subscriptionId;
+        this.subscription = builder.subscription;
         this.type = builder.type;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
@@ -139,26 +130,26 @@ public final class LedgerEntry {
         builder.appliesTo = appliesTo;
         builder.balanceAfter = balanceAfter;
         builder.cost = cost;
-        builder.creditGrantId = creditGrantId;
-        builder.creditNoteId = creditNoteId;
+        builder.creditNote = creditNote;
         builder.creditUnit = creditUnit;
         builder.creditUnitPrecision = creditUnitPrecision;
         builder.currency = currency;
         builder.effectiveAt = effectiveAt;
+        builder.grant = grant;
         builder.id = id;
-        builder.invoiceId = invoiceId;
+        builder.invoice = invoice;
         builder.reason = reason;
         builder.recordedAt = recordedAt;
         builder.reference = reference;
         builder.sequence = sequence;
-        builder.subscriptionId = subscriptionId;
+        builder.subscription = subscription;
         builder.type = type;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * Signed change to the credit on account, in minor units.
+     * Signed change of the credit on account.
      *
      * @return the value, never null
      */
@@ -167,16 +158,16 @@ public final class LedgerEntry {
     }
 
     /**
-     * What the moved credit's grant pays: ALL any charge, USAGE only usage charges.
+     * What the grant's credit pays.
      *
      * @return the value, never null
      */
-    public CreditAppliesTo appliesTo() {
+    public AppliesTo appliesTo() {
         return Utils.required(appliesTo, "applies_to");
     }
 
     /**
-     * The credit on account after this entry, whatever it applies to.
+     * The credit on account after it.
      *
      * @return the value, never null
      */
@@ -185,63 +176,52 @@ public final class LedgerEntry {
     }
 
     /**
-     * The share of its grant's cost this entry moved, signed like <code>amount</code>: for credit
-     * applied to an invoice it is recognized revenue, for expired credit breakage, for a reversal a
-     * refund. Absent when the grant has no cost.
+     * The share of its grant's cost it moved, signed like <code>amount</code>.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<CreditCost> cost() {
-        return cost.asOptional();
+    public Optional<Money> cost() {
+        return Optional.ofNullable(cost);
     }
 
     /**
-     * The grant the credit moved in or out of.
+     * The credit note that gave the credit back or removed it.
      *
-     * @return the value, never null
+     * @return the value, empty when unset
      */
-    public String creditGrantId() {
-        return Utils.required(creditGrantId, "credit_grant_id");
+    public Optional<CreditNoteRef> creditNote() {
+        return Optional.ofNullable(creditNote);
     }
 
     /**
-     * The credit note that gave the credit back or took it back.
+     * The credit unit its amounts are in; absent for a currency.
      *
-     * @return the value, empty when null
+     * @return the value, empty when unset
      */
-    public Optional<String> creditNoteId() {
-        return Optional.ofNullable(creditNoteId);
-    }
-
-    /**
-     * The credit unit (its code) the amounts are in; absent for a currency.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> creditUnit() {
-        return creditUnit.asOptional();
+    public Optional<CreditUnitRef> creditUnit() {
+        return Optional.ofNullable(creditUnit);
     }
 
     /**
      * Decimal places of <code>credit_unit</code>: amounts are integers of 10^-precision credit.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<Integer> creditUnitPrecision() {
-        return creditUnitPrecision.asOptional();
+        return Optional.ofNullable(creditUnitPrecision);
     }
 
     /**
-     * Absent in a credit unit ledger.
+     * The currency of its amounts (ISO 4217); absent for a credit unit ledger.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<Currency> currency() {
-        return currency.asOptional();
+    public Optional<String> currency() {
+        return Optional.ofNullable(currency);
     }
 
     /**
-     * When the movement took effect; the ledger is ordered by it.
+     * When the movement took effect: the ledger's order.
      *
      * @return the value, never null
      */
@@ -250,7 +230,16 @@ public final class LedgerEntry {
     }
 
     /**
-     * The entry's id (<code>wle_…</code>).
+     * The grant the credit moved in or out of.
+     *
+     * @return the value, never null
+     */
+    public String grant() {
+        return Utils.required(grant, "grant");
+    }
+
+    /**
+     * The movement's id.
      *
      * @return the value, never null
      */
@@ -259,16 +248,16 @@ public final class LedgerEntry {
     }
 
     /**
-     * The invoice the credit was applied to, bought on, or given back by.
+     * The invoice the credit was applied to or given back by.
      *
-     * @return the value, empty when null
+     * @return the value, empty when unset
      */
-    public Optional<String> invoiceId() {
-        return Optional.ofNullable(invoiceId);
+    public Optional<InvoiceRef> invoice() {
+        return Optional.ofNullable(invoice);
     }
 
     /**
-     * Why the credit moved, as shown on the ledger.
+     * Why the credit moved, as the ledger shows it.
      *
      * @return the value, never null
      */
@@ -277,7 +266,7 @@ public final class LedgerEntry {
     }
 
     /**
-     * When the movement was recorded.
+     * When it was recorded.
      *
      * @return the value, never null
      */
@@ -288,16 +277,14 @@ public final class LedgerEntry {
     /**
      * Your own reference, e.g. a contract or support ticket.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> reference() {
-        return reference.asOptional();
+        return Optional.ofNullable(reference);
     }
 
     /**
-     * Position within the currency's ledger in the order the movements took effect, from 1. A
-     * movement recorded later with an earlier date shifts the positions after it: identify an entry
-     * by its <code>id</code>.
+     * Position in the wallet's ledger, from 1, in the order movements took effect.
      *
      * @return the value, never null
      */
@@ -306,13 +293,12 @@ public final class LedgerEntry {
     }
 
     /**
-     * The subscription the moved credit's grant belongs to; null when it pays any of the customer's
-     * subscriptions.
+     * The subscription the grant belongs to, when it belongs to one.
      *
-     * @return the value, empty when null
+     * @return the value, empty when unset
      */
-    public Optional<String> subscriptionId() {
-        return Optional.ofNullable(subscriptionId);
+    public Optional<SubscriptionRef> subscription() {
+        return Optional.ofNullable(subscription);
     }
 
     /**
@@ -356,19 +342,19 @@ public final class LedgerEntry {
                 && Objects.equals(appliesTo, that.appliesTo)
                 && Objects.equals(balanceAfter, that.balanceAfter)
                 && Objects.equals(cost, that.cost)
-                && Objects.equals(creditGrantId, that.creditGrantId)
-                && Objects.equals(creditNoteId, that.creditNoteId)
+                && Objects.equals(creditNote, that.creditNote)
                 && Objects.equals(creditUnit, that.creditUnit)
                 && Objects.equals(creditUnitPrecision, that.creditUnitPrecision)
                 && Objects.equals(currency, that.currency)
                 && Objects.equals(effectiveAt, that.effectiveAt)
+                && Objects.equals(grant, that.grant)
                 && Objects.equals(id, that.id)
-                && Objects.equals(invoiceId, that.invoiceId)
+                && Objects.equals(invoice, that.invoice)
                 && Objects.equals(reason, that.reason)
                 && Objects.equals(recordedAt, that.recordedAt)
                 && Objects.equals(reference, that.reference)
                 && Objects.equals(sequence, that.sequence)
-                && Objects.equals(subscriptionId, that.subscriptionId)
+                && Objects.equals(subscription, that.subscription)
                 && Objects.equals(type, that.type)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
@@ -380,19 +366,19 @@ public final class LedgerEntry {
                 appliesTo,
                 balanceAfter,
                 cost,
-                creditGrantId,
-                creditNoteId,
+                creditNote,
                 creditUnit,
                 creditUnitPrecision,
                 currency,
                 effectiveAt,
+                grant,
                 id,
-                invoiceId,
+                invoice,
                 reason,
                 recordedAt,
                 reference,
                 sequence,
-                subscriptionId,
+                subscription,
                 type,
                 additionalProperties);
     }
@@ -408,10 +394,8 @@ public final class LedgerEntry {
                 + balanceAfter
                 + ", cost="
                 + cost
-                + ", creditGrantId="
-                + creditGrantId
-                + ", creditNoteId="
-                + creditNoteId
+                + ", creditNote="
+                + creditNote
                 + ", creditUnit="
                 + creditUnit
                 + ", creditUnitPrecision="
@@ -420,10 +404,12 @@ public final class LedgerEntry {
                 + currency
                 + ", effectiveAt="
                 + effectiveAt
+                + ", grant="
+                + grant
                 + ", id="
                 + id
-                + ", invoiceId="
-                + invoiceId
+                + ", invoice="
+                + invoice
                 + ", reason="
                 + reason
                 + ", recordedAt="
@@ -432,8 +418,8 @@ public final class LedgerEntry {
                 + reference
                 + ", sequence="
                 + sequence
-                + ", subscriptionId="
-                + subscriptionId
+                + ", subscription="
+                + subscription
                 + ", type="
                 + type
                 + ", additionalProperties="
@@ -444,29 +430,29 @@ public final class LedgerEntry {
     /** Builds {@link LedgerEntry}. */
     public static final class Builder {
         private Long amount;
-        private CreditAppliesTo appliesTo;
+        private AppliesTo appliesTo;
         private Long balanceAfter;
-        private JsonField<CreditCost> cost = JsonField.missing();
-        private String creditGrantId;
-        private String creditNoteId;
-        private JsonField<String> creditUnit = JsonField.missing();
-        private JsonField<Integer> creditUnitPrecision = JsonField.missing();
-        private JsonField<Currency> currency = JsonField.missing();
+        private Money cost;
+        private CreditNoteRef creditNote;
+        private CreditUnitRef creditUnit;
+        private Integer creditUnitPrecision;
+        private String currency;
         private OffsetDateTime effectiveAt;
+        private String grant;
         private String id;
-        private String invoiceId;
+        private InvoiceRef invoice;
         private String reason;
         private OffsetDateTime recordedAt;
-        private JsonField<String> reference = JsonField.missing();
+        private String reference;
         private Long sequence;
-        private String subscriptionId;
+        private SubscriptionRef subscription;
         private LedgerEntryType type;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * Signed change to the credit on account, in minor units.
+         * Signed change of the credit on account.
          *
          * @param amount the value
          * @return this builder
@@ -477,18 +463,28 @@ public final class LedgerEntry {
         }
 
         /**
-         * What the moved credit's grant pays: ALL any charge, USAGE only usage charges.
+         * What the grant's credit pays.
          *
          * @param appliesTo the value
          * @return this builder
          */
-        public Builder appliesTo(CreditAppliesTo appliesTo) {
+        public Builder appliesTo(AppliesTo appliesTo) {
             this.appliesTo = appliesTo;
             return this;
         }
 
         /**
-         * The credit on account after this entry, whatever it applies to.
+         * What the grant's credit pays.
+         *
+         * @param appliesTo the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder appliesTo(String appliesTo) {
+            return appliesTo(AppliesTo.of(appliesTo));
+        }
+
+        /**
+         * The credit on account after it.
          *
          * @param balanceAfter the value
          * @return this builder
@@ -499,75 +495,62 @@ public final class LedgerEntry {
         }
 
         /**
-         * The share of its grant's cost this entry moved, signed like <code>amount</code>: for
-         * credit applied to an invoice it is recognized revenue, for expired credit breakage, for a
-         * reversal a refund. Absent when the grant has no cost.
+         * The share of its grant's cost it moved, signed like <code>amount</code>.
          *
-         * @param cost the value, null to send an explicit {@code null}
+         * @param cost the value
          * @return this builder
          */
-        public Builder cost(CreditCost cost) {
-            this.cost = JsonField.ofNullable(cost);
+        public Builder cost(Money cost) {
+            this.cost = cost;
             return this;
         }
 
         /**
-         * The grant the credit moved in or out of.
+         * The credit note that gave the credit back or removed it.
          *
-         * @param creditGrantId the value
+         * @param creditNote the value
          * @return this builder
          */
-        public Builder creditGrantId(String creditGrantId) {
-            this.creditGrantId = creditGrantId;
+        public Builder creditNote(CreditNoteRef creditNote) {
+            this.creditNote = creditNote;
             return this;
         }
 
         /**
-         * The credit note that gave the credit back or took it back.
+         * The credit unit its amounts are in; absent for a currency.
          *
-         * @param creditNoteId the value
+         * @param creditUnit the value
          * @return this builder
          */
-        public Builder creditNoteId(String creditNoteId) {
-            this.creditNoteId = creditNoteId;
-            return this;
-        }
-
-        /**
-         * The credit unit (its code) the amounts are in; absent for a currency.
-         *
-         * @param creditUnit the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder creditUnit(String creditUnit) {
-            this.creditUnit = JsonField.ofNullable(creditUnit);
+        public Builder creditUnit(CreditUnitRef creditUnit) {
+            this.creditUnit = creditUnit;
             return this;
         }
 
         /**
          * Decimal places of <code>credit_unit</code>: amounts are integers of 10^-precision credit.
          *
-         * @param creditUnitPrecision the value, null to send an explicit {@code null}
+         * @param creditUnitPrecision the value
          * @return this builder
          */
         public Builder creditUnitPrecision(Integer creditUnitPrecision) {
-            this.creditUnitPrecision = JsonField.ofNullable(creditUnitPrecision);
+            this.creditUnitPrecision = creditUnitPrecision;
             return this;
         }
 
         /**
-         * Absent in a credit unit ledger.
+         * The currency of its amounts (ISO 4217); absent for a credit unit ledger.
          *
-         * @param currency the value, null to send an explicit {@code null}
+         * @param currency the value
          * @return this builder
          */
-        public Builder currency(Currency currency) {
-            this.currency = JsonField.ofNullable(currency);
+        public Builder currency(String currency) {
+            this.currency = currency;
             return this;
         }
 
         /**
-         * When the movement took effect; the ledger is ordered by it.
+         * When the movement took effect: the ledger's order.
          *
          * @param effectiveAt the value
          * @return this builder
@@ -578,7 +561,18 @@ public final class LedgerEntry {
         }
 
         /**
-         * The entry's id (<code>wle_…</code>).
+         * The grant the credit moved in or out of.
+         *
+         * @param grant the value
+         * @return this builder
+         */
+        public Builder grant(String grant) {
+            this.grant = grant;
+            return this;
+        }
+
+        /**
+         * The movement's id.
          *
          * @param id the value
          * @return this builder
@@ -589,18 +583,18 @@ public final class LedgerEntry {
         }
 
         /**
-         * The invoice the credit was applied to, bought on, or given back by.
+         * The invoice the credit was applied to or given back by.
          *
-         * @param invoiceId the value
+         * @param invoice the value
          * @return this builder
          */
-        public Builder invoiceId(String invoiceId) {
-            this.invoiceId = invoiceId;
+        public Builder invoice(InvoiceRef invoice) {
+            this.invoice = invoice;
             return this;
         }
 
         /**
-         * Why the credit moved, as shown on the ledger.
+         * Why the credit moved, as the ledger shows it.
          *
          * @param reason the value
          * @return this builder
@@ -611,7 +605,7 @@ public final class LedgerEntry {
         }
 
         /**
-         * When the movement was recorded.
+         * When it was recorded.
          *
          * @param recordedAt the value
          * @return this builder
@@ -624,18 +618,16 @@ public final class LedgerEntry {
         /**
          * Your own reference, e.g. a contract or support ticket.
          *
-         * @param reference the value, null to send an explicit {@code null}
+         * @param reference the value
          * @return this builder
          */
         public Builder reference(String reference) {
-            this.reference = JsonField.ofNullable(reference);
+            this.reference = reference;
             return this;
         }
 
         /**
-         * Position within the currency's ledger in the order the movements took effect, from 1. A
-         * movement recorded later with an earlier date shifts the positions after it: identify an
-         * entry by its <code>id</code>.
+         * Position in the wallet's ledger, from 1, in the order movements took effect.
          *
          * @param sequence the value
          * @return this builder
@@ -646,14 +638,13 @@ public final class LedgerEntry {
         }
 
         /**
-         * The subscription the moved credit's grant belongs to; null when it pays any of the
-         * customer's subscriptions.
+         * The subscription the grant belongs to, when it belongs to one.
          *
-         * @param subscriptionId the value
+         * @param subscription the value
          * @return this builder
          */
-        public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = subscriptionId;
+        public Builder subscription(SubscriptionRef subscription) {
+            this.subscription = subscription;
             return this;
         }
 
@@ -666,6 +657,16 @@ public final class LedgerEntry {
         public Builder type(LedgerEntryType type) {
             this.type = type;
             return this;
+        }
+
+        /**
+         * What moved the credit.
+         *
+         * @param type the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder type(String type) {
+            return type(LedgerEntryType.of(type));
         }
 
         /**
@@ -712,8 +713,8 @@ public final class LedgerEntry {
             Utils.checkRequired(amount, "amount");
             Utils.checkRequired(appliesTo, "applies_to");
             Utils.checkRequired(balanceAfter, "balance_after");
-            Utils.checkRequired(creditGrantId, "credit_grant_id");
             Utils.checkRequired(effectiveAt, "effective_at");
+            Utils.checkRequired(grant, "grant");
             Utils.checkRequired(id, "id");
             Utils.checkRequired(reason, "reason");
             Utils.checkRequired(recordedAt, "recorded_at");

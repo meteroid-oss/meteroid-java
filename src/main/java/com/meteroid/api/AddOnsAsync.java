@@ -4,9 +4,9 @@ package com.meteroid.api;
 import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
 import com.meteroid.models.AddOn;
-import com.meteroid.models.AddOnListResponse;
-import com.meteroid.models.CreateAddOnRequest;
-import com.meteroid.models.UpdateAddOnRequest;
+import com.meteroid.models.AddOnList;
+import com.meteroid.models.CreateAddOn;
+import com.meteroid.models.UpdateAddOn;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -19,8 +19,6 @@ public final class AddOnsAsync {
     private final AddOns sync;
     private final WithRawResponse withRawResponse;
 
-    private final AddOnsEntitlementsAsync entitlements;
-
     /**
      * The operations, sending through {@code sync}.
      *
@@ -29,8 +27,6 @@ public final class AddOnsAsync {
     public AddOnsAsync(AddOns sync) {
         this.sync = sync;
         this.withRawResponse = new WithRawResponse();
-
-        this.entitlements = new AddOnsEntitlementsAsync(sync.entitlements());
     }
 
     /**
@@ -43,16 +39,11 @@ public final class AddOnsAsync {
     }
 
     /**
-     * The {@code entitlements} operations.
-     *
-     * @return the operations
-     */
-    public AddOnsEntitlementsAsync entitlements() {
-        return entitlements;
-    }
-
-    /**
      * List add-ons
+     *
+     * <p>The tenant's add-ons newest first unless <code>order=asc</code>, paged by cursor, each
+     * with its charge and what it grants. Archived ones are left out unless <code>include_archived
+     * </code>.
      *
      * @return the page, once received
      */
@@ -62,6 +53,10 @@ public final class AddOnsAsync {
 
     /**
      * List add-ons
+     *
+     * <p>The tenant's add-ons newest first unless <code>order=asc</code>, paged by cursor, each
+     * with its charge and what it grants. Archived ones are left out unless <code>include_archived
+     * </code>.
      *
      * @param options the optional parameters
      * @return the page, once received
@@ -73,6 +68,10 @@ public final class AddOnsAsync {
     /**
      * List add-ons
      *
+     * <p>The tenant's add-ons newest first unless <code>order=asc</code>, paged by cursor, each
+     * with its charge and what it grants. Archived ones are left out unless <code>include_archived
+     * </code>.
+     *
      * @param requestOptions headers, timeout and retries of this call
      * @return the page, once received
      */
@@ -82,6 +81,10 @@ public final class AddOnsAsync {
 
     /**
      * List add-ons
+     *
+     * <p>The tenant's add-ons newest first unless <code>order=asc</code>, paged by cursor, each
+     * with its charge and what it grants. Archived ones are left out unless <code>include_archived
+     * </code>.
      *
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
@@ -95,132 +98,254 @@ public final class AddOnsAsync {
     }
 
     private AddOnsListAsyncPage pageOfList(
-            AddOnListResponse response,
+            AddOnList response,
             final AddOnsListOptions options,
             final RequestOptions requestOptions) {
         List<AddOn> items = AddOns.itemsOfList(response);
-        Integer next = AddOns.nextOfList(response, items, options.page().orElse(0));
+        String next = AddOns.nextOfList(response, items, options.after().orElse(null));
         return new AddOnsListAsyncPage(
                 response,
                 items,
                 next == null
                         ? null
-                        : () -> list(options.toBuilder().page(next).build(), requestOptions));
+                        : () -> list(options.toBuilder().after(next).build(), requestOptions));
     }
 
     /**
      * Create an add-on
      *
-     * @param createAddOnRequest the request body
+     * <p>A priced charge of an existing product, sold beside plans whose versions offer it. Its
+     * prices are per currency and cadence, each <code>*</code> (an add-on has no options); a charge
+     * without a quantity, a preset or a price is refused.
+     *
+     * @param createAddOn the request body
      * @return the response body, once received
      */
-    public CompletableFuture<AddOn> create(final CreateAddOnRequest createAddOnRequest) {
-        return create(createAddOnRequest, RequestOptions.none());
+    public CompletableFuture<AddOn> create(final CreateAddOn createAddOn) {
+        return create(createAddOn, AddOnsCreateOptions.none(), RequestOptions.none());
     }
 
     /**
      * Create an add-on
      *
-     * @param createAddOnRequest the request body
+     * <p>A priced charge of an existing product, sold beside plans whose versions offer it. Its
+     * prices are per currency and cadence, each <code>*</code> (an add-on has no options); a charge
+     * without a quantity, a preset or a price is refused.
+     *
+     * @param createAddOn the request body
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<AddOn> create(
+            final CreateAddOn createAddOn, final AddOnsCreateOptions options) {
+        return create(createAddOn, options, RequestOptions.none());
+    }
+
+    /**
+     * Create an add-on
+     *
+     * <p>A priced charge of an existing product, sold beside plans whose versions offer it. Its
+     * prices are per currency and cadence, each <code>*</code> (an add-on has no options); a charge
+     * without a quantity, a preset or a price is refused.
+     *
+     * @param createAddOn the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
     public CompletableFuture<AddOn> create(
-            final CreateAddOnRequest createAddOnRequest, final RequestOptions requestOptions) {
-        return sync.exchangeCreate(createAddOnRequest, requestOptions).sendAsync();
+            final CreateAddOn createAddOn, final RequestOptions requestOptions) {
+        return create(createAddOn, AddOnsCreateOptions.none(), requestOptions);
     }
 
     /**
-     * Get add-on details
+     * Create an add-on
      *
-     * @param addonId the {@code addon_id} path parameter
+     * <p>A priced charge of an existing product, sold beside plans whose versions offer it. Its
+     * prices are per currency and cadence, each <code>*</code> (an add-on has no options); a charge
+     * without a quantity, a preset or a price is refused.
+     *
+     * @param createAddOn the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<AddOn> retrieve(final String addonId) {
-        return retrieve(addonId, RequestOptions.none());
+    public CompletableFuture<AddOn> create(
+            final CreateAddOn createAddOn,
+            final AddOnsCreateOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeCreate(createAddOn, options, requestOptions).sendAsync();
     }
 
     /**
-     * Get add-on details
+     * Get an add-on
      *
-     * @param addonId the {@code addon_id} path parameter
+     * <p>By id or code, archived or not, with its charge and what it grants.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @return the response body, once received
+     */
+    public CompletableFuture<AddOn> retrieve(final String idOrCode) {
+        return retrieve(idOrCode, RequestOptions.none());
+    }
+
+    /**
+     * Get an add-on
+     *
+     * <p>By id or code, archived or not, with its charge and what it grants.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
     public CompletableFuture<AddOn> retrieve(
-            final String addonId, final RequestOptions requestOptions) {
-        return sync.exchangeRetrieve(addonId, requestOptions).sendAsync();
+            final String idOrCode, final RequestOptions requestOptions) {
+        return sync.exchangeRetrieve(idOrCode, requestOptions).sendAsync();
     }
 
     /**
      * Update an add-on
      *
-     * @param addonId the {@code addon_id} path parameter
-     * @param updateAddOnRequest the request body
+     * <p>A JSON merge patch of its live fields; <code>prices</code> replaces every price of its
+     * charge. How the charge bills its product is fixed once created.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param updateAddOn the request body
      * @return the response body, once received
      */
-    public CompletableFuture<AddOn> update(
-            final String addonId, final UpdateAddOnRequest updateAddOnRequest) {
-        return update(addonId, updateAddOnRequest, RequestOptions.none());
+    public CompletableFuture<AddOn> update(final String idOrCode, final UpdateAddOn updateAddOn) {
+        return update(idOrCode, updateAddOn, RequestOptions.none());
     }
 
     /**
      * Update an add-on
      *
-     * @param addonId the {@code addon_id} path parameter
-     * @param updateAddOnRequest the request body
+     * <p>A JSON merge patch of its live fields; <code>prices</code> replaces every price of its
+     * charge. How the charge bills its product is fixed once created.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param updateAddOn the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
     public CompletableFuture<AddOn> update(
-            final String addonId,
-            final UpdateAddOnRequest updateAddOnRequest,
+            final String idOrCode,
+            final UpdateAddOn updateAddOn,
             final RequestOptions requestOptions) {
-        return sync.exchangeUpdate(addonId, updateAddOnRequest, requestOptions).sendAsync();
+        return sync.exchangeUpdate(idOrCode, updateAddOn, requestOptions).sendAsync();
     }
 
     /**
      * Archive an add-on
      *
-     * @param addonId the {@code addon_id} path parameter
+     * <p>No longer sold; the subscriptions holding it keep it.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @return the response body, once received
      */
-    public CompletableFuture<Void> archive(final String addonId) {
-        return archive(addonId, RequestOptions.none());
+    public CompletableFuture<AddOn> archive(final String idOrCode) {
+        return archive(idOrCode, AddOnsArchiveOptions.none(), RequestOptions.none());
     }
 
     /**
      * Archive an add-on
      *
-     * @param addonId the {@code addon_id} path parameter
+     * <p>No longer sold; the subscriptions holding it keep it.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<AddOn> archive(
+            final String idOrCode, final AddOnsArchiveOptions options) {
+        return archive(idOrCode, options, RequestOptions.none());
+    }
+
+    /**
+     * Archive an add-on
+     *
+     * <p>No longer sold; the subscriptions holding it keep it.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<Void> archive(
-            final String addonId, final RequestOptions requestOptions) {
-        return sync.exchangeArchive(addonId, requestOptions).sendAsync();
+    public CompletableFuture<AddOn> archive(
+            final String idOrCode, final RequestOptions requestOptions) {
+        return archive(idOrCode, AddOnsArchiveOptions.none(), requestOptions);
+    }
+
+    /**
+     * Archive an add-on
+     *
+     * <p>No longer sold; the subscriptions holding it keep it.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<AddOn> archive(
+            final String idOrCode,
+            final AddOnsArchiveOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeArchive(idOrCode, options, requestOptions).sendAsync();
     }
 
     /**
      * Unarchive an add-on
      *
-     * @param addonId the {@code addon_id} path parameter
+     * <p>Sold again. Unarchiving a live add-on changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @return the response body, once received
      */
-    public CompletableFuture<Void> unarchive(final String addonId) {
-        return unarchive(addonId, RequestOptions.none());
+    public CompletableFuture<AddOn> unarchive(final String idOrCode) {
+        return unarchive(idOrCode, AddOnsUnarchiveOptions.none(), RequestOptions.none());
     }
 
     /**
      * Unarchive an add-on
      *
-     * @param addonId the {@code addon_id} path parameter
+     * <p>Sold again. Unarchiving a live add-on changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<AddOn> unarchive(
+            final String idOrCode, final AddOnsUnarchiveOptions options) {
+        return unarchive(idOrCode, options, RequestOptions.none());
+    }
+
+    /**
+     * Unarchive an add-on
+     *
+     * <p>Sold again. Unarchiving a live add-on changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<Void> unarchive(
-            final String addonId, final RequestOptions requestOptions) {
-        return sync.exchangeUnarchive(addonId, requestOptions).sendAsync();
+    public CompletableFuture<AddOn> unarchive(
+            final String idOrCode, final RequestOptions requestOptions) {
+        return unarchive(idOrCode, AddOnsUnarchiveOptions.none(), requestOptions);
+    }
+
+    /**
+     * Unarchive an add-on
+     *
+     * <p>Sold again. Unarchiving a live add-on changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<AddOn> unarchive(
+            final String idOrCode,
+            final AddOnsUnarchiveOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeUnarchive(idOrCode, options, requestOptions).sendAsync();
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -228,16 +353,11 @@ public final class AddOnsAsync {
         private WithRawResponse() {}
 
         /**
-         * The {@code entitlements} operations.
-         *
-         * @return the operations
-         */
-        public AddOnsEntitlementsAsync.WithRawResponse entitlements() {
-            return AddOnsAsync.this.entitlements.withRawResponse();
-        }
-
-        /**
          * List add-ons
+         *
+         * <p>The tenant's add-ons newest first unless <code>order=asc</code>, paged by cursor, each
+         * with its charge and what it grants. Archived ones are left out unless <code>
+         * include_archived</code>.
          *
          * @return the status, headers and page, once received
          */
@@ -247,6 +367,10 @@ public final class AddOnsAsync {
 
         /**
          * List add-ons
+         *
+         * <p>The tenant's add-ons newest first unless <code>order=asc</code>, paged by cursor, each
+         * with its charge and what it grants. Archived ones are left out unless <code>
+         * include_archived</code>.
          *
          * @param options the optional parameters
          * @return the status, headers and page, once received
@@ -259,6 +383,10 @@ public final class AddOnsAsync {
         /**
          * List add-ons
          *
+         * <p>The tenant's add-ons newest first unless <code>order=asc</code>, paged by cursor, each
+         * with its charge and what it grants. Archived ones are left out unless <code>
+         * include_archived</code>.
+         *
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page, once received
          */
@@ -269,6 +397,10 @@ public final class AddOnsAsync {
 
         /**
          * List add-ons
+         *
+         * <p>The tenant's add-ons newest first unless <code>order=asc</code>, paged by cursor, each
+         * with its charge and what it grants. Archived ones are left out unless <code>
+         * include_archived</code>.
          *
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
@@ -289,117 +421,239 @@ public final class AddOnsAsync {
         /**
          * Create an add-on
          *
-         * @param createAddOnRequest the request body
+         * <p>A priced charge of an existing product, sold beside plans whose versions offer it. Its
+         * prices are per currency and cadence, each <code>*</code> (an add-on has no options); a
+         * charge without a quantity, a preset or a price is refused.
+         *
+         * @param createAddOn the request body
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<AddOn>> create(
-                final CreateAddOnRequest createAddOnRequest) {
-            return create(createAddOnRequest, RequestOptions.none());
+        public CompletableFuture<ApiResponse<AddOn>> create(final CreateAddOn createAddOn) {
+            return create(createAddOn, AddOnsCreateOptions.none(), RequestOptions.none());
         }
 
         /**
          * Create an add-on
          *
-         * @param createAddOnRequest the request body
+         * <p>A priced charge of an existing product, sold beside plans whose versions offer it. Its
+         * prices are per currency and cadence, each <code>*</code> (an add-on has no options); a
+         * charge without a quantity, a preset or a price is refused.
+         *
+         * @param createAddOn the request body
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<AddOn>> create(
+                final CreateAddOn createAddOn, final AddOnsCreateOptions options) {
+            return create(createAddOn, options, RequestOptions.none());
+        }
+
+        /**
+         * Create an add-on
+         *
+         * <p>A priced charge of an existing product, sold beside plans whose versions offer it. Its
+         * prices are per currency and cadence, each <code>*</code> (an add-on has no options); a
+         * charge without a quantity, a preset or a price is refused.
+         *
+         * @param createAddOn the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<AddOn>> create(
-                final CreateAddOnRequest createAddOnRequest, final RequestOptions requestOptions) {
-            return sync.exchangeCreate(createAddOnRequest, requestOptions).sendRawAsync();
+                final CreateAddOn createAddOn, final RequestOptions requestOptions) {
+            return create(createAddOn, AddOnsCreateOptions.none(), requestOptions);
         }
 
         /**
-         * Get add-on details
+         * Create an add-on
          *
-         * @param addonId the {@code addon_id} path parameter
+         * <p>A priced charge of an existing product, sold beside plans whose versions offer it. Its
+         * prices are per currency and cadence, each <code>*</code> (an add-on has no options); a
+         * charge without a quantity, a preset or a price is refused.
+         *
+         * @param createAddOn the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<AddOn>> retrieve(final String addonId) {
-            return retrieve(addonId, RequestOptions.none());
+        public CompletableFuture<ApiResponse<AddOn>> create(
+                final CreateAddOn createAddOn,
+                final AddOnsCreateOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeCreate(createAddOn, options, requestOptions).sendRawAsync();
         }
 
         /**
-         * Get add-on details
+         * Get an add-on
          *
-         * @param addonId the {@code addon_id} path parameter
+         * <p>By id or code, archived or not, with its charge and what it grants.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<AddOn>> retrieve(final String idOrCode) {
+            return retrieve(idOrCode, RequestOptions.none());
+        }
+
+        /**
+         * Get an add-on
+         *
+         * <p>By id or code, archived or not, with its charge and what it grants.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<AddOn>> retrieve(
-                final String addonId, final RequestOptions requestOptions) {
-            return sync.exchangeRetrieve(addonId, requestOptions).sendRawAsync();
+                final String idOrCode, final RequestOptions requestOptions) {
+            return sync.exchangeRetrieve(idOrCode, requestOptions).sendRawAsync();
         }
 
         /**
          * Update an add-on
          *
-         * @param addonId the {@code addon_id} path parameter
-         * @param updateAddOnRequest the request body
+         * <p>A JSON merge patch of its live fields; <code>prices</code> replaces every price of its
+         * charge. How the charge bills its product is fixed once created.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param updateAddOn the request body
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<AddOn>> update(
-                final String addonId, final UpdateAddOnRequest updateAddOnRequest) {
-            return update(addonId, updateAddOnRequest, RequestOptions.none());
+                final String idOrCode, final UpdateAddOn updateAddOn) {
+            return update(idOrCode, updateAddOn, RequestOptions.none());
         }
 
         /**
          * Update an add-on
          *
-         * @param addonId the {@code addon_id} path parameter
-         * @param updateAddOnRequest the request body
+         * <p>A JSON merge patch of its live fields; <code>prices</code> replaces every price of its
+         * charge. How the charge bills its product is fixed once created.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param updateAddOn the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<AddOn>> update(
-                final String addonId,
-                final UpdateAddOnRequest updateAddOnRequest,
+                final String idOrCode,
+                final UpdateAddOn updateAddOn,
                 final RequestOptions requestOptions) {
-            return sync.exchangeUpdate(addonId, updateAddOnRequest, requestOptions).sendRawAsync();
+            return sync.exchangeUpdate(idOrCode, updateAddOn, requestOptions).sendRawAsync();
         }
 
         /**
          * Archive an add-on
          *
-         * @param addonId the {@code addon_id} path parameter
+         * <p>No longer sold; the subscriptions holding it keep it.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Void>> archive(final String addonId) {
-            return archive(addonId, RequestOptions.none());
+        public CompletableFuture<ApiResponse<AddOn>> archive(final String idOrCode) {
+            return archive(idOrCode, AddOnsArchiveOptions.none(), RequestOptions.none());
         }
 
         /**
          * Archive an add-on
          *
-         * @param addonId the {@code addon_id} path parameter
+         * <p>No longer sold; the subscriptions holding it keep it.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<AddOn>> archive(
+                final String idOrCode, final AddOnsArchiveOptions options) {
+            return archive(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Archive an add-on
+         *
+         * <p>No longer sold; the subscriptions holding it keep it.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Void>> archive(
-                final String addonId, final RequestOptions requestOptions) {
-            return sync.exchangeArchive(addonId, requestOptions).sendRawAsync();
+        public CompletableFuture<ApiResponse<AddOn>> archive(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return archive(idOrCode, AddOnsArchiveOptions.none(), requestOptions);
+        }
+
+        /**
+         * Archive an add-on
+         *
+         * <p>No longer sold; the subscriptions holding it keep it.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<AddOn>> archive(
+                final String idOrCode,
+                final AddOnsArchiveOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeArchive(idOrCode, options, requestOptions).sendRawAsync();
         }
 
         /**
          * Unarchive an add-on
          *
-         * @param addonId the {@code addon_id} path parameter
+         * <p>Sold again. Unarchiving a live add-on changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Void>> unarchive(final String addonId) {
-            return unarchive(addonId, RequestOptions.none());
+        public CompletableFuture<ApiResponse<AddOn>> unarchive(final String idOrCode) {
+            return unarchive(idOrCode, AddOnsUnarchiveOptions.none(), RequestOptions.none());
         }
 
         /**
          * Unarchive an add-on
          *
-         * @param addonId the {@code addon_id} path parameter
+         * <p>Sold again. Unarchiving a live add-on changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<AddOn>> unarchive(
+                final String idOrCode, final AddOnsUnarchiveOptions options) {
+            return unarchive(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Unarchive an add-on
+         *
+         * <p>Sold again. Unarchiving a live add-on changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Void>> unarchive(
-                final String addonId, final RequestOptions requestOptions) {
-            return sync.exchangeUnarchive(addonId, requestOptions).sendRawAsync();
+        public CompletableFuture<ApiResponse<AddOn>> unarchive(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return unarchive(idOrCode, AddOnsUnarchiveOptions.none(), requestOptions);
+        }
+
+        /**
+         * Unarchive an add-on
+         *
+         * <p>Sold again. Unarchiving a live add-on changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<AddOn>> unarchive(
+                final String idOrCode,
+                final AddOnsUnarchiveOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeUnarchive(idOrCode, options, requestOptions).sendRawAsync();
         }
     }
 }

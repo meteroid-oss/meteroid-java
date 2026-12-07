@@ -3,19 +3,19 @@ package com.meteroid.api;
 
 import com.meteroid.AsyncPage;
 import com.meteroid.models.Feature;
-import com.meteroid.models.FeatureListResponse;
-import com.meteroid.models.PaginationResponse;
+import com.meteroid.models.FeatureList;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
 /**
  * A page of {@link FeaturesAsync#list}: the {@link Feature} items of one response, and the
- * properties of its body, {@link FeatureListResponse}.
+ * properties of its body, {@link FeatureList}.
  */
 public final class FeaturesListAsyncPage extends AsyncPage<FeaturesListAsyncPage, Feature> {
-    private final FeatureListResponse body;
+    private final FeatureList body;
 
     /**
      * A page, built by the SDK.
@@ -25,7 +25,7 @@ public final class FeaturesListAsyncPage extends AsyncPage<FeaturesListAsyncPage
      * @param next fetches the next page, or null on the last page
      */
     public FeaturesListAsyncPage(
-            FeatureListResponse body,
+            FeatureList body,
             List<Feature> items,
             Supplier<CompletableFuture<FeaturesListAsyncPage>> next) {
         super(items, next);
@@ -37,12 +37,12 @@ public final class FeaturesListAsyncPage extends AsyncPage<FeaturesListAsyncPage
      *
      * @return the body
      */
-    public FeatureListResponse body() {
+    public FeatureList body() {
         return body;
     }
 
     /**
-     * The {@code data} property.
+     * The items of the page, in the list's order.
      *
      * @return the value, never null
      */
@@ -51,12 +51,21 @@ public final class FeaturesListAsyncPage extends AsyncPage<FeaturesListAsyncPage
     }
 
     /**
-     * The {@code pagination_meta} property.
+     * Whether another page follows: <code>next_cursor</code> is set when it does.
      *
      * @return the value, never null
      */
-    public PaginationResponse paginationMeta() {
-        return body.paginationMeta();
+    public Boolean hasMore() {
+        return body.hasMore();
+    }
+
+    /**
+     * Pass it as <code>after</code> for the next page; null on the last.
+     *
+     * @return the value, empty when null
+     */
+    public Optional<String> nextCursor() {
+        return body.nextCursor();
     }
 
     @Override

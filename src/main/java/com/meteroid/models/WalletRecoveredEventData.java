@@ -9,18 +9,15 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 
 /**
- * A wallet's balance (credit that pays any charge of any of the customer's subscriptions, net of
- * unbilled usage) came back above zero.
+ * A wallet's balance came back above zero.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -34,20 +31,11 @@ public final class WalletRecoveredEventData {
     @JsonProperty("balance")
     private Long balance;
 
-    @JsonProperty("credit_unit")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> creditUnit = JsonField.missing();
+    @JsonProperty("customer")
+    private CustomerRef customer;
 
-    @JsonProperty("credit_unit_precision")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> creditUnitPrecision = JsonField.missing();
-
-    @JsonProperty("currency")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> currency = JsonField.missing();
-
-    @JsonProperty("customer_id")
-    private String customerId;
+    @JsonProperty("wallet")
+    private Wallet wallet;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -55,10 +43,8 @@ public final class WalletRecoveredEventData {
 
     private WalletRecoveredEventData(Builder builder) {
         this.balance = builder.balance;
-        this.creditUnit = builder.creditUnit;
-        this.creditUnitPrecision = builder.creditUnitPrecision;
-        this.currency = builder.currency;
-        this.customerId = builder.customerId;
+        this.customer = builder.customer;
+        this.wallet = builder.wallet;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -79,17 +65,14 @@ public final class WalletRecoveredEventData {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.balance = balance;
-        builder.creditUnit = creditUnit;
-        builder.creditUnitPrecision = creditUnitPrecision;
-        builder.currency = currency;
-        builder.customerId = customerId;
+        builder.customer = customer;
+        builder.wallet = wallet;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The balance (credit on account that pays any charge of any of the customer's subscriptions,
-     * net of unbilled usage) now that it is back above zero, in minor units.
+     * The balance it came back to, in minor units of the wallet.
      *
      * @return the value, never null
      */
@@ -98,39 +81,21 @@ public final class WalletRecoveredEventData {
     }
 
     /**
-     * The credit unit (its code) the amounts are in; absent for a currency.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> creditUnit() {
-        return creditUnit.asOptional();
-    }
-
-    /**
-     * Decimal places of <code>credit_unit</code>: amounts are integers of 10^-precision credit.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<Integer> creditUnitPrecision() {
-        return creditUnitPrecision.asOptional();
-    }
-
-    /**
-     * Absent when the amounts are in a credit unit.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> currency() {
-        return currency.asOptional();
-    }
-
-    /**
-     * The {@code customer_id} property.
+     * The {@code customer} property.
      *
      * @return the value, never null
      */
-    public String customerId() {
-        return Utils.required(customerId, "customer_id");
+    public CustomerRef customer() {
+        return Utils.required(customer, "customer");
+    }
+
+    /**
+     * The wallet, as <code>GET /customers/{id}/wallets/{wallet}</code> reads it.
+     *
+     * @return the value, never null
+     */
+    public Wallet wallet() {
+        return Utils.required(wallet, "wallet");
     }
 
     /**
@@ -162,22 +127,14 @@ public final class WalletRecoveredEventData {
         }
         WalletRecoveredEventData that = (WalletRecoveredEventData) o;
         return Objects.equals(balance, that.balance)
-                && Objects.equals(creditUnit, that.creditUnit)
-                && Objects.equals(creditUnitPrecision, that.creditUnitPrecision)
-                && Objects.equals(currency, that.currency)
-                && Objects.equals(customerId, that.customerId)
+                && Objects.equals(customer, that.customer)
+                && Objects.equals(wallet, that.wallet)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(
-                balance,
-                creditUnit,
-                creditUnitPrecision,
-                currency,
-                customerId,
-                additionalProperties);
+        return Objects.hash(balance, customer, wallet, additionalProperties);
     }
 
     @Override
@@ -185,14 +142,10 @@ public final class WalletRecoveredEventData {
         return "WalletRecoveredEventData{"
                 + "balance="
                 + balance
-                + ", creditUnit="
-                + creditUnit
-                + ", creditUnitPrecision="
-                + creditUnitPrecision
-                + ", currency="
-                + currency
-                + ", customerId="
-                + customerId
+                + ", customer="
+                + customer
+                + ", wallet="
+                + wallet
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -201,17 +154,14 @@ public final class WalletRecoveredEventData {
     /** Builds {@link WalletRecoveredEventData}. */
     public static final class Builder {
         private Long balance;
-        private JsonField<String> creditUnit = JsonField.missing();
-        private JsonField<Integer> creditUnitPrecision = JsonField.missing();
-        private JsonField<String> currency = JsonField.missing();
-        private String customerId;
+        private CustomerRef customer;
+        private Wallet wallet;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The balance (credit on account that pays any charge of any of the customer's
-         * subscriptions, net of unbilled usage) now that it is back above zero, in minor units.
+         * The balance it came back to, in minor units of the wallet.
          *
          * @param balance the value
          * @return this builder
@@ -222,46 +172,24 @@ public final class WalletRecoveredEventData {
         }
 
         /**
-         * The credit unit (its code) the amounts are in; absent for a currency.
+         * The {@code customer} property.
          *
-         * @param creditUnit the value, null to send an explicit {@code null}
+         * @param customer the value
          * @return this builder
          */
-        public Builder creditUnit(String creditUnit) {
-            this.creditUnit = JsonField.ofNullable(creditUnit);
+        public Builder customer(CustomerRef customer) {
+            this.customer = customer;
             return this;
         }
 
         /**
-         * Decimal places of <code>credit_unit</code>: amounts are integers of 10^-precision credit.
+         * The wallet, as <code>GET /customers/{id}/wallets/{wallet}</code> reads it.
          *
-         * @param creditUnitPrecision the value, null to send an explicit {@code null}
+         * @param wallet the value
          * @return this builder
          */
-        public Builder creditUnitPrecision(Integer creditUnitPrecision) {
-            this.creditUnitPrecision = JsonField.ofNullable(creditUnitPrecision);
-            return this;
-        }
-
-        /**
-         * Absent when the amounts are in a credit unit.
-         *
-         * @param currency the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder currency(String currency) {
-            this.currency = JsonField.ofNullable(currency);
-            return this;
-        }
-
-        /**
-         * The {@code customer_id} property.
-         *
-         * @param customerId the value
-         * @return this builder
-         */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
+        public Builder wallet(Wallet wallet) {
+            this.wallet = wallet;
             return this;
         }
 
@@ -307,7 +235,8 @@ public final class WalletRecoveredEventData {
          */
         public WalletRecoveredEventData build() {
             Utils.checkRequired(balance, "balance");
-            Utils.checkRequired(customerId, "customer_id");
+            Utils.checkRequired(customer, "customer");
+            Utils.checkRequired(wallet, "wallet");
             return new WalletRecoveredEventData(this);
         }
     }

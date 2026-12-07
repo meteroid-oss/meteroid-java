@@ -17,7 +17,12 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A version of a plan as listed, without its charges: read it whole with <code>
+ * GET /plans/{id_or_code}?version=&lt;number&gt;</code>.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -29,16 +34,13 @@ public final class PlanVersionSummary {
     private OffsetDateTime createdAt;
 
     @JsonProperty("currency")
-    private Currency currency;
+    private String currency;
 
-    @JsonProperty("id")
-    private String id;
+    @JsonProperty("number")
+    private Integer number;
 
-    @JsonProperty("is_draft")
-    private Boolean isDraft;
-
-    @JsonProperty("version")
-    private Integer version;
+    @JsonProperty("status")
+    private VersionStatus status;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -47,9 +49,8 @@ public final class PlanVersionSummary {
     private PlanVersionSummary(Builder builder) {
         this.createdAt = builder.createdAt;
         this.currency = builder.currency;
-        this.id = builder.id;
-        this.isDraft = builder.isDraft;
-        this.version = builder.version;
+        this.number = builder.number;
+        this.status = builder.status;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -71,15 +72,14 @@ public final class PlanVersionSummary {
         Builder builder = new Builder();
         builder.createdAt = createdAt;
         builder.currency = currency;
-        builder.id = id;
-        builder.isDraft = isDraft;
-        builder.version = version;
+        builder.number = number;
+        builder.status = status;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The {@code created_at} property.
+     * When the version was first written, as a draft.
      *
      * @return the value, never null
      */
@@ -88,39 +88,31 @@ public final class PlanVersionSummary {
     }
 
     /**
-     * The {@code currency} property.
+     * The version's default currency (ISO 4217). Unused for a plan that bills nothing (free, or
+     * nothing priced): it is sold in every currency.
      *
      * @return the value, never null
      */
-    public Currency currency() {
+    public String currency() {
         return Utils.required(currency, "currency");
     }
 
     /**
-     * The {@code id} property.
+     * 1 for the first version, counting up.
      *
      * @return the value, never null
      */
-    public String id() {
-        return Utils.required(id, "id");
+    public Integer number() {
+        return Utils.required(number, "number");
     }
 
     /**
-     * The {@code is_draft} property.
+     * Draft, active or superseded.
      *
      * @return the value, never null
      */
-    public Boolean isDraft() {
-        return Utils.required(isDraft, "is_draft");
-    }
-
-    /**
-     * The {@code version} property.
-     *
-     * @return the value, never null
-     */
-    public Integer version() {
-        return Utils.required(version, "version");
+    public VersionStatus status() {
+        return Utils.required(status, "status");
     }
 
     /**
@@ -153,15 +145,14 @@ public final class PlanVersionSummary {
         PlanVersionSummary that = (PlanVersionSummary) o;
         return Objects.equals(createdAt, that.createdAt)
                 && Objects.equals(currency, that.currency)
-                && Objects.equals(id, that.id)
-                && Objects.equals(isDraft, that.isDraft)
-                && Objects.equals(version, that.version)
+                && Objects.equals(number, that.number)
+                && Objects.equals(status, that.status)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(createdAt, currency, id, isDraft, version, additionalProperties);
+        return Objects.hash(createdAt, currency, number, status, additionalProperties);
     }
 
     @Override
@@ -171,12 +162,10 @@ public final class PlanVersionSummary {
                 + createdAt
                 + ", currency="
                 + currency
-                + ", id="
-                + id
-                + ", isDraft="
-                + isDraft
-                + ", version="
-                + version
+                + ", number="
+                + number
+                + ", status="
+                + status
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -185,16 +174,15 @@ public final class PlanVersionSummary {
     /** Builds {@link PlanVersionSummary}. */
     public static final class Builder {
         private OffsetDateTime createdAt;
-        private Currency currency;
-        private String id;
-        private Boolean isDraft;
-        private Integer version;
+        private String currency;
+        private Integer number;
+        private VersionStatus status;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code created_at} property.
+         * When the version was first written, as a draft.
          *
          * @param createdAt the value
          * @return this builder
@@ -205,47 +193,47 @@ public final class PlanVersionSummary {
         }
 
         /**
-         * The {@code currency} property.
+         * The version's default currency (ISO 4217). Unused for a plan that bills nothing (free, or
+         * nothing priced): it is sold in every currency.
          *
          * @param currency the value
          * @return this builder
          */
-        public Builder currency(Currency currency) {
+        public Builder currency(String currency) {
             this.currency = currency;
             return this;
         }
 
         /**
-         * The {@code id} property.
+         * 1 for the first version, counting up.
          *
-         * @param id the value
+         * @param number the value
          * @return this builder
          */
-        public Builder id(String id) {
-            this.id = id;
+        public Builder number(Integer number) {
+            this.number = number;
             return this;
         }
 
         /**
-         * The {@code is_draft} property.
+         * Draft, active or superseded.
          *
-         * @param isDraft the value
+         * @param status the value
          * @return this builder
          */
-        public Builder isDraft(Boolean isDraft) {
-            this.isDraft = isDraft;
+        public Builder status(VersionStatus status) {
+            this.status = status;
             return this;
         }
 
         /**
-         * The {@code version} property.
+         * Draft, active or superseded.
          *
-         * @param version the value
+         * @param status the value, known to this version of the SDK or not
          * @return this builder
          */
-        public Builder version(Integer version) {
-            this.version = version;
-            return this;
+        public Builder status(String status) {
+            return status(VersionStatus.of(status));
         }
 
         /**
@@ -291,9 +279,8 @@ public final class PlanVersionSummary {
         public PlanVersionSummary build() {
             Utils.checkRequired(createdAt, "created_at");
             Utils.checkRequired(currency, "currency");
-            Utils.checkRequired(id, "id");
-            Utils.checkRequired(isDraft, "is_draft");
-            Utils.checkRequired(version, "version");
+            Utils.checkRequired(number, "number");
+            Utils.checkRequired(status, "status");
             return new PlanVersionSummary(this);
         }
     }

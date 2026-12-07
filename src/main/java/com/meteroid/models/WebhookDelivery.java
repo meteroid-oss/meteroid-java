@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
@@ -20,7 +19,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * One event queued for one endpoint, with the state of its retry cycle.
+ * One event queued for one endpoint.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -31,18 +30,20 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class WebhookDelivery {
-    @JsonProperty("attempt_count")
-    private Integer attemptCount;
+    @JsonProperty("attempts")
+    private Integer attempts;
 
     @JsonProperty("completed_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> completedAt = JsonField.missing();
+    private OffsetDateTime completedAt;
 
     @JsonProperty("created_at")
     private OffsetDateTime createdAt;
 
-    @JsonProperty("endpoint_id")
-    private String endpointId;
+    @JsonProperty("endpoint")
+    private String endpoint;
+
+    @JsonProperty("event")
+    private String event;
 
     @JsonProperty("event_type")
     private String eventType;
@@ -51,41 +52,35 @@ public final class WebhookDelivery {
     private String id;
 
     @JsonProperty("last_error")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> lastError = JsonField.missing();
+    private String lastError;
 
     @JsonProperty("last_response_status")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> lastResponseStatus = JsonField.missing();
+    private Integer lastResponseStatus;
 
     @JsonProperty("manual")
     private Boolean manual;
 
-    @JsonProperty("message_id")
-    private String messageId;
-
     @JsonProperty("next_attempt_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> nextAttemptAt = JsonField.missing();
+    private OffsetDateTime nextAttemptAt;
 
     @JsonProperty("status")
-    private WebhookDeliveryStatus status;
+    private DeliveryStatus status;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private WebhookDelivery() {}
 
     private WebhookDelivery(Builder builder) {
-        this.attemptCount = builder.attemptCount;
+        this.attempts = builder.attempts;
         this.completedAt = builder.completedAt;
         this.createdAt = builder.createdAt;
-        this.endpointId = builder.endpointId;
+        this.endpoint = builder.endpoint;
+        this.event = builder.event;
         this.eventType = builder.eventType;
         this.id = builder.id;
         this.lastError = builder.lastError;
         this.lastResponseStatus = builder.lastResponseStatus;
         this.manual = builder.manual;
-        this.messageId = builder.messageId;
         this.nextAttemptAt = builder.nextAttemptAt;
         this.status = builder.status;
         this.additionalProperties.putAll(builder.additionalProperties);
@@ -107,16 +102,16 @@ public final class WebhookDelivery {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.attemptCount = attemptCount;
+        builder.attempts = attempts;
         builder.completedAt = completedAt;
         builder.createdAt = createdAt;
-        builder.endpointId = endpointId;
+        builder.endpoint = endpoint;
+        builder.event = event;
         builder.eventType = eventType;
         builder.id = id;
         builder.lastError = lastError;
         builder.lastResponseStatus = lastResponseStatus;
         builder.manual = manual;
-        builder.messageId = messageId;
         builder.nextAttemptAt = nextAttemptAt;
         builder.status = status;
         builder.additionalProperties.putAll(additionalProperties);
@@ -124,25 +119,25 @@ public final class WebhookDelivery {
     }
 
     /**
-     * The {@code attempt_count} property.
+     * Attempts made so far, the resends' included.
      *
      * @return the value, never null
      */
-    public Integer attemptCount() {
-        return Utils.required(attemptCount, "attempt_count");
+    public Integer attempts() {
+        return Utils.required(attempts, "attempts");
     }
 
     /**
-     * The {@code completed_at} property.
+     * When it ended: succeeded, failed or cancelled.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> completedAt() {
-        return completedAt.asOptional();
+        return Optional.ofNullable(completedAt);
     }
 
     /**
-     * The {@code created_at} property.
+     * When it was queued.
      *
      * @return the value, never null
      */
@@ -151,16 +146,25 @@ public final class WebhookDelivery {
     }
 
     /**
-     * The {@code endpoint_id} property.
+     * The endpoint it is sent to.
      *
      * @return the value, never null
      */
-    public String endpointId() {
-        return Utils.required(endpointId, "endpoint_id");
+    public String endpoint() {
+        return Utils.required(endpoint, "endpoint");
     }
 
     /**
-     * The {@code event_type} property.
+     * The event delivered: its payload's <code>id</code>.
+     *
+     * @return the value, never null
+     */
+    public String event() {
+        return Utils.required(event, "event");
+    }
+
+    /**
+     * Its payload's <code>type</code>.
      *
      * @return the value, never null
      */
@@ -169,7 +173,8 @@ public final class WebhookDelivery {
     }
 
     /**
-     * The {@code id} property.
+     * The delivery's id, <code>whd_…</code>: the one <code>POST /webhooks/deliveries/{id}/resend
+     * </code> takes.
      *
      * @return the value, never null
      */
@@ -178,25 +183,25 @@ public final class WebhookDelivery {
     }
 
     /**
-     * The {@code last_error} property.
+     * Why the last attempt failed, when it did.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> lastError() {
-        return lastError.asOptional();
+        return Optional.ofNullable(lastError);
     }
 
     /**
-     * The {@code last_response_status} property.
+     * The HTTP status of the last answer.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<Integer> lastResponseStatus() {
-        return lastResponseStatus.asOptional();
+        return Optional.ofNullable(lastResponseStatus);
     }
 
     /**
-     * True when the delivery was created by a resend or a test event.
+     * Made by a resend or a test event.
      *
      * @return the value, never null
      */
@@ -205,29 +210,20 @@ public final class WebhookDelivery {
     }
 
     /**
-     * The {@code message_id} property.
+     * When the next attempt is due; absent once the delivery ended.
      *
-     * @return the value, never null
-     */
-    public String messageId() {
-        return Utils.required(messageId, "message_id");
-    }
-
-    /**
-     * The {@code next_attempt_at} property.
-     *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> nextAttemptAt() {
-        return nextAttemptAt.asOptional();
+        return Optional.ofNullable(nextAttemptAt);
     }
 
     /**
-     * The {@code status} property.
+     * Where it is in its retry cycle.
      *
      * @return the value, never null
      */
-    public WebhookDeliveryStatus status() {
+    public DeliveryStatus status() {
         return Utils.required(status, "status");
     }
 
@@ -259,16 +255,16 @@ public final class WebhookDelivery {
             return false;
         }
         WebhookDelivery that = (WebhookDelivery) o;
-        return Objects.equals(attemptCount, that.attemptCount)
+        return Objects.equals(attempts, that.attempts)
                 && Objects.equals(completedAt, that.completedAt)
                 && Objects.equals(createdAt, that.createdAt)
-                && Objects.equals(endpointId, that.endpointId)
+                && Objects.equals(endpoint, that.endpoint)
+                && Objects.equals(event, that.event)
                 && Objects.equals(eventType, that.eventType)
                 && Objects.equals(id, that.id)
                 && Objects.equals(lastError, that.lastError)
                 && Objects.equals(lastResponseStatus, that.lastResponseStatus)
                 && Objects.equals(manual, that.manual)
-                && Objects.equals(messageId, that.messageId)
                 && Objects.equals(nextAttemptAt, that.nextAttemptAt)
                 && Objects.equals(status, that.status)
                 && Objects.equals(additionalProperties, that.additionalProperties);
@@ -277,16 +273,16 @@ public final class WebhookDelivery {
     @Override
     public int hashCode() {
         return Objects.hash(
-                attemptCount,
+                attempts,
                 completedAt,
                 createdAt,
-                endpointId,
+                endpoint,
+                event,
                 eventType,
                 id,
                 lastError,
                 lastResponseStatus,
                 manual,
-                messageId,
                 nextAttemptAt,
                 status,
                 additionalProperties);
@@ -295,14 +291,16 @@ public final class WebhookDelivery {
     @Override
     public String toString() {
         return "WebhookDelivery{"
-                + "attemptCount="
-                + attemptCount
+                + "attempts="
+                + attempts
                 + ", completedAt="
                 + completedAt
                 + ", createdAt="
                 + createdAt
-                + ", endpointId="
-                + endpointId
+                + ", endpoint="
+                + endpoint
+                + ", event="
+                + event
                 + ", eventType="
                 + eventType
                 + ", id="
@@ -313,8 +311,6 @@ public final class WebhookDelivery {
                 + lastResponseStatus
                 + ", manual="
                 + manual
-                + ", messageId="
-                + messageId
                 + ", nextAttemptAt="
                 + nextAttemptAt
                 + ", status="
@@ -326,46 +322,46 @@ public final class WebhookDelivery {
 
     /** Builds {@link WebhookDelivery}. */
     public static final class Builder {
-        private Integer attemptCount;
-        private JsonField<OffsetDateTime> completedAt = JsonField.missing();
+        private Integer attempts;
+        private OffsetDateTime completedAt;
         private OffsetDateTime createdAt;
-        private String endpointId;
+        private String endpoint;
+        private String event;
         private String eventType;
         private String id;
-        private JsonField<String> lastError = JsonField.missing();
-        private JsonField<Integer> lastResponseStatus = JsonField.missing();
+        private String lastError;
+        private Integer lastResponseStatus;
         private Boolean manual;
-        private String messageId;
-        private JsonField<OffsetDateTime> nextAttemptAt = JsonField.missing();
-        private WebhookDeliveryStatus status;
+        private OffsetDateTime nextAttemptAt;
+        private DeliveryStatus status;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code attempt_count} property.
+         * Attempts made so far, the resends' included.
          *
-         * @param attemptCount the value
+         * @param attempts the value
          * @return this builder
          */
-        public Builder attemptCount(Integer attemptCount) {
-            this.attemptCount = attemptCount;
+        public Builder attempts(Integer attempts) {
+            this.attempts = attempts;
             return this;
         }
 
         /**
-         * The {@code completed_at} property.
+         * When it ended: succeeded, failed or cancelled.
          *
-         * @param completedAt the value, null to send an explicit {@code null}
+         * @param completedAt the value
          * @return this builder
          */
         public Builder completedAt(OffsetDateTime completedAt) {
-            this.completedAt = JsonField.ofNullable(completedAt);
+            this.completedAt = completedAt;
             return this;
         }
 
         /**
-         * The {@code created_at} property.
+         * When it was queued.
          *
          * @param createdAt the value
          * @return this builder
@@ -376,18 +372,29 @@ public final class WebhookDelivery {
         }
 
         /**
-         * The {@code endpoint_id} property.
+         * The endpoint it is sent to.
          *
-         * @param endpointId the value
+         * @param endpoint the value
          * @return this builder
          */
-        public Builder endpointId(String endpointId) {
-            this.endpointId = endpointId;
+        public Builder endpoint(String endpoint) {
+            this.endpoint = endpoint;
             return this;
         }
 
         /**
-         * The {@code event_type} property.
+         * The event delivered: its payload's <code>id</code>.
+         *
+         * @param event the value
+         * @return this builder
+         */
+        public Builder event(String event) {
+            this.event = event;
+            return this;
+        }
+
+        /**
+         * Its payload's <code>type</code>.
          *
          * @param eventType the value
          * @return this builder
@@ -398,7 +405,8 @@ public final class WebhookDelivery {
         }
 
         /**
-         * The {@code id} property.
+         * The delivery's id, <code>whd_…</code>: the one <code>
+         * POST /webhooks/deliveries/{id}/resend</code> takes.
          *
          * @param id the value
          * @return this builder
@@ -409,29 +417,29 @@ public final class WebhookDelivery {
         }
 
         /**
-         * The {@code last_error} property.
+         * Why the last attempt failed, when it did.
          *
-         * @param lastError the value, null to send an explicit {@code null}
+         * @param lastError the value
          * @return this builder
          */
         public Builder lastError(String lastError) {
-            this.lastError = JsonField.ofNullable(lastError);
+            this.lastError = lastError;
             return this;
         }
 
         /**
-         * The {@code last_response_status} property.
+         * The HTTP status of the last answer.
          *
-         * @param lastResponseStatus the value, null to send an explicit {@code null}
+         * @param lastResponseStatus the value
          * @return this builder
          */
         public Builder lastResponseStatus(Integer lastResponseStatus) {
-            this.lastResponseStatus = JsonField.ofNullable(lastResponseStatus);
+            this.lastResponseStatus = lastResponseStatus;
             return this;
         }
 
         /**
-         * True when the delivery was created by a resend or a test event.
+         * Made by a resend or a test event.
          *
          * @param manual the value
          * @return this builder
@@ -442,36 +450,35 @@ public final class WebhookDelivery {
         }
 
         /**
-         * The {@code message_id} property.
+         * When the next attempt is due; absent once the delivery ended.
          *
-         * @param messageId the value
-         * @return this builder
-         */
-        public Builder messageId(String messageId) {
-            this.messageId = messageId;
-            return this;
-        }
-
-        /**
-         * The {@code next_attempt_at} property.
-         *
-         * @param nextAttemptAt the value, null to send an explicit {@code null}
+         * @param nextAttemptAt the value
          * @return this builder
          */
         public Builder nextAttemptAt(OffsetDateTime nextAttemptAt) {
-            this.nextAttemptAt = JsonField.ofNullable(nextAttemptAt);
+            this.nextAttemptAt = nextAttemptAt;
             return this;
         }
 
         /**
-         * The {@code status} property.
+         * Where it is in its retry cycle.
          *
          * @param status the value
          * @return this builder
          */
-        public Builder status(WebhookDeliveryStatus status) {
+        public Builder status(DeliveryStatus status) {
             this.status = status;
             return this;
+        }
+
+        /**
+         * Where it is in its retry cycle.
+         *
+         * @param status the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder status(String status) {
+            return status(DeliveryStatus.of(status));
         }
 
         /**
@@ -515,13 +522,13 @@ public final class WebhookDelivery {
          * @throws IllegalStateException when a required property is not set
          */
         public WebhookDelivery build() {
-            Utils.checkRequired(attemptCount, "attempt_count");
+            Utils.checkRequired(attempts, "attempts");
             Utils.checkRequired(createdAt, "created_at");
-            Utils.checkRequired(endpointId, "endpoint_id");
+            Utils.checkRequired(endpoint, "endpoint");
+            Utils.checkRequired(event, "event");
             Utils.checkRequired(eventType, "event_type");
             Utils.checkRequired(id, "id");
             Utils.checkRequired(manual, "manual");
-            Utils.checkRequired(messageId, "message_id");
             Utils.checkRequired(status, "status");
             return new WebhookDelivery(this);
         }

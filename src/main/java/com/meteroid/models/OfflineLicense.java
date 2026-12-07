@@ -16,7 +16,11 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A signed license for an air-gapped installation, and the license it was signed from.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -25,7 +29,10 @@ import java.util.Objects;
         setterVisibility = Visibility.NONE)
 public final class OfflineLicense {
     @JsonProperty("license")
-    private String license;
+    private License license;
+
+    @JsonProperty("offline_license")
+    private String offlineLicense;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -33,6 +40,7 @@ public final class OfflineLicense {
 
     private OfflineLicense(Builder builder) {
         this.license = builder.license;
+        this.offlineLicense = builder.offlineLicense;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -53,17 +61,27 @@ public final class OfflineLicense {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.license = license;
+        builder.offlineLicense = offlineLicense;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The signed license (a JWT) to install in the air-gapped installation.
+     * The license it was signed from.
      *
      * @return the value, never null
      */
-    public String license() {
+    public License license() {
         return Utils.required(license, "license");
+    }
+
+    /**
+     * The signed license (a JWT) to install.
+     *
+     * @return the value, never null
+     */
+    public String offlineLicense() {
+        return Utils.required(offlineLicense, "offline_license");
     }
 
     /**
@@ -95,12 +113,13 @@ public final class OfflineLicense {
         }
         OfflineLicense that = (OfflineLicense) o;
         return Objects.equals(license, that.license)
+                && Objects.equals(offlineLicense, that.offlineLicense)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(license, additionalProperties);
+        return Objects.hash(license, offlineLicense, additionalProperties);
     }
 
     @Override
@@ -108,6 +127,8 @@ public final class OfflineLicense {
         return "OfflineLicense{"
                 + "license="
                 + license
+                + ", offlineLicense="
+                + offlineLicense
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -115,19 +136,31 @@ public final class OfflineLicense {
 
     /** Builds {@link OfflineLicense}. */
     public static final class Builder {
-        private String license;
+        private License license;
+        private String offlineLicense;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The signed license (a JWT) to install in the air-gapped installation.
+         * The license it was signed from.
          *
          * @param license the value
          * @return this builder
          */
-        public Builder license(String license) {
+        public Builder license(License license) {
             this.license = license;
+            return this;
+        }
+
+        /**
+         * The signed license (a JWT) to install.
+         *
+         * @param offlineLicense the value
+         * @return this builder
+         */
+        public Builder offlineLicense(String offlineLicense) {
+            this.offlineLicense = offlineLicense;
             return this;
         }
 
@@ -173,6 +206,7 @@ public final class OfflineLicense {
          */
         public OfflineLicense build() {
             Utils.checkRequired(license, "license");
+            Utils.checkRequired(offlineLicense, "offline_license");
             return new OfflineLicense(this);
         }
     }

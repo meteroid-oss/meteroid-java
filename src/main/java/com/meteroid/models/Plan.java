@@ -9,19 +9,21 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A plan: a price sheet sold in versions. Its live fields (name, description, listing) change in
+ * place; what it bills is in its versions, written through a draft and published.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -29,115 +31,71 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class Plan {
-    @JsonProperty("available_parameters")
-    private AvailableParameters availableParameters;
+    @JsonProperty("active_version")
+    private Integer activeVersion;
 
-    @JsonProperty("billing_cycles")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> billingCycles = JsonField.missing();
+    @JsonProperty("archived")
+    private Boolean archived;
+
+    @JsonProperty("code")
+    private String code;
 
     @JsonProperty("created_at")
     private OffsetDateTime createdAt;
 
-    @JsonProperty("credit_exhausted_rule")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<CreditExhaustedRule> creditExhaustedRule = JsonField.missing();
-
-    @JsonProperty("currency")
-    private Currency currency;
-
     @JsonProperty("description")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> description = JsonField.missing();
+    private String description;
 
-    @JsonProperty("entitlements")
-    private List<Entitlement> entitlements;
+    @JsonProperty("family")
+    private ProductFamilyRef family;
+
+    @JsonProperty("has_draft")
+    private Boolean hasDraft;
 
     @JsonProperty("id")
     private String id;
 
-    @JsonProperty("issues_license")
-    private Boolean issuesLicense;
-
-    @JsonProperty("minimum_commitment")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<MinimumCommitment> minimumCommitment = JsonField.missing();
+    @JsonProperty("listing")
+    private Listing listing;
 
     @JsonProperty("name")
     private String name;
 
-    @JsonProperty("net_terms")
-    private Integer netTerms;
+    @JsonProperty("offer")
+    private PlanOffer offer;
 
-    @JsonProperty("options")
-    private List<PlanOption> options;
-
-    @JsonProperty("period_start_day")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> periodStartDay = JsonField.missing();
-
-    @JsonProperty("plan_type")
-    private PlanTypeEnum planType;
-
-    @JsonProperty("price_components")
-    private List<PriceComponent> priceComponents;
-
-    @JsonProperty("product_family")
-    private ProductFamily productFamily;
-
-    @JsonProperty("self_service_rank")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> selfServiceRank = JsonField.missing();
-
-    @JsonProperty("sold_for_resource_type_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> soldForResourceTypeId = JsonField.missing();
+    @JsonProperty("sold_for")
+    private ResourceTypeRef soldFor;
 
     @JsonProperty("status")
-    private PlanStatusEnum status;
+    private PlanStatus status;
 
-    @JsonProperty("tax_inclusive")
-    private Boolean taxInclusive;
-
-    @JsonProperty("trial")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<TrialConfig> trial = JsonField.missing();
+    @JsonProperty("type")
+    private PlanType type;
 
     @JsonProperty("version")
-    private Integer version;
-
-    @JsonProperty("version_id")
-    private String versionId;
+    private PlanVersion version;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private Plan() {}
 
     private Plan(Builder builder) {
-        this.availableParameters = builder.availableParameters;
-        this.billingCycles = builder.billingCycles;
+        this.activeVersion = builder.activeVersion;
+        this.archived = builder.archived;
+        this.code = builder.code;
         this.createdAt = builder.createdAt;
-        this.creditExhaustedRule = builder.creditExhaustedRule;
-        this.currency = builder.currency;
         this.description = builder.description;
-        this.entitlements = Utils.copyList(builder.entitlements);
+        this.family = builder.family;
+        this.hasDraft = builder.hasDraft;
         this.id = builder.id;
-        this.issuesLicense = builder.issuesLicense;
-        this.minimumCommitment = builder.minimumCommitment;
+        this.listing = builder.listing;
         this.name = builder.name;
-        this.netTerms = builder.netTerms;
-        this.options = Utils.copyList(builder.options);
-        this.periodStartDay = builder.periodStartDay;
-        this.planType = builder.planType;
-        this.priceComponents = Utils.copyList(builder.priceComponents);
-        this.productFamily = builder.productFamily;
-        this.selfServiceRank = builder.selfServiceRank;
-        this.soldForResourceTypeId = builder.soldForResourceTypeId;
+        this.offer = builder.offer;
+        this.soldFor = builder.soldFor;
         this.status = builder.status;
-        this.taxInclusive = builder.taxInclusive;
-        this.trial = builder.trial;
+        this.type = builder.type;
         this.version = builder.version;
-        this.versionId = builder.versionId;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -157,54 +115,54 @@ public final class Plan {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.availableParameters = availableParameters;
-        builder.billingCycles = billingCycles;
+        builder.activeVersion = activeVersion;
+        builder.archived = archived;
+        builder.code = code;
         builder.createdAt = createdAt;
-        builder.creditExhaustedRule = creditExhaustedRule;
-        builder.currency = currency;
         builder.description = description;
-        builder.entitlements = Utils.mutableList(entitlements);
+        builder.family = family;
+        builder.hasDraft = hasDraft;
         builder.id = id;
-        builder.issuesLicense = issuesLicense;
-        builder.minimumCommitment = minimumCommitment;
+        builder.listing = listing;
         builder.name = name;
-        builder.netTerms = netTerms;
-        builder.options = Utils.mutableList(options);
-        builder.periodStartDay = periodStartDay;
-        builder.planType = planType;
-        builder.priceComponents = Utils.mutableList(priceComponents);
-        builder.productFamily = productFamily;
-        builder.selfServiceRank = selfServiceRank;
-        builder.soldForResourceTypeId = soldForResourceTypeId;
+        builder.offer = offer;
+        builder.soldFor = soldFor;
         builder.status = status;
-        builder.taxInclusive = taxInclusive;
-        builder.trial = trial;
+        builder.type = type;
         builder.version = version;
-        builder.versionId = versionId;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The {@code available_parameters} property.
+     * The number of the version new subscriptions get.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Integer> activeVersion() {
+        return Optional.ofNullable(activeVersion);
+    }
+
+    /**
+     * <code>status</code> is <code>archived</code>, as every archivable resource says it.
      *
      * @return the value, never null
      */
-    public AvailableParameters availableParameters() {
-        return Utils.required(availableParameters, "available_parameters");
+    public Boolean archived() {
+        return Utils.required(archived, "archived");
     }
 
     /**
-     * The {@code billing_cycles} property.
+     * Unique per tenant, immutable; paths take it in place of the id.
      *
-     * @return the value, empty when unset or null
+     * @return the value, never null
      */
-    public Optional<Integer> billingCycles() {
-        return billingCycles.asOptional();
+    public String code() {
+        return Utils.required(code, "code");
     }
 
     /**
-     * The {@code created_at} property.
+     * When the plan was created.
      *
      * @return the value, never null
      */
@@ -213,45 +171,34 @@ public final class Plan {
     }
 
     /**
-     * What usage does once the credit it draws on runs out. Absent on a draft whose rule was not
-     * chosen yet: publishing sets the default (<code>pause</code> when the version grants credit or
-     * prices usage in a credit unit, <code>invoice</code> otherwise).
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<CreditExhaustedRule> creditExhaustedRule() {
-        return creditExhaustedRule.asOptional();
-    }
-
-    /**
-     * The {@code currency} property.
-     *
-     * @return the value, never null
-     */
-    public Currency currency() {
-        return Utils.required(currency, "currency");
-    }
-
-    /**
-     * The {@code description} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> description() {
-        return description.asOptional();
-    }
-
-    /**
-     * The {@code entitlements} property.
+     * What the plan is, in the tenant's words.
      *
      * @return the value, empty when unset
      */
-    public Optional<List<Entitlement>> entitlements() {
-        return Optional.ofNullable(entitlements);
+    public Optional<String> description() {
+        return Optional.ofNullable(description);
     }
 
     /**
-     * The {@code id} property.
+     * The product family it is sold in.
+     *
+     * @return the value, never null
+     */
+    public ProductFamilyRef family() {
+        return Utils.required(family, "family");
+    }
+
+    /**
+     * A draft is being written: read it with <code>?version=draft</code>.
+     *
+     * @return the value, never null
+     */
+    public Boolean hasDraft() {
+        return Utils.required(hasDraft, "has_draft");
+    }
+
+    /**
+     * The plan's id, <code>plan_…</code>.
      *
      * @return the value, never null
      */
@@ -260,28 +207,16 @@ public final class Plan {
     }
 
     /**
-     * Subscriptions to this plan are issued a software license automatically.
+     * How it reads on its family's pricing page and self-serve ladder.
      *
-     * @return the value, empty when unset
+     * @return the value, never null
      */
-    public Optional<Boolean> issuesLicense() {
-        return Optional.ofNullable(issuesLicense);
+    public Listing listing() {
+        return Utils.required(listing, "listing");
     }
 
     /**
-     * Plan-level minimum commitment. When a billing period's charges in scope, before discounts,
-     * total less than <code>minimum_commitment.amount</code>, the invoice that closes the period
-     * adds a "Minimum commitment" true-up line for the difference. A partial period is prorated by
-     * day.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<MinimumCommitment> minimumCommitment() {
-        return minimumCommitment.asOptional();
-    }
-
-    /**
-     * The {@code name} property.
+     * What a buyer reads, on the pricing page, the portal and invoices.
      *
      * @return the value, never null
      */
@@ -290,126 +225,48 @@ public final class Plan {
     }
 
     /**
-     * The {@code net_terms} property.
-     *
-     * @return the value, never null
-     */
-    public Integer netTerms() {
-        return Utils.required(netTerms, "net_terms");
-    }
-
-    /**
-     * What a buyer picks when buying the plan, e.g. "Annual"; the first is the default. Pass an
-     * option's <code>alias</code> as <code>option</code> when creating a subscription or a checkout
-     * session.
+     * Its start offer, the same on every version: a trial, grants or both; absent when it has none.
      *
      * @return the value, empty when unset
      */
-    public Optional<List<PlanOption>> options() {
-        return Optional.ofNullable(options);
+    public Optional<PlanOffer> offer() {
+        return Optional.ofNullable(offer);
     }
 
     /**
-     * The {@code period_start_day} property.
+     * The resource type its subscriptions are for; none: the customer.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<Integer> periodStartDay() {
-        return periodStartDay.asOptional();
+    public Optional<ResourceTypeRef> soldFor() {
+        return Optional.ofNullable(soldFor);
     }
 
     /**
-     * The {@code plan_type} property.
-     *
-     * @return the value, never null
-     */
-    public PlanTypeEnum planType() {
-        return Utils.required(planType, "plan_type");
-    }
-
-    /**
-     * The {@code price_components} property.
+     * Draft, active, inactive or archived.
      *
      * @return the value, never null
      */
-    public List<PriceComponent> priceComponents() {
-        return Utils.required(priceComponents, "price_components");
-    }
-
-    /**
-     * The {@code product_family} property.
-     *
-     * @return the value, never null
-     */
-    public ProductFamily productFamily() {
-        return Utils.required(productFamily, "product_family");
-    }
-
-    /**
-     * The {@code self_service_rank} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<Integer> selfServiceRank() {
-        return selfServiceRank.asOptional();
-    }
-
-    /**
-     * The resource type its subscriptions are for; absent for the customer. A mismatch at
-     * subscription creation is a warning, never a refusal.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> soldForResourceTypeId() {
-        return soldForResourceTypeId.asOptional();
-    }
-
-    /**
-     * The {@code status} property.
-     *
-     * @return the value, never null
-     */
-    public PlanStatusEnum status() {
+    public PlanStatus status() {
         return Utils.required(status, "status");
     }
 
     /**
-     * The plan's amounts are quoted tax-included ("9.99 incl. VAT"): tax is carved out of them at
-     * invoice time instead of being added on top, so the customer pays the quoted price whatever
-     * rate applies. A customer who bears no tax (reverse charge, exempt, export) still pays it in
-     * full. Defaults to <code>false</code>.
+     * Standard, free or custom.
      *
      * @return the value, never null
      */
-    public Boolean taxInclusive() {
-        return Utils.required(taxInclusive, "tax_inclusive");
+    public PlanType type() {
+        return Utils.required(type, "type");
     }
 
     /**
-     * The {@code trial} property.
+     * The version asked (<code>?version=</code>); left out of lists.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<TrialConfig> trial() {
-        return trial.asOptional();
-    }
-
-    /**
-     * The {@code version} property.
-     *
-     * @return the value, never null
-     */
-    public Integer version() {
-        return Utils.required(version, "version");
-    }
-
-    /**
-     * The {@code version_id} property.
-     *
-     * @return the value, never null
-     */
-    public String versionId() {
-        return Utils.required(versionId, "version_id");
+    public Optional<PlanVersion> version() {
+        return Optional.ofNullable(version);
     }
 
     /**
@@ -440,114 +297,78 @@ public final class Plan {
             return false;
         }
         Plan that = (Plan) o;
-        return Objects.equals(availableParameters, that.availableParameters)
-                && Objects.equals(billingCycles, that.billingCycles)
+        return Objects.equals(activeVersion, that.activeVersion)
+                && Objects.equals(archived, that.archived)
+                && Objects.equals(code, that.code)
                 && Objects.equals(createdAt, that.createdAt)
-                && Objects.equals(creditExhaustedRule, that.creditExhaustedRule)
-                && Objects.equals(currency, that.currency)
                 && Objects.equals(description, that.description)
-                && Objects.equals(entitlements, that.entitlements)
+                && Objects.equals(family, that.family)
+                && Objects.equals(hasDraft, that.hasDraft)
                 && Objects.equals(id, that.id)
-                && Objects.equals(issuesLicense, that.issuesLicense)
-                && Objects.equals(minimumCommitment, that.minimumCommitment)
+                && Objects.equals(listing, that.listing)
                 && Objects.equals(name, that.name)
-                && Objects.equals(netTerms, that.netTerms)
-                && Objects.equals(options, that.options)
-                && Objects.equals(periodStartDay, that.periodStartDay)
-                && Objects.equals(planType, that.planType)
-                && Objects.equals(priceComponents, that.priceComponents)
-                && Objects.equals(productFamily, that.productFamily)
-                && Objects.equals(selfServiceRank, that.selfServiceRank)
-                && Objects.equals(soldForResourceTypeId, that.soldForResourceTypeId)
+                && Objects.equals(offer, that.offer)
+                && Objects.equals(soldFor, that.soldFor)
                 && Objects.equals(status, that.status)
-                && Objects.equals(taxInclusive, that.taxInclusive)
-                && Objects.equals(trial, that.trial)
+                && Objects.equals(type, that.type)
                 && Objects.equals(version, that.version)
-                && Objects.equals(versionId, that.versionId)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
-                availableParameters,
-                billingCycles,
+                activeVersion,
+                archived,
+                code,
                 createdAt,
-                creditExhaustedRule,
-                currency,
                 description,
-                entitlements,
+                family,
+                hasDraft,
                 id,
-                issuesLicense,
-                minimumCommitment,
+                listing,
                 name,
-                netTerms,
-                options,
-                periodStartDay,
-                planType,
-                priceComponents,
-                productFamily,
-                selfServiceRank,
-                soldForResourceTypeId,
+                offer,
+                soldFor,
                 status,
-                taxInclusive,
-                trial,
+                type,
                 version,
-                versionId,
                 additionalProperties);
     }
 
     @Override
     public String toString() {
         return "Plan{"
-                + "availableParameters="
-                + availableParameters
-                + ", billingCycles="
-                + billingCycles
+                + "activeVersion="
+                + activeVersion
+                + ", archived="
+                + archived
+                + ", code="
+                + code
                 + ", createdAt="
                 + createdAt
-                + ", creditExhaustedRule="
-                + creditExhaustedRule
-                + ", currency="
-                + currency
                 + ", description="
                 + description
-                + ", entitlements="
-                + entitlements
+                + ", family="
+                + family
+                + ", hasDraft="
+                + hasDraft
                 + ", id="
                 + id
-                + ", issuesLicense="
-                + issuesLicense
-                + ", minimumCommitment="
-                + minimumCommitment
+                + ", listing="
+                + listing
                 + ", name="
                 + name
-                + ", netTerms="
-                + netTerms
-                + ", options="
-                + options
-                + ", periodStartDay="
-                + periodStartDay
-                + ", planType="
-                + planType
-                + ", priceComponents="
-                + priceComponents
-                + ", productFamily="
-                + productFamily
-                + ", selfServiceRank="
-                + selfServiceRank
-                + ", soldForResourceTypeId="
-                + soldForResourceTypeId
+                + ", offer="
+                + offer
+                + ", soldFor="
+                + soldFor
                 + ", status="
                 + status
-                + ", taxInclusive="
-                + taxInclusive
-                + ", trial="
-                + trial
+                + ", type="
+                + type
                 + ", version="
                 + version
-                + ", versionId="
-                + versionId
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -555,58 +376,60 @@ public final class Plan {
 
     /** Builds {@link Plan}. */
     public static final class Builder {
-        private AvailableParameters availableParameters;
-        private JsonField<Integer> billingCycles = JsonField.missing();
+        private Integer activeVersion;
+        private Boolean archived;
+        private String code;
         private OffsetDateTime createdAt;
-        private JsonField<CreditExhaustedRule> creditExhaustedRule = JsonField.missing();
-        private Currency currency;
-        private JsonField<String> description = JsonField.missing();
-        private List<Entitlement> entitlements;
+        private String description;
+        private ProductFamilyRef family;
+        private Boolean hasDraft;
         private String id;
-        private Boolean issuesLicense;
-        private JsonField<MinimumCommitment> minimumCommitment = JsonField.missing();
+        private Listing listing;
         private String name;
-        private Integer netTerms;
-        private List<PlanOption> options;
-        private JsonField<Integer> periodStartDay = JsonField.missing();
-        private PlanTypeEnum planType;
-        private List<PriceComponent> priceComponents;
-        private ProductFamily productFamily;
-        private JsonField<Integer> selfServiceRank = JsonField.missing();
-        private JsonField<String> soldForResourceTypeId = JsonField.missing();
-        private PlanStatusEnum status;
-        private Boolean taxInclusive;
-        private JsonField<TrialConfig> trial = JsonField.missing();
-        private Integer version;
-        private String versionId;
+        private PlanOffer offer;
+        private ResourceTypeRef soldFor;
+        private PlanStatus status;
+        private PlanType type;
+        private PlanVersion version;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code available_parameters} property.
+         * The number of the version new subscriptions get.
          *
-         * @param availableParameters the value
+         * @param activeVersion the value
          * @return this builder
          */
-        public Builder availableParameters(AvailableParameters availableParameters) {
-            this.availableParameters = availableParameters;
+        public Builder activeVersion(Integer activeVersion) {
+            this.activeVersion = activeVersion;
             return this;
         }
 
         /**
-         * The {@code billing_cycles} property.
+         * <code>status</code> is <code>archived</code>, as every archivable resource says it.
          *
-         * @param billingCycles the value, null to send an explicit {@code null}
+         * @param archived the value
          * @return this builder
          */
-        public Builder billingCycles(Integer billingCycles) {
-            this.billingCycles = JsonField.ofNullable(billingCycles);
+        public Builder archived(Boolean archived) {
+            this.archived = archived;
             return this;
         }
 
         /**
-         * The {@code created_at} property.
+         * Unique per tenant, immutable; paths take it in place of the id.
+         *
+         * @param code the value
+         * @return this builder
+         */
+        public Builder code(String code) {
+            this.code = code;
+            return this;
+        }
+
+        /**
+         * When the plan was created.
          *
          * @param createdAt the value
          * @return this builder
@@ -617,67 +440,40 @@ public final class Plan {
         }
 
         /**
-         * What usage does once the credit it draws on runs out. Absent on a draft whose rule was
-         * not chosen yet: publishing sets the default (<code>pause</code> when the version grants
-         * credit or prices usage in a credit unit, <code>invoice</code> otherwise).
+         * What the plan is, in the tenant's words.
          *
-         * @param creditExhaustedRule the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder creditExhaustedRule(CreditExhaustedRule creditExhaustedRule) {
-            this.creditExhaustedRule = JsonField.ofNullable(creditExhaustedRule);
-            return this;
-        }
-
-        /**
-         * The {@code currency} property.
-         *
-         * @param currency the value
-         * @return this builder
-         */
-        public Builder currency(Currency currency) {
-            this.currency = currency;
-            return this;
-        }
-
-        /**
-         * The {@code description} property.
-         *
-         * @param description the value, null to send an explicit {@code null}
+         * @param description the value
          * @return this builder
          */
         public Builder description(String description) {
-            this.description = JsonField.ofNullable(description);
+            this.description = description;
             return this;
         }
 
         /**
-         * The {@code entitlements} property.
+         * The product family it is sold in.
          *
-         * @param entitlements the value
+         * @param family the value
          * @return this builder
          */
-        public Builder entitlements(List<Entitlement> entitlements) {
-            this.entitlements = Utils.mutableList(entitlements);
+        public Builder family(ProductFamilyRef family) {
+            this.family = family;
             return this;
         }
 
         /**
-         * Adds an item to {@code entitlements}.
+         * A draft is being written: read it with <code>?version=draft</code>.
          *
-         * @param item the item
+         * @param hasDraft the value
          * @return this builder
          */
-        public Builder addEntitlementsItem(Entitlement item) {
-            if (this.entitlements == null) {
-                this.entitlements = new ArrayList<>();
-            }
-            this.entitlements.add(item);
+        public Builder hasDraft(Boolean hasDraft) {
+            this.hasDraft = hasDraft;
             return this;
         }
 
         /**
-         * The {@code id} property.
+         * The plan's id, <code>plan_…</code>.
          *
          * @param id the value
          * @return this builder
@@ -688,32 +484,18 @@ public final class Plan {
         }
 
         /**
-         * Subscriptions to this plan are issued a software license automatically.
+         * How it reads on its family's pricing page and self-serve ladder.
          *
-         * @param issuesLicense the value
+         * @param listing the value
          * @return this builder
          */
-        public Builder issuesLicense(Boolean issuesLicense) {
-            this.issuesLicense = issuesLicense;
+        public Builder listing(Listing listing) {
+            this.listing = listing;
             return this;
         }
 
         /**
-         * Plan-level minimum commitment. When a billing period's charges in scope, before
-         * discounts, total less than <code>minimum_commitment.amount</code>, the invoice that
-         * closes the period adds a "Minimum commitment" true-up line for the difference. A partial
-         * period is prorated by day.
-         *
-         * @param minimumCommitment the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder minimumCommitment(MinimumCommitment minimumCommitment) {
-            this.minimumCommitment = JsonField.ofNullable(minimumCommitment);
-            return this;
-        }
-
-        /**
-         * The {@code name} property.
+         * What a buyer reads, on the pricing page, the portal and invoices.
          *
          * @param name the value
          * @return this builder
@@ -724,179 +506,78 @@ public final class Plan {
         }
 
         /**
-         * The {@code net_terms} property.
+         * Its start offer, the same on every version: a trial, grants or both; absent when it has
+         * none.
          *
-         * @param netTerms the value
+         * @param offer the value
          * @return this builder
          */
-        public Builder netTerms(Integer netTerms) {
-            this.netTerms = netTerms;
+        public Builder offer(PlanOffer offer) {
+            this.offer = offer;
             return this;
         }
 
         /**
-         * What a buyer picks when buying the plan, e.g. "Annual"; the first is the default. Pass an
-         * option's <code>alias</code> as <code>option</code> when creating a subscription or a
-         * checkout session.
+         * The resource type its subscriptions are for; none: the customer.
          *
-         * @param options the value
+         * @param soldFor the value
          * @return this builder
          */
-        public Builder options(List<PlanOption> options) {
-            this.options = Utils.mutableList(options);
+        public Builder soldFor(ResourceTypeRef soldFor) {
+            this.soldFor = soldFor;
             return this;
         }
 
         /**
-         * Adds an item to {@code options}.
-         *
-         * @param item the item
-         * @return this builder
-         */
-        public Builder addOptionsItem(PlanOption item) {
-            if (this.options == null) {
-                this.options = new ArrayList<>();
-            }
-            this.options.add(item);
-            return this;
-        }
-
-        /**
-         * The {@code period_start_day} property.
-         *
-         * @param periodStartDay the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder periodStartDay(Integer periodStartDay) {
-            this.periodStartDay = JsonField.ofNullable(periodStartDay);
-            return this;
-        }
-
-        /**
-         * The {@code plan_type} property.
-         *
-         * @param planType the value
-         * @return this builder
-         */
-        public Builder planType(PlanTypeEnum planType) {
-            this.planType = planType;
-            return this;
-        }
-
-        /**
-         * The {@code price_components} property.
-         *
-         * @param priceComponents the value
-         * @return this builder
-         */
-        public Builder priceComponents(List<PriceComponent> priceComponents) {
-            this.priceComponents = Utils.mutableList(priceComponents);
-            return this;
-        }
-
-        /**
-         * Adds an item to {@code price_components}.
-         *
-         * @param item the item
-         * @return this builder
-         */
-        public Builder addPriceComponentsItem(PriceComponent item) {
-            if (this.priceComponents == null) {
-                this.priceComponents = new ArrayList<>();
-            }
-            this.priceComponents.add(item);
-            return this;
-        }
-
-        /**
-         * The {@code product_family} property.
-         *
-         * @param productFamily the value
-         * @return this builder
-         */
-        public Builder productFamily(ProductFamily productFamily) {
-            this.productFamily = productFamily;
-            return this;
-        }
-
-        /**
-         * The {@code self_service_rank} property.
-         *
-         * @param selfServiceRank the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder selfServiceRank(Integer selfServiceRank) {
-            this.selfServiceRank = JsonField.ofNullable(selfServiceRank);
-            return this;
-        }
-
-        /**
-         * The resource type its subscriptions are for; absent for the customer. A mismatch at
-         * subscription creation is a warning, never a refusal.
-         *
-         * @param soldForResourceTypeId the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder soldForResourceTypeId(String soldForResourceTypeId) {
-            this.soldForResourceTypeId = JsonField.ofNullable(soldForResourceTypeId);
-            return this;
-        }
-
-        /**
-         * The {@code status} property.
+         * Draft, active, inactive or archived.
          *
          * @param status the value
          * @return this builder
          */
-        public Builder status(PlanStatusEnum status) {
+        public Builder status(PlanStatus status) {
             this.status = status;
             return this;
         }
 
         /**
-         * The plan's amounts are quoted tax-included ("9.99 incl. VAT"): tax is carved out of them
-         * at invoice time instead of being added on top, so the customer pays the quoted price
-         * whatever rate applies. A customer who bears no tax (reverse charge, exempt, export) still
-         * pays it in full. Defaults to <code>false</code>.
+         * Draft, active, inactive or archived.
          *
-         * @param taxInclusive the value
+         * @param status the value, known to this version of the SDK or not
          * @return this builder
          */
-        public Builder taxInclusive(Boolean taxInclusive) {
-            this.taxInclusive = taxInclusive;
+        public Builder status(String status) {
+            return status(PlanStatus.of(status));
+        }
+
+        /**
+         * Standard, free or custom.
+         *
+         * @param type the value
+         * @return this builder
+         */
+        public Builder type(PlanType type) {
+            this.type = type;
             return this;
         }
 
         /**
-         * The {@code trial} property.
+         * Standard, free or custom.
          *
-         * @param trial the value, null to send an explicit {@code null}
+         * @param type the value, known to this version of the SDK or not
          * @return this builder
          */
-        public Builder trial(TrialConfig trial) {
-            this.trial = JsonField.ofNullable(trial);
-            return this;
+        public Builder type(String type) {
+            return type(PlanType.of(type));
         }
 
         /**
-         * The {@code version} property.
+         * The version asked (<code>?version=</code>); left out of lists.
          *
          * @param version the value
          * @return this builder
          */
-        public Builder version(Integer version) {
+        public Builder version(PlanVersion version) {
             this.version = version;
-            return this;
-        }
-
-        /**
-         * The {@code version_id} property.
-         *
-         * @param versionId the value
-         * @return this builder
-         */
-        public Builder versionId(String versionId) {
-            this.versionId = versionId;
             return this;
         }
 
@@ -941,19 +622,16 @@ public final class Plan {
          * @throws IllegalStateException when a required property is not set
          */
         public Plan build() {
-            Utils.checkRequired(availableParameters, "available_parameters");
+            Utils.checkRequired(archived, "archived");
+            Utils.checkRequired(code, "code");
             Utils.checkRequired(createdAt, "created_at");
-            Utils.checkRequired(currency, "currency");
+            Utils.checkRequired(family, "family");
+            Utils.checkRequired(hasDraft, "has_draft");
             Utils.checkRequired(id, "id");
+            Utils.checkRequired(listing, "listing");
             Utils.checkRequired(name, "name");
-            Utils.checkRequired(netTerms, "net_terms");
-            Utils.checkRequired(planType, "plan_type");
-            Utils.checkRequired(priceComponents, "price_components");
-            Utils.checkRequired(productFamily, "product_family");
             Utils.checkRequired(status, "status");
-            Utils.checkRequired(taxInclusive, "tax_inclusive");
-            Utils.checkRequired(version, "version");
-            Utils.checkRequired(versionId, "version_id");
+            Utils.checkRequired(type, "type");
             return new Plan(this);
         }
     }
