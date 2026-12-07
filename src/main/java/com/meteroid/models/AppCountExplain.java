@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.math.BigDecimal;
@@ -21,7 +20,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A limit counted by your app, per path: the exact count, the last set, and the adds since.
+ * A limit counted by your app: the count, the last <code>set</code> and the adds since.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -42,23 +41,13 @@ public final class AppCountExplain {
     private BigDecimal count;
 
     @JsonProperty("last_add_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> lastAddAt = JsonField.missing();
+    private OffsetDateTime lastAddAt;
 
-    @JsonProperty("last_set_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> lastSetAt = JsonField.missing();
+    @JsonProperty("last_set")
+    private LastSet lastSet;
 
-    @JsonProperty("last_set_key")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> lastSetKey = JsonField.missing();
-
-    @JsonProperty("last_set_value")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<BigDecimal> lastSetValue = JsonField.missing();
-
-    @JsonProperty("path")
-    private String path;
+    @JsonProperty("resource")
+    private LevelResource resource;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -69,10 +58,8 @@ public final class AppCountExplain {
         this.addsSum = builder.addsSum;
         this.count = builder.count;
         this.lastAddAt = builder.lastAddAt;
-        this.lastSetAt = builder.lastSetAt;
-        this.lastSetKey = builder.lastSetKey;
-        this.lastSetValue = builder.lastSetValue;
-        this.path = builder.path;
+        this.lastSet = builder.lastSet;
+        this.resource = builder.resource;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -96,10 +83,8 @@ public final class AppCountExplain {
         builder.addsSum = addsSum;
         builder.count = count;
         builder.lastAddAt = lastAddAt;
-        builder.lastSetAt = lastSetAt;
-        builder.lastSetKey = lastSetKey;
-        builder.lastSetValue = lastSetValue;
-        builder.path = path;
+        builder.lastSet = lastSet;
+        builder.resource = resource;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
@@ -134,46 +119,28 @@ public final class AppCountExplain {
     /**
      * The {@code last_add_at} property.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> lastAddAt() {
-        return lastAddAt.asOptional();
+        return Optional.ofNullable(lastAddAt);
     }
 
     /**
-     * The {@code last_set_at} property.
+     * The {@code last_set} property.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<OffsetDateTime> lastSetAt() {
-        return lastSetAt.asOptional();
+    public Optional<LastSet> lastSet() {
+        return Optional.ofNullable(lastSet);
     }
 
     /**
-     * The {@code last_set_key} property.
+     * The resource counted; absent for the customer as a whole.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<String> lastSetKey() {
-        return lastSetKey.asOptional();
-    }
-
-    /**
-     * The {@code last_set_value} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<BigDecimal> lastSetValue() {
-        return lastSetValue.asOptional();
-    }
-
-    /**
-     * The {@code path} property.
-     *
-     * @return the value, never null
-     */
-    public String path() {
-        return Utils.required(path, "path");
+    public Optional<LevelResource> resource() {
+        return Optional.ofNullable(resource);
     }
 
     /**
@@ -208,25 +175,15 @@ public final class AppCountExplain {
                 && Objects.equals(addsSum, that.addsSum)
                 && Objects.equals(count, that.count)
                 && Objects.equals(lastAddAt, that.lastAddAt)
-                && Objects.equals(lastSetAt, that.lastSetAt)
-                && Objects.equals(lastSetKey, that.lastSetKey)
-                && Objects.equals(lastSetValue, that.lastSetValue)
-                && Objects.equals(path, that.path)
+                && Objects.equals(lastSet, that.lastSet)
+                && Objects.equals(resource, that.resource)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
-                addsSince,
-                addsSum,
-                count,
-                lastAddAt,
-                lastSetAt,
-                lastSetKey,
-                lastSetValue,
-                path,
-                additionalProperties);
+                addsSince, addsSum, count, lastAddAt, lastSet, resource, additionalProperties);
     }
 
     @Override
@@ -240,14 +197,10 @@ public final class AppCountExplain {
                 + count
                 + ", lastAddAt="
                 + lastAddAt
-                + ", lastSetAt="
-                + lastSetAt
-                + ", lastSetKey="
-                + lastSetKey
-                + ", lastSetValue="
-                + lastSetValue
-                + ", path="
-                + path
+                + ", lastSet="
+                + lastSet
+                + ", resource="
+                + resource
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -258,11 +211,9 @@ public final class AppCountExplain {
         private Long addsSince;
         private BigDecimal addsSum;
         private BigDecimal count;
-        private JsonField<OffsetDateTime> lastAddAt = JsonField.missing();
-        private JsonField<OffsetDateTime> lastSetAt = JsonField.missing();
-        private JsonField<String> lastSetKey = JsonField.missing();
-        private JsonField<BigDecimal> lastSetValue = JsonField.missing();
-        private String path;
+        private OffsetDateTime lastAddAt;
+        private LastSet lastSet;
+        private LevelResource resource;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
@@ -303,55 +254,33 @@ public final class AppCountExplain {
         /**
          * The {@code last_add_at} property.
          *
-         * @param lastAddAt the value, null to send an explicit {@code null}
+         * @param lastAddAt the value
          * @return this builder
          */
         public Builder lastAddAt(OffsetDateTime lastAddAt) {
-            this.lastAddAt = JsonField.ofNullable(lastAddAt);
+            this.lastAddAt = lastAddAt;
             return this;
         }
 
         /**
-         * The {@code last_set_at} property.
+         * The {@code last_set} property.
          *
-         * @param lastSetAt the value, null to send an explicit {@code null}
+         * @param lastSet the value
          * @return this builder
          */
-        public Builder lastSetAt(OffsetDateTime lastSetAt) {
-            this.lastSetAt = JsonField.ofNullable(lastSetAt);
+        public Builder lastSet(LastSet lastSet) {
+            this.lastSet = lastSet;
             return this;
         }
 
         /**
-         * The {@code last_set_key} property.
+         * The resource counted; absent for the customer as a whole.
          *
-         * @param lastSetKey the value, null to send an explicit {@code null}
+         * @param resource the value
          * @return this builder
          */
-        public Builder lastSetKey(String lastSetKey) {
-            this.lastSetKey = JsonField.ofNullable(lastSetKey);
-            return this;
-        }
-
-        /**
-         * The {@code last_set_value} property.
-         *
-         * @param lastSetValue the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder lastSetValue(BigDecimal lastSetValue) {
-            this.lastSetValue = JsonField.ofNullable(lastSetValue);
-            return this;
-        }
-
-        /**
-         * The {@code path} property.
-         *
-         * @param path the value
-         * @return this builder
-         */
-        public Builder path(String path) {
-            this.path = path;
+        public Builder resource(LevelResource resource) {
+            this.resource = resource;
             return this;
         }
 
@@ -399,7 +328,6 @@ public final class AppCountExplain {
             Utils.checkRequired(addsSince, "adds_since");
             Utils.checkRequired(addsSum, "adds_sum");
             Utils.checkRequired(count, "count");
-            Utils.checkRequired(path, "path");
             return new AppCountExplain(this);
         }
     }

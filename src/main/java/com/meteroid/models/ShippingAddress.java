@@ -18,7 +18,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * Where goods are shipped: the billing address, or another.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -66,7 +70,7 @@ public final class ShippingAddress {
     }
 
     /**
-     * The {@code address} property.
+     * Where goods are shipped, when not to the billing address.
      *
      * @return the value, empty when unset or null
      */
@@ -75,12 +79,13 @@ public final class ShippingAddress {
     }
 
     /**
-     * The {@code same_as_billing} property.
+     * Goods are shipped to the billing address; <code>address</code> is then not read. <code>false
+     * </code> by default.
      *
-     * @return the value, never null
+     * @return the value, empty when unset
      */
-    public Boolean sameAsBilling() {
-        return Utils.required(sameAsBilling, "same_as_billing");
+    public Optional<Boolean> sameAsBilling() {
+        return Optional.ofNullable(sameAsBilling);
     }
 
     /**
@@ -142,7 +147,7 @@ public final class ShippingAddress {
         private Builder() {}
 
         /**
-         * The {@code address} property.
+         * Where goods are shipped, when not to the billing address.
          *
          * @param address the value, null to send an explicit {@code null}
          * @return this builder
@@ -153,7 +158,8 @@ public final class ShippingAddress {
         }
 
         /**
-         * The {@code same_as_billing} property.
+         * Goods are shipped to the billing address; <code>address</code> is then not read. <code>
+         * false</code> by default.
          *
          * @param sameAsBilling the value
          * @return this builder
@@ -204,7 +210,6 @@ public final class ShippingAddress {
          * @throws IllegalStateException when a required property is not set
          */
         public ShippingAddress build() {
-            Utils.checkRequired(sameAsBilling, "same_as_billing");
             return new ShippingAddress(this);
         }
     }

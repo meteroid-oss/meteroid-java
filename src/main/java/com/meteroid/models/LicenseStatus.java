@@ -9,24 +9,28 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Values this version of the SDK does not know are kept, and sent back unchanged: {@link #value()}
- * is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on them.
+ * Where a license is: <code>pending</code>, issued and waiting for an installation to activate it
+ * with its activation code; <code>active</code>, in force; <code>revoked</code>, no longer renewed.
+ *
+ * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
+ * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
+ * them.
  */
 public final class LicenseStatus implements ToQueryParam {
-    /** The value {@code "PENDING"}. */
-    public static final LicenseStatus PENDING = new LicenseStatus("PENDING", Value.PENDING);
+    /** The value {@code "pending"}. */
+    public static final LicenseStatus PENDING = new LicenseStatus("pending", Value.PENDING);
 
-    /** The value {@code "ACTIVE"}. */
-    public static final LicenseStatus ACTIVE = new LicenseStatus("ACTIVE", Value.ACTIVE);
+    /** The value {@code "active"}. */
+    public static final LicenseStatus ACTIVE = new LicenseStatus("active", Value.ACTIVE);
 
-    /** The value {@code "REVOKED"}. */
-    public static final LicenseStatus REVOKED = new LicenseStatus("REVOKED", Value.REVOKED);
+    /** The value {@code "revoked"}. */
+    public static final LicenseStatus REVOKED = new LicenseStatus("revoked", Value.REVOKED);
 
     private static final Map<String, LicenseStatus> constants =
             Map.ofEntries(
-                    Map.entry("PENDING", PENDING),
-                    Map.entry("ACTIVE", ACTIVE),
-                    Map.entry("REVOKED", REVOKED));
+                    Map.entry("pending", PENDING),
+                    Map.entry("active", ACTIVE),
+                    Map.entry("revoked", REVOKED));
 
     private final String value;
     private final Value variant;

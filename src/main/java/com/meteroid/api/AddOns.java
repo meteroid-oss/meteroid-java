@@ -6,10 +6,12 @@ import com.meteroid.RequestOptions;
 import com.meteroid.internal.MeteroidHttpClient;
 import com.meteroid.internal.Utils;
 import com.meteroid.models.AddOn;
-import com.meteroid.models.AddOnListResponse;
-import com.meteroid.models.CreateAddOnRequest;
-import com.meteroid.models.UpdateAddOnRequest;
+import com.meteroid.models.AddOnList;
+import com.meteroid.models.CreateAddOn;
+import com.meteroid.models.Order;
+import com.meteroid.models.UpdateAddOn;
 
+import okhttp3.Headers;
 import okhttp3.HttpUrl;
 
 import java.util.List;
@@ -23,8 +25,6 @@ public final class AddOns {
     private final MeteroidHttpClient client;
     private final WithRawResponse withRawResponse;
 
-    private final AddOnsEntitlements entitlements;
-
     /**
      * The operations, sending through {@code client}.
      *
@@ -33,8 +33,6 @@ public final class AddOns {
     public AddOns(MeteroidHttpClient client) {
         this.client = client;
         this.withRawResponse = new WithRawResponse();
-
-        this.entitlements = new AddOnsEntitlements(client);
     }
 
     /**
@@ -47,16 +45,11 @@ public final class AddOns {
     }
 
     /**
-     * The {@code entitlements} operations.
-     *
-     * @return the operations
-     */
-    public AddOnsEntitlements entitlements() {
-        return entitlements;
-    }
-
-    /**
      * List add-ons
+     *
+     * <p>The tenant's add-ons newest first unless <code>order=asc</code>, paged by cursor, each
+     * with its charge and what it grants. Archived ones are left out unless <code>include_archived
+     * </code>.
      *
      * @return the page: the response body, its items and the way to the next pages
      */
@@ -66,6 +59,10 @@ public final class AddOns {
 
     /**
      * List add-ons
+     *
+     * <p>The tenant's add-ons newest first unless <code>order=asc</code>, paged by cursor, each
+     * with its charge and what it grants. Archived ones are left out unless <code>include_archived
+     * </code>.
      *
      * @param options the optional parameters
      * @return the page: the response body, its items and the way to the next pages
@@ -77,6 +74,10 @@ public final class AddOns {
     /**
      * List add-ons
      *
+     * <p>The tenant's add-ons newest first unless <code>order=asc</code>, paged by cursor, each
+     * with its charge and what it grants. Archived ones are left out unless <code>include_archived
+     * </code>.
+     *
      * @param requestOptions headers, timeout and retries of this call
      * @return the page: the response body, its items and the way to the next pages
      */
@@ -87,6 +88,10 @@ public final class AddOns {
     /**
      * List add-ons
      *
+     * <p>The tenant's add-ons newest first unless <code>order=asc</code>, paged by cursor, each
+     * with its charge and what it grants. Archived ones are left out unless <code>include_archived
+     * </code>.
+     *
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
      * @return the page: the response body, its items and the way to the next pages
@@ -96,138 +101,202 @@ public final class AddOns {
         return pageOfList(exchangeList(options, requestOptions).send(), options, requestOptions);
     }
 
-    MeteroidHttpClient.Exchange<AddOnListResponse> exchangeList(
+    MeteroidHttpClient.Exchange<AddOnList> exchangeList(
             final AddOnsListOptions options, final RequestOptions requestOptions) {
         Objects.requireNonNull(options, "options");
-        HttpUrl.Builder url = client.newUrlBuilder().addPathSegments("api/v1/addons");
-        String value1 = options.search().orElse(null);
+        HttpUrl.Builder url = client.newUrlBuilder().addPathSegments("api/v2/add-ons");
+        Boolean value1 = options.includeArchived().orElse(null);
         if (value1 != null) {
-            url.addQueryParameter("search", value1);
+            url.addQueryParameter("include_archived", Utils.serializeQueryParam(value1));
         }
-        String value2 = options.currency().orElse(null);
+        Integer value2 = options.limit().orElse(null);
         if (value2 != null) {
-            url.addQueryParameter("currency", value2);
+            url.addQueryParameter("limit", Utils.serializeQueryParam(value2));
         }
-        Boolean value3 = options.includeArchived().orElse(null);
+        String value3 = options.after().orElse(null);
         if (value3 != null) {
-            url.addQueryParameter("include_archived", Utils.serializeQueryParam(value3));
+            url.addQueryParameter("after", value3);
         }
-        String value4 = options.orderBy().orElse(null);
+        Order value4 = options.order().orElse(null);
         if (value4 != null) {
-            url.addQueryParameter("order_by", value4);
-        }
-        Integer value5 = options.page().orElse(null);
-        if (value5 != null) {
-            url.addQueryParameter("page", Utils.serializeQueryParam(value5));
-        }
-        Integer value6 = options.perPage().orElse(null);
-        if (value6 != null) {
-            url.addQueryParameter("per_page", Utils.serializeQueryParam(value6));
+            url.addQueryParameter("order", Utils.serializeQueryParam(value4));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "default")
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
-                .returning(AddOnListResponse.class);
+                .returning(AddOnList.class);
     }
 
     private AddOnsListPage pageOfList(
-            AddOnListResponse response,
+            AddOnList response,
             final AddOnsListOptions options,
             final RequestOptions requestOptions) {
         List<AddOn> items = itemsOfList(response);
-        Integer next = nextOfList(response, items, options.page().orElse(0));
+        String next = nextOfList(response, items, options.after().orElse(null));
         return new AddOnsListPage(
                 response,
                 items,
                 next == null
                         ? null
-                        : () -> list(options.toBuilder().page(next).build(), requestOptions));
+                        : () -> list(options.toBuilder().after(next).build(), requestOptions));
     }
 
-    static List<AddOn> itemsOfList(AddOnListResponse response) {
+    static List<AddOn> itemsOfList(AddOnList response) {
         return Utils.optional(response.data()).orElse(List.of());
     }
 
     /** The parameter of the page after {@code response}, null after the last one. */
-    static Integer nextOfList(AddOnListResponse response, List<AddOn> items, Integer current) {
-        if (items.isEmpty()) {
+    static String nextOfList(AddOnList response, List<AddOn> items, String current) {
+        if (items.isEmpty() || !Utils.optional(response.hasMore()).orElse(true)) {
             return null;
         }
-        long pages =
-                Utils.optional(response.paginationMeta())
-                        .flatMap(v2 -> Utils.optional(v2.totalPages()))
-                        .map(Number::longValue)
-                        .orElse(Long.MAX_VALUE);
-        if (current - 0 + 1 >= pages) {
-            return null;
-        }
-        return current + 1;
+        String next = Utils.optional(response.nextCursor()).map(Object::toString).orElse(null);
+        return next == null || next.isEmpty() || next.equals(current) ? null : next;
     }
 
     /**
      * Create an add-on
      *
-     * @param createAddOnRequest the request body
+     * <p>A priced charge of an existing product, sold beside plans whose versions offer it. Its
+     * prices are per currency and cadence, each <code>*</code> (an add-on has no options); a charge
+     * without a quantity, a preset or a price is refused.
+     *
+     * @param createAddOn the request body
      * @return the response body
      */
-    public AddOn create(final CreateAddOnRequest createAddOnRequest) {
-        return create(createAddOnRequest, RequestOptions.none());
+    public AddOn create(final CreateAddOn createAddOn) {
+        return create(createAddOn, AddOnsCreateOptions.none(), RequestOptions.none());
     }
 
     /**
      * Create an add-on
      *
-     * @param createAddOnRequest the request body
+     * <p>A priced charge of an existing product, sold beside plans whose versions offer it. Its
+     * prices are per currency and cadence, each <code>*</code> (an add-on has no options); a charge
+     * without a quantity, a preset or a price is refused.
+     *
+     * @param createAddOn the request body
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public AddOn create(final CreateAddOn createAddOn, final AddOnsCreateOptions options) {
+        return create(createAddOn, options, RequestOptions.none());
+    }
+
+    /**
+     * Create an add-on
+     *
+     * <p>A priced charge of an existing product, sold beside plans whose versions offer it. Its
+     * prices are per currency and cadence, each <code>*</code> (an add-on has no options); a charge
+     * without a quantity, a preset or a price is refused.
+     *
+     * @param createAddOn the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public AddOn create(final CreateAddOn createAddOn, final RequestOptions requestOptions) {
+        return create(createAddOn, AddOnsCreateOptions.none(), requestOptions);
+    }
+
+    /**
+     * Create an add-on
+     *
+     * <p>A priced charge of an existing product, sold beside plans whose versions offer it. Its
+     * prices are per currency and cadence, each <code>*</code> (an add-on has no options); a charge
+     * without a quantity, a preset or a price is refused.
+     *
+     * @param createAddOn the request body
+     * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
     public AddOn create(
-            final CreateAddOnRequest createAddOnRequest, final RequestOptions requestOptions) {
-        return exchangeCreate(createAddOnRequest, requestOptions).send();
+            final CreateAddOn createAddOn,
+            final AddOnsCreateOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeCreate(createAddOn, options, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<AddOn> exchangeCreate(
-            final CreateAddOnRequest createAddOnRequest, final RequestOptions requestOptions) {
-        Objects.requireNonNull(createAddOnRequest, "body");
-        HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/addons").build();
+            final CreateAddOn createAddOn,
+            final AddOnsCreateOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(options, "options");
+        Objects.requireNonNull(createAddOn, "body");
+        HttpUrl url = client.newUrlBuilder().addPathSegments("api/v2/add-ons").build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
         return client.call("POST", url)
-                .json(createAddOnRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "429", "default")
+                .headers(headers.build())
+                .json(createAddOn)
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
                 .returning(AddOn.class);
     }
 
     /**
-     * Get add-on details
+     * Get an add-on
      *
-     * @param addonId the {@code addon_id} path parameter
+     * <p>By id or code, archived or not, with its charge and what it grants.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @return the response body
      */
-    public AddOn retrieve(final String addonId) {
-        return retrieve(addonId, RequestOptions.none());
+    public AddOn retrieve(final String idOrCode) {
+        return retrieve(idOrCode, RequestOptions.none());
     }
 
     /**
-     * Get add-on details
+     * Get an add-on
      *
-     * @param addonId the {@code addon_id} path parameter
+     * <p>By id or code, archived or not, with its charge and what it grants.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public AddOn retrieve(final String addonId, final RequestOptions requestOptions) {
-        return exchangeRetrieve(addonId, requestOptions).send();
+    public AddOn retrieve(final String idOrCode, final RequestOptions requestOptions) {
+        return exchangeRetrieve(idOrCode, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<AddOn> exchangeRetrieve(
-            final String addonId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(addonId, "addon_id");
+            final String idOrCode, final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrCode, "id_or_code");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/addons")
-                        .addPathSegment(Utils.pathSegment("addon_id", addonId))
+                        .addPathSegments("api/v2/add-ons")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
                 .returning(AddOn.class);
     }
@@ -235,49 +304,58 @@ public final class AddOns {
     /**
      * Update an add-on
      *
-     * @param addonId the {@code addon_id} path parameter
-     * @param updateAddOnRequest the request body
+     * <p>A JSON merge patch of its live fields; <code>prices</code> replaces every price of its
+     * charge. How the charge bills its product is fixed once created.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param updateAddOn the request body
      * @return the response body
      */
-    public AddOn update(final String addonId, final UpdateAddOnRequest updateAddOnRequest) {
-        return update(addonId, updateAddOnRequest, RequestOptions.none());
+    public AddOn update(final String idOrCode, final UpdateAddOn updateAddOn) {
+        return update(idOrCode, updateAddOn, RequestOptions.none());
     }
 
     /**
      * Update an add-on
      *
-     * @param addonId the {@code addon_id} path parameter
-     * @param updateAddOnRequest the request body
+     * <p>A JSON merge patch of its live fields; <code>prices</code> replaces every price of its
+     * charge. How the charge bills its product is fixed once created.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param updateAddOn the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
     public AddOn update(
-            final String addonId,
-            final UpdateAddOnRequest updateAddOnRequest,
+            final String idOrCode,
+            final UpdateAddOn updateAddOn,
             final RequestOptions requestOptions) {
-        return exchangeUpdate(addonId, updateAddOnRequest, requestOptions).send();
+        return exchangeUpdate(idOrCode, updateAddOn, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<AddOn> exchangeUpdate(
-            final String addonId,
-            final UpdateAddOnRequest updateAddOnRequest,
+            final String idOrCode,
+            final UpdateAddOn updateAddOn,
             final RequestOptions requestOptions) {
-        Objects.requireNonNull(addonId, "addon_id");
-        Objects.requireNonNull(updateAddOnRequest, "body");
+        Objects.requireNonNull(idOrCode, "id_or_code");
+        Objects.requireNonNull(updateAddOn, "body");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/addons")
-                        .addPathSegment(Utils.pathSegment("addon_id", addonId))
+                        .addPathSegments("api/v2/add-ons")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
                         .build();
         return client.call("PATCH", url)
-                .json(updateAddOnRequest)
+                .json(updateAddOn)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
                         "400",
                         "401",
+                        "403",
                         "404",
+                        "422",
                         "429",
-                        "default")
+                        "500",
+                        "503")
                 .options(requestOptions)
                 .returning(AddOn.class);
     }
@@ -285,69 +363,179 @@ public final class AddOns {
     /**
      * Archive an add-on
      *
-     * @param addonId the {@code addon_id} path parameter
+     * <p>No longer sold; the subscriptions holding it keep it.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @return the response body
      */
-    public void archive(final String addonId) {
-        archive(addonId, RequestOptions.none());
+    public AddOn archive(final String idOrCode) {
+        return archive(idOrCode, AddOnsArchiveOptions.none(), RequestOptions.none());
     }
 
     /**
      * Archive an add-on
      *
-     * @param addonId the {@code addon_id} path parameter
-     * @param requestOptions headers, timeout and retries of this call
+     * <p>No longer sold; the subscriptions holding it keep it.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body
      */
-    public void archive(final String addonId, final RequestOptions requestOptions) {
-        exchangeArchive(addonId, requestOptions).send();
+    public AddOn archive(final String idOrCode, final AddOnsArchiveOptions options) {
+        return archive(idOrCode, options, RequestOptions.none());
     }
 
-    MeteroidHttpClient.Exchange<Void> exchangeArchive(
-            final String addonId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(addonId, "addon_id");
+    /**
+     * Archive an add-on
+     *
+     * <p>No longer sold; the subscriptions holding it keep it.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public AddOn archive(final String idOrCode, final RequestOptions requestOptions) {
+        return archive(idOrCode, AddOnsArchiveOptions.none(), requestOptions);
+    }
+
+    /**
+     * Archive an add-on
+     *
+     * <p>No longer sold; the subscriptions holding it keep it.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public AddOn archive(
+            final String idOrCode,
+            final AddOnsArchiveOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeArchive(idOrCode, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<AddOn> exchangeArchive(
+            final String idOrCode,
+            final AddOnsArchiveOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrCode, "id_or_code");
+        Objects.requireNonNull(options, "options");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/addons")
-                        .addPathSegment(Utils.pathSegment("addon_id", addonId))
+                        .addPathSegments("api/v2/add-ons")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
                         .addPathSegments("archive")
                         .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
+                .headers(headers.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
-                .returningNothing();
+                .returning(AddOn.class);
     }
 
     /**
      * Unarchive an add-on
      *
-     * @param addonId the {@code addon_id} path parameter
+     * <p>Sold again. Unarchiving a live add-on changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @return the response body
      */
-    public void unarchive(final String addonId) {
-        unarchive(addonId, RequestOptions.none());
+    public AddOn unarchive(final String idOrCode) {
+        return unarchive(idOrCode, AddOnsUnarchiveOptions.none(), RequestOptions.none());
     }
 
     /**
      * Unarchive an add-on
      *
-     * @param addonId the {@code addon_id} path parameter
+     * <p>Sold again. Unarchiving a live add-on changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public AddOn unarchive(final String idOrCode, final AddOnsUnarchiveOptions options) {
+        return unarchive(idOrCode, options, RequestOptions.none());
+    }
+
+    /**
+     * Unarchive an add-on
+     *
+     * <p>Sold again. Unarchiving a live add-on changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
      */
-    public void unarchive(final String addonId, final RequestOptions requestOptions) {
-        exchangeUnarchive(addonId, requestOptions).send();
+    public AddOn unarchive(final String idOrCode, final RequestOptions requestOptions) {
+        return unarchive(idOrCode, AddOnsUnarchiveOptions.none(), requestOptions);
     }
 
-    MeteroidHttpClient.Exchange<Void> exchangeUnarchive(
-            final String addonId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(addonId, "addon_id");
+    /**
+     * Unarchive an add-on
+     *
+     * <p>Sold again. Unarchiving a live add-on changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public AddOn unarchive(
+            final String idOrCode,
+            final AddOnsUnarchiveOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeUnarchive(idOrCode, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<AddOn> exchangeUnarchive(
+            final String idOrCode,
+            final AddOnsUnarchiveOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrCode, "id_or_code");
+        Objects.requireNonNull(options, "options");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/addons")
-                        .addPathSegment(Utils.pathSegment("addon_id", addonId))
+                        .addPathSegments("api/v2/add-ons")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
                         .addPathSegments("unarchive")
                         .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
+                .headers(headers.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
-                .returningNothing();
+                .returning(AddOn.class);
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -355,16 +543,11 @@ public final class AddOns {
         private WithRawResponse() {}
 
         /**
-         * The {@code entitlements} operations.
-         *
-         * @return the operations
-         */
-        public AddOnsEntitlements.WithRawResponse entitlements() {
-            return AddOns.this.entitlements.withRawResponse();
-        }
-
-        /**
          * List add-ons
+         *
+         * <p>The tenant's add-ons newest first unless <code>order=asc</code>, paged by cursor, each
+         * with its charge and what it grants. Archived ones are left out unless <code>
+         * include_archived</code>.
          *
          * @return the status, headers and page
          */
@@ -374,6 +557,10 @@ public final class AddOns {
 
         /**
          * List add-ons
+         *
+         * <p>The tenant's add-ons newest first unless <code>order=asc</code>, paged by cursor, each
+         * with its charge and what it grants. Archived ones are left out unless <code>
+         * include_archived</code>.
          *
          * @param options the optional parameters
          * @return the status, headers and page
@@ -385,6 +572,10 @@ public final class AddOns {
         /**
          * List add-ons
          *
+         * <p>The tenant's add-ons newest first unless <code>order=asc</code>, paged by cursor, each
+         * with its charge and what it grants. Archived ones are left out unless <code>
+         * include_archived</code>.
+         *
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page
          */
@@ -395,14 +586,17 @@ public final class AddOns {
         /**
          * List add-ons
          *
+         * <p>The tenant's add-ons newest first unless <code>order=asc</code>, paged by cursor, each
+         * with its charge and what it grants. Archived ones are left out unless <code>
+         * include_archived</code>.
+         *
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page
          */
         public ApiResponse<AddOnsListPage> list(
                 final AddOnsListOptions options, final RequestOptions requestOptions) {
-            ApiResponse<AddOnListResponse> response =
-                    exchangeList(options, requestOptions).sendRaw();
+            ApiResponse<AddOnList> response = exchangeList(options, requestOptions).sendRaw();
             return new ApiResponse<>(
                     response.statusCode(),
                     response.headers(),
@@ -412,118 +606,238 @@ public final class AddOns {
         /**
          * Create an add-on
          *
-         * @param createAddOnRequest the request body
+         * <p>A priced charge of an existing product, sold beside plans whose versions offer it. Its
+         * prices are per currency and cadence, each <code>*</code> (an add-on has no options); a
+         * charge without a quantity, a preset or a price is refused.
+         *
+         * @param createAddOn the request body
          * @return the status, headers and body
          */
-        public ApiResponse<AddOn> create(final CreateAddOnRequest createAddOnRequest) {
-            return create(createAddOnRequest, RequestOptions.none());
+        public ApiResponse<AddOn> create(final CreateAddOn createAddOn) {
+            return create(createAddOn, AddOnsCreateOptions.none(), RequestOptions.none());
         }
 
         /**
          * Create an add-on
          *
-         * @param createAddOnRequest the request body
+         * <p>A priced charge of an existing product, sold beside plans whose versions offer it. Its
+         * prices are per currency and cadence, each <code>*</code> (an add-on has no options); a
+         * charge without a quantity, a preset or a price is refused.
+         *
+         * @param createAddOn the request body
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<AddOn> create(
+                final CreateAddOn createAddOn, final AddOnsCreateOptions options) {
+            return create(createAddOn, options, RequestOptions.none());
+        }
+
+        /**
+         * Create an add-on
+         *
+         * <p>A priced charge of an existing product, sold beside plans whose versions offer it. Its
+         * prices are per currency and cadence, each <code>*</code> (an add-on has no options); a
+         * charge without a quantity, a preset or a price is refused.
+         *
+         * @param createAddOn the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<AddOn> create(
-                final CreateAddOnRequest createAddOnRequest, final RequestOptions requestOptions) {
-            return AddOns.this.exchangeCreate(createAddOnRequest, requestOptions).sendRaw();
+                final CreateAddOn createAddOn, final RequestOptions requestOptions) {
+            return create(createAddOn, AddOnsCreateOptions.none(), requestOptions);
         }
 
         /**
-         * Get add-on details
+         * Create an add-on
          *
-         * @param addonId the {@code addon_id} path parameter
+         * <p>A priced charge of an existing product, sold beside plans whose versions offer it. Its
+         * prices are per currency and cadence, each <code>*</code> (an add-on has no options); a
+         * charge without a quantity, a preset or a price is refused.
+         *
+         * @param createAddOn the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<AddOn> retrieve(final String addonId) {
-            return retrieve(addonId, RequestOptions.none());
+        public ApiResponse<AddOn> create(
+                final CreateAddOn createAddOn,
+                final AddOnsCreateOptions options,
+                final RequestOptions requestOptions) {
+            return AddOns.this.exchangeCreate(createAddOn, options, requestOptions).sendRaw();
         }
 
         /**
-         * Get add-on details
+         * Get an add-on
          *
-         * @param addonId the {@code addon_id} path parameter
+         * <p>By id or code, archived or not, with its charge and what it grants.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<AddOn> retrieve(final String idOrCode) {
+            return retrieve(idOrCode, RequestOptions.none());
+        }
+
+        /**
+         * Get an add-on
+         *
+         * <p>By id or code, archived or not, with its charge and what it grants.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<AddOn> retrieve(
-                final String addonId, final RequestOptions requestOptions) {
-            return AddOns.this.exchangeRetrieve(addonId, requestOptions).sendRaw();
+                final String idOrCode, final RequestOptions requestOptions) {
+            return AddOns.this.exchangeRetrieve(idOrCode, requestOptions).sendRaw();
         }
 
         /**
          * Update an add-on
          *
-         * @param addonId the {@code addon_id} path parameter
-         * @param updateAddOnRequest the request body
+         * <p>A JSON merge patch of its live fields; <code>prices</code> replaces every price of its
+         * charge. How the charge bills its product is fixed once created.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param updateAddOn the request body
          * @return the status, headers and body
          */
-        public ApiResponse<AddOn> update(
-                final String addonId, final UpdateAddOnRequest updateAddOnRequest) {
-            return update(addonId, updateAddOnRequest, RequestOptions.none());
+        public ApiResponse<AddOn> update(final String idOrCode, final UpdateAddOn updateAddOn) {
+            return update(idOrCode, updateAddOn, RequestOptions.none());
         }
 
         /**
          * Update an add-on
          *
-         * @param addonId the {@code addon_id} path parameter
-         * @param updateAddOnRequest the request body
+         * <p>A JSON merge patch of its live fields; <code>prices</code> replaces every price of its
+         * charge. How the charge bills its product is fixed once created.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param updateAddOn the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<AddOn> update(
-                final String addonId,
-                final UpdateAddOnRequest updateAddOnRequest,
+                final String idOrCode,
+                final UpdateAddOn updateAddOn,
                 final RequestOptions requestOptions) {
-            return AddOns.this
-                    .exchangeUpdate(addonId, updateAddOnRequest, requestOptions)
-                    .sendRaw();
+            return AddOns.this.exchangeUpdate(idOrCode, updateAddOn, requestOptions).sendRaw();
         }
 
         /**
          * Archive an add-on
          *
-         * @param addonId the {@code addon_id} path parameter
+         * <p>No longer sold; the subscriptions holding it keep it.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<Void> archive(final String addonId) {
-            return archive(addonId, RequestOptions.none());
+        public ApiResponse<AddOn> archive(final String idOrCode) {
+            return archive(idOrCode, AddOnsArchiveOptions.none(), RequestOptions.none());
         }
 
         /**
          * Archive an add-on
          *
-         * @param addonId the {@code addon_id} path parameter
+         * <p>No longer sold; the subscriptions holding it keep it.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<AddOn> archive(
+                final String idOrCode, final AddOnsArchiveOptions options) {
+            return archive(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Archive an add-on
+         *
+         * <p>No longer sold; the subscriptions holding it keep it.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Void> archive(
-                final String addonId, final RequestOptions requestOptions) {
-            return AddOns.this.exchangeArchive(addonId, requestOptions).sendRaw();
+        public ApiResponse<AddOn> archive(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return archive(idOrCode, AddOnsArchiveOptions.none(), requestOptions);
+        }
+
+        /**
+         * Archive an add-on
+         *
+         * <p>No longer sold; the subscriptions holding it keep it.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<AddOn> archive(
+                final String idOrCode,
+                final AddOnsArchiveOptions options,
+                final RequestOptions requestOptions) {
+            return AddOns.this.exchangeArchive(idOrCode, options, requestOptions).sendRaw();
         }
 
         /**
          * Unarchive an add-on
          *
-         * @param addonId the {@code addon_id} path parameter
+         * <p>Sold again. Unarchiving a live add-on changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<Void> unarchive(final String addonId) {
-            return unarchive(addonId, RequestOptions.none());
+        public ApiResponse<AddOn> unarchive(final String idOrCode) {
+            return unarchive(idOrCode, AddOnsUnarchiveOptions.none(), RequestOptions.none());
         }
 
         /**
          * Unarchive an add-on
          *
-         * @param addonId the {@code addon_id} path parameter
+         * <p>Sold again. Unarchiving a live add-on changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<AddOn> unarchive(
+                final String idOrCode, final AddOnsUnarchiveOptions options) {
+            return unarchive(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Unarchive an add-on
+         *
+         * <p>Sold again. Unarchiving a live add-on changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Void> unarchive(
-                final String addonId, final RequestOptions requestOptions) {
-            return AddOns.this.exchangeUnarchive(addonId, requestOptions).sendRaw();
+        public ApiResponse<AddOn> unarchive(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return unarchive(idOrCode, AddOnsUnarchiveOptions.none(), requestOptions);
+        }
+
+        /**
+         * Unarchive an add-on
+         *
+         * <p>Sold again. Unarchiving a live add-on changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<AddOn> unarchive(
+                final String idOrCode,
+                final AddOnsUnarchiveOptions options,
+                final RequestOptions requestOptions) {
+            return AddOns.this.exchangeUnarchive(idOrCode, options, requestOptions).sendRaw();
         }
     }
 }

@@ -13,14 +13,15 @@ import com.meteroid.internal.Utils;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
 /**
- * A metric's usage over <code>[from, until)</code> that no subscription bills: only subscriptions
- * for resources price the metric, and the usage is attributed to none of their resources.
+ * A stretch of a metric's usage no subscription bills.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -34,20 +35,20 @@ public final class UnattributedMetricUsage {
     @JsonProperty("from")
     private OffsetDateTime from;
 
-    @JsonProperty("metric_code")
-    private String metricCode;
+    @JsonProperty("metric")
+    private MetricRef metric;
 
-    @JsonProperty("metric_id")
-    private String metricId;
+    @JsonProperty("name")
+    private String name;
 
-    @JsonProperty("metric_name")
-    private String metricName;
+    @JsonProperty("quantity")
+    private BigDecimal quantity;
 
-    @JsonProperty("total_value")
-    private BigDecimal totalValue;
+    @JsonProperty("subscriptions")
+    private List<SubscriptionRef> subscriptions;
 
-    @JsonProperty("until")
-    private OffsetDateTime until;
+    @JsonProperty("to")
+    private OffsetDateTime to;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -55,11 +56,11 @@ public final class UnattributedMetricUsage {
 
     private UnattributedMetricUsage(Builder builder) {
         this.from = builder.from;
-        this.metricCode = builder.metricCode;
-        this.metricId = builder.metricId;
-        this.metricName = builder.metricName;
-        this.totalValue = builder.totalValue;
-        this.until = builder.until;
+        this.metric = builder.metric;
+        this.name = builder.name;
+        this.quantity = builder.quantity;
+        this.subscriptions = Utils.copyList(builder.subscriptions);
+        this.to = builder.to;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -80,17 +81,17 @@ public final class UnattributedMetricUsage {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.from = from;
-        builder.metricCode = metricCode;
-        builder.metricId = metricId;
-        builder.metricName = metricName;
-        builder.totalValue = totalValue;
-        builder.until = until;
+        builder.metric = metric;
+        builder.name = name;
+        builder.quantity = quantity;
+        builder.subscriptions = Utils.mutableList(subscriptions);
+        builder.to = to;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The {@code from} property.
+     * The stretch's start, inclusive.
      *
      * @return the value, never null
      */
@@ -99,48 +100,49 @@ public final class UnattributedMetricUsage {
     }
 
     /**
-     * The {@code metric_code} property.
+     * The metric.
      *
      * @return the value, never null
      */
-    public String metricCode() {
-        return Utils.required(metricCode, "metric_code");
+    public MetricRef metric() {
+        return Utils.required(metric, "metric");
     }
 
     /**
-     * The {@code metric_id} property.
+     * The metric's name.
      *
      * @return the value, never null
      */
-    public String metricId() {
-        return Utils.required(metricId, "metric_id");
+    public String name() {
+        return Utils.required(name, "name");
     }
 
     /**
-     * The {@code metric_name} property.
+     * The usage no subscription bills, aggregated as the metric aggregates.
      *
      * @return the value, never null
      */
-    public String metricName() {
-        return Utils.required(metricName, "metric_name");
+    public BigDecimal quantity() {
+        return Utils.required(quantity, "quantity");
     }
 
     /**
-     * The {@code total_value} property.
+     * The subscriptions for a resource pricing the metric then, none of whose resources the usage
+     * is attributed to.
      *
      * @return the value, never null
      */
-    public BigDecimal totalValue() {
-        return Utils.required(totalValue, "total_value");
+    public List<SubscriptionRef> subscriptions() {
+        return Utils.required(subscriptions, "subscriptions");
     }
 
     /**
-     * The {@code until} property.
+     * The stretch's end, exclusive.
      *
      * @return the value, never null
      */
-    public OffsetDateTime until() {
-        return Utils.required(until, "until");
+    public OffsetDateTime to() {
+        return Utils.required(to, "to");
     }
 
     /**
@@ -172,18 +174,17 @@ public final class UnattributedMetricUsage {
         }
         UnattributedMetricUsage that = (UnattributedMetricUsage) o;
         return Objects.equals(from, that.from)
-                && Objects.equals(metricCode, that.metricCode)
-                && Objects.equals(metricId, that.metricId)
-                && Objects.equals(metricName, that.metricName)
-                && Objects.equals(totalValue, that.totalValue)
-                && Objects.equals(until, that.until)
+                && Objects.equals(metric, that.metric)
+                && Objects.equals(name, that.name)
+                && Objects.equals(quantity, that.quantity)
+                && Objects.equals(subscriptions, that.subscriptions)
+                && Objects.equals(to, that.to)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(
-                from, metricCode, metricId, metricName, totalValue, until, additionalProperties);
+        return Objects.hash(from, metric, name, quantity, subscriptions, to, additionalProperties);
     }
 
     @Override
@@ -191,16 +192,16 @@ public final class UnattributedMetricUsage {
         return "UnattributedMetricUsage{"
                 + "from="
                 + from
-                + ", metricCode="
-                + metricCode
-                + ", metricId="
-                + metricId
-                + ", metricName="
-                + metricName
-                + ", totalValue="
-                + totalValue
-                + ", until="
-                + until
+                + ", metric="
+                + metric
+                + ", name="
+                + name
+                + ", quantity="
+                + quantity
+                + ", subscriptions="
+                + subscriptions
+                + ", to="
+                + to
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -209,17 +210,17 @@ public final class UnattributedMetricUsage {
     /** Builds {@link UnattributedMetricUsage}. */
     public static final class Builder {
         private OffsetDateTime from;
-        private String metricCode;
-        private String metricId;
-        private String metricName;
-        private BigDecimal totalValue;
-        private OffsetDateTime until;
+        private MetricRef metric;
+        private String name;
+        private BigDecimal quantity;
+        private List<SubscriptionRef> subscriptions;
+        private OffsetDateTime to;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code from} property.
+         * The stretch's start, inclusive.
          *
          * @param from the value
          * @return this builder
@@ -230,57 +231,72 @@ public final class UnattributedMetricUsage {
         }
 
         /**
-         * The {@code metric_code} property.
+         * The metric.
          *
-         * @param metricCode the value
+         * @param metric the value
          * @return this builder
          */
-        public Builder metricCode(String metricCode) {
-            this.metricCode = metricCode;
+        public Builder metric(MetricRef metric) {
+            this.metric = metric;
             return this;
         }
 
         /**
-         * The {@code metric_id} property.
+         * The metric's name.
          *
-         * @param metricId the value
+         * @param name the value
          * @return this builder
          */
-        public Builder metricId(String metricId) {
-            this.metricId = metricId;
+        public Builder name(String name) {
+            this.name = name;
             return this;
         }
 
         /**
-         * The {@code metric_name} property.
+         * The usage no subscription bills, aggregated as the metric aggregates.
          *
-         * @param metricName the value
+         * @param quantity the value
          * @return this builder
          */
-        public Builder metricName(String metricName) {
-            this.metricName = metricName;
+        public Builder quantity(BigDecimal quantity) {
+            this.quantity = quantity;
             return this;
         }
 
         /**
-         * The {@code total_value} property.
+         * The subscriptions for a resource pricing the metric then, none of whose resources the
+         * usage is attributed to.
          *
-         * @param totalValue the value
+         * @param subscriptions the value
          * @return this builder
          */
-        public Builder totalValue(BigDecimal totalValue) {
-            this.totalValue = totalValue;
+        public Builder subscriptions(List<SubscriptionRef> subscriptions) {
+            this.subscriptions = Utils.mutableList(subscriptions);
             return this;
         }
 
         /**
-         * The {@code until} property.
+         * Adds an item to {@code subscriptions}.
          *
-         * @param until the value
+         * @param item the item
          * @return this builder
          */
-        public Builder until(OffsetDateTime until) {
-            this.until = until;
+        public Builder addSubscriptionsItem(SubscriptionRef item) {
+            if (this.subscriptions == null) {
+                this.subscriptions = new ArrayList<>();
+            }
+            this.subscriptions.add(item);
+            return this;
+        }
+
+        /**
+         * The stretch's end, exclusive.
+         *
+         * @param to the value
+         * @return this builder
+         */
+        public Builder to(OffsetDateTime to) {
+            this.to = to;
             return this;
         }
 
@@ -326,11 +342,11 @@ public final class UnattributedMetricUsage {
          */
         public UnattributedMetricUsage build() {
             Utils.checkRequired(from, "from");
-            Utils.checkRequired(metricCode, "metric_code");
-            Utils.checkRequired(metricId, "metric_id");
-            Utils.checkRequired(metricName, "metric_name");
-            Utils.checkRequired(totalValue, "total_value");
-            Utils.checkRequired(until, "until");
+            Utils.checkRequired(metric, "metric");
+            Utils.checkRequired(name, "name");
+            Utils.checkRequired(quantity, "quantity");
+            Utils.checkRequired(subscriptions, "subscriptions");
+            Utils.checkRequired(to, "to");
             return new UnattributedMetricUsage(this);
         }
     }

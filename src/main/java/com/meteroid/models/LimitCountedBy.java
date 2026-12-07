@@ -9,24 +9,27 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Values this version of the SDK does not know are kept, and sent back unchanged: {@link #value()}
- * is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on them.
+ * What counts a limit's usage.
+ *
+ * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
+ * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
+ * them.
  */
 public final class LimitCountedBy implements ToQueryParam {
-    /** The value {@code "EVENTS"}. */
-    public static final LimitCountedBy EVENTS = new LimitCountedBy("EVENTS", Value.EVENTS);
+    /** The value {@code "events"}. */
+    public static final LimitCountedBy EVENTS = new LimitCountedBy("events", Value.EVENTS);
 
-    /** The value {@code "APP"}. */
-    public static final LimitCountedBy APP = new LimitCountedBy("APP", Value.APP);
+    /** The value {@code "app"}. */
+    public static final LimitCountedBy APP = new LimitCountedBy("app", Value.APP);
 
-    /** The value {@code "CREDITS"}. */
-    public static final LimitCountedBy CREDITS = new LimitCountedBy("CREDITS", Value.CREDITS);
+    /** The value {@code "credits"}. */
+    public static final LimitCountedBy CREDITS = new LimitCountedBy("credits", Value.CREDITS);
 
     private static final Map<String, LimitCountedBy> constants =
             Map.ofEntries(
-                    Map.entry("EVENTS", EVENTS),
-                    Map.entry("APP", APP),
-                    Map.entry("CREDITS", CREDITS));
+                    Map.entry("events", EVENTS),
+                    Map.entry("app", APP),
+                    Map.entry("credits", CREDITS));
 
     private final String value;
     private final Value variant;

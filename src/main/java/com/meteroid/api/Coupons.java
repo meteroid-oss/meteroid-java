@@ -5,12 +5,16 @@ import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
 import com.meteroid.internal.MeteroidHttpClient;
 import com.meteroid.internal.Utils;
+import com.meteroid.models.CheckCoupon;
 import com.meteroid.models.Coupon;
-import com.meteroid.models.CouponFilter;
-import com.meteroid.models.CouponListResponse;
-import com.meteroid.models.CreateCouponRequest;
-import com.meteroid.models.UpdateCouponRequest;
+import com.meteroid.models.CouponCheck;
+import com.meteroid.models.CouponList;
+import com.meteroid.models.CouponStatus;
+import com.meteroid.models.CreateCoupon;
+import com.meteroid.models.Order;
+import com.meteroid.models.UpdateCoupon;
 
+import okhttp3.Headers;
 import okhttp3.HttpUrl;
 
 import java.util.List;
@@ -46,6 +50,9 @@ public final class Coupons {
     /**
      * List coupons
      *
+     * <p>The tenant's coupons newest first unless <code>order=asc</code>, paged by cursor: every
+     * coupon not archived, or those of <code>status</code>.
+     *
      * @return the page: the response body, its items and the way to the next pages
      */
     public CouponsListPage list() {
@@ -54,6 +61,9 @@ public final class Coupons {
 
     /**
      * List coupons
+     *
+     * <p>The tenant's coupons newest first unless <code>order=asc</code>, paged by cursor: every
+     * coupon not archived, or those of <code>status</code>.
      *
      * @param options the optional parameters
      * @return the page: the response body, its items and the way to the next pages
@@ -65,6 +75,9 @@ public final class Coupons {
     /**
      * List coupons
      *
+     * <p>The tenant's coupons newest first unless <code>order=asc</code>, paged by cursor: every
+     * coupon not archived, or those of <code>status</code>.
+     *
      * @param requestOptions headers, timeout and retries of this call
      * @return the page: the response body, its items and the way to the next pages
      */
@@ -75,6 +88,9 @@ public final class Coupons {
     /**
      * List coupons
      *
+     * <p>The tenant's coupons newest first unless <code>order=asc</code>, paged by cursor: every
+     * coupon not archived, or those of <code>status</code>.
+     *
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
      * @return the page: the response body, its items and the way to the next pages
@@ -84,134 +100,214 @@ public final class Coupons {
         return pageOfList(exchangeList(options, requestOptions).send(), options, requestOptions);
     }
 
-    MeteroidHttpClient.Exchange<CouponListResponse> exchangeList(
+    MeteroidHttpClient.Exchange<CouponList> exchangeList(
             final CouponsListOptions options, final RequestOptions requestOptions) {
         Objects.requireNonNull(options, "options");
-        HttpUrl.Builder url = client.newUrlBuilder().addPathSegments("api/v1/coupons");
-        String value1 = options.search().orElse(null);
+        HttpUrl.Builder url = client.newUrlBuilder().addPathSegments("api/v2/coupons");
+        List<CouponStatus> value1 = options.status().orElse(null);
         if (value1 != null) {
-            url.addQueryParameter("search", value1);
+            Utils.addExplodedQueryParameter(url, "status", value1);
         }
-        CouponFilter value2 = options.filter().orElse(null);
+        Boolean value2 = options.includeArchived().orElse(null);
         if (value2 != null) {
-            url.addQueryParameter("filter", Utils.serializeQueryParam(value2));
+            url.addQueryParameter("include_archived", Utils.serializeQueryParam(value2));
         }
-        String value3 = options.orderBy().orElse(null);
+        Integer value3 = options.limit().orElse(null);
         if (value3 != null) {
-            url.addQueryParameter("order_by", value3);
+            url.addQueryParameter("limit", Utils.serializeQueryParam(value3));
         }
-        Integer value4 = options.page().orElse(null);
+        String value4 = options.after().orElse(null);
         if (value4 != null) {
-            url.addQueryParameter("page", Utils.serializeQueryParam(value4));
+            url.addQueryParameter("after", value4);
         }
-        Integer value5 = options.perPage().orElse(null);
+        Order value5 = options.order().orElse(null);
         if (value5 != null) {
-            url.addQueryParameter("per_page", Utils.serializeQueryParam(value5));
+            url.addQueryParameter("order", Utils.serializeQueryParam(value5));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "default")
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
-                .returning(CouponListResponse.class);
+                .returning(CouponList.class);
     }
 
     private CouponsListPage pageOfList(
-            CouponListResponse response,
+            CouponList response,
             final CouponsListOptions options,
             final RequestOptions requestOptions) {
         List<Coupon> items = itemsOfList(response);
-        Integer next = nextOfList(response, items, options.page().orElse(0));
+        String next = nextOfList(response, items, options.after().orElse(null));
         return new CouponsListPage(
                 response,
                 items,
                 next == null
                         ? null
-                        : () -> list(options.toBuilder().page(next).build(), requestOptions));
+                        : () -> list(options.toBuilder().after(next).build(), requestOptions));
     }
 
-    static List<Coupon> itemsOfList(CouponListResponse response) {
+    static List<Coupon> itemsOfList(CouponList response) {
         return Utils.optional(response.data()).orElse(List.of());
     }
 
     /** The parameter of the page after {@code response}, null after the last one. */
-    static Integer nextOfList(CouponListResponse response, List<Coupon> items, Integer current) {
-        if (items.isEmpty()) {
+    static String nextOfList(CouponList response, List<Coupon> items, String current) {
+        if (items.isEmpty() || !Utils.optional(response.hasMore()).orElse(true)) {
             return null;
         }
-        long pages =
-                Utils.optional(response.paginationMeta())
-                        .flatMap(v2 -> Utils.optional(v2.totalPages()))
-                        .map(Number::longValue)
-                        .orElse(Long.MAX_VALUE);
-        if (current - 0 + 1 >= pages) {
-            return null;
-        }
-        return current + 1;
+        String next = Utils.optional(response.nextCursor()).map(Object::toString).orElse(null);
+        return next == null || next.isEmpty() || next.equals(current) ? null : next;
     }
 
     /**
      * Create a coupon
      *
-     * @param createCouponRequest the request body
+     * <p>Creates an enabled coupon giving either a <code>discount</code> (or promotional credit) or
+     * a catalog <code>offer</code>, never both. A code a live coupon holds, ignoring case, is
+     * refused (<code>409 code_taken</code>). Promotional credit takes no duration and is never
+     * <code>reusable</code>; an offer takes no duration or add-ons, and is not <code>reusable
+     * </code> when it gives credit.
+     *
+     * @param createCoupon the request body
      * @return the response body
      */
-    public Coupon create(final CreateCouponRequest createCouponRequest) {
-        return create(createCouponRequest, RequestOptions.none());
+    public Coupon create(final CreateCoupon createCoupon) {
+        return create(createCoupon, CouponsCreateOptions.none(), RequestOptions.none());
     }
 
     /**
      * Create a coupon
      *
-     * @param createCouponRequest the request body
+     * <p>Creates an enabled coupon giving either a <code>discount</code> (or promotional credit) or
+     * a catalog <code>offer</code>, never both. A code a live coupon holds, ignoring case, is
+     * refused (<code>409 code_taken</code>). Promotional credit takes no duration and is never
+     * <code>reusable</code>; an offer takes no duration or add-ons, and is not <code>reusable
+     * </code> when it gives credit.
+     *
+     * @param createCoupon the request body
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public Coupon create(final CreateCoupon createCoupon, final CouponsCreateOptions options) {
+        return create(createCoupon, options, RequestOptions.none());
+    }
+
+    /**
+     * Create a coupon
+     *
+     * <p>Creates an enabled coupon giving either a <code>discount</code> (or promotional credit) or
+     * a catalog <code>offer</code>, never both. A code a live coupon holds, ignoring case, is
+     * refused (<code>409 code_taken</code>). Promotional credit takes no duration and is never
+     * <code>reusable</code>; an offer takes no duration or add-ons, and is not <code>reusable
+     * </code> when it gives credit.
+     *
+     * @param createCoupon the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Coupon create(final CreateCoupon createCoupon, final RequestOptions requestOptions) {
+        return create(createCoupon, CouponsCreateOptions.none(), requestOptions);
+    }
+
+    /**
+     * Create a coupon
+     *
+     * <p>Creates an enabled coupon giving either a <code>discount</code> (or promotional credit) or
+     * a catalog <code>offer</code>, never both. A code a live coupon holds, ignoring case, is
+     * refused (<code>409 code_taken</code>). Promotional credit takes no duration and is never
+     * <code>reusable</code>; an offer takes no duration or add-ons, and is not <code>reusable
+     * </code> when it gives credit.
+     *
+     * @param createCoupon the request body
+     * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
     public Coupon create(
-            final CreateCouponRequest createCouponRequest, final RequestOptions requestOptions) {
-        return exchangeCreate(createCouponRequest, requestOptions).send();
+            final CreateCoupon createCoupon,
+            final CouponsCreateOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeCreate(createCoupon, options, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<Coupon> exchangeCreate(
-            final CreateCouponRequest createCouponRequest, final RequestOptions requestOptions) {
-        Objects.requireNonNull(createCouponRequest, "body");
-        HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/coupons").build();
+            final CreateCoupon createCoupon,
+            final CouponsCreateOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(options, "options");
+        Objects.requireNonNull(createCoupon, "body");
+        HttpUrl url = client.newUrlBuilder().addPathSegments("api/v2/coupons").build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
         return client.call("POST", url)
-                .json(createCouponRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "429", "default")
+                .headers(headers.build())
+                .json(createCoupon)
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
                 .returning(Coupon.class);
     }
 
     /**
-     * Get coupon details
+     * Get a coupon
      *
-     * @param couponId the {@code coupon_id} path parameter
+     * <p>By id, or by code: the live coupon of that code, else the newest archived one.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @return the response body
      */
-    public Coupon retrieve(final String couponId) {
-        return retrieve(couponId, RequestOptions.none());
+    public Coupon retrieve(final String idOrCode) {
+        return retrieve(idOrCode, RequestOptions.none());
     }
 
     /**
-     * Get coupon details
+     * Get a coupon
      *
-     * @param couponId the {@code coupon_id} path parameter
+     * <p>By id, or by code: the live coupon of that code, else the newest archived one.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public Coupon retrieve(final String couponId, final RequestOptions requestOptions) {
-        return exchangeRetrieve(couponId, requestOptions).send();
+    public Coupon retrieve(final String idOrCode, final RequestOptions requestOptions) {
+        return exchangeRetrieve(idOrCode, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<Coupon> exchangeRetrieve(
-            final String couponId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(couponId, "coupon_id");
+            final String idOrCode, final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrCode, "id_or_code");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/coupons")
-                        .addPathSegment(Utils.pathSegment("coupon_id", couponId))
+                        .addPathSegments("api/v2/coupons")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
                 .returning(Coupon.class);
     }
@@ -219,49 +315,63 @@ public final class Coupons {
     /**
      * Update a coupon
      *
-     * @param couponId the {@code coupon_id} path parameter
-     * @param updateCouponRequest the request body
+     * <p>A JSON merge patch. The code, the redemption limit and <code>reusable</code> never change,
+     * nor does what a coupon gives: a discount of its own (changed, it reaches later redemptions
+     * only, and is refused while an open quote offers the coupon) or a catalog offer (another
+     * reaches later redemptions only).
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param updateCoupon the request body
      * @return the response body
      */
-    public Coupon update(final String couponId, final UpdateCouponRequest updateCouponRequest) {
-        return update(couponId, updateCouponRequest, RequestOptions.none());
+    public Coupon update(final String idOrCode, final UpdateCoupon updateCoupon) {
+        return update(idOrCode, updateCoupon, RequestOptions.none());
     }
 
     /**
      * Update a coupon
      *
-     * @param couponId the {@code coupon_id} path parameter
-     * @param updateCouponRequest the request body
+     * <p>A JSON merge patch. The code, the redemption limit and <code>reusable</code> never change,
+     * nor does what a coupon gives: a discount of its own (changed, it reaches later redemptions
+     * only, and is refused while an open quote offers the coupon) or a catalog offer (another
+     * reaches later redemptions only).
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param updateCoupon the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
     public Coupon update(
-            final String couponId,
-            final UpdateCouponRequest updateCouponRequest,
+            final String idOrCode,
+            final UpdateCoupon updateCoupon,
             final RequestOptions requestOptions) {
-        return exchangeUpdate(couponId, updateCouponRequest, requestOptions).send();
+        return exchangeUpdate(idOrCode, updateCoupon, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<Coupon> exchangeUpdate(
-            final String couponId,
-            final UpdateCouponRequest updateCouponRequest,
+            final String idOrCode,
+            final UpdateCoupon updateCoupon,
             final RequestOptions requestOptions) {
-        Objects.requireNonNull(couponId, "coupon_id");
-        Objects.requireNonNull(updateCouponRequest, "body");
+        Objects.requireNonNull(idOrCode, "id_or_code");
+        Objects.requireNonNull(updateCoupon, "body");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/coupons")
-                        .addPathSegment(Utils.pathSegment("coupon_id", couponId))
+                        .addPathSegments("api/v2/coupons")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
                         .build();
         return client.call("PATCH", url)
-                .json(updateCouponRequest)
+                .json(updateCoupon)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
                         "400",
                         "401",
+                        "403",
                         "404",
+                        "409",
+                        "422",
                         "429",
-                        "default")
+                        "500",
+                        "503")
                 .options(requestOptions)
                 .returning(Coupon.class);
     }
@@ -269,137 +379,431 @@ public final class Coupons {
     /**
      * Archive a coupon
      *
-     * @param couponId the {@code coupon_id} path parameter
+     * <p>It can no longer be redeemed, and its code is free for a new coupon; its redemptions keep
+     * what they were given.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @return the response body
      */
-    public void archive(final String couponId) {
-        archive(couponId, RequestOptions.none());
+    public Coupon archive(final String idOrCode) {
+        return archive(idOrCode, CouponsArchiveOptions.none(), RequestOptions.none());
     }
 
     /**
      * Archive a coupon
      *
-     * @param couponId the {@code coupon_id} path parameter
-     * @param requestOptions headers, timeout and retries of this call
+     * <p>It can no longer be redeemed, and its code is free for a new coupon; its redemptions keep
+     * what they were given.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body
      */
-    public void archive(final String couponId, final RequestOptions requestOptions) {
-        exchangeArchive(couponId, requestOptions).send();
+    public Coupon archive(final String idOrCode, final CouponsArchiveOptions options) {
+        return archive(idOrCode, options, RequestOptions.none());
     }
 
-    MeteroidHttpClient.Exchange<Void> exchangeArchive(
-            final String couponId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(couponId, "coupon_id");
+    /**
+     * Archive a coupon
+     *
+     * <p>It can no longer be redeemed, and its code is free for a new coupon; its redemptions keep
+     * what they were given.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Coupon archive(final String idOrCode, final RequestOptions requestOptions) {
+        return archive(idOrCode, CouponsArchiveOptions.none(), requestOptions);
+    }
+
+    /**
+     * Archive a coupon
+     *
+     * <p>It can no longer be redeemed, and its code is free for a new coupon; its redemptions keep
+     * what they were given.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Coupon archive(
+            final String idOrCode,
+            final CouponsArchiveOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeArchive(idOrCode, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<Coupon> exchangeArchive(
+            final String idOrCode,
+            final CouponsArchiveOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrCode, "id_or_code");
+        Objects.requireNonNull(options, "options");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/coupons")
-                        .addPathSegment(Utils.pathSegment("coupon_id", couponId))
+                        .addPathSegments("api/v2/coupons")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
                         .addPathSegments("archive")
                         .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
+                .headers(headers.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
-                .returningNothing();
+                .returning(Coupon.class);
     }
 
     /**
-     * Disable a coupon
+     * Check a code
      *
-     * @param couponId the {@code coupon_id} path parameter
+     * <p>Whether the code would be redeemed now, and what it would give; nothing is written or
+     * held. Checked on a running <code>subscription</code>, a new subscription of a <code>plan
+     * </code>, or the code alone, with the <code>customer</code>'s eligibility if sent. Always
+     * <code>200</code> for a well-formed request, even for an unknown code (<code>valid: false
+     * </code>, <code>not_found</code>).
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param checkCoupon the request body
+     * @return the response body
      */
-    public void disable(final String couponId) {
-        disable(couponId, RequestOptions.none());
+    public CouponCheck check(final String idOrCode, final CheckCoupon checkCoupon) {
+        return check(idOrCode, checkCoupon, RequestOptions.none());
     }
 
     /**
-     * Disable a coupon
+     * Check a code
      *
-     * @param couponId the {@code coupon_id} path parameter
+     * <p>Whether the code would be redeemed now, and what it would give; nothing is written or
+     * held. Checked on a running <code>subscription</code>, a new subscription of a <code>plan
+     * </code>, or the code alone, with the <code>customer</code>'s eligibility if sent. Always
+     * <code>200</code> for a well-formed request, even for an unknown code (<code>valid: false
+     * </code>, <code>not_found</code>).
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param checkCoupon the request body
      * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
      */
-    public void disable(final String couponId, final RequestOptions requestOptions) {
-        exchangeDisable(couponId, requestOptions).send();
+    public CouponCheck check(
+            final String idOrCode,
+            final CheckCoupon checkCoupon,
+            final RequestOptions requestOptions) {
+        return exchangeCheck(idOrCode, checkCoupon, requestOptions).send();
     }
 
-    MeteroidHttpClient.Exchange<Void> exchangeDisable(
-            final String couponId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(couponId, "coupon_id");
+    MeteroidHttpClient.Exchange<CouponCheck> exchangeCheck(
+            final String idOrCode,
+            final CheckCoupon checkCoupon,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrCode, "id_or_code");
+        Objects.requireNonNull(checkCoupon, "body");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/coupons")
-                        .addPathSegment(Utils.pathSegment("coupon_id", couponId))
+                        .addPathSegments("api/v2/coupons")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
+                        .addPathSegments("check")
+                        .build();
+        return client.call("POST", url)
+                .json(checkCoupon)
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(CouponCheck.class);
+    }
+
+    /**
+     * Disable a coupon
+     *
+     * <p>Not redeemable until enabled again; its redemptions keep what they were given.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @return the response body
+     */
+    public Coupon disable(final String idOrCode) {
+        return disable(idOrCode, CouponsDisableOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Disable a coupon
+     *
+     * <p>Not redeemable until enabled again; its redemptions keep what they were given.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public Coupon disable(final String idOrCode, final CouponsDisableOptions options) {
+        return disable(idOrCode, options, RequestOptions.none());
+    }
+
+    /**
+     * Disable a coupon
+     *
+     * <p>Not redeemable until enabled again; its redemptions keep what they were given.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Coupon disable(final String idOrCode, final RequestOptions requestOptions) {
+        return disable(idOrCode, CouponsDisableOptions.none(), requestOptions);
+    }
+
+    /**
+     * Disable a coupon
+     *
+     * <p>Not redeemable until enabled again; its redemptions keep what they were given.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Coupon disable(
+            final String idOrCode,
+            final CouponsDisableOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeDisable(idOrCode, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<Coupon> exchangeDisable(
+            final String idOrCode,
+            final CouponsDisableOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrCode, "id_or_code");
+        Objects.requireNonNull(options, "options");
+        HttpUrl url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/coupons")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
                         .addPathSegments("disable")
                         .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
+                .headers(headers.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
-                .returningNothing();
+                .returning(Coupon.class);
     }
 
     /**
      * Enable a coupon
      *
-     * @param couponId the {@code coupon_id} path parameter
+     * <p>Redeemable again, unless it is expired, used up or archived. Enabling an enabled coupon
+     * changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @return the response body
      */
-    public void enable(final String couponId) {
-        enable(couponId, RequestOptions.none());
+    public Coupon enable(final String idOrCode) {
+        return enable(idOrCode, CouponsEnableOptions.none(), RequestOptions.none());
     }
 
     /**
      * Enable a coupon
      *
-     * @param couponId the {@code coupon_id} path parameter
+     * <p>Redeemable again, unless it is expired, used up or archived. Enabling an enabled coupon
+     * changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public Coupon enable(final String idOrCode, final CouponsEnableOptions options) {
+        return enable(idOrCode, options, RequestOptions.none());
+    }
+
+    /**
+     * Enable a coupon
+     *
+     * <p>Redeemable again, unless it is expired, used up or archived. Enabling an enabled coupon
+     * changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
      */
-    public void enable(final String couponId, final RequestOptions requestOptions) {
-        exchangeEnable(couponId, requestOptions).send();
+    public Coupon enable(final String idOrCode, final RequestOptions requestOptions) {
+        return enable(idOrCode, CouponsEnableOptions.none(), requestOptions);
     }
 
-    MeteroidHttpClient.Exchange<Void> exchangeEnable(
-            final String couponId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(couponId, "coupon_id");
+    /**
+     * Enable a coupon
+     *
+     * <p>Redeemable again, unless it is expired, used up or archived. Enabling an enabled coupon
+     * changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Coupon enable(
+            final String idOrCode,
+            final CouponsEnableOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeEnable(idOrCode, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<Coupon> exchangeEnable(
+            final String idOrCode,
+            final CouponsEnableOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrCode, "id_or_code");
+        Objects.requireNonNull(options, "options");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/coupons")
-                        .addPathSegment(Utils.pathSegment("coupon_id", couponId))
+                        .addPathSegments("api/v2/coupons")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
                         .addPathSegments("enable")
                         .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
+                .headers(headers.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
-                .returningNothing();
+                .returning(Coupon.class);
     }
 
     /**
      * Unarchive a coupon
      *
-     * @param couponId the {@code coupon_id} path parameter
+     * <p>Refused while a live coupon holds its code.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @return the response body
      */
-    public void unarchive(final String couponId) {
-        unarchive(couponId, RequestOptions.none());
+    public Coupon unarchive(final String idOrCode) {
+        return unarchive(idOrCode, CouponsUnarchiveOptions.none(), RequestOptions.none());
     }
 
     /**
      * Unarchive a coupon
      *
-     * @param couponId the {@code coupon_id} path parameter
+     * <p>Refused while a live coupon holds its code.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public Coupon unarchive(final String idOrCode, final CouponsUnarchiveOptions options) {
+        return unarchive(idOrCode, options, RequestOptions.none());
+    }
+
+    /**
+     * Unarchive a coupon
+     *
+     * <p>Refused while a live coupon holds its code.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
      */
-    public void unarchive(final String couponId, final RequestOptions requestOptions) {
-        exchangeUnarchive(couponId, requestOptions).send();
+    public Coupon unarchive(final String idOrCode, final RequestOptions requestOptions) {
+        return unarchive(idOrCode, CouponsUnarchiveOptions.none(), requestOptions);
     }
 
-    MeteroidHttpClient.Exchange<Void> exchangeUnarchive(
-            final String couponId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(couponId, "coupon_id");
+    /**
+     * Unarchive a coupon
+     *
+     * <p>Refused while a live coupon holds its code.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Coupon unarchive(
+            final String idOrCode,
+            final CouponsUnarchiveOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeUnarchive(idOrCode, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<Coupon> exchangeUnarchive(
+            final String idOrCode,
+            final CouponsUnarchiveOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrCode, "id_or_code");
+        Objects.requireNonNull(options, "options");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/coupons")
-                        .addPathSegment(Utils.pathSegment("coupon_id", couponId))
+                        .addPathSegments("api/v2/coupons")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
                         .addPathSegments("unarchive")
                         .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
+                .headers(headers.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
-                .returningNothing();
+                .returning(Coupon.class);
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -409,6 +813,9 @@ public final class Coupons {
         /**
          * List coupons
          *
+         * <p>The tenant's coupons newest first unless <code>order=asc</code>, paged by cursor:
+         * every coupon not archived, or those of <code>status</code>.
+         *
          * @return the status, headers and page
          */
         public ApiResponse<CouponsListPage> list() {
@@ -417,6 +824,9 @@ public final class Coupons {
 
         /**
          * List coupons
+         *
+         * <p>The tenant's coupons newest first unless <code>order=asc</code>, paged by cursor:
+         * every coupon not archived, or those of <code>status</code>.
          *
          * @param options the optional parameters
          * @return the status, headers and page
@@ -428,6 +838,9 @@ public final class Coupons {
         /**
          * List coupons
          *
+         * <p>The tenant's coupons newest first unless <code>order=asc</code>, paged by cursor:
+         * every coupon not archived, or those of <code>status</code>.
+         *
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page
          */
@@ -438,14 +851,16 @@ public final class Coupons {
         /**
          * List coupons
          *
+         * <p>The tenant's coupons newest first unless <code>order=asc</code>, paged by cursor:
+         * every coupon not archived, or those of <code>status</code>.
+         *
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page
          */
         public ApiResponse<CouponsListPage> list(
                 final CouponsListOptions options, final RequestOptions requestOptions) {
-            ApiResponse<CouponListResponse> response =
-                    exchangeList(options, requestOptions).sendRaw();
+            ApiResponse<CouponList> response = exchangeList(options, requestOptions).sendRaw();
             return new ApiResponse<>(
                     response.statusCode(),
                     response.headers(),
@@ -455,163 +870,411 @@ public final class Coupons {
         /**
          * Create a coupon
          *
-         * @param createCouponRequest the request body
+         * <p>Creates an enabled coupon giving either a <code>discount</code> (or promotional
+         * credit) or a catalog <code>offer</code>, never both. A code a live coupon holds, ignoring
+         * case, is refused (<code>409 code_taken</code>). Promotional credit takes no duration and
+         * is never <code>reusable</code>; an offer takes no duration or add-ons, and is not <code>
+         * reusable</code> when it gives credit.
+         *
+         * @param createCoupon the request body
          * @return the status, headers and body
          */
-        public ApiResponse<Coupon> create(final CreateCouponRequest createCouponRequest) {
-            return create(createCouponRequest, RequestOptions.none());
+        public ApiResponse<Coupon> create(final CreateCoupon createCoupon) {
+            return create(createCoupon, CouponsCreateOptions.none(), RequestOptions.none());
         }
 
         /**
          * Create a coupon
          *
-         * @param createCouponRequest the request body
+         * <p>Creates an enabled coupon giving either a <code>discount</code> (or promotional
+         * credit) or a catalog <code>offer</code>, never both. A code a live coupon holds, ignoring
+         * case, is refused (<code>409 code_taken</code>). Promotional credit takes no duration and
+         * is never <code>reusable</code>; an offer takes no duration or add-ons, and is not <code>
+         * reusable</code> when it gives credit.
+         *
+         * @param createCoupon the request body
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<Coupon> create(
+                final CreateCoupon createCoupon, final CouponsCreateOptions options) {
+            return create(createCoupon, options, RequestOptions.none());
+        }
+
+        /**
+         * Create a coupon
+         *
+         * <p>Creates an enabled coupon giving either a <code>discount</code> (or promotional
+         * credit) or a catalog <code>offer</code>, never both. A code a live coupon holds, ignoring
+         * case, is refused (<code>409 code_taken</code>). Promotional credit takes no duration and
+         * is never <code>reusable</code>; an offer takes no duration or add-ons, and is not <code>
+         * reusable</code> when it gives credit.
+         *
+         * @param createCoupon the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<Coupon> create(
-                final CreateCouponRequest createCouponRequest,
-                final RequestOptions requestOptions) {
-            return Coupons.this.exchangeCreate(createCouponRequest, requestOptions).sendRaw();
+                final CreateCoupon createCoupon, final RequestOptions requestOptions) {
+            return create(createCoupon, CouponsCreateOptions.none(), requestOptions);
         }
 
         /**
-         * Get coupon details
+         * Create a coupon
          *
-         * @param couponId the {@code coupon_id} path parameter
+         * <p>Creates an enabled coupon giving either a <code>discount</code> (or promotional
+         * credit) or a catalog <code>offer</code>, never both. A code a live coupon holds, ignoring
+         * case, is refused (<code>409 code_taken</code>). Promotional credit takes no duration and
+         * is never <code>reusable</code>; an offer takes no duration or add-ons, and is not <code>
+         * reusable</code> when it gives credit.
+         *
+         * @param createCoupon the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Coupon> retrieve(final String couponId) {
-            return retrieve(couponId, RequestOptions.none());
+        public ApiResponse<Coupon> create(
+                final CreateCoupon createCoupon,
+                final CouponsCreateOptions options,
+                final RequestOptions requestOptions) {
+            return Coupons.this.exchangeCreate(createCoupon, options, requestOptions).sendRaw();
         }
 
         /**
-         * Get coupon details
+         * Get a coupon
          *
-         * @param couponId the {@code coupon_id} path parameter
+         * <p>By id, or by code: the live coupon of that code, else the newest archived one.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<Coupon> retrieve(final String idOrCode) {
+            return retrieve(idOrCode, RequestOptions.none());
+        }
+
+        /**
+         * Get a coupon
+         *
+         * <p>By id, or by code: the live coupon of that code, else the newest archived one.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<Coupon> retrieve(
-                final String couponId, final RequestOptions requestOptions) {
-            return Coupons.this.exchangeRetrieve(couponId, requestOptions).sendRaw();
+                final String idOrCode, final RequestOptions requestOptions) {
+            return Coupons.this.exchangeRetrieve(idOrCode, requestOptions).sendRaw();
         }
 
         /**
          * Update a coupon
          *
-         * @param couponId the {@code coupon_id} path parameter
-         * @param updateCouponRequest the request body
+         * <p>A JSON merge patch. The code, the redemption limit and <code>reusable</code> never
+         * change, nor does what a coupon gives: a discount of its own (changed, it reaches later
+         * redemptions only, and is refused while an open quote offers the coupon) or a catalog
+         * offer (another reaches later redemptions only).
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param updateCoupon the request body
          * @return the status, headers and body
          */
-        public ApiResponse<Coupon> update(
-                final String couponId, final UpdateCouponRequest updateCouponRequest) {
-            return update(couponId, updateCouponRequest, RequestOptions.none());
+        public ApiResponse<Coupon> update(final String idOrCode, final UpdateCoupon updateCoupon) {
+            return update(idOrCode, updateCoupon, RequestOptions.none());
         }
 
         /**
          * Update a coupon
          *
-         * @param couponId the {@code coupon_id} path parameter
-         * @param updateCouponRequest the request body
+         * <p>A JSON merge patch. The code, the redemption limit and <code>reusable</code> never
+         * change, nor does what a coupon gives: a discount of its own (changed, it reaches later
+         * redemptions only, and is refused while an open quote offers the coupon) or a catalog
+         * offer (another reaches later redemptions only).
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param updateCoupon the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<Coupon> update(
-                final String couponId,
-                final UpdateCouponRequest updateCouponRequest,
+                final String idOrCode,
+                final UpdateCoupon updateCoupon,
                 final RequestOptions requestOptions) {
-            return Coupons.this
-                    .exchangeUpdate(couponId, updateCouponRequest, requestOptions)
-                    .sendRaw();
+            return Coupons.this.exchangeUpdate(idOrCode, updateCoupon, requestOptions).sendRaw();
         }
 
         /**
          * Archive a coupon
          *
-         * @param couponId the {@code coupon_id} path parameter
+         * <p>It can no longer be redeemed, and its code is free for a new coupon; its redemptions
+         * keep what they were given.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<Void> archive(final String couponId) {
-            return archive(couponId, RequestOptions.none());
+        public ApiResponse<Coupon> archive(final String idOrCode) {
+            return archive(idOrCode, CouponsArchiveOptions.none(), RequestOptions.none());
         }
 
         /**
          * Archive a coupon
          *
-         * @param couponId the {@code coupon_id} path parameter
+         * <p>It can no longer be redeemed, and its code is free for a new coupon; its redemptions
+         * keep what they were given.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<Coupon> archive(
+                final String idOrCode, final CouponsArchiveOptions options) {
+            return archive(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Archive a coupon
+         *
+         * <p>It can no longer be redeemed, and its code is free for a new coupon; its redemptions
+         * keep what they were given.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Void> archive(
-                final String couponId, final RequestOptions requestOptions) {
-            return Coupons.this.exchangeArchive(couponId, requestOptions).sendRaw();
+        public ApiResponse<Coupon> archive(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return archive(idOrCode, CouponsArchiveOptions.none(), requestOptions);
+        }
+
+        /**
+         * Archive a coupon
+         *
+         * <p>It can no longer be redeemed, and its code is free for a new coupon; its redemptions
+         * keep what they were given.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Coupon> archive(
+                final String idOrCode,
+                final CouponsArchiveOptions options,
+                final RequestOptions requestOptions) {
+            return Coupons.this.exchangeArchive(idOrCode, options, requestOptions).sendRaw();
+        }
+
+        /**
+         * Check a code
+         *
+         * <p>Whether the code would be redeemed now, and what it would give; nothing is written or
+         * held. Checked on a running <code>subscription</code>, a new subscription of a <code>plan
+         * </code>, or the code alone, with the <code>customer</code>'s eligibility if sent. Always
+         * <code>200</code> for a well-formed request, even for an unknown code (<code>valid: false
+         * </code>, <code>not_found</code>).
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param checkCoupon the request body
+         * @return the status, headers and body
+         */
+        public ApiResponse<CouponCheck> check(
+                final String idOrCode, final CheckCoupon checkCoupon) {
+            return check(idOrCode, checkCoupon, RequestOptions.none());
+        }
+
+        /**
+         * Check a code
+         *
+         * <p>Whether the code would be redeemed now, and what it would give; nothing is written or
+         * held. Checked on a running <code>subscription</code>, a new subscription of a <code>plan
+         * </code>, or the code alone, with the <code>customer</code>'s eligibility if sent. Always
+         * <code>200</code> for a well-formed request, even for an unknown code (<code>valid: false
+         * </code>, <code>not_found</code>).
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param checkCoupon the request body
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<CouponCheck> check(
+                final String idOrCode,
+                final CheckCoupon checkCoupon,
+                final RequestOptions requestOptions) {
+            return Coupons.this.exchangeCheck(idOrCode, checkCoupon, requestOptions).sendRaw();
         }
 
         /**
          * Disable a coupon
          *
-         * @param couponId the {@code coupon_id} path parameter
+         * <p>Not redeemable until enabled again; its redemptions keep what they were given.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<Void> disable(final String couponId) {
-            return disable(couponId, RequestOptions.none());
+        public ApiResponse<Coupon> disable(final String idOrCode) {
+            return disable(idOrCode, CouponsDisableOptions.none(), RequestOptions.none());
         }
 
         /**
          * Disable a coupon
          *
-         * @param couponId the {@code coupon_id} path parameter
+         * <p>Not redeemable until enabled again; its redemptions keep what they were given.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<Coupon> disable(
+                final String idOrCode, final CouponsDisableOptions options) {
+            return disable(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Disable a coupon
+         *
+         * <p>Not redeemable until enabled again; its redemptions keep what they were given.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Void> disable(
-                final String couponId, final RequestOptions requestOptions) {
-            return Coupons.this.exchangeDisable(couponId, requestOptions).sendRaw();
+        public ApiResponse<Coupon> disable(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return disable(idOrCode, CouponsDisableOptions.none(), requestOptions);
+        }
+
+        /**
+         * Disable a coupon
+         *
+         * <p>Not redeemable until enabled again; its redemptions keep what they were given.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Coupon> disable(
+                final String idOrCode,
+                final CouponsDisableOptions options,
+                final RequestOptions requestOptions) {
+            return Coupons.this.exchangeDisable(idOrCode, options, requestOptions).sendRaw();
         }
 
         /**
          * Enable a coupon
          *
-         * @param couponId the {@code coupon_id} path parameter
+         * <p>Redeemable again, unless it is expired, used up or archived. Enabling an enabled
+         * coupon changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<Void> enable(final String couponId) {
-            return enable(couponId, RequestOptions.none());
+        public ApiResponse<Coupon> enable(final String idOrCode) {
+            return enable(idOrCode, CouponsEnableOptions.none(), RequestOptions.none());
         }
 
         /**
          * Enable a coupon
          *
-         * @param couponId the {@code coupon_id} path parameter
+         * <p>Redeemable again, unless it is expired, used up or archived. Enabling an enabled
+         * coupon changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<Coupon> enable(
+                final String idOrCode, final CouponsEnableOptions options) {
+            return enable(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Enable a coupon
+         *
+         * <p>Redeemable again, unless it is expired, used up or archived. Enabling an enabled
+         * coupon changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Void> enable(
-                final String couponId, final RequestOptions requestOptions) {
-            return Coupons.this.exchangeEnable(couponId, requestOptions).sendRaw();
+        public ApiResponse<Coupon> enable(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return enable(idOrCode, CouponsEnableOptions.none(), requestOptions);
+        }
+
+        /**
+         * Enable a coupon
+         *
+         * <p>Redeemable again, unless it is expired, used up or archived. Enabling an enabled
+         * coupon changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Coupon> enable(
+                final String idOrCode,
+                final CouponsEnableOptions options,
+                final RequestOptions requestOptions) {
+            return Coupons.this.exchangeEnable(idOrCode, options, requestOptions).sendRaw();
         }
 
         /**
          * Unarchive a coupon
          *
-         * @param couponId the {@code coupon_id} path parameter
+         * <p>Refused while a live coupon holds its code.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<Void> unarchive(final String couponId) {
-            return unarchive(couponId, RequestOptions.none());
+        public ApiResponse<Coupon> unarchive(final String idOrCode) {
+            return unarchive(idOrCode, CouponsUnarchiveOptions.none(), RequestOptions.none());
         }
 
         /**
          * Unarchive a coupon
          *
-         * @param couponId the {@code coupon_id} path parameter
+         * <p>Refused while a live coupon holds its code.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<Coupon> unarchive(
+                final String idOrCode, final CouponsUnarchiveOptions options) {
+            return unarchive(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Unarchive a coupon
+         *
+         * <p>Refused while a live coupon holds its code.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Void> unarchive(
-                final String couponId, final RequestOptions requestOptions) {
-            return Coupons.this.exchangeUnarchive(couponId, requestOptions).sendRaw();
+        public ApiResponse<Coupon> unarchive(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return unarchive(idOrCode, CouponsUnarchiveOptions.none(), requestOptions);
+        }
+
+        /**
+         * Unarchive a coupon
+         *
+         * <p>Refused while a live coupon holds its code.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Coupon> unarchive(
+                final String idOrCode,
+                final CouponsUnarchiveOptions options,
+                final RequestOptions requestOptions) {
+            return Coupons.this.exchangeUnarchive(idOrCode, options, requestOptions).sendRaw();
         }
     }
 }

@@ -11,12 +11,17 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.meteroid.internal.Utils;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A percentage off each invoice it discounts.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -24,18 +29,18 @@ import java.util.Objects;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class PercentageDiscount {
-    @JsonProperty("percentage")
-    private String percentage;
+    @JsonProperty("percent")
+    private BigDecimal percent;
 
     @JsonProperty("type")
-    private String type = "PERCENTAGE";
+    private String type = "percentage";
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private PercentageDiscount() {}
 
     private PercentageDiscount(Builder builder) {
-        this.percentage = builder.percentage;
+        this.percent = builder.percent;
         this.type = builder.type;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
@@ -56,23 +61,23 @@ public final class PercentageDiscount {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.percentage = percentage;
+        builder.percent = percent;
         builder.type = type;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The {@code percentage} property.
+     * Above 0, at most 100: <code>"20"</code> is 20%.
      *
      * @return the value, never null
      */
-    public String percentage() {
-        return Utils.required(percentage, "percentage");
+    public BigDecimal percent() {
+        return Utils.required(percent, "percent");
     }
 
     /**
-     * The {@code type} property.
+     * <code>percentage</code>: names this variant of <code>CouponDiscount</code>.
      *
      * @return the value, never null
      */
@@ -108,21 +113,21 @@ public final class PercentageDiscount {
             return false;
         }
         PercentageDiscount that = (PercentageDiscount) o;
-        return Objects.equals(percentage, that.percentage)
+        return Objects.equals(percent, that.percent)
                 && Objects.equals(type, that.type)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(percentage, type, additionalProperties);
+        return Objects.hash(percent, type, additionalProperties);
     }
 
     @Override
     public String toString() {
         return "PercentageDiscount{"
-                + "percentage="
-                + percentage
+                + "percent="
+                + percent
                 + ", type="
                 + type
                 + ", additionalProperties="
@@ -132,25 +137,25 @@ public final class PercentageDiscount {
 
     /** Builds {@link PercentageDiscount}. */
     public static final class Builder {
-        private String percentage;
-        private String type = "PERCENTAGE";
+        private BigDecimal percent;
+        private String type = "percentage";
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code percentage} property.
+         * Above 0, at most 100: <code>"20"</code> is 20%.
          *
-         * @param percentage the value
+         * @param percent the value
          * @return this builder
          */
-        public Builder percentage(String percentage) {
-            this.percentage = percentage;
+        public Builder percent(BigDecimal percent) {
+            this.percent = percent;
             return this;
         }
 
         /**
-         * The {@code type} property.
+         * <code>percentage</code>: names this variant of <code>CouponDiscount</code>.
          *
          * @param type the value
          * @return this builder
@@ -201,7 +206,7 @@ public final class PercentageDiscount {
          * @throws IllegalStateException when a required property is not set
          */
         public PercentageDiscount build() {
-            Utils.checkRequired(percentage, "percentage");
+            Utils.checkRequired(percent, "percent");
             Utils.checkRequired(type, "type");
             return new PercentageDiscount(this);
         }

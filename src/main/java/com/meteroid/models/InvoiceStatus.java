@@ -9,33 +9,39 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Values this version of the SDK does not know are kept, and sent back unchanged: {@link #value()}
- * is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on them.
+ * Where an invoice is in its life: <code>draft</code>, still computed, its lines following the
+ * usage until it is finalized; <code>finalized</code>, issued; <code>uncollectible</code>, issued
+ * then written off; <code>void</code>, issued then cancelled; <code>closed</code>, never issued (a
+ * period that settled with nothing to bill, or a draft deleted).
+ *
+ * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
+ * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
+ * them.
  */
 public final class InvoiceStatus implements ToQueryParam {
-    /** The value {@code "DRAFT"}. */
-    public static final InvoiceStatus DRAFT = new InvoiceStatus("DRAFT", Value.DRAFT);
+    /** The value {@code "draft"}. */
+    public static final InvoiceStatus DRAFT = new InvoiceStatus("draft", Value.DRAFT);
 
-    /** The value {@code "FINALIZED"}. */
-    public static final InvoiceStatus FINALIZED = new InvoiceStatus("FINALIZED", Value.FINALIZED);
+    /** The value {@code "finalized"}. */
+    public static final InvoiceStatus FINALIZED = new InvoiceStatus("finalized", Value.FINALIZED);
 
-    /** The value {@code "UNCOLLECTIBLE"}. */
+    /** The value {@code "uncollectible"}. */
     public static final InvoiceStatus UNCOLLECTIBLE =
-            new InvoiceStatus("UNCOLLECTIBLE", Value.UNCOLLECTIBLE);
+            new InvoiceStatus("uncollectible", Value.UNCOLLECTIBLE);
 
-    /** The value {@code "VOID"}. */
-    public static final InvoiceStatus VOID = new InvoiceStatus("VOID", Value.VOID);
+    /** The value {@code "void"}. */
+    public static final InvoiceStatus VOID = new InvoiceStatus("void", Value.VOID);
 
-    /** The value {@code "CLOSED"}. */
-    public static final InvoiceStatus CLOSED = new InvoiceStatus("CLOSED", Value.CLOSED);
+    /** The value {@code "closed"}. */
+    public static final InvoiceStatus CLOSED = new InvoiceStatus("closed", Value.CLOSED);
 
     private static final Map<String, InvoiceStatus> constants =
             Map.ofEntries(
-                    Map.entry("DRAFT", DRAFT),
-                    Map.entry("FINALIZED", FINALIZED),
-                    Map.entry("UNCOLLECTIBLE", UNCOLLECTIBLE),
-                    Map.entry("VOID", VOID),
-                    Map.entry("CLOSED", CLOSED));
+                    Map.entry("draft", DRAFT),
+                    Map.entry("finalized", FINALIZED),
+                    Map.entry("uncollectible", UNCOLLECTIBLE),
+                    Map.entry("void", VOID),
+                    Map.entry("closed", CLOSED));
 
     private final String value;
     private final Value variant;

@@ -5,11 +5,13 @@ import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
 import com.meteroid.internal.MeteroidHttpClient;
 import com.meteroid.internal.Utils;
-import com.meteroid.models.UsageResponse;
+import com.meteroid.models.EstimateUsage;
+import com.meteroid.models.UnattributedUsage;
+import com.meteroid.models.UsageEstimate;
+import com.meteroid.models.UsageReport;
 
 import okhttp3.HttpUrl;
 
-import java.time.LocalDate;
 import java.util.Objects;
 
 /**
@@ -20,7 +22,9 @@ public final class Usage {
     private final MeteroidHttpClient client;
     private final WithRawResponse withRawResponse;
 
-    private final UsageCustomer customer;
+    private final UsageCostsApi costs;
+
+    private final UsageEvents events;
 
     /**
      * The operations, sending through {@code client}.
@@ -31,7 +35,9 @@ public final class Usage {
         this.client = client;
         this.withRawResponse = new WithRawResponse();
 
-        this.customer = new UsageCustomer(client);
+        this.costs = new UsageCostsApi(client);
+
+        this.events = new UsageEvents(client);
     }
 
     /**
@@ -44,221 +50,527 @@ public final class Usage {
     }
 
     /**
-     * The {@code customer} operations.
+     * The {@code costs} operations.
      *
      * @return the operations
      */
-    public UsageCustomer customer() {
-        return customer;
+    public UsageCostsApi costs() {
+        return costs;
     }
 
     /**
-     * Get subscription usage
+     * The {@code events} operations.
      *
-     * <p>Retrieve aggregated usage data for a subscription's usage-based components. If
-     * start_date/end_date are omitted, defaults to the current billing period, and the response
-     * then carries the running total (beta): what each metric's usage adds so far to the next
-     * invoice, and what they add up to, before discounts and credits. That reading is shared for up
-     * to 30 seconds (see <code>computed_at</code>). Counts towards the usage cost reads' rate
-     * limit.
+     * @return the operations
+     */
+    public UsageEvents events() {
+        return events;
+    }
+
+    /**
+     * Get a customer's usage
      *
-     * @param subscriptionId the {@code subscription_id} path parameter
+     * <p>Its usage of each live metric (or of <code>metric</code>) over <code>[from, to)</code>,
+     * across its subscriptions, split by the metric's dimensions; 366 days at most. Counts towards
+     * the usage cost reads' rate limit.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param from the {@code from} required parameter
+     * @param to the {@code to} required parameter
      * @return the response body
      */
-    public UsageResponse retrieveSubscription(final String subscriptionId) {
-        return retrieveSubscription(
-                subscriptionId, UsageRetrieveSubscriptionOptions.none(), RequestOptions.none());
+    public UsageReport retrieveForCustomer(
+            final String idOrExternalId, final String from, final String to) {
+        return retrieveForCustomer(
+                idOrExternalId,
+                from,
+                to,
+                UsageRetrieveForCustomerOptions.none(),
+                RequestOptions.none());
     }
 
     /**
-     * Get subscription usage
+     * Get a customer's usage
      *
-     * <p>Retrieve aggregated usage data for a subscription's usage-based components. If
-     * start_date/end_date are omitted, defaults to the current billing period, and the response
-     * then carries the running total (beta): what each metric's usage adds so far to the next
-     * invoice, and what they add up to, before discounts and credits. That reading is shared for up
-     * to 30 seconds (see <code>computed_at</code>). Counts towards the usage cost reads' rate
-     * limit.
+     * <p>Its usage of each live metric (or of <code>metric</code>) over <code>[from, to)</code>,
+     * across its subscriptions, split by the metric's dimensions; 366 days at most. Counts towards
+     * the usage cost reads' rate limit.
      *
-     * @param subscriptionId the {@code subscription_id} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param from the {@code from} required parameter
+     * @param to the {@code to} required parameter
      * @param options the optional parameters
      * @return the response body
      */
-    public UsageResponse retrieveSubscription(
-            final String subscriptionId, final UsageRetrieveSubscriptionOptions options) {
-        return retrieveSubscription(subscriptionId, options, RequestOptions.none());
+    public UsageReport retrieveForCustomer(
+            final String idOrExternalId,
+            final String from,
+            final String to,
+            final UsageRetrieveForCustomerOptions options) {
+        return retrieveForCustomer(idOrExternalId, from, to, options, RequestOptions.none());
     }
 
     /**
-     * Get subscription usage
+     * Get a customer's usage
      *
-     * <p>Retrieve aggregated usage data for a subscription's usage-based components. If
-     * start_date/end_date are omitted, defaults to the current billing period, and the response
-     * then carries the running total (beta): what each metric's usage adds so far to the next
-     * invoice, and what they add up to, before discounts and credits. That reading is shared for up
-     * to 30 seconds (see <code>computed_at</code>). Counts towards the usage cost reads' rate
-     * limit.
+     * <p>Its usage of each live metric (or of <code>metric</code>) over <code>[from, to)</code>,
+     * across its subscriptions, split by the metric's dimensions; 366 days at most. Counts towards
+     * the usage cost reads' rate limit.
      *
-     * @param subscriptionId the {@code subscription_id} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param from the {@code from} required parameter
+     * @param to the {@code to} required parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public UsageResponse retrieveSubscription(
-            final String subscriptionId, final RequestOptions requestOptions) {
-        return retrieveSubscription(
-                subscriptionId, UsageRetrieveSubscriptionOptions.none(), requestOptions);
+    public UsageReport retrieveForCustomer(
+            final String idOrExternalId,
+            final String from,
+            final String to,
+            final RequestOptions requestOptions) {
+        return retrieveForCustomer(
+                idOrExternalId, from, to, UsageRetrieveForCustomerOptions.none(), requestOptions);
     }
 
     /**
-     * Get subscription usage
+     * Get a customer's usage
      *
-     * <p>Retrieve aggregated usage data for a subscription's usage-based components. If
-     * start_date/end_date are omitted, defaults to the current billing period, and the response
-     * then carries the running total (beta): what each metric's usage adds so far to the next
-     * invoice, and what they add up to, before discounts and credits. That reading is shared for up
-     * to 30 seconds (see <code>computed_at</code>). Counts towards the usage cost reads' rate
-     * limit.
+     * <p>Its usage of each live metric (or of <code>metric</code>) over <code>[from, to)</code>,
+     * across its subscriptions, split by the metric's dimensions; 366 days at most. Counts towards
+     * the usage cost reads' rate limit.
      *
-     * @param subscriptionId the {@code subscription_id} path parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param from the {@code from} required parameter
+     * @param to the {@code to} required parameter
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public UsageResponse retrieveSubscription(
-            final String subscriptionId,
-            final UsageRetrieveSubscriptionOptions options,
+    public UsageReport retrieveForCustomer(
+            final String idOrExternalId,
+            final String from,
+            final String to,
+            final UsageRetrieveForCustomerOptions options,
             final RequestOptions requestOptions) {
-        return exchangeRetrieveSubscription(subscriptionId, options, requestOptions).send();
+        return exchangeRetrieveForCustomer(idOrExternalId, from, to, options, requestOptions)
+                .send();
     }
 
-    MeteroidHttpClient.Exchange<UsageResponse> exchangeRetrieveSubscription(
-            final String subscriptionId,
-            final UsageRetrieveSubscriptionOptions options,
+    MeteroidHttpClient.Exchange<UsageReport> exchangeRetrieveForCustomer(
+            final String idOrExternalId,
+            final String from,
+            final String to,
+            final UsageRetrieveForCustomerOptions options,
             final RequestOptions requestOptions) {
-        Objects.requireNonNull(subscriptionId, "subscription_id");
+        Objects.requireNonNull(idOrExternalId, "id_or_external_id");
+        Objects.requireNonNull(from, "from");
+        Objects.requireNonNull(to, "to");
         Objects.requireNonNull(options, "options");
         HttpUrl.Builder url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/usage/subscription")
-                        .addPathSegment(Utils.pathSegment("subscription_id", subscriptionId));
-        LocalDate value1 = options.startDate().orElse(null);
-        if (value1 != null) {
-            url.addQueryParameter("start_date", Utils.serializeQueryParam(value1));
-        }
-        LocalDate value2 = options.endDate().orElse(null);
-        if (value2 != null) {
-            url.addQueryParameter("end_date", Utils.serializeQueryParam(value2));
-        }
-        String value3 = options.metricId().orElse(null);
+                        .addPathSegments("api/v2/customers")
+                        .addPathSegment(Utils.pathSegment("id_or_external_id", idOrExternalId))
+                        .addPathSegments("usage");
+        url.addQueryParameter("from", from);
+        url.addQueryParameter("to", to);
+        String value3 = options.metric().orElse(null);
         if (value3 != null) {
-            url.addQueryParameter("metric_id", value3);
+            url.addQueryParameter("metric", value3);
         }
         return client.call("GET", url.build())
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
+                        "400",
                         "401",
+                        "403",
                         "404",
+                        "422",
                         "429",
                         "500",
-                        "503",
-                        "default")
+                        "503")
                 .options(requestOptions)
-                .returning(UsageResponse.class);
+                .returning(UsageReport.class);
     }
 
     /**
-     * Get usage summary
+     * Get a customer's unattributed usage
      *
-     * <p>Retrieve aggregated usage data across all customers for the tenant.
+     * <p>Its usage no subscription bills: while only subscriptions for resources price a metric
+     * (none for the customer itself), the events attributed to none of their resources.
      *
-     * @param startDate the {@code start_date} required parameter
-     * @param endDate the {@code end_date} required parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @return the response body
      */
-    public UsageResponse retrieveSummary(final LocalDate startDate, final LocalDate endDate) {
-        return retrieveSummary(
-                startDate, endDate, UsageRetrieveSummaryOptions.none(), RequestOptions.none());
+    public UnattributedUsage retrieveUnattributed(final String idOrExternalId) {
+        return retrieveUnattributed(
+                idOrExternalId, UsageRetrieveUnattributedOptions.none(), RequestOptions.none());
     }
 
     /**
-     * Get usage summary
+     * Get a customer's unattributed usage
      *
-     * <p>Retrieve aggregated usage data across all customers for the tenant.
+     * <p>Its usage no subscription bills: while only subscriptions for resources price a metric
+     * (none for the customer itself), the events attributed to none of their resources.
      *
-     * @param startDate the {@code start_date} required parameter
-     * @param endDate the {@code end_date} required parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param options the optional parameters
      * @return the response body
      */
-    public UsageResponse retrieveSummary(
-            final LocalDate startDate,
-            final LocalDate endDate,
-            final UsageRetrieveSummaryOptions options) {
-        return retrieveSummary(startDate, endDate, options, RequestOptions.none());
+    public UnattributedUsage retrieveUnattributed(
+            final String idOrExternalId, final UsageRetrieveUnattributedOptions options) {
+        return retrieveUnattributed(idOrExternalId, options, RequestOptions.none());
     }
 
     /**
-     * Get usage summary
+     * Get a customer's unattributed usage
      *
-     * <p>Retrieve aggregated usage data across all customers for the tenant.
+     * <p>Its usage no subscription bills: while only subscriptions for resources price a metric
+     * (none for the customer itself), the events attributed to none of their resources.
      *
-     * @param startDate the {@code start_date} required parameter
-     * @param endDate the {@code end_date} required parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public UsageResponse retrieveSummary(
-            final LocalDate startDate,
-            final LocalDate endDate,
-            final RequestOptions requestOptions) {
-        return retrieveSummary(
-                startDate, endDate, UsageRetrieveSummaryOptions.none(), requestOptions);
+    public UnattributedUsage retrieveUnattributed(
+            final String idOrExternalId, final RequestOptions requestOptions) {
+        return retrieveUnattributed(
+                idOrExternalId, UsageRetrieveUnattributedOptions.none(), requestOptions);
     }
 
     /**
-     * Get usage summary
+     * Get a customer's unattributed usage
      *
-     * <p>Retrieve aggregated usage data across all customers for the tenant.
+     * <p>Its usage no subscription bills: while only subscriptions for resources price a metric
+     * (none for the customer itself), the events attributed to none of their resources.
      *
-     * @param startDate the {@code start_date} required parameter
-     * @param endDate the {@code end_date} required parameter
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public UsageResponse retrieveSummary(
-            final LocalDate startDate,
-            final LocalDate endDate,
-            final UsageRetrieveSummaryOptions options,
+    public UnattributedUsage retrieveUnattributed(
+            final String idOrExternalId,
+            final UsageRetrieveUnattributedOptions options,
             final RequestOptions requestOptions) {
-        return exchangeRetrieveSummary(startDate, endDate, options, requestOptions).send();
+        return exchangeRetrieveUnattributed(idOrExternalId, options, requestOptions).send();
     }
 
-    MeteroidHttpClient.Exchange<UsageResponse> exchangeRetrieveSummary(
-            final LocalDate startDate,
-            final LocalDate endDate,
-            final UsageRetrieveSummaryOptions options,
+    MeteroidHttpClient.Exchange<UnattributedUsage> exchangeRetrieveUnattributed(
+            final String idOrExternalId,
+            final UsageRetrieveUnattributedOptions options,
             final RequestOptions requestOptions) {
-        Objects.requireNonNull(startDate, "start_date");
-        Objects.requireNonNull(endDate, "end_date");
+        Objects.requireNonNull(idOrExternalId, "id_or_external_id");
         Objects.requireNonNull(options, "options");
-        HttpUrl.Builder url = client.newUrlBuilder().addPathSegments("api/v1/usage/summary");
-        url.addQueryParameter("start_date", Utils.serializeQueryParam(startDate));
-        url.addQueryParameter("end_date", Utils.serializeQueryParam(endDate));
-        String value3 = options.metricId().orElse(null);
-        if (value3 != null) {
-            url.addQueryParameter("metric_id", value3);
+        HttpUrl.Builder url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/customers")
+                        .addPathSegment(Utils.pathSegment("id_or_external_id", idOrExternalId))
+                        .addPathSegments("usage/unattributed");
+        String value1 = options.from().orElse(null);
+        if (value1 != null) {
+            url.addQueryParameter("from", value1);
+        }
+        String value2 = options.to().orElse(null);
+        if (value2 != null) {
+            url.addQueryParameter("to", value2);
         }
         return client.call("GET", url.build())
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
+                        "400",
                         "401",
+                        "403",
+                        "404",
+                        "422",
                         "429",
                         "500",
-                        "503",
-                        "default")
+                        "503")
                 .options(requestOptions)
-                .returning(UsageResponse.class);
+                .returning(UnattributedUsage.class);
+    }
+
+    /**
+     * Get a subscription's usage
+     *
+     * <p>Usage of each metric it bills over <code>[from, to)</code>, the current period by default.
+     * For the current period it also carries, in beta, the costs so far and where the period is
+     * heading (<code>projected_quantity</code>, <code>projected_costs</code>, <code>
+     * projected_totals</code>). That reading, quantities included, is shared for up to 30 seconds (
+     * <code>computed_at</code>); sending events drops it, but metering takes a few seconds to count
+     * them. To poll for events just sent, pass <code>from</code> and <code>to</code>: a range is
+     * read afresh each time. Counts towards the usage reads' rate limit.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @return the response body
+     */
+    public UsageReport retrieveForSubscription(final String idOrExternalId) {
+        return retrieveForSubscription(
+                idOrExternalId, UsageRetrieveForSubscriptionOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Get a subscription's usage
+     *
+     * <p>Usage of each metric it bills over <code>[from, to)</code>, the current period by default.
+     * For the current period it also carries, in beta, the costs so far and where the period is
+     * heading (<code>projected_quantity</code>, <code>projected_costs</code>, <code>
+     * projected_totals</code>). That reading, quantities included, is shared for up to 30 seconds (
+     * <code>computed_at</code>); sending events drops it, but metering takes a few seconds to count
+     * them. To poll for events just sent, pass <code>from</code> and <code>to</code>: a range is
+     * read afresh each time. Counts towards the usage reads' rate limit.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public UsageReport retrieveForSubscription(
+            final String idOrExternalId, final UsageRetrieveForSubscriptionOptions options) {
+        return retrieveForSubscription(idOrExternalId, options, RequestOptions.none());
+    }
+
+    /**
+     * Get a subscription's usage
+     *
+     * <p>Usage of each metric it bills over <code>[from, to)</code>, the current period by default.
+     * For the current period it also carries, in beta, the costs so far and where the period is
+     * heading (<code>projected_quantity</code>, <code>projected_costs</code>, <code>
+     * projected_totals</code>). That reading, quantities included, is shared for up to 30 seconds (
+     * <code>computed_at</code>); sending events drops it, but metering takes a few seconds to count
+     * them. To poll for events just sent, pass <code>from</code> and <code>to</code>: a range is
+     * read afresh each time. Counts towards the usage reads' rate limit.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public UsageReport retrieveForSubscription(
+            final String idOrExternalId, final RequestOptions requestOptions) {
+        return retrieveForSubscription(
+                idOrExternalId, UsageRetrieveForSubscriptionOptions.none(), requestOptions);
+    }
+
+    /**
+     * Get a subscription's usage
+     *
+     * <p>Usage of each metric it bills over <code>[from, to)</code>, the current period by default.
+     * For the current period it also carries, in beta, the costs so far and where the period is
+     * heading (<code>projected_quantity</code>, <code>projected_costs</code>, <code>
+     * projected_totals</code>). That reading, quantities included, is shared for up to 30 seconds (
+     * <code>computed_at</code>); sending events drops it, but metering takes a few seconds to count
+     * them. To poll for events just sent, pass <code>from</code> and <code>to</code>: a range is
+     * read afresh each time. Counts towards the usage reads' rate limit.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public UsageReport retrieveForSubscription(
+            final String idOrExternalId,
+            final UsageRetrieveForSubscriptionOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeRetrieveForSubscription(idOrExternalId, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<UsageReport> exchangeRetrieveForSubscription(
+            final String idOrExternalId,
+            final UsageRetrieveForSubscriptionOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrExternalId, "id_or_external_id");
+        Objects.requireNonNull(options, "options");
+        HttpUrl.Builder url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/subscriptions")
+                        .addPathSegment(Utils.pathSegment("id_or_external_id", idOrExternalId))
+                        .addPathSegments("usage");
+        String value1 = options.from().orElse(null);
+        if (value1 != null) {
+            url.addQueryParameter("from", value1);
+        }
+        String value2 = options.to().orElse(null);
+        if (value2 != null) {
+            url.addQueryParameter("to", value2);
+        }
+        String value3 = options.metric().orElse(null);
+        if (value3 != null) {
+            url.addQueryParameter("metric", value3);
+        }
+        return client.call("GET", url.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(UsageReport.class);
+    }
+
+    /**
+     * Estimate an event's fee
+     *
+     * <p>What the event would add to the subscription's next invoice if ingested now, given this
+     * period's usage; nothing is written. With tiers, volumes or packages, it is what the period's
+     * price gains with the event. Before discounts, credits and tax. Counts towards the usage
+     * reads' rate limit.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param estimateUsage the request body
+     * @return the response body
+     */
+    public UsageEstimate estimate(final String idOrExternalId, final EstimateUsage estimateUsage) {
+        return estimate(idOrExternalId, estimateUsage, RequestOptions.none());
+    }
+
+    /**
+     * Estimate an event's fee
+     *
+     * <p>What the event would add to the subscription's next invoice if ingested now, given this
+     * period's usage; nothing is written. With tiers, volumes or packages, it is what the period's
+     * price gains with the event. Before discounts, credits and tax. Counts towards the usage
+     * reads' rate limit.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param estimateUsage the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public UsageEstimate estimate(
+            final String idOrExternalId,
+            final EstimateUsage estimateUsage,
+            final RequestOptions requestOptions) {
+        return exchangeEstimate(idOrExternalId, estimateUsage, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<UsageEstimate> exchangeEstimate(
+            final String idOrExternalId,
+            final EstimateUsage estimateUsage,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrExternalId, "id_or_external_id");
+        Objects.requireNonNull(estimateUsage, "body");
+        HttpUrl url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/subscriptions")
+                        .addPathSegment(Utils.pathSegment("id_or_external_id", idOrExternalId))
+                        .addPathSegments("usage/estimate")
+                        .build();
+        return client.call("POST", url)
+                .json(estimateUsage)
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(UsageEstimate.class);
+    }
+
+    /**
+     * Get the usage summary
+     *
+     * <p>The tenant's usage of each live metric (or of <code>metric</code>) over <code>[from, to)
+     * </code>, all customers together; 366 days at most. Counts towards the usage cost reads' rate
+     * limit.
+     *
+     * @param from the {@code from} required parameter
+     * @param to the {@code to} required parameter
+     * @return the response body
+     */
+    public UsageReport retrieveSummary(final String from, final String to) {
+        return retrieveSummary(from, to, UsageRetrieveSummaryOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Get the usage summary
+     *
+     * <p>The tenant's usage of each live metric (or of <code>metric</code>) over <code>[from, to)
+     * </code>, all customers together; 366 days at most. Counts towards the usage cost reads' rate
+     * limit.
+     *
+     * @param from the {@code from} required parameter
+     * @param to the {@code to} required parameter
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public UsageReport retrieveSummary(
+            final String from, final String to, final UsageRetrieveSummaryOptions options) {
+        return retrieveSummary(from, to, options, RequestOptions.none());
+    }
+
+    /**
+     * Get the usage summary
+     *
+     * <p>The tenant's usage of each live metric (or of <code>metric</code>) over <code>[from, to)
+     * </code>, all customers together; 366 days at most. Counts towards the usage cost reads' rate
+     * limit.
+     *
+     * @param from the {@code from} required parameter
+     * @param to the {@code to} required parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public UsageReport retrieveSummary(
+            final String from, final String to, final RequestOptions requestOptions) {
+        return retrieveSummary(from, to, UsageRetrieveSummaryOptions.none(), requestOptions);
+    }
+
+    /**
+     * Get the usage summary
+     *
+     * <p>The tenant's usage of each live metric (or of <code>metric</code>) over <code>[from, to)
+     * </code>, all customers together; 366 days at most. Counts towards the usage cost reads' rate
+     * limit.
+     *
+     * @param from the {@code from} required parameter
+     * @param to the {@code to} required parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public UsageReport retrieveSummary(
+            final String from,
+            final String to,
+            final UsageRetrieveSummaryOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeRetrieveSummary(from, to, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<UsageReport> exchangeRetrieveSummary(
+            final String from,
+            final String to,
+            final UsageRetrieveSummaryOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(from, "from");
+        Objects.requireNonNull(to, "to");
+        Objects.requireNonNull(options, "options");
+        HttpUrl.Builder url = client.newUrlBuilder().addPathSegments("api/v2/usage/summary");
+        url.addQueryParameter("from", from);
+        url.addQueryParameter("to", to);
+        String value3 = options.metric().orElse(null);
+        if (value3 != null) {
+            url.addQueryParameter("metric", value3);
+        }
+        return client.call("GET", url.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(UsageReport.class);
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -266,164 +578,377 @@ public final class Usage {
         private WithRawResponse() {}
 
         /**
-         * The {@code customer} operations.
+         * The {@code costs} operations.
          *
          * @return the operations
          */
-        public UsageCustomer.WithRawResponse customer() {
-            return Usage.this.customer.withRawResponse();
+        public UsageCostsApi.WithRawResponse costs() {
+            return Usage.this.costs.withRawResponse();
         }
 
         /**
-         * Get subscription usage
+         * The {@code events} operations.
          *
-         * <p>Retrieve aggregated usage data for a subscription's usage-based components. If
-         * start_date/end_date are omitted, defaults to the current billing period, and the response
-         * then carries the running total (beta): what each metric's usage adds so far to the next
-         * invoice, and what they add up to, before discounts and credits. That reading is shared
-         * for up to 30 seconds (see <code>computed_at</code>). Counts towards the usage cost reads'
-         * rate limit.
+         * @return the operations
+         */
+        public UsageEvents.WithRawResponse events() {
+            return Usage.this.events.withRawResponse();
+        }
+
+        /**
+         * Get a customer's usage
          *
-         * @param subscriptionId the {@code subscription_id} path parameter
+         * <p>Its usage of each live metric (or of <code>metric</code>) over <code>[from, to)</code>
+         * , across its subscriptions, split by the metric's dimensions; 366 days at most. Counts
+         * towards the usage cost reads' rate limit.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param from the {@code from} required parameter
+         * @param to the {@code to} required parameter
          * @return the status, headers and body
          */
-        public ApiResponse<UsageResponse> retrieveSubscription(final String subscriptionId) {
-            return retrieveSubscription(
-                    subscriptionId, UsageRetrieveSubscriptionOptions.none(), RequestOptions.none());
+        public ApiResponse<UsageReport> retrieveForCustomer(
+                final String idOrExternalId, final String from, final String to) {
+            return retrieveForCustomer(
+                    idOrExternalId,
+                    from,
+                    to,
+                    UsageRetrieveForCustomerOptions.none(),
+                    RequestOptions.none());
         }
 
         /**
-         * Get subscription usage
+         * Get a customer's usage
          *
-         * <p>Retrieve aggregated usage data for a subscription's usage-based components. If
-         * start_date/end_date are omitted, defaults to the current billing period, and the response
-         * then carries the running total (beta): what each metric's usage adds so far to the next
-         * invoice, and what they add up to, before discounts and credits. That reading is shared
-         * for up to 30 seconds (see <code>computed_at</code>). Counts towards the usage cost reads'
-         * rate limit.
+         * <p>Its usage of each live metric (or of <code>metric</code>) over <code>[from, to)</code>
+         * , across its subscriptions, split by the metric's dimensions; 366 days at most. Counts
+         * towards the usage cost reads' rate limit.
          *
-         * @param subscriptionId the {@code subscription_id} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param from the {@code from} required parameter
+         * @param to the {@code to} required parameter
          * @param options the optional parameters
          * @return the status, headers and body
          */
-        public ApiResponse<UsageResponse> retrieveSubscription(
-                final String subscriptionId, final UsageRetrieveSubscriptionOptions options) {
-            return retrieveSubscription(subscriptionId, options, RequestOptions.none());
+        public ApiResponse<UsageReport> retrieveForCustomer(
+                final String idOrExternalId,
+                final String from,
+                final String to,
+                final UsageRetrieveForCustomerOptions options) {
+            return retrieveForCustomer(idOrExternalId, from, to, options, RequestOptions.none());
         }
 
         /**
-         * Get subscription usage
+         * Get a customer's usage
          *
-         * <p>Retrieve aggregated usage data for a subscription's usage-based components. If
-         * start_date/end_date are omitted, defaults to the current billing period, and the response
-         * then carries the running total (beta): what each metric's usage adds so far to the next
-         * invoice, and what they add up to, before discounts and credits. That reading is shared
-         * for up to 30 seconds (see <code>computed_at</code>). Counts towards the usage cost reads'
-         * rate limit.
+         * <p>Its usage of each live metric (or of <code>metric</code>) over <code>[from, to)</code>
+         * , across its subscriptions, split by the metric's dimensions; 366 days at most. Counts
+         * towards the usage cost reads' rate limit.
          *
-         * @param subscriptionId the {@code subscription_id} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param from the {@code from} required parameter
+         * @param to the {@code to} required parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<UsageResponse> retrieveSubscription(
-                final String subscriptionId, final RequestOptions requestOptions) {
-            return retrieveSubscription(
-                    subscriptionId, UsageRetrieveSubscriptionOptions.none(), requestOptions);
+        public ApiResponse<UsageReport> retrieveForCustomer(
+                final String idOrExternalId,
+                final String from,
+                final String to,
+                final RequestOptions requestOptions) {
+            return retrieveForCustomer(
+                    idOrExternalId,
+                    from,
+                    to,
+                    UsageRetrieveForCustomerOptions.none(),
+                    requestOptions);
         }
 
         /**
-         * Get subscription usage
+         * Get a customer's usage
          *
-         * <p>Retrieve aggregated usage data for a subscription's usage-based components. If
-         * start_date/end_date are omitted, defaults to the current billing period, and the response
-         * then carries the running total (beta): what each metric's usage adds so far to the next
-         * invoice, and what they add up to, before discounts and credits. That reading is shared
-         * for up to 30 seconds (see <code>computed_at</code>). Counts towards the usage cost reads'
-         * rate limit.
+         * <p>Its usage of each live metric (or of <code>metric</code>) over <code>[from, to)</code>
+         * , across its subscriptions, split by the metric's dimensions; 366 days at most. Counts
+         * towards the usage cost reads' rate limit.
          *
-         * @param subscriptionId the {@code subscription_id} path parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param from the {@code from} required parameter
+         * @param to the {@code to} required parameter
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<UsageResponse> retrieveSubscription(
-                final String subscriptionId,
-                final UsageRetrieveSubscriptionOptions options,
+        public ApiResponse<UsageReport> retrieveForCustomer(
+                final String idOrExternalId,
+                final String from,
+                final String to,
+                final UsageRetrieveForCustomerOptions options,
                 final RequestOptions requestOptions) {
             return Usage.this
-                    .exchangeRetrieveSubscription(subscriptionId, options, requestOptions)
+                    .exchangeRetrieveForCustomer(idOrExternalId, from, to, options, requestOptions)
                     .sendRaw();
         }
 
         /**
-         * Get usage summary
+         * Get a customer's unattributed usage
          *
-         * <p>Retrieve aggregated usage data across all customers for the tenant.
+         * <p>Its usage no subscription bills: while only subscriptions for resources price a metric
+         * (none for the customer itself), the events attributed to none of their resources.
          *
-         * @param startDate the {@code start_date} required parameter
-         * @param endDate the {@code end_date} required parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<UsageResponse> retrieveSummary(
-                final LocalDate startDate, final LocalDate endDate) {
-            return retrieveSummary(
-                    startDate, endDate, UsageRetrieveSummaryOptions.none(), RequestOptions.none());
+        public ApiResponse<UnattributedUsage> retrieveUnattributed(final String idOrExternalId) {
+            return retrieveUnattributed(
+                    idOrExternalId, UsageRetrieveUnattributedOptions.none(), RequestOptions.none());
         }
 
         /**
-         * Get usage summary
+         * Get a customer's unattributed usage
          *
-         * <p>Retrieve aggregated usage data across all customers for the tenant.
+         * <p>Its usage no subscription bills: while only subscriptions for resources price a metric
+         * (none for the customer itself), the events attributed to none of their resources.
          *
-         * @param startDate the {@code start_date} required parameter
-         * @param endDate the {@code end_date} required parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param options the optional parameters
          * @return the status, headers and body
          */
-        public ApiResponse<UsageResponse> retrieveSummary(
-                final LocalDate startDate,
-                final LocalDate endDate,
-                final UsageRetrieveSummaryOptions options) {
-            return retrieveSummary(startDate, endDate, options, RequestOptions.none());
+        public ApiResponse<UnattributedUsage> retrieveUnattributed(
+                final String idOrExternalId, final UsageRetrieveUnattributedOptions options) {
+            return retrieveUnattributed(idOrExternalId, options, RequestOptions.none());
         }
 
         /**
-         * Get usage summary
+         * Get a customer's unattributed usage
          *
-         * <p>Retrieve aggregated usage data across all customers for the tenant.
+         * <p>Its usage no subscription bills: while only subscriptions for resources price a metric
+         * (none for the customer itself), the events attributed to none of their resources.
          *
-         * @param startDate the {@code start_date} required parameter
-         * @param endDate the {@code end_date} required parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<UsageResponse> retrieveSummary(
-                final LocalDate startDate,
-                final LocalDate endDate,
+        public ApiResponse<UnattributedUsage> retrieveUnattributed(
+                final String idOrExternalId, final RequestOptions requestOptions) {
+            return retrieveUnattributed(
+                    idOrExternalId, UsageRetrieveUnattributedOptions.none(), requestOptions);
+        }
+
+        /**
+         * Get a customer's unattributed usage
+         *
+         * <p>Its usage no subscription bills: while only subscriptions for resources price a metric
+         * (none for the customer itself), the events attributed to none of their resources.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<UnattributedUsage> retrieveUnattributed(
+                final String idOrExternalId,
+                final UsageRetrieveUnattributedOptions options,
                 final RequestOptions requestOptions) {
-            return retrieveSummary(
-                    startDate, endDate, UsageRetrieveSummaryOptions.none(), requestOptions);
+            return Usage.this
+                    .exchangeRetrieveUnattributed(idOrExternalId, options, requestOptions)
+                    .sendRaw();
         }
 
         /**
-         * Get usage summary
+         * Get a subscription's usage
          *
-         * <p>Retrieve aggregated usage data across all customers for the tenant.
+         * <p>Usage of each metric it bills over <code>[from, to)</code>, the current period by
+         * default. For the current period it also carries, in beta, the costs so far and where the
+         * period is heading (<code>projected_quantity</code>, <code>projected_costs</code>, <code>
+         * projected_totals</code>). That reading, quantities included, is shared for up to 30
+         * seconds (<code>computed_at</code>); sending events drops it, but metering takes a few
+         * seconds to count them. To poll for events just sent, pass <code>from</code> and <code>to
+         * </code>: a range is read afresh each time. Counts towards the usage reads' rate limit.
          *
-         * @param startDate the {@code start_date} required parameter
-         * @param endDate the {@code end_date} required parameter
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<UsageReport> retrieveForSubscription(final String idOrExternalId) {
+            return retrieveForSubscription(
+                    idOrExternalId,
+                    UsageRetrieveForSubscriptionOptions.none(),
+                    RequestOptions.none());
+        }
+
+        /**
+         * Get a subscription's usage
+         *
+         * <p>Usage of each metric it bills over <code>[from, to)</code>, the current period by
+         * default. For the current period it also carries, in beta, the costs so far and where the
+         * period is heading (<code>projected_quantity</code>, <code>projected_costs</code>, <code>
+         * projected_totals</code>). That reading, quantities included, is shared for up to 30
+         * seconds (<code>computed_at</code>); sending events drops it, but metering takes a few
+         * seconds to count them. To poll for events just sent, pass <code>from</code> and <code>to
+         * </code>: a range is read afresh each time. Counts towards the usage reads' rate limit.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<UsageReport> retrieveForSubscription(
+                final String idOrExternalId, final UsageRetrieveForSubscriptionOptions options) {
+            return retrieveForSubscription(idOrExternalId, options, RequestOptions.none());
+        }
+
+        /**
+         * Get a subscription's usage
+         *
+         * <p>Usage of each metric it bills over <code>[from, to)</code>, the current period by
+         * default. For the current period it also carries, in beta, the costs so far and where the
+         * period is heading (<code>projected_quantity</code>, <code>projected_costs</code>, <code>
+         * projected_totals</code>). That reading, quantities included, is shared for up to 30
+         * seconds (<code>computed_at</code>); sending events drops it, but metering takes a few
+         * seconds to count them. To poll for events just sent, pass <code>from</code> and <code>to
+         * </code>: a range is read afresh each time. Counts towards the usage reads' rate limit.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<UsageReport> retrieveForSubscription(
+                final String idOrExternalId, final RequestOptions requestOptions) {
+            return retrieveForSubscription(
+                    idOrExternalId, UsageRetrieveForSubscriptionOptions.none(), requestOptions);
+        }
+
+        /**
+         * Get a subscription's usage
+         *
+         * <p>Usage of each metric it bills over <code>[from, to)</code>, the current period by
+         * default. For the current period it also carries, in beta, the costs so far and where the
+         * period is heading (<code>projected_quantity</code>, <code>projected_costs</code>, <code>
+         * projected_totals</code>). That reading, quantities included, is shared for up to 30
+         * seconds (<code>computed_at</code>); sending events drops it, but metering takes a few
+         * seconds to count them. To poll for events just sent, pass <code>from</code> and <code>to
+         * </code>: a range is read afresh each time. Counts towards the usage reads' rate limit.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<UsageResponse> retrieveSummary(
-                final LocalDate startDate,
-                final LocalDate endDate,
+        public ApiResponse<UsageReport> retrieveForSubscription(
+                final String idOrExternalId,
+                final UsageRetrieveForSubscriptionOptions options,
+                final RequestOptions requestOptions) {
+            return Usage.this
+                    .exchangeRetrieveForSubscription(idOrExternalId, options, requestOptions)
+                    .sendRaw();
+        }
+
+        /**
+         * Estimate an event's fee
+         *
+         * <p>What the event would add to the subscription's next invoice if ingested now, given
+         * this period's usage; nothing is written. With tiers, volumes or packages, it is what the
+         * period's price gains with the event. Before discounts, credits and tax. Counts towards
+         * the usage reads' rate limit.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param estimateUsage the request body
+         * @return the status, headers and body
+         */
+        public ApiResponse<UsageEstimate> estimate(
+                final String idOrExternalId, final EstimateUsage estimateUsage) {
+            return estimate(idOrExternalId, estimateUsage, RequestOptions.none());
+        }
+
+        /**
+         * Estimate an event's fee
+         *
+         * <p>What the event would add to the subscription's next invoice if ingested now, given
+         * this period's usage; nothing is written. With tiers, volumes or packages, it is what the
+         * period's price gains with the event. Before discounts, credits and tax. Counts towards
+         * the usage reads' rate limit.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param estimateUsage the request body
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<UsageEstimate> estimate(
+                final String idOrExternalId,
+                final EstimateUsage estimateUsage,
+                final RequestOptions requestOptions) {
+            return Usage.this
+                    .exchangeEstimate(idOrExternalId, estimateUsage, requestOptions)
+                    .sendRaw();
+        }
+
+        /**
+         * Get the usage summary
+         *
+         * <p>The tenant's usage of each live metric (or of <code>metric</code>) over <code>
+         * [from, to)</code>, all customers together; 366 days at most. Counts towards the usage
+         * cost reads' rate limit.
+         *
+         * @param from the {@code from} required parameter
+         * @param to the {@code to} required parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<UsageReport> retrieveSummary(final String from, final String to) {
+            return retrieveSummary(
+                    from, to, UsageRetrieveSummaryOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Get the usage summary
+         *
+         * <p>The tenant's usage of each live metric (or of <code>metric</code>) over <code>
+         * [from, to)</code>, all customers together; 366 days at most. Counts towards the usage
+         * cost reads' rate limit.
+         *
+         * @param from the {@code from} required parameter
+         * @param to the {@code to} required parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<UsageReport> retrieveSummary(
+                final String from, final String to, final UsageRetrieveSummaryOptions options) {
+            return retrieveSummary(from, to, options, RequestOptions.none());
+        }
+
+        /**
+         * Get the usage summary
+         *
+         * <p>The tenant's usage of each live metric (or of <code>metric</code>) over <code>
+         * [from, to)</code>, all customers together; 366 days at most. Counts towards the usage
+         * cost reads' rate limit.
+         *
+         * @param from the {@code from} required parameter
+         * @param to the {@code to} required parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<UsageReport> retrieveSummary(
+                final String from, final String to, final RequestOptions requestOptions) {
+            return retrieveSummary(from, to, UsageRetrieveSummaryOptions.none(), requestOptions);
+        }
+
+        /**
+         * Get the usage summary
+         *
+         * <p>The tenant's usage of each live metric (or of <code>metric</code>) over <code>
+         * [from, to)</code>, all customers together; 366 days at most. Counts towards the usage
+         * cost reads' rate limit.
+         *
+         * @param from the {@code from} required parameter
+         * @param to the {@code to} required parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<UsageReport> retrieveSummary(
+                final String from,
+                final String to,
                 final UsageRetrieveSummaryOptions options,
                 final RequestOptions requestOptions) {
-            return Usage.this
-                    .exchangeRetrieveSummary(startDate, endDate, options, requestOptions)
-                    .sendRaw();
+            return Usage.this.exchangeRetrieveSummary(from, to, options, requestOptions).sendRaw();
         }
     }
 }

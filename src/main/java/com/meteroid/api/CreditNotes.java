@@ -6,13 +6,17 @@ import com.meteroid.RequestOptions;
 import com.meteroid.internal.MeteroidHttpClient;
 import com.meteroid.internal.Utils;
 import com.meteroid.models.CreditNote;
-import com.meteroid.models.CreditNoteCustomPropertiesRequest;
-import com.meteroid.models.CreditNoteListResponse;
+import com.meteroid.models.CreditNoteList;
 import com.meteroid.models.CreditNoteStatus;
+import com.meteroid.models.IssueCreditNote;
+import com.meteroid.models.Order;
+import com.meteroid.models.UpdateCreditNote;
 import com.meteroid.streaming.BinaryResponse;
 
+import okhttp3.Headers;
 import okhttp3.HttpUrl;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Objects;
 
@@ -46,7 +50,8 @@ public final class CreditNotes {
     /**
      * List credit notes
      *
-     * <p>List a tenant's credit notes, optionally filtered by customer, invoice or status.
+     * <p>The tenant's credit notes, newest first unless <code>order=asc</code>, paged by cursor,
+     * without their lines.
      *
      * @return the page: the response body, its items and the way to the next pages
      */
@@ -57,7 +62,8 @@ public final class CreditNotes {
     /**
      * List credit notes
      *
-     * <p>List a tenant's credit notes, optionally filtered by customer, invoice or status.
+     * <p>The tenant's credit notes, newest first unless <code>order=asc</code>, paged by cursor,
+     * without their lines.
      *
      * @param options the optional parameters
      * @return the page: the response body, its items and the way to the next pages
@@ -69,7 +75,8 @@ public final class CreditNotes {
     /**
      * List credit notes
      *
-     * <p>List a tenant's credit notes, optionally filtered by customer, invoice or status.
+     * <p>The tenant's credit notes, newest first unless <code>order=asc</code>, paged by cursor,
+     * without their lines.
      *
      * @param requestOptions headers, timeout and retries of this call
      * @return the page: the response body, its items and the way to the next pages
@@ -81,7 +88,8 @@ public final class CreditNotes {
     /**
      * List credit notes
      *
-     * <p>List a tenant's credit notes, optionally filtered by customer, invoice or status.
+     * <p>The tenant's credit notes, newest first unless <code>order=asc</code>, paged by cursor,
+     * without their lines.
      *
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
@@ -92,288 +100,348 @@ public final class CreditNotes {
         return pageOfList(exchangeList(options, requestOptions).send(), options, requestOptions);
     }
 
-    MeteroidHttpClient.Exchange<CreditNoteListResponse> exchangeList(
+    MeteroidHttpClient.Exchange<CreditNoteList> exchangeList(
             final CreditNotesListOptions options, final RequestOptions requestOptions) {
         Objects.requireNonNull(options, "options");
-        HttpUrl.Builder url = client.newUrlBuilder().addPathSegments("api/v1/credit-notes");
-        String value1 = options.customerId().orElse(null);
+        HttpUrl.Builder url = client.newUrlBuilder().addPathSegments("api/v2/credit-notes");
+        String value1 = options.customer().orElse(null);
         if (value1 != null) {
-            url.addQueryParameter("customer_id", value1);
+            url.addQueryParameter("customer", value1);
         }
-        String value2 = options.invoiceId().orElse(null);
+        String value2 = options.invoice().orElse(null);
         if (value2 != null) {
-            url.addQueryParameter("invoice_id", value2);
+            url.addQueryParameter("invoice", value2);
         }
-        CreditNoteStatus value3 = options.status().orElse(null);
+        String value3 = options.subscription().orElse(null);
         if (value3 != null) {
-            url.addQueryParameter("status", Utils.serializeQueryParam(value3));
+            url.addQueryParameter("subscription", value3);
         }
-        String value4 = options.search().orElse(null);
+        List<CreditNoteStatus> value4 = options.status().orElse(null);
         if (value4 != null) {
-            url.addQueryParameter("search", value4);
+            Utils.addExplodedQueryParameter(url, "status", value4);
         }
-        String value5 = options.orderBy().orElse(null);
+        OffsetDateTime value5 = options.createdAfter().orElse(null);
         if (value5 != null) {
-            url.addQueryParameter("order_by", value5);
+            url.addQueryParameter("created_after", Utils.serializeQueryParam(value5));
         }
-        Integer value6 = options.page().orElse(null);
+        OffsetDateTime value6 = options.createdBefore().orElse(null);
         if (value6 != null) {
-            url.addQueryParameter("page", Utils.serializeQueryParam(value6));
+            url.addQueryParameter("created_before", Utils.serializeQueryParam(value6));
         }
-        Integer value7 = options.perPage().orElse(null);
+        Integer value7 = options.limit().orElse(null);
         if (value7 != null) {
-            url.addQueryParameter("per_page", Utils.serializeQueryParam(value7));
+            url.addQueryParameter("limit", Utils.serializeQueryParam(value7));
+        }
+        String value8 = options.after().orElse(null);
+        if (value8 != null) {
+            url.addQueryParameter("after", value8);
+        }
+        Order value9 = options.order().orElse(null);
+        if (value9 != null) {
+            url.addQueryParameter("order", Utils.serializeQueryParam(value9));
         }
         return client.call("GET", url.build())
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
+                        "400",
                         "401",
+                        "403",
+                        "422",
                         "429",
                         "500",
-                        "503",
-                        "default")
+                        "503")
                 .options(requestOptions)
-                .returning(CreditNoteListResponse.class);
+                .returning(CreditNoteList.class);
     }
 
     private CreditNotesListPage pageOfList(
-            CreditNoteListResponse response,
+            CreditNoteList response,
             final CreditNotesListOptions options,
             final RequestOptions requestOptions) {
         List<CreditNote> items = itemsOfList(response);
-        Integer next = nextOfList(response, items, options.page().orElse(0));
+        String next = nextOfList(response, items, options.after().orElse(null));
         return new CreditNotesListPage(
                 response,
                 items,
                 next == null
                         ? null
-                        : () -> list(options.toBuilder().page(next).build(), requestOptions));
+                        : () -> list(options.toBuilder().after(next).build(), requestOptions));
     }
 
-    static List<CreditNote> itemsOfList(CreditNoteListResponse response) {
+    static List<CreditNote> itemsOfList(CreditNoteList response) {
         return Utils.optional(response.data()).orElse(List.of());
     }
 
     /** The parameter of the page after {@code response}, null after the last one. */
-    static Integer nextOfList(
-            CreditNoteListResponse response, List<CreditNote> items, Integer current) {
-        if (items.isEmpty()) {
+    static String nextOfList(CreditNoteList response, List<CreditNote> items, String current) {
+        if (items.isEmpty() || !Utils.optional(response.hasMore()).orElse(true)) {
             return null;
         }
-        long pages =
-                Utils.optional(response.paginationMeta())
-                        .flatMap(v2 -> Utils.optional(v2.totalPages()))
-                        .map(Number::longValue)
-                        .orElse(Long.MAX_VALUE);
-        if (current - 0 + 1 >= pages) {
-            return null;
-        }
-        return current + 1;
+        String next = Utils.optional(response.nextCursor()).map(Object::toString).orElse(null);
+        return next == null || next.isEmpty() || next.equals(current) ? null : next;
     }
 
     /**
-     * Get credit note
+     * Issue a credit note
      *
-     * <p>Retrieve a single credit note by ID.
+     * <p>Credits a finalized invoice, by line (<code>lines</code>, each by its id on the invoice)
+     * or in full, as the dashboard does: the credit goes back as <code>type</code> says (to the
+     * customer's balance, refunded, or the invoice's debt cancelled), its tax reversed as it was
+     * charged. Finalized at once unless <code>status: draft</code>. An <code>Idempotency-Key</code>
+     * is required: a retry never credits twice.
      *
-     * @param creditNoteId the {@code credit_note_id} path parameter
+     * @param idempotencyKey the {@code Idempotency-Key} required parameter
+     * @param issueCreditNote the request body
      * @return the response body
      */
-    public CreditNote retrieve(final String creditNoteId) {
-        return retrieve(creditNoteId, RequestOptions.none());
+    public CreditNote create(final String idempotencyKey, final IssueCreditNote issueCreditNote) {
+        return create(idempotencyKey, issueCreditNote, RequestOptions.none());
     }
 
     /**
-     * Get credit note
+     * Issue a credit note
      *
-     * <p>Retrieve a single credit note by ID.
+     * <p>Credits a finalized invoice, by line (<code>lines</code>, each by its id on the invoice)
+     * or in full, as the dashboard does: the credit goes back as <code>type</code> says (to the
+     * customer's balance, refunded, or the invoice's debt cancelled), its tax reversed as it was
+     * charged. Finalized at once unless <code>status: draft</code>. An <code>Idempotency-Key</code>
+     * is required: a retry never credits twice.
      *
-     * @param creditNoteId the {@code credit_note_id} path parameter
+     * @param idempotencyKey the {@code Idempotency-Key} required parameter
+     * @param issueCreditNote the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public CreditNote retrieve(final String creditNoteId, final RequestOptions requestOptions) {
-        return exchangeRetrieve(creditNoteId, requestOptions).send();
+    public CreditNote create(
+            final String idempotencyKey,
+            final IssueCreditNote issueCreditNote,
+            final RequestOptions requestOptions) {
+        return exchangeCreate(idempotencyKey, issueCreditNote, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<CreditNote> exchangeCreate(
+            final String idempotencyKey,
+            final IssueCreditNote issueCreditNote,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(idempotencyKey, "Idempotency-Key");
+        Objects.requireNonNull(issueCreditNote, "body");
+        HttpUrl url = client.newUrlBuilder().addPathSegments("api/v2/credit-notes").build();
+        Headers.Builder headers = new Headers.Builder();
+        headers.set("Idempotency-Key", Utils.serializeQueryParam(idempotencyKey));
+        return client.call("POST", url)
+                .headers(headers.build())
+                .json(issueCreditNote)
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(CreditNote.class);
+    }
+
+    /**
+     * Get a credit note
+     *
+     * <p>With its lines, rendered as an invoice's.
+     *
+     * @param id the {@code id} path parameter
+     * @return the response body
+     */
+    public CreditNote retrieve(final String id) {
+        return retrieve(id, RequestOptions.none());
+    }
+
+    /**
+     * Get a credit note
+     *
+     * <p>With its lines, rendered as an invoice's.
+     *
+     * @param id the {@code id} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public CreditNote retrieve(final String id, final RequestOptions requestOptions) {
+        return exchangeRetrieve(id, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<CreditNote> exchangeRetrieve(
-            final String creditNoteId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(creditNoteId, "credit_note_id");
+            final String id, final RequestOptions requestOptions) {
+        Objects.requireNonNull(id, "id");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/credit-notes")
-                        .addPathSegment(Utils.pathSegment("credit_note_id", creditNoteId))
+                        .addPathSegments("api/v2/credit-notes")
+                        .addPathSegment(Utils.pathSegment("id", id))
                         .build();
         return client.call("GET", url)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
-                        "401",
-                        "404",
-                        "429",
-                        "500",
-                        "503",
-                        "default")
-                .options(requestOptions)
-                .returning(CreditNote.class);
-    }
-
-    /**
-     * Update credit note custom properties
-     *
-     * <p>Merge custom property values onto a credit note (send a key with <code>null</code> to
-     * remove it). Values are validated against the tenant's <code>CREDIT_NOTE</code> property
-     * definitions. Allowed at any status — custom properties are external workflow metadata and
-     * stay editable after the credit note is finalized.
-     *
-     * @param creditNoteId the {@code credit_note_id} path parameter
-     * @param creditNoteCustomPropertiesRequest the request body
-     * @return the response body
-     */
-    public CreditNote updateCustomProperties(
-            final String creditNoteId,
-            final CreditNoteCustomPropertiesRequest creditNoteCustomPropertiesRequest) {
-        return updateCustomProperties(
-                creditNoteId, creditNoteCustomPropertiesRequest, RequestOptions.none());
-    }
-
-    /**
-     * Update credit note custom properties
-     *
-     * <p>Merge custom property values onto a credit note (send a key with <code>null</code> to
-     * remove it). Values are validated against the tenant's <code>CREDIT_NOTE</code> property
-     * definitions. Allowed at any status — custom properties are external workflow metadata and
-     * stay editable after the credit note is finalized.
-     *
-     * @param creditNoteId the {@code credit_note_id} path parameter
-     * @param creditNoteCustomPropertiesRequest the request body
-     * @param requestOptions headers, timeout and retries of this call
-     * @return the response body
-     */
-    public CreditNote updateCustomProperties(
-            final String creditNoteId,
-            final CreditNoteCustomPropertiesRequest creditNoteCustomPropertiesRequest,
-            final RequestOptions requestOptions) {
-        return exchangeUpdateCustomProperties(
-                        creditNoteId, creditNoteCustomPropertiesRequest, requestOptions)
-                .send();
-    }
-
-    MeteroidHttpClient.Exchange<CreditNote> exchangeUpdateCustomProperties(
-            final String creditNoteId,
-            final CreditNoteCustomPropertiesRequest creditNoteCustomPropertiesRequest,
-            final RequestOptions requestOptions) {
-        Objects.requireNonNull(creditNoteId, "credit_note_id");
-        Objects.requireNonNull(creditNoteCustomPropertiesRequest, "body");
-        HttpUrl url =
-                client.newUrlBuilder()
-                        .addPathSegments("api/v1/credit-notes")
-                        .addPathSegment(Utils.pathSegment("credit_note_id", creditNoteId))
-                        .addPathSegments("custom-properties")
-                        .build();
-        return client.call("PATCH", url)
-                .json(creditNoteCustomPropertiesRequest)
-                .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
                         "400",
                         "401",
+                        "403",
                         "404",
                         "429",
                         "500",
-                        "503",
-                        "default")
+                        "503")
                 .options(requestOptions)
                 .returning(CreditNote.class);
     }
 
     /**
-     * {@code GET /api/v1/credit-notes/{credit_note_id}/download}.
+     * Update a credit note
      *
-     * @param creditNoteId the {@code credit_note_id} path parameter
-     * @return the response body, streamed as it arrives: close it
+     * <p>A JSON merge patch of its custom properties.
+     *
+     * @param id the {@code id} path parameter
+     * @param updateCreditNote the request body
+     * @return the response body
      */
-    public BinaryResponse download(final String creditNoteId) {
-        return download(creditNoteId, RequestOptions.none());
+    public CreditNote update(final String id, final UpdateCreditNote updateCreditNote) {
+        return update(id, updateCreditNote, RequestOptions.none());
     }
 
     /**
-     * {@code GET /api/v1/credit-notes/{credit_note_id}/download}.
+     * Update a credit note
      *
-     * @param creditNoteId the {@code credit_note_id} path parameter
+     * <p>A JSON merge patch of its custom properties.
+     *
+     * @param id the {@code id} path parameter
+     * @param updateCreditNote the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public CreditNote update(
+            final String id,
+            final UpdateCreditNote updateCreditNote,
+            final RequestOptions requestOptions) {
+        return exchangeUpdate(id, updateCreditNote, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<CreditNote> exchangeUpdate(
+            final String id,
+            final UpdateCreditNote updateCreditNote,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(updateCreditNote, "body");
+        HttpUrl url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/credit-notes")
+                        .addPathSegment(Utils.pathSegment("id", id))
+                        .build();
+        return client.call("PATCH", url)
+                .json(updateCreditNote)
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(CreditNote.class);
+    }
+
+    /**
+     * Download a credit note's PDF <code>404</code> until it is generated, shortly after the note
+     * is finalized: see <code>files.pdf</code>.
+     *
+     * @param id the {@code id} path parameter
+     * @return the response body, streamed as it arrives: close it
+     */
+    public BinaryResponse downloadPdf(final String id) {
+        return downloadPdf(id, RequestOptions.none());
+    }
+
+    /**
+     * Download a credit note's PDF <code>404</code> until it is generated, shortly after the note
+     * is finalized: see <code>files.pdf</code>.
+     *
+     * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, streamed as it arrives: close it
      */
-    public BinaryResponse download(final String creditNoteId, final RequestOptions requestOptions) {
-        return exchangeDownload(creditNoteId, requestOptions).send();
+    public BinaryResponse downloadPdf(final String id, final RequestOptions requestOptions) {
+        return exchangeDownloadPdf(id, requestOptions).send();
     }
 
-    MeteroidHttpClient.Exchange<BinaryResponse> exchangeDownload(
-            final String creditNoteId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(creditNoteId, "credit_note_id");
+    MeteroidHttpClient.Exchange<BinaryResponse> exchangeDownloadPdf(
+            final String id, final RequestOptions requestOptions) {
+        Objects.requireNonNull(id, "id");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/credit-notes")
-                        .addPathSegment(Utils.pathSegment("credit_note_id", creditNoteId))
-                        .addPathSegments("download")
+                        .addPathSegments("api/v2/credit-notes")
+                        .addPathSegment(Utils.pathSegment("id", id))
+                        .addPathSegments("pdf")
                         .build();
         return client.call("GET", url)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
+                        "400",
                         "401",
+                        "403",
                         "404",
                         "429",
                         "500",
-                        "503",
-                        "default")
+                        "503")
                 .options(requestOptions)
                 .returningBinary();
     }
 
     /**
-     * Download credit note e-invoice XML
+     * Download a credit note's e-invoice
      *
-     * <p>Download the structured e-invoice (EN 16931 XML) issued with a credit note. For Factur-X
-     * the same XML is also embedded in the PDF.
+     * <p>The structured e-invoice (EN 16931 XML) issued with it. <code>404</code> when it was not
+     * issued as one.
      *
-     * @param creditNoteId the {@code credit_note_id} path parameter
+     * @param id the {@code id} path parameter
      * @return the response body, streamed as it arrives: close it
      */
-    public BinaryResponse downloadXml(final String creditNoteId) {
-        return downloadXml(creditNoteId, RequestOptions.none());
+    public BinaryResponse downloadXml(final String id) {
+        return downloadXml(id, RequestOptions.none());
     }
 
     /**
-     * Download credit note e-invoice XML
+     * Download a credit note's e-invoice
      *
-     * <p>Download the structured e-invoice (EN 16931 XML) issued with a credit note. For Factur-X
-     * the same XML is also embedded in the PDF.
+     * <p>The structured e-invoice (EN 16931 XML) issued with it. <code>404</code> when it was not
+     * issued as one.
      *
-     * @param creditNoteId the {@code credit_note_id} path parameter
+     * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, streamed as it arrives: close it
      */
-    public BinaryResponse downloadXml(
-            final String creditNoteId, final RequestOptions requestOptions) {
-        return exchangeDownloadXml(creditNoteId, requestOptions).send();
+    public BinaryResponse downloadXml(final String id, final RequestOptions requestOptions) {
+        return exchangeDownloadXml(id, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<BinaryResponse> exchangeDownloadXml(
-            final String creditNoteId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(creditNoteId, "credit_note_id");
+            final String id, final RequestOptions requestOptions) {
+        Objects.requireNonNull(id, "id");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/credit-notes")
-                        .addPathSegment(Utils.pathSegment("credit_note_id", creditNoteId))
+                        .addPathSegments("api/v2/credit-notes")
+                        .addPathSegment(Utils.pathSegment("id", id))
                         .addPathSegments("xml")
                         .build();
         return client.call("GET", url)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
+                        "400",
                         "401",
+                        "403",
                         "404",
                         "429",
                         "500",
-                        "503",
-                        "default")
+                        "503")
                 .options(requestOptions)
                 .returningBinary();
     }
@@ -385,7 +453,8 @@ public final class CreditNotes {
         /**
          * List credit notes
          *
-         * <p>List a tenant's credit notes, optionally filtered by customer, invoice or status.
+         * <p>The tenant's credit notes, newest first unless <code>order=asc</code>, paged by
+         * cursor, without their lines.
          *
          * @return the status, headers and page
          */
@@ -396,7 +465,8 @@ public final class CreditNotes {
         /**
          * List credit notes
          *
-         * <p>List a tenant's credit notes, optionally filtered by customer, invoice or status.
+         * <p>The tenant's credit notes, newest first unless <code>order=asc</code>, paged by
+         * cursor, without their lines.
          *
          * @param options the optional parameters
          * @return the status, headers and page
@@ -408,7 +478,8 @@ public final class CreditNotes {
         /**
          * List credit notes
          *
-         * <p>List a tenant's credit notes, optionally filtered by customer, invoice or status.
+         * <p>The tenant's credit notes, newest first unless <code>order=asc</code>, paged by
+         * cursor, without their lines.
          *
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page
@@ -420,7 +491,8 @@ public final class CreditNotes {
         /**
          * List credit notes
          *
-         * <p>List a tenant's credit notes, optionally filtered by customer, invoice or status.
+         * <p>The tenant's credit notes, newest first unless <code>order=asc</code>, paged by
+         * cursor, without their lines.
          *
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
@@ -428,8 +500,7 @@ public final class CreditNotes {
          */
         public ApiResponse<CreditNotesListPage> list(
                 final CreditNotesListOptions options, final RequestOptions requestOptions) {
-            ApiResponse<CreditNoteListResponse> response =
-                    exchangeList(options, requestOptions).sendRaw();
+            ApiResponse<CreditNoteList> response = exchangeList(options, requestOptions).sendRaw();
             return new ApiResponse<>(
                     response.statusCode(),
                     response.headers(),
@@ -437,121 +508,153 @@ public final class CreditNotes {
         }
 
         /**
-         * Get credit note
+         * Issue a credit note
          *
-         * <p>Retrieve a single credit note by ID.
+         * <p>Credits a finalized invoice, by line (<code>lines</code>, each by its id on the
+         * invoice) or in full, as the dashboard does: the credit goes back as <code>type</code>
+         * says (to the customer's balance, refunded, or the invoice's debt cancelled), its tax
+         * reversed as it was charged. Finalized at once unless <code>status: draft</code>. An
+         * <code>Idempotency-Key</code> is required: a retry never credits twice.
          *
-         * @param creditNoteId the {@code credit_note_id} path parameter
+         * @param idempotencyKey the {@code Idempotency-Key} required parameter
+         * @param issueCreditNote the request body
          * @return the status, headers and body
          */
-        public ApiResponse<CreditNote> retrieve(final String creditNoteId) {
-            return retrieve(creditNoteId, RequestOptions.none());
+        public ApiResponse<CreditNote> create(
+                final String idempotencyKey, final IssueCreditNote issueCreditNote) {
+            return create(idempotencyKey, issueCreditNote, RequestOptions.none());
         }
 
         /**
-         * Get credit note
+         * Issue a credit note
          *
-         * <p>Retrieve a single credit note by ID.
+         * <p>Credits a finalized invoice, by line (<code>lines</code>, each by its id on the
+         * invoice) or in full, as the dashboard does: the credit goes back as <code>type</code>
+         * says (to the customer's balance, refunded, or the invoice's debt cancelled), its tax
+         * reversed as it was charged. Finalized at once unless <code>status: draft</code>. An
+         * <code>Idempotency-Key</code> is required: a retry never credits twice.
          *
-         * @param creditNoteId the {@code credit_note_id} path parameter
+         * @param idempotencyKey the {@code Idempotency-Key} required parameter
+         * @param issueCreditNote the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<CreditNote> retrieve(
-                final String creditNoteId, final RequestOptions requestOptions) {
-            return CreditNotes.this.exchangeRetrieve(creditNoteId, requestOptions).sendRaw();
-        }
-
-        /**
-         * Update credit note custom properties
-         *
-         * <p>Merge custom property values onto a credit note (send a key with <code>null</code> to
-         * remove it). Values are validated against the tenant's <code>CREDIT_NOTE</code> property
-         * definitions. Allowed at any status — custom properties are external workflow metadata and
-         * stay editable after the credit note is finalized.
-         *
-         * @param creditNoteId the {@code credit_note_id} path parameter
-         * @param creditNoteCustomPropertiesRequest the request body
-         * @return the status, headers and body
-         */
-        public ApiResponse<CreditNote> updateCustomProperties(
-                final String creditNoteId,
-                final CreditNoteCustomPropertiesRequest creditNoteCustomPropertiesRequest) {
-            return updateCustomProperties(
-                    creditNoteId, creditNoteCustomPropertiesRequest, RequestOptions.none());
-        }
-
-        /**
-         * Update credit note custom properties
-         *
-         * <p>Merge custom property values onto a credit note (send a key with <code>null</code> to
-         * remove it). Values are validated against the tenant's <code>CREDIT_NOTE</code> property
-         * definitions. Allowed at any status — custom properties are external workflow metadata and
-         * stay editable after the credit note is finalized.
-         *
-         * @param creditNoteId the {@code credit_note_id} path parameter
-         * @param creditNoteCustomPropertiesRequest the request body
-         * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body
-         */
-        public ApiResponse<CreditNote> updateCustomProperties(
-                final String creditNoteId,
-                final CreditNoteCustomPropertiesRequest creditNoteCustomPropertiesRequest,
+        public ApiResponse<CreditNote> create(
+                final String idempotencyKey,
+                final IssueCreditNote issueCreditNote,
                 final RequestOptions requestOptions) {
             return CreditNotes.this
-                    .exchangeUpdateCustomProperties(
-                            creditNoteId, creditNoteCustomPropertiesRequest, requestOptions)
+                    .exchangeCreate(idempotencyKey, issueCreditNote, requestOptions)
                     .sendRaw();
         }
 
         /**
-         * {@code GET /api/v1/credit-notes/{credit_note_id}/download}.
+         * Get a credit note
          *
-         * @param creditNoteId the {@code credit_note_id} path parameter
+         * <p>With its lines, rendered as an invoice's.
+         *
+         * @param id the {@code id} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<BinaryResponse> download(final String creditNoteId) {
-            return download(creditNoteId, RequestOptions.none());
+        public ApiResponse<CreditNote> retrieve(final String id) {
+            return retrieve(id, RequestOptions.none());
         }
 
         /**
-         * {@code GET /api/v1/credit-notes/{credit_note_id}/download}.
+         * Get a credit note
          *
-         * @param creditNoteId the {@code credit_note_id} path parameter
+         * <p>With its lines, rendered as an invoice's.
+         *
+         * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<BinaryResponse> download(
-                final String creditNoteId, final RequestOptions requestOptions) {
-            return CreditNotes.this.exchangeDownload(creditNoteId, requestOptions).sendRaw();
+        public ApiResponse<CreditNote> retrieve(
+                final String id, final RequestOptions requestOptions) {
+            return CreditNotes.this.exchangeRetrieve(id, requestOptions).sendRaw();
         }
 
         /**
-         * Download credit note e-invoice XML
+         * Update a credit note
          *
-         * <p>Download the structured e-invoice (EN 16931 XML) issued with a credit note. For
-         * Factur-X the same XML is also embedded in the PDF.
+         * <p>A JSON merge patch of its custom properties.
          *
-         * @param creditNoteId the {@code credit_note_id} path parameter
+         * @param id the {@code id} path parameter
+         * @param updateCreditNote the request body
          * @return the status, headers and body
          */
-        public ApiResponse<BinaryResponse> downloadXml(final String creditNoteId) {
-            return downloadXml(creditNoteId, RequestOptions.none());
+        public ApiResponse<CreditNote> update(
+                final String id, final UpdateCreditNote updateCreditNote) {
+            return update(id, updateCreditNote, RequestOptions.none());
         }
 
         /**
-         * Download credit note e-invoice XML
+         * Update a credit note
          *
-         * <p>Download the structured e-invoice (EN 16931 XML) issued with a credit note. For
-         * Factur-X the same XML is also embedded in the PDF.
+         * <p>A JSON merge patch of its custom properties.
          *
-         * @param creditNoteId the {@code credit_note_id} path parameter
+         * @param id the {@code id} path parameter
+         * @param updateCreditNote the request body
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<CreditNote> update(
+                final String id,
+                final UpdateCreditNote updateCreditNote,
+                final RequestOptions requestOptions) {
+            return CreditNotes.this.exchangeUpdate(id, updateCreditNote, requestOptions).sendRaw();
+        }
+
+        /**
+         * Download a credit note's PDF <code>404</code> until it is generated, shortly after the
+         * note is finalized: see <code>files.pdf</code>.
+         *
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<BinaryResponse> downloadPdf(final String id) {
+            return downloadPdf(id, RequestOptions.none());
+        }
+
+        /**
+         * Download a credit note's PDF <code>404</code> until it is generated, shortly after the
+         * note is finalized: see <code>files.pdf</code>.
+         *
+         * @param id the {@code id} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<BinaryResponse> downloadPdf(
+                final String id, final RequestOptions requestOptions) {
+            return CreditNotes.this.exchangeDownloadPdf(id, requestOptions).sendRaw();
+        }
+
+        /**
+         * Download a credit note's e-invoice
+         *
+         * <p>The structured e-invoice (EN 16931 XML) issued with it. <code>404</code> when it was
+         * not issued as one.
+         *
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<BinaryResponse> downloadXml(final String id) {
+            return downloadXml(id, RequestOptions.none());
+        }
+
+        /**
+         * Download a credit note's e-invoice
+         *
+         * <p>The structured e-invoice (EN 16931 XML) issued with it. <code>404</code> when it was
+         * not issued as one.
+         *
+         * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<BinaryResponse> downloadXml(
-                final String creditNoteId, final RequestOptions requestOptions) {
-            return CreditNotes.this.exchangeDownloadXml(creditNoteId, requestOptions).sendRaw();
+                final String id, final RequestOptions requestOptions) {
+            return CreditNotes.this.exchangeDownloadXml(id, requestOptions).sendRaw();
         }
     }
 }

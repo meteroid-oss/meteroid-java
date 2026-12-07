@@ -18,8 +18,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * The signing secret is returned in full here and never again outside the reveal and rotate
- * endpoints.
+ * The endpoint created, with its signing secret: read it again with <code>GET …/secret</code>.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -73,7 +72,8 @@ public final class CreatedWebhookEndpoint {
     }
 
     /**
-     * The {@code secret} property.
+     * The signing secret, <code>whsec_</code> and the base64 of 24 random bytes, as <code>
+     * WebhookSecret</code>'s.
      *
      * @return the value, never null
      */
@@ -149,7 +149,8 @@ public final class CreatedWebhookEndpoint {
         }
 
         /**
-         * The {@code secret} property.
+         * The signing secret, <code>whsec_</code> and the base64 of 24 random bytes, as <code>
+         * WebhookSecret</code>'s.
          *
          * @param secret the value
          * @return this builder

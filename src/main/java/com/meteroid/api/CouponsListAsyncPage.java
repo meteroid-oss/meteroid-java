@@ -3,19 +3,19 @@ package com.meteroid.api;
 
 import com.meteroid.AsyncPage;
 import com.meteroid.models.Coupon;
-import com.meteroid.models.CouponListResponse;
-import com.meteroid.models.PaginationResponse;
+import com.meteroid.models.CouponList;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
 /**
  * A page of {@link CouponsAsync#list}: the {@link Coupon} items of one response, and the properties
- * of its body, {@link CouponListResponse}.
+ * of its body, {@link CouponList}.
  */
 public final class CouponsListAsyncPage extends AsyncPage<CouponsListAsyncPage, Coupon> {
-    private final CouponListResponse body;
+    private final CouponList body;
 
     /**
      * A page, built by the SDK.
@@ -25,7 +25,7 @@ public final class CouponsListAsyncPage extends AsyncPage<CouponsListAsyncPage, 
      * @param next fetches the next page, or null on the last page
      */
     public CouponsListAsyncPage(
-            CouponListResponse body,
+            CouponList body,
             List<Coupon> items,
             Supplier<CompletableFuture<CouponsListAsyncPage>> next) {
         super(items, next);
@@ -37,12 +37,12 @@ public final class CouponsListAsyncPage extends AsyncPage<CouponsListAsyncPage, 
      *
      * @return the body
      */
-    public CouponListResponse body() {
+    public CouponList body() {
         return body;
     }
 
     /**
-     * The {@code data} property.
+     * The items of the page, in the list's order.
      *
      * @return the value, never null
      */
@@ -51,12 +51,21 @@ public final class CouponsListAsyncPage extends AsyncPage<CouponsListAsyncPage, 
     }
 
     /**
-     * The {@code pagination_meta} property.
+     * Whether another page follows: <code>next_cursor</code> is set when it does.
      *
      * @return the value, never null
      */
-    public PaginationResponse paginationMeta() {
-        return body.paginationMeta();
+    public Boolean hasMore() {
+        return body.hasMore();
+    }
+
+    /**
+     * Pass it as <code>after</code> for the next page; null on the last.
+     *
+     * @return the value, empty when null
+     */
+    public Optional<String> nextCursor() {
+        return body.nextCursor();
     }
 
     @Override

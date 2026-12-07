@@ -21,8 +21,13 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * One of the variants below, told apart by {@code type}. A value this version of the SDK does not
- * know parses as {@link Unrecognized}, which keeps its properties.
+ * What a coupon takes off: a <code>percentage</code> or a <code>fixed</code> amount off each
+ * invoice it discounts (the subscription's period invoices, never a change's adjustment invoice: an
+ * add-on, seats or a plan change bought mid-period), or promotional <code>credit</code> added to
+ * the customer's balance.
+ *
+ * <p>One of the variants below, told apart by {@code type}. A value this version of the SDK does
+ * not know parses as {@link Unrecognized}, which keeps its properties.
  */
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
@@ -31,9 +36,9 @@ import java.util.Objects;
         visible = true,
         defaultImpl = CouponDiscount.Unrecognized.class)
 @JsonSubTypes({
-    @JsonSubTypes.Type(value = CouponDiscount.Percentage.class, name = "PERCENTAGE"),
-    @JsonSubTypes.Type(value = CouponDiscount.Fixed.class, name = "FIXED"),
-    @JsonSubTypes.Type(value = CouponDiscount.Credit.class, name = "CREDIT")
+    @JsonSubTypes.Type(value = CouponDiscount.Percentage.class, name = "percentage"),
+    @JsonSubTypes.Type(value = CouponDiscount.Fixed.class, name = "fixed"),
+    @JsonSubTypes.Type(value = CouponDiscount.Credit.class, name = "credit")
 })
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -54,7 +59,7 @@ public abstract class CouponDiscount {
     public abstract String type();
 
     /**
-     * Whether this is the {@code PERCENTAGE} variant.
+     * Whether this is the {@code percentage} variant.
      *
      * @return whether it is
      */
@@ -63,7 +68,7 @@ public abstract class CouponDiscount {
     }
 
     /**
-     * This value as the {@code PERCENTAGE} variant.
+     * This value as the {@code percentage} variant.
      *
      * @return the variant
      * @throws IllegalStateException if this is another variant
@@ -72,11 +77,11 @@ public abstract class CouponDiscount {
         if (this instanceof Percentage) {
             return (Percentage) this;
         }
-        throw new IllegalStateException("not the PERCENTAGE variant: " + type());
+        throw new IllegalStateException("not the percentage variant: " + type());
     }
 
     /**
-     * Whether this is the {@code FIXED} variant.
+     * Whether this is the {@code fixed} variant.
      *
      * @return whether it is
      */
@@ -85,7 +90,7 @@ public abstract class CouponDiscount {
     }
 
     /**
-     * This value as the {@code FIXED} variant.
+     * This value as the {@code fixed} variant.
      *
      * @return the variant
      * @throws IllegalStateException if this is another variant
@@ -94,11 +99,11 @@ public abstract class CouponDiscount {
         if (this instanceof Fixed) {
             return (Fixed) this;
         }
-        throw new IllegalStateException("not the FIXED variant: " + type());
+        throw new IllegalStateException("not the fixed variant: " + type());
     }
 
     /**
-     * Whether this is the {@code CREDIT} variant.
+     * Whether this is the {@code credit} variant.
      *
      * @return whether it is
      */
@@ -107,7 +112,7 @@ public abstract class CouponDiscount {
     }
 
     /**
-     * This value as the {@code CREDIT} variant.
+     * This value as the {@code credit} variant.
      *
      * @return the variant
      * @throws IllegalStateException if this is another variant
@@ -116,7 +121,7 @@ public abstract class CouponDiscount {
         if (this instanceof Credit) {
             return (Credit) this;
         }
-        throw new IllegalStateException("not the CREDIT variant: " + type());
+        throw new IllegalStateException("not the credit variant: " + type());
     }
 
     /**
@@ -157,7 +162,7 @@ public abstract class CouponDiscount {
      */
     public interface Visitor<R> {
         /**
-         * Visits the {@code PERCENTAGE} variant.
+         * Visits the {@code percentage} variant.
          *
          * @param value the variant
          * @return the result
@@ -165,7 +170,7 @@ public abstract class CouponDiscount {
         R visitPercentage(PercentageDiscount value);
 
         /**
-         * Visits the {@code FIXED} variant.
+         * Visits the {@code fixed} variant.
          *
          * @param value the variant
          * @return the result
@@ -173,7 +178,7 @@ public abstract class CouponDiscount {
         R visitFixed(FixedDiscount value);
 
         /**
-         * Visits the {@code CREDIT} variant.
+         * Visits the {@code credit} variant.
          *
          * @param value the variant
          * @return the result
@@ -213,8 +218,8 @@ public abstract class CouponDiscount {
         return Utils.json(this);
     }
 
-    /** The {@code PERCENTAGE} variant. */
-    @JsonTypeName("PERCENTAGE")
+    /** The {@code percentage} variant. */
+    @JsonTypeName("percentage")
     public static final class Percentage extends CouponDiscount {
         @JsonUnwrapped
         @JsonIgnoreProperties(value = "type", allowSetters = true)
@@ -244,7 +249,7 @@ public abstract class CouponDiscount {
         @Override
         @JsonProperty("type")
         public String type() {
-            return "PERCENTAGE";
+            return "percentage";
         }
 
         /**
@@ -284,8 +289,8 @@ public abstract class CouponDiscount {
         }
     }
 
-    /** The {@code FIXED} variant. */
-    @JsonTypeName("FIXED")
+    /** The {@code fixed} variant. */
+    @JsonTypeName("fixed")
     public static final class Fixed extends CouponDiscount {
         @JsonUnwrapped
         @JsonIgnoreProperties(value = "type", allowSetters = true)
@@ -315,7 +320,7 @@ public abstract class CouponDiscount {
         @Override
         @JsonProperty("type")
         public String type() {
-            return "FIXED";
+            return "fixed";
         }
 
         /**
@@ -355,8 +360,8 @@ public abstract class CouponDiscount {
         }
     }
 
-    /** The {@code CREDIT} variant. */
-    @JsonTypeName("CREDIT")
+    /** The {@code credit} variant. */
+    @JsonTypeName("credit")
     public static final class Credit extends CouponDiscount {
         @JsonUnwrapped
         @JsonIgnoreProperties(value = "type", allowSetters = true)
@@ -386,7 +391,7 @@ public abstract class CouponDiscount {
         @Override
         @JsonProperty("type")
         public String type() {
-            return "CREDIT";
+            return "credit";
         }
 
         /**

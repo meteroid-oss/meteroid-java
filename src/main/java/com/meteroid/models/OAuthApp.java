@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
@@ -22,7 +21,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * An OAuth application registered by a platform
+ * An OAuth application of the platform: what an organization authorizes on the consent screen, and
+ * the client that exchanges its codes for tokens at <code>/api/v2/oauth/token</code>.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -33,6 +33,9 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class OAuthApp {
+    @JsonProperty("active")
+    private Boolean active;
+
     @JsonProperty("client_id")
     private String clientId;
 
@@ -45,14 +48,8 @@ public final class OAuthApp {
     @JsonProperty("id")
     private String id;
 
-    @JsonProperty("is_active")
-    private Boolean isActive;
-
     @JsonProperty("name")
     private String name;
-
-    @JsonProperty("organization_id")
-    private String organizationId;
 
     @JsonProperty("redirect_uris")
     private List<String> redirectUris;
@@ -61,21 +58,20 @@ public final class OAuthApp {
     private List<String> scopes;
 
     @JsonProperty("updated_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> updatedAt = JsonField.missing();
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private OffsetDateTime updatedAt;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private OAuthApp() {}
 
     private OAuthApp(Builder builder) {
+        this.active = builder.active;
         this.clientId = builder.clientId;
         this.clientSecretHint = builder.clientSecretHint;
         this.createdAt = builder.createdAt;
         this.id = builder.id;
-        this.isActive = builder.isActive;
         this.name = builder.name;
-        this.organizationId = builder.organizationId;
         this.redirectUris = Utils.copyList(builder.redirectUris);
         this.scopes = Utils.copyList(builder.scopes);
         this.updatedAt = builder.updatedAt;
@@ -98,13 +94,12 @@ public final class OAuthApp {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
+        builder.active = active;
         builder.clientId = clientId;
         builder.clientSecretHint = clientSecretHint;
         builder.createdAt = createdAt;
         builder.id = id;
-        builder.isActive = isActive;
         builder.name = name;
-        builder.organizationId = organizationId;
         builder.redirectUris = Utils.mutableList(redirectUris);
         builder.scopes = Utils.mutableList(scopes);
         builder.updatedAt = updatedAt;
@@ -113,7 +108,16 @@ public final class OAuthApp {
     }
 
     /**
-     * The {@code client_id} property.
+     * An inactive app cannot be authorized.
+     *
+     * @return the value, never null
+     */
+    public Boolean active() {
+        return Utils.required(active, "active");
+    }
+
+    /**
+     * The OAuth <code>client_id</code> the app's client authenticates with.
      *
      * @return the value, never null
      */
@@ -122,7 +126,7 @@ public final class OAuthApp {
     }
 
     /**
-     * The {@code client_secret_hint} property.
+     * The secret's last characters, to tell which one a client holds.
      *
      * @return the value, never null
      */
@@ -149,15 +153,6 @@ public final class OAuthApp {
     }
 
     /**
-     * The {@code is_active} property.
-     *
-     * @return the value, never null
-     */
-    public Boolean isActive() {
-        return Utils.required(isActive, "is_active");
-    }
-
-    /**
      * The {@code name} property.
      *
      * @return the value, never null
@@ -167,16 +162,7 @@ public final class OAuthApp {
     }
 
     /**
-     * The {@code organization_id} property.
-     *
-     * @return the value, never null
-     */
-    public String organizationId() {
-        return Utils.required(organizationId, "organization_id");
-    }
-
-    /**
-     * The {@code redirect_uris} property.
+     * Where the authorization endpoint may send the code back, matched exactly.
      *
      * @return the value, never null
      */
@@ -185,7 +171,8 @@ public final class OAuthApp {
     }
 
     /**
-     * The {@code scopes} property.
+     * The scopes the app may be granted (<code>connect:full</code>, <code>billing:read</code>…),
+     * OAuth's own names.
      *
      * @return the value, never null
      */
@@ -194,12 +181,12 @@ public final class OAuthApp {
     }
 
     /**
-     * The {@code updated_at} property.
+     * Null: never changed since its creation.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
     public Optional<OffsetDateTime> updatedAt() {
-        return updatedAt.asOptional();
+        return Optional.ofNullable(updatedAt);
     }
 
     /**
@@ -230,13 +217,12 @@ public final class OAuthApp {
             return false;
         }
         OAuthApp that = (OAuthApp) o;
-        return Objects.equals(clientId, that.clientId)
+        return Objects.equals(active, that.active)
+                && Objects.equals(clientId, that.clientId)
                 && Objects.equals(clientSecretHint, that.clientSecretHint)
                 && Objects.equals(createdAt, that.createdAt)
                 && Objects.equals(id, that.id)
-                && Objects.equals(isActive, that.isActive)
                 && Objects.equals(name, that.name)
-                && Objects.equals(organizationId, that.organizationId)
                 && Objects.equals(redirectUris, that.redirectUris)
                 && Objects.equals(scopes, that.scopes)
                 && Objects.equals(updatedAt, that.updatedAt)
@@ -246,13 +232,12 @@ public final class OAuthApp {
     @Override
     public int hashCode() {
         return Objects.hash(
+                active,
                 clientId,
                 clientSecretHint,
                 createdAt,
                 id,
-                isActive,
                 name,
-                organizationId,
                 redirectUris,
                 scopes,
                 updatedAt,
@@ -262,7 +247,9 @@ public final class OAuthApp {
     @Override
     public String toString() {
         return "OAuthApp{"
-                + "clientId="
+                + "active="
+                + active
+                + ", clientId="
                 + clientId
                 + ", clientSecretHint="
                 + clientSecretHint
@@ -270,12 +257,8 @@ public final class OAuthApp {
                 + createdAt
                 + ", id="
                 + id
-                + ", isActive="
-                + isActive
                 + ", name="
                 + name
-                + ", organizationId="
-                + organizationId
                 + ", redirectUris="
                 + redirectUris
                 + ", scopes="
@@ -289,22 +272,32 @@ public final class OAuthApp {
 
     /** Builds {@link OAuthApp}. */
     public static final class Builder {
+        private Boolean active;
         private String clientId;
         private String clientSecretHint;
         private OffsetDateTime createdAt;
         private String id;
-        private Boolean isActive;
         private String name;
-        private String organizationId;
         private List<String> redirectUris;
         private List<String> scopes;
-        private JsonField<OffsetDateTime> updatedAt = JsonField.missing();
+        private OffsetDateTime updatedAt;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code client_id} property.
+         * An inactive app cannot be authorized.
+         *
+         * @param active the value
+         * @return this builder
+         */
+        public Builder active(Boolean active) {
+            this.active = active;
+            return this;
+        }
+
+        /**
+         * The OAuth <code>client_id</code> the app's client authenticates with.
          *
          * @param clientId the value
          * @return this builder
@@ -315,7 +308,7 @@ public final class OAuthApp {
         }
 
         /**
-         * The {@code client_secret_hint} property.
+         * The secret's last characters, to tell which one a client holds.
          *
          * @param clientSecretHint the value
          * @return this builder
@@ -348,17 +341,6 @@ public final class OAuthApp {
         }
 
         /**
-         * The {@code is_active} property.
-         *
-         * @param isActive the value
-         * @return this builder
-         */
-        public Builder isActive(Boolean isActive) {
-            this.isActive = isActive;
-            return this;
-        }
-
-        /**
          * The {@code name} property.
          *
          * @param name the value
@@ -370,18 +352,7 @@ public final class OAuthApp {
         }
 
         /**
-         * The {@code organization_id} property.
-         *
-         * @param organizationId the value
-         * @return this builder
-         */
-        public Builder organizationId(String organizationId) {
-            this.organizationId = organizationId;
-            return this;
-        }
-
-        /**
-         * The {@code redirect_uris} property.
+         * Where the authorization endpoint may send the code back, matched exactly.
          *
          * @param redirectUris the value
          * @return this builder
@@ -406,7 +377,8 @@ public final class OAuthApp {
         }
 
         /**
-         * The {@code scopes} property.
+         * The scopes the app may be granted (<code>connect:full</code>, <code>billing:read</code>
+         * …), OAuth's own names.
          *
          * @param scopes the value
          * @return this builder
@@ -431,13 +403,13 @@ public final class OAuthApp {
         }
 
         /**
-         * The {@code updated_at} property.
+         * Null: never changed since its creation.
          *
-         * @param updatedAt the value, null to send an explicit {@code null}
+         * @param updatedAt the value
          * @return this builder
          */
         public Builder updatedAt(OffsetDateTime updatedAt) {
-            this.updatedAt = JsonField.ofNullable(updatedAt);
+            this.updatedAt = updatedAt;
             return this;
         }
 
@@ -482,13 +454,12 @@ public final class OAuthApp {
          * @throws IllegalStateException when a required property is not set
          */
         public OAuthApp build() {
+            Utils.checkRequired(active, "active");
             Utils.checkRequired(clientId, "client_id");
             Utils.checkRequired(clientSecretHint, "client_secret_hint");
             Utils.checkRequired(createdAt, "created_at");
             Utils.checkRequired(id, "id");
-            Utils.checkRequired(isActive, "is_active");
             Utils.checkRequired(name, "name");
-            Utils.checkRequired(organizationId, "organization_id");
             Utils.checkRequired(redirectUris, "redirect_uris");
             Utils.checkRequired(scopes, "scopes");
             return new OAuthApp(this);

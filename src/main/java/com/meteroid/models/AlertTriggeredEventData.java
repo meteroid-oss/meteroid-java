@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.LocalDate;
@@ -22,7 +21,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A monitor crossed its condition, or customers entered a signal's segment.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -30,11 +33,11 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class AlertTriggeredEventData {
-    @JsonProperty("alert_id")
-    private String alertId;
+    @JsonProperty("alert")
+    private String alert;
 
-    @JsonProperty("customer_ids")
-    private List<String> customerIds;
+    @JsonProperty("customers")
+    private List<String> customers;
 
     @JsonProperty("kind")
     private String kind;
@@ -55,8 +58,7 @@ public final class AlertTriggeredEventData {
     private OffsetDateTime triggeredAt;
 
     @JsonProperty("value")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Double> value = JsonField.missing();
+    private Double value;
 
     @JsonProperty("window_date")
     private LocalDate windowDate;
@@ -66,8 +68,8 @@ public final class AlertTriggeredEventData {
     private AlertTriggeredEventData() {}
 
     private AlertTriggeredEventData(Builder builder) {
-        this.alertId = builder.alertId;
-        this.customerIds = Utils.copyList(builder.customerIds);
+        this.alert = builder.alert;
+        this.customers = Utils.copyList(builder.customers);
         this.kind = builder.kind;
         this.metricKey = builder.metricKey;
         this.name = builder.name;
@@ -95,8 +97,8 @@ public final class AlertTriggeredEventData {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.alertId = alertId;
-        builder.customerIds = Utils.mutableList(customerIds);
+        builder.alert = alert;
+        builder.customers = Utils.mutableList(customers);
         builder.kind = kind;
         builder.metricKey = metricKey;
         builder.name = name;
@@ -110,12 +112,12 @@ public final class AlertTriggeredEventData {
     }
 
     /**
-     * The {@code alert_id} property.
+     * The {@code alert} property.
      *
      * @return the value, never null
      */
-    public String alertId() {
-        return Utils.required(alertId, "alert_id");
+    public String alert() {
+        return Utils.required(alert, "alert");
     }
 
     /**
@@ -123,13 +125,12 @@ public final class AlertTriggeredEventData {
      *
      * @return the value, never null
      */
-    public List<String> customerIds() {
-        return Utils.required(customerIds, "customer_ids");
+    public List<String> customers() {
+        return Utils.required(customers, "customers");
     }
 
     /**
-     * <code>monitor</code> (a metric crossing its condition) or <code>signal</code> (customers
-     * entering a segment).
+     * <code>monitor</code> or <code>signal</code>.
      *
      * @return the value, never null
      */
@@ -185,10 +186,10 @@ public final class AlertTriggeredEventData {
     /**
      * The monitor's value; absent for a signal.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<Double> value() {
-        return value.asOptional();
+        return Optional.ofNullable(value);
     }
 
     /**
@@ -228,8 +229,8 @@ public final class AlertTriggeredEventData {
             return false;
         }
         AlertTriggeredEventData that = (AlertTriggeredEventData) o;
-        return Objects.equals(alertId, that.alertId)
-                && Objects.equals(customerIds, that.customerIds)
+        return Objects.equals(alert, that.alert)
+                && Objects.equals(customers, that.customers)
                 && Objects.equals(kind, that.kind)
                 && Objects.equals(metricKey, that.metricKey)
                 && Objects.equals(name, that.name)
@@ -244,8 +245,8 @@ public final class AlertTriggeredEventData {
     @Override
     public int hashCode() {
         return Objects.hash(
-                alertId,
-                customerIds,
+                alert,
+                customers,
                 kind,
                 metricKey,
                 name,
@@ -260,10 +261,10 @@ public final class AlertTriggeredEventData {
     @Override
     public String toString() {
         return "AlertTriggeredEventData{"
-                + "alertId="
-                + alertId
-                + ", customerIds="
-                + customerIds
+                + "alert="
+                + alert
+                + ", customers="
+                + customers
                 + ", kind="
                 + kind
                 + ", metricKey="
@@ -287,59 +288,58 @@ public final class AlertTriggeredEventData {
 
     /** Builds {@link AlertTriggeredEventData}. */
     public static final class Builder {
-        private String alertId;
-        private List<String> customerIds;
+        private String alert;
+        private List<String> customers;
         private String kind;
         private String metricKey;
         private String name;
         private String severity;
         private String summary;
         private OffsetDateTime triggeredAt;
-        private JsonField<Double> value = JsonField.missing();
+        private Double value;
         private LocalDate windowDate;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code alert_id} property.
+         * The {@code alert} property.
          *
-         * @param alertId the value
+         * @param alert the value
          * @return this builder
          */
-        public Builder alertId(String alertId) {
-            this.alertId = alertId;
+        public Builder alert(String alert) {
+            this.alert = alert;
             return this;
         }
 
         /**
          * The customers a signal flagged, at most 100.
          *
-         * @param customerIds the value
+         * @param customers the value
          * @return this builder
          */
-        public Builder customerIds(List<String> customerIds) {
-            this.customerIds = Utils.mutableList(customerIds);
+        public Builder customers(List<String> customers) {
+            this.customers = Utils.mutableList(customers);
             return this;
         }
 
         /**
-         * Adds an item to {@code customer_ids}.
+         * Adds an item to {@code customers}.
          *
          * @param item the item
          * @return this builder
          */
-        public Builder addCustomerIdsItem(String item) {
-            if (this.customerIds == null) {
-                this.customerIds = new ArrayList<>();
+        public Builder addCustomersItem(String item) {
+            if (this.customers == null) {
+                this.customers = new ArrayList<>();
             }
-            this.customerIds.add(item);
+            this.customers.add(item);
             return this;
         }
 
         /**
-         * <code>monitor</code> (a metric crossing its condition) or <code>signal</code> (customers
-         * entering a segment).
+         * <code>monitor</code> or <code>signal</code>.
          *
          * @param kind the value
          * @return this builder
@@ -407,11 +407,11 @@ public final class AlertTriggeredEventData {
         /**
          * The monitor's value; absent for a signal.
          *
-         * @param value the value, null to send an explicit {@code null}
+         * @param value the value
          * @return this builder
          */
         public Builder value(Double value) {
-            this.value = JsonField.ofNullable(value);
+            this.value = value;
             return this;
         }
 
@@ -467,8 +467,8 @@ public final class AlertTriggeredEventData {
          * @throws IllegalStateException when a required property is not set
          */
         public AlertTriggeredEventData build() {
-            Utils.checkRequired(alertId, "alert_id");
-            Utils.checkRequired(customerIds, "customer_ids");
+            Utils.checkRequired(alert, "alert");
+            Utils.checkRequired(customers, "customers");
             Utils.checkRequired(kind, "kind");
             Utils.checkRequired(metricKey, "metric_key");
             Utils.checkRequired(name, "name");

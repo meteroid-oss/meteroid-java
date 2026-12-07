@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.math.BigDecimal;
@@ -21,8 +20,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A limit counted from a credit balance: the credit in its unit the deciding subscription can
- * spend, as the check read it.
+ * A limit counted from credits: the credit in its unit the deciding subscription can spend, as the
+ * check read it.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -42,9 +41,8 @@ public final class CreditBalanceExplain {
     @JsonProperty("live")
     private Boolean live;
 
-    @JsonProperty("wallet_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> walletId = JsonField.missing();
+    @JsonProperty("wallet")
+    private String wallet;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -54,7 +52,7 @@ public final class CreditBalanceExplain {
         this.asOf = builder.asOf;
         this.balance = builder.balance;
         this.live = builder.live;
-        this.walletId = builder.walletId;
+        this.wallet = builder.wallet;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -77,7 +75,7 @@ public final class CreditBalanceExplain {
         builder.asOf = asOf;
         builder.balance = balance;
         builder.live = live;
-        builder.walletId = walletId;
+        builder.wallet = wallet;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
@@ -113,10 +111,10 @@ public final class CreditBalanceExplain {
     /**
      * Absent without a wallet in the unit, which reads 0.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<String> walletId() {
-        return walletId.asOptional();
+    public Optional<String> wallet() {
+        return Optional.ofNullable(wallet);
     }
 
     /**
@@ -150,13 +148,13 @@ public final class CreditBalanceExplain {
         return Objects.equals(asOf, that.asOf)
                 && Objects.equals(balance, that.balance)
                 && Objects.equals(live, that.live)
-                && Objects.equals(walletId, that.walletId)
+                && Objects.equals(wallet, that.wallet)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(asOf, balance, live, walletId, additionalProperties);
+        return Objects.hash(asOf, balance, live, wallet, additionalProperties);
     }
 
     @Override
@@ -168,8 +166,8 @@ public final class CreditBalanceExplain {
                 + balance
                 + ", live="
                 + live
-                + ", walletId="
-                + walletId
+                + ", wallet="
+                + wallet
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -180,7 +178,7 @@ public final class CreditBalanceExplain {
         private OffsetDateTime asOf;
         private BigDecimal balance;
         private Boolean live;
-        private JsonField<String> walletId = JsonField.missing();
+        private String wallet;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
@@ -222,11 +220,11 @@ public final class CreditBalanceExplain {
         /**
          * Absent without a wallet in the unit, which reads 0.
          *
-         * @param walletId the value, null to send an explicit {@code null}
+         * @param wallet the value
          * @return this builder
          */
-        public Builder walletId(String walletId) {
-            this.walletId = JsonField.ofNullable(walletId);
+        public Builder wallet(String wallet) {
+            this.wallet = wallet;
             return this;
         }
 

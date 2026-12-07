@@ -17,7 +17,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Credit on account that only one subscription can use.
+ * Credit that only one subscription can use.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -31,8 +31,8 @@ public final class SubscriptionCredit {
     @JsonProperty("credit_on_account")
     private Long creditOnAccount;
 
-    @JsonProperty("subscription_id")
-    private String subscriptionId;
+    @JsonProperty("subscription")
+    private SubscriptionRef subscription;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -40,7 +40,7 @@ public final class SubscriptionCredit {
 
     private SubscriptionCredit(Builder builder) {
         this.creditOnAccount = builder.creditOnAccount;
-        this.subscriptionId = builder.subscriptionId;
+        this.subscription = builder.subscription;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -61,13 +61,13 @@ public final class SubscriptionCredit {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.creditOnAccount = creditOnAccount;
-        builder.subscriptionId = subscriptionId;
+        builder.subscription = subscription;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * In minor units of the wallet.
+     * Its credit on account, in minor units of the wallet.
      *
      * @return the value, never null
      */
@@ -76,12 +76,12 @@ public final class SubscriptionCredit {
     }
 
     /**
-     * The {@code subscription_id} property.
+     * The subscription it pays the charges of.
      *
      * @return the value, never null
      */
-    public String subscriptionId() {
-        return Utils.required(subscriptionId, "subscription_id");
+    public SubscriptionRef subscription() {
+        return Utils.required(subscription, "subscription");
     }
 
     /**
@@ -113,13 +113,13 @@ public final class SubscriptionCredit {
         }
         SubscriptionCredit that = (SubscriptionCredit) o;
         return Objects.equals(creditOnAccount, that.creditOnAccount)
-                && Objects.equals(subscriptionId, that.subscriptionId)
+                && Objects.equals(subscription, that.subscription)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(creditOnAccount, subscriptionId, additionalProperties);
+        return Objects.hash(creditOnAccount, subscription, additionalProperties);
     }
 
     @Override
@@ -127,8 +127,8 @@ public final class SubscriptionCredit {
         return "SubscriptionCredit{"
                 + "creditOnAccount="
                 + creditOnAccount
-                + ", subscriptionId="
-                + subscriptionId
+                + ", subscription="
+                + subscription
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -137,13 +137,13 @@ public final class SubscriptionCredit {
     /** Builds {@link SubscriptionCredit}. */
     public static final class Builder {
         private Long creditOnAccount;
-        private String subscriptionId;
+        private SubscriptionRef subscription;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * In minor units of the wallet.
+         * Its credit on account, in minor units of the wallet.
          *
          * @param creditOnAccount the value
          * @return this builder
@@ -154,13 +154,13 @@ public final class SubscriptionCredit {
         }
 
         /**
-         * The {@code subscription_id} property.
+         * The subscription it pays the charges of.
          *
-         * @param subscriptionId the value
+         * @param subscription the value
          * @return this builder
          */
-        public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = subscriptionId;
+        public Builder subscription(SubscriptionRef subscription) {
+            this.subscription = subscription;
             return this;
         }
 
@@ -206,7 +206,7 @@ public final class SubscriptionCredit {
          */
         public SubscriptionCredit build() {
             Utils.checkRequired(creditOnAccount, "credit_on_account");
-            Utils.checkRequired(subscriptionId, "subscription_id");
+            Utils.checkRequired(subscription, "subscription");
             return new SubscriptionCredit(this);
         }
     }

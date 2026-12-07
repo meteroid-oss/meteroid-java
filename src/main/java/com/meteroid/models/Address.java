@@ -18,7 +18,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A postal address; every part may be left out.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -42,13 +46,13 @@ public final class Address {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> line2 = JsonField.missing();
 
+    @JsonProperty("postal_code")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> postalCode = JsonField.missing();
+
     @JsonProperty("state")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> state = JsonField.missing();
-
-    @JsonProperty("zip_code")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> zipCode = JsonField.missing();
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -59,8 +63,8 @@ public final class Address {
         this.country = builder.country;
         this.line1 = builder.line1;
         this.line2 = builder.line2;
+        this.postalCode = builder.postalCode;
         this.state = builder.state;
-        this.zipCode = builder.zipCode;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -84,14 +88,14 @@ public final class Address {
         builder.country = country;
         builder.line1 = line1;
         builder.line2 = line2;
+        builder.postalCode = postalCode;
         builder.state = state;
-        builder.zipCode = zipCode;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The {@code city} property.
+     * The city or locality.
      *
      * @return the value, empty when unset or null
      */
@@ -100,7 +104,7 @@ public final class Address {
     }
 
     /**
-     * The {@code country} property.
+     * ISO 3166-1 alpha-2.
      *
      * @return the value, empty when unset or null
      */
@@ -109,7 +113,7 @@ public final class Address {
     }
 
     /**
-     * The {@code line1} property.
+     * The street and number.
      *
      * @return the value, empty when unset or null
      */
@@ -118,7 +122,7 @@ public final class Address {
     }
 
     /**
-     * The {@code line2} property.
+     * The rest of the street address: a building, a suite, a floor.
      *
      * @return the value, empty when unset or null
      */
@@ -127,21 +131,21 @@ public final class Address {
     }
 
     /**
-     * The {@code state} property.
+     * The postal or ZIP code.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> postalCode() {
+        return postalCode.asOptional();
+    }
+
+    /**
+     * State, province or region.
      *
      * @return the value, empty when unset or null
      */
     public Optional<String> state() {
         return state.asOptional();
-    }
-
-    /**
-     * The {@code zip_code} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> zipCode() {
-        return zipCode.asOptional();
     }
 
     /**
@@ -176,14 +180,14 @@ public final class Address {
                 && Objects.equals(country, that.country)
                 && Objects.equals(line1, that.line1)
                 && Objects.equals(line2, that.line2)
+                && Objects.equals(postalCode, that.postalCode)
                 && Objects.equals(state, that.state)
-                && Objects.equals(zipCode, that.zipCode)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(city, country, line1, line2, state, zipCode, additionalProperties);
+        return Objects.hash(city, country, line1, line2, postalCode, state, additionalProperties);
     }
 
     @Override
@@ -197,10 +201,10 @@ public final class Address {
                 + line1
                 + ", line2="
                 + line2
+                + ", postalCode="
+                + postalCode
                 + ", state="
                 + state
-                + ", zipCode="
-                + zipCode
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -212,14 +216,14 @@ public final class Address {
         private JsonField<String> country = JsonField.missing();
         private JsonField<String> line1 = JsonField.missing();
         private JsonField<String> line2 = JsonField.missing();
+        private JsonField<String> postalCode = JsonField.missing();
         private JsonField<String> state = JsonField.missing();
-        private JsonField<String> zipCode = JsonField.missing();
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code city} property.
+         * The city or locality.
          *
          * @param city the value, null to send an explicit {@code null}
          * @return this builder
@@ -230,7 +234,7 @@ public final class Address {
         }
 
         /**
-         * The {@code country} property.
+         * ISO 3166-1 alpha-2.
          *
          * @param country the value, null to send an explicit {@code null}
          * @return this builder
@@ -241,7 +245,7 @@ public final class Address {
         }
 
         /**
-         * The {@code line1} property.
+         * The street and number.
          *
          * @param line1 the value, null to send an explicit {@code null}
          * @return this builder
@@ -252,7 +256,7 @@ public final class Address {
         }
 
         /**
-         * The {@code line2} property.
+         * The rest of the street address: a building, a suite, a floor.
          *
          * @param line2 the value, null to send an explicit {@code null}
          * @return this builder
@@ -263,24 +267,24 @@ public final class Address {
         }
 
         /**
-         * The {@code state} property.
+         * The postal or ZIP code.
+         *
+         * @param postalCode the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder postalCode(String postalCode) {
+            this.postalCode = JsonField.ofNullable(postalCode);
+            return this;
+        }
+
+        /**
+         * State, province or region.
          *
          * @param state the value, null to send an explicit {@code null}
          * @return this builder
          */
         public Builder state(String state) {
             this.state = JsonField.ofNullable(state);
-            return this;
-        }
-
-        /**
-         * The {@code zip_code} property.
-         *
-         * @param zipCode the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder zipCode(String zipCode) {
-            this.zipCode = JsonField.ofNullable(zipCode);
             return this;
         }
 

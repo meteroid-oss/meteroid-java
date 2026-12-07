@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.util.Collections;
@@ -18,7 +17,12 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A quote's event: what it observed beside the quote as it reads when the event is processed. A
+ * quote gone by then is named by its id and customer alone.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -26,24 +30,47 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class QuoteEventData {
-    @JsonProperty("customer_id")
-    private String customerId;
+    @JsonProperty("custom_properties")
+    private Map<String, Object> customProperties;
 
-    @JsonProperty("quote_id")
-    private String quoteId;
+    @JsonProperty("customer")
+    private CustomerRef customer;
 
-    @JsonProperty("subscription_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> subscriptionId = JsonField.missing();
+    @JsonProperty("hubspot_deal_id")
+    private String hubspotDealId;
+
+    @JsonProperty("number")
+    private String number;
+
+    @JsonProperty("quote")
+    private String quote;
+
+    @JsonProperty("reason")
+    private String reason;
+
+    @JsonProperty("status")
+    private QuoteStatus status;
+
+    @JsonProperty("subscription")
+    private SubscriptionRef subscription;
+
+    @JsonProperty("totals")
+    private QuoteTotals totals;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private QuoteEventData() {}
 
     private QuoteEventData(Builder builder) {
-        this.customerId = builder.customerId;
-        this.quoteId = builder.quoteId;
-        this.subscriptionId = builder.subscriptionId;
+        this.customProperties = Utils.copyMap(builder.customProperties);
+        this.customer = builder.customer;
+        this.hubspotDealId = builder.hubspotDealId;
+        this.number = builder.number;
+        this.quote = builder.quote;
+        this.reason = builder.reason;
+        this.status = builder.status;
+        this.subscription = builder.subscription;
+        this.totals = builder.totals;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -63,38 +90,98 @@ public final class QuoteEventData {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.customerId = customerId;
-        builder.quoteId = quoteId;
-        builder.subscriptionId = subscriptionId;
+        builder.customProperties = Utils.mutableMap(customProperties);
+        builder.customer = customer;
+        builder.hubspotDealId = hubspotDealId;
+        builder.number = number;
+        builder.quote = quote;
+        builder.reason = reason;
+        builder.status = status;
+        builder.subscription = subscription;
+        builder.totals = totals;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The {@code customer_id} property.
+     * Values of the tenant's quote properties, by key.
      *
-     * @return the value, never null
+     * @return the value, empty when unset
      */
-    public String customerId() {
-        return Utils.required(customerId, "customer_id");
+    public Optional<Map<String, Object>> customProperties() {
+        return Optional.ofNullable(customProperties);
     }
 
     /**
-     * The {@code quote_id} property.
+     * The {@code customer} property.
      *
      * @return the value, never null
      */
-    public String quoteId() {
-        return Utils.required(quoteId, "quote_id");
+    public CustomerRef customer() {
+        return Utils.required(customer, "customer");
     }
 
     /**
-     * The {@code subscription_id} property.
+     * The {@code hubspot_deal_id} property.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<String> subscriptionId() {
-        return subscriptionId.asOptional();
+    public Optional<String> hubspotDealId() {
+        return Optional.ofNullable(hubspotDealId);
+    }
+
+    /**
+     * The {@code number} property.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<String> number() {
+        return Optional.ofNullable(number);
+    }
+
+    /**
+     * The quote's id.
+     *
+     * @return the value, never null
+     */
+    public String quote() {
+        return Utils.required(quote, "quote");
+    }
+
+    /**
+     * The decline's or the cancellation's reason, or why the conversion failed.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<String> reason() {
+        return Optional.ofNullable(reason);
+    }
+
+    /**
+     * The {@code status} property.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<QuoteStatus> status() {
+        return Optional.ofNullable(status);
+    }
+
+    /**
+     * The subscription it created (<code>quote.converted</code>), or converted to.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<SubscriptionRef> subscription() {
+        return Optional.ofNullable(subscription);
+    }
+
+    /**
+     * The {@code totals} property.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<QuoteTotals> totals() {
+        return Optional.ofNullable(totals);
     }
 
     /**
@@ -125,26 +212,54 @@ public final class QuoteEventData {
             return false;
         }
         QuoteEventData that = (QuoteEventData) o;
-        return Objects.equals(customerId, that.customerId)
-                && Objects.equals(quoteId, that.quoteId)
-                && Objects.equals(subscriptionId, that.subscriptionId)
+        return Objects.equals(customProperties, that.customProperties)
+                && Objects.equals(customer, that.customer)
+                && Objects.equals(hubspotDealId, that.hubspotDealId)
+                && Objects.equals(number, that.number)
+                && Objects.equals(quote, that.quote)
+                && Objects.equals(reason, that.reason)
+                && Objects.equals(status, that.status)
+                && Objects.equals(subscription, that.subscription)
+                && Objects.equals(totals, that.totals)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(customerId, quoteId, subscriptionId, additionalProperties);
+        return Objects.hash(
+                customProperties,
+                customer,
+                hubspotDealId,
+                number,
+                quote,
+                reason,
+                status,
+                subscription,
+                totals,
+                additionalProperties);
     }
 
     @Override
     public String toString() {
         return "QuoteEventData{"
-                + "customerId="
-                + customerId
-                + ", quoteId="
-                + quoteId
-                + ", subscriptionId="
-                + subscriptionId
+                + "customProperties="
+                + customProperties
+                + ", customer="
+                + customer
+                + ", hubspotDealId="
+                + hubspotDealId
+                + ", number="
+                + number
+                + ", quote="
+                + quote
+                + ", reason="
+                + reason
+                + ", status="
+                + status
+                + ", subscription="
+                + subscription
+                + ", totals="
+                + totals
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -152,43 +267,140 @@ public final class QuoteEventData {
 
     /** Builds {@link QuoteEventData}. */
     public static final class Builder {
-        private String customerId;
-        private String quoteId;
-        private JsonField<String> subscriptionId = JsonField.missing();
+        private Map<String, Object> customProperties;
+        private CustomerRef customer;
+        private String hubspotDealId;
+        private String number;
+        private String quote;
+        private String reason;
+        private QuoteStatus status;
+        private SubscriptionRef subscription;
+        private QuoteTotals totals;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code customer_id} property.
+         * Values of the tenant's quote properties, by key.
          *
-         * @param customerId the value
+         * @param customProperties the value
          * @return this builder
          */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
+        public Builder customProperties(Map<String, Object> customProperties) {
+            this.customProperties = Utils.mutableMap(customProperties);
             return this;
         }
 
         /**
-         * The {@code quote_id} property.
+         * Puts an entry in {@code custom_properties}.
          *
-         * @param quoteId the value
+         * @param key the key
+         * @param item the item
          * @return this builder
          */
-        public Builder quoteId(String quoteId) {
-            this.quoteId = quoteId;
+        public Builder putCustomPropertiesItem(String key, Object item) {
+            if (this.customProperties == null) {
+                this.customProperties = new LinkedHashMap<>();
+            }
+            this.customProperties.put(key, item);
             return this;
         }
 
         /**
-         * The {@code subscription_id} property.
+         * The {@code customer} property.
          *
-         * @param subscriptionId the value, null to send an explicit {@code null}
+         * @param customer the value
          * @return this builder
          */
-        public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = JsonField.ofNullable(subscriptionId);
+        public Builder customer(CustomerRef customer) {
+            this.customer = customer;
+            return this;
+        }
+
+        /**
+         * The {@code hubspot_deal_id} property.
+         *
+         * @param hubspotDealId the value
+         * @return this builder
+         */
+        public Builder hubspotDealId(String hubspotDealId) {
+            this.hubspotDealId = hubspotDealId;
+            return this;
+        }
+
+        /**
+         * The {@code number} property.
+         *
+         * @param number the value
+         * @return this builder
+         */
+        public Builder number(String number) {
+            this.number = number;
+            return this;
+        }
+
+        /**
+         * The quote's id.
+         *
+         * @param quote the value
+         * @return this builder
+         */
+        public Builder quote(String quote) {
+            this.quote = quote;
+            return this;
+        }
+
+        /**
+         * The decline's or the cancellation's reason, or why the conversion failed.
+         *
+         * @param reason the value
+         * @return this builder
+         */
+        public Builder reason(String reason) {
+            this.reason = reason;
+            return this;
+        }
+
+        /**
+         * The {@code status} property.
+         *
+         * @param status the value
+         * @return this builder
+         */
+        public Builder status(QuoteStatus status) {
+            this.status = status;
+            return this;
+        }
+
+        /**
+         * The {@code status} property.
+         *
+         * @param status the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder status(String status) {
+            return status(QuoteStatus.of(status));
+        }
+
+        /**
+         * The subscription it created (<code>quote.converted</code>), or converted to.
+         *
+         * @param subscription the value
+         * @return this builder
+         */
+        public Builder subscription(SubscriptionRef subscription) {
+            this.subscription = subscription;
+            return this;
+        }
+
+        /**
+         * The {@code totals} property.
+         *
+         * @param totals the value
+         * @return this builder
+         */
+        public Builder totals(QuoteTotals totals) {
+            this.totals = totals;
             return this;
         }
 
@@ -233,8 +445,8 @@ public final class QuoteEventData {
          * @throws IllegalStateException when a required property is not set
          */
         public QuoteEventData build() {
-            Utils.checkRequired(customerId, "customer_id");
-            Utils.checkRequired(quoteId, "quote_id");
+            Utils.checkRequired(customer, "customer");
+            Utils.checkRequired(quote, "quote");
             return new QuoteEventData(this);
         }
     }

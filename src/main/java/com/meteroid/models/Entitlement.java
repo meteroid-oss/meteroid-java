@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
@@ -21,8 +20,9 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * One row. <code>id</code> is its lineage: an edit revokes the row and writes a successor under the
- * same id.
+ * A value given to a feature by its owner (a plan version, an add-on, a subscription, a customer
+ * override or the feature's defaults). Editing a row keeps its id: the edit becomes a new version,
+ * and <code>GET /entitlements/{id}/history</code> lists them all.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -34,62 +34,61 @@ import java.util.Optional;
         setterVisibility = Visibility.NONE)
 public final class Entitlement {
     @JsonProperty("condition")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Map<String, List<String>>> condition = JsonField.missing();
+    private Map<String, List<String>> condition;
 
     @JsonProperty("created_at")
     private OffsetDateTime createdAt;
 
     @JsonProperty("created_by")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Actor> createdBy = JsonField.missing();
+    private ChangeActor createdBy;
+
+    @JsonProperty("credits")
+    private GrantedCredits credits;
 
     @JsonProperty("effect")
     private EntitlementEffect effect;
 
-    @JsonProperty("feature_id")
-    private String featureId;
+    @JsonProperty("feature")
+    private String feature;
 
     @JsonProperty("id")
     private String id;
 
     @JsonProperty("level")
-    private EntitlementLevel level;
+    private LevelKind level;
 
-    @JsonProperty("level_type_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> levelTypeId = JsonField.missing();
+    @JsonProperty("owner")
+    private EntitlementOwner owner;
 
-    @JsonProperty("policy_override")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<FeaturePolicy> policyOverride = JsonField.missing();
+    @JsonProperty("policy")
+    private Policy policy;
+
+    @JsonProperty("reach")
+    private DefaultReach reach;
 
     @JsonProperty("reason")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> reason = JsonField.missing();
+    private String reason;
 
-    @JsonProperty("resource_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> resourceId = JsonField.missing();
+    @JsonProperty("resource")
+    private ResourceRef resource;
+
+    @JsonProperty("resource_type")
+    private String resourceType;
 
     @JsonProperty("revoked_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> revokedAt = JsonField.missing();
+    private OffsetDateTime revokedAt;
 
     @JsonProperty("revoked_by")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> revokedBy = JsonField.missing();
+    private String revokedBy;
 
     @JsonProperty("updated_at")
     private OffsetDateTime updatedAt;
 
     @JsonProperty("valid_from")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> validFrom = JsonField.missing();
+    private OffsetDateTime validFrom;
 
     @JsonProperty("valid_until")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> validUntil = JsonField.missing();
+    private OffsetDateTime validUntil;
 
     @JsonProperty("value")
     private EntitlementValue value;
@@ -99,17 +98,20 @@ public final class Entitlement {
     private Entitlement() {}
 
     private Entitlement(Builder builder) {
-        this.condition = builder.condition.map(Utils::copyMap);
+        this.condition = Utils.copyMap(builder.condition);
         this.createdAt = builder.createdAt;
         this.createdBy = builder.createdBy;
+        this.credits = builder.credits;
         this.effect = builder.effect;
-        this.featureId = builder.featureId;
+        this.feature = builder.feature;
         this.id = builder.id;
         this.level = builder.level;
-        this.levelTypeId = builder.levelTypeId;
-        this.policyOverride = builder.policyOverride;
+        this.owner = builder.owner;
+        this.policy = builder.policy;
+        this.reach = builder.reach;
         this.reason = builder.reason;
-        this.resourceId = builder.resourceId;
+        this.resource = builder.resource;
+        this.resourceType = builder.resourceType;
         this.revokedAt = builder.revokedAt;
         this.revokedBy = builder.revokedBy;
         this.updatedAt = builder.updatedAt;
@@ -135,17 +137,20 @@ public final class Entitlement {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.condition = condition.map(Utils::mutableMap);
+        builder.condition = Utils.mutableMap(condition);
         builder.createdAt = createdAt;
         builder.createdBy = createdBy;
+        builder.credits = credits;
         builder.effect = effect;
-        builder.featureId = featureId;
+        builder.feature = feature;
         builder.id = id;
         builder.level = level;
-        builder.levelTypeId = levelTypeId;
-        builder.policyOverride = policyOverride;
+        builder.owner = owner;
+        builder.policy = policy;
+        builder.reach = reach;
         builder.reason = reason;
-        builder.resourceId = resourceId;
+        builder.resource = resource;
+        builder.resourceType = resourceType;
         builder.revokedAt = revokedAt;
         builder.revokedBy = revokedBy;
         builder.updatedAt = updatedAt;
@@ -157,16 +162,17 @@ public final class Entitlement {
     }
 
     /**
-     * The {@code condition} property.
+     * <code>{"&lt;type&gt;.&lt;attribute&gt;": [values]}</code>: the row applies only where each
+     * attribute holds one of its values.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<Map<String, List<String>>> condition() {
-        return condition.asOptional();
+        return Optional.ofNullable(condition);
     }
 
     /**
-     * When the lineage was created.
+     * When the row was first written.
      *
      * @return the value, never null
      */
@@ -175,16 +181,26 @@ public final class Entitlement {
     }
 
     /**
-     * The {@code created_by} property.
+     * Who wrote this version; absent when it was not recorded.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<Actor> createdBy() {
-        return createdBy.asOptional();
+    public Optional<ChangeActor> createdBy() {
+        return Optional.ofNullable(createdBy);
     }
 
     /**
-     * The {@code effect} property.
+     * A limit counted from credits, in a plan version's or an add-on's list: the credits its credit
+     * charges grant of the unit.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<GrantedCredits> credits() {
+        return Optional.ofNullable(credits);
+    }
+
+    /**
+     * How the value combines with the rows before it.
      *
      * @return the value, never null
      */
@@ -193,16 +209,16 @@ public final class Entitlement {
     }
 
     /**
-     * The {@code feature_id} property.
+     * The feature, by code.
      *
      * @return the value, never null
      */
-    public String featureId() {
-        return Utils.required(featureId, "feature_id");
+    public String feature() {
+        return Utils.required(feature, "feature");
     }
 
     /**
-     * The {@code id} property.
+     * The row's id, kept by its edits.
      *
      * @return the value, never null
      */
@@ -211,70 +227,89 @@ public final class Entitlement {
     }
 
     /**
-     * The {@code level} property.
+     * Where the value applies. A row written without <code>level</code> reads at its feature's
+     * level (<code>applies_per</code>).
      *
      * @return the value, never null
      */
-    public EntitlementLevel level() {
+    public LevelKind level() {
         return Utils.required(level, "level");
     }
 
     /**
-     * The {@code level_type_id} property.
+     * What the row belongs to.
      *
-     * @return the value, empty when unset or null
+     * @return the value, never null
      */
-    public Optional<String> levelTypeId() {
-        return levelTypeId.asOptional();
+    public EntitlementOwner owner() {
+        return Utils.required(owner, "owner");
     }
 
     /**
-     * The {@code policy_override} property.
+     * A <code>set</code> row's own policy for its limit, in place of the feature's.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<FeaturePolicy> policyOverride() {
-        return policyOverride.asOptional();
+    public Optional<Policy> policy() {
+        return Optional.ofNullable(policy);
     }
 
     /**
-     * The {@code reason} property.
+     * A feature's default row: who it reaches.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
+     */
+    public Optional<DefaultReach> reach() {
+        return Optional.ofNullable(reach);
+    }
+
+    /**
+     * Why the row was written, as its writer said.
+     *
+     * @return the value, empty when unset
      */
     public Optional<String> reason() {
-        return reason.asOptional();
+        return Optional.ofNullable(reason);
     }
 
     /**
-     * A customer override on one stored resource.
+     * A customer's override for one of its stored resources only.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<String> resourceId() {
-        return resourceId.asOptional();
+    public Optional<ResourceRef> resource() {
+        return Optional.ofNullable(resource);
     }
 
     /**
-     * History rows: when an edit replaced the row, or it was deleted.
+     * With <code>level: resource_type</code>: the type's code.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
+     */
+    public Optional<String> resourceType() {
+        return Optional.ofNullable(resourceType);
+    }
+
+    /**
+     * When this version stopped applying: replaced by an edit, or revoked.
+     *
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> revokedAt() {
-        return revokedAt.asOptional();
+        return Optional.ofNullable(revokedAt);
     }
 
     /**
-     * The {@code revoked_by} property.
+     * Who revoked it, when it was revoked rather than edited.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> revokedBy() {
-        return revokedBy.asOptional();
+        return Optional.ofNullable(revokedBy);
     }
 
     /**
-     * When this row was written.
+     * When this version was written.
      *
      * @return the value, never null
      */
@@ -283,25 +318,25 @@ public final class Entitlement {
     }
 
     /**
-     * The {@code valid_from} property.
+     * When the row starts applying; absent: from its creation.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> validFrom() {
-        return validFrom.asOptional();
+        return Optional.ofNullable(validFrom);
     }
 
     /**
-     * The {@code valid_until} property.
+     * When the row stops applying; absent: it does not end.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> validUntil() {
-        return validUntil.asOptional();
+        return Optional.ofNullable(validUntil);
     }
 
     /**
-     * The {@code value} property.
+     * What the row gives the feature.
      *
      * @return the value, never null
      */
@@ -340,14 +375,17 @@ public final class Entitlement {
         return Objects.equals(condition, that.condition)
                 && Objects.equals(createdAt, that.createdAt)
                 && Objects.equals(createdBy, that.createdBy)
+                && Objects.equals(credits, that.credits)
                 && Objects.equals(effect, that.effect)
-                && Objects.equals(featureId, that.featureId)
+                && Objects.equals(feature, that.feature)
                 && Objects.equals(id, that.id)
                 && Objects.equals(level, that.level)
-                && Objects.equals(levelTypeId, that.levelTypeId)
-                && Objects.equals(policyOverride, that.policyOverride)
+                && Objects.equals(owner, that.owner)
+                && Objects.equals(policy, that.policy)
+                && Objects.equals(reach, that.reach)
                 && Objects.equals(reason, that.reason)
-                && Objects.equals(resourceId, that.resourceId)
+                && Objects.equals(resource, that.resource)
+                && Objects.equals(resourceType, that.resourceType)
                 && Objects.equals(revokedAt, that.revokedAt)
                 && Objects.equals(revokedBy, that.revokedBy)
                 && Objects.equals(updatedAt, that.updatedAt)
@@ -363,14 +401,17 @@ public final class Entitlement {
                 condition,
                 createdAt,
                 createdBy,
+                credits,
                 effect,
-                featureId,
+                feature,
                 id,
                 level,
-                levelTypeId,
-                policyOverride,
+                owner,
+                policy,
+                reach,
                 reason,
-                resourceId,
+                resource,
+                resourceType,
                 revokedAt,
                 revokedBy,
                 updatedAt,
@@ -389,22 +430,28 @@ public final class Entitlement {
                 + createdAt
                 + ", createdBy="
                 + createdBy
+                + ", credits="
+                + credits
                 + ", effect="
                 + effect
-                + ", featureId="
-                + featureId
+                + ", feature="
+                + feature
                 + ", id="
                 + id
                 + ", level="
                 + level
-                + ", levelTypeId="
-                + levelTypeId
-                + ", policyOverride="
-                + policyOverride
+                + ", owner="
+                + owner
+                + ", policy="
+                + policy
+                + ", reach="
+                + reach
                 + ", reason="
                 + reason
-                + ", resourceId="
-                + resourceId
+                + ", resource="
+                + resource
+                + ", resourceType="
+                + resourceType
                 + ", revokedAt="
                 + revokedAt
                 + ", revokedBy="
@@ -424,35 +471,39 @@ public final class Entitlement {
 
     /** Builds {@link Entitlement}. */
     public static final class Builder {
-        private JsonField<Map<String, List<String>>> condition = JsonField.missing();
+        private Map<String, List<String>> condition;
         private OffsetDateTime createdAt;
-        private JsonField<Actor> createdBy = JsonField.missing();
+        private ChangeActor createdBy;
+        private GrantedCredits credits;
         private EntitlementEffect effect;
-        private String featureId;
+        private String feature;
         private String id;
-        private EntitlementLevel level;
-        private JsonField<String> levelTypeId = JsonField.missing();
-        private JsonField<FeaturePolicy> policyOverride = JsonField.missing();
-        private JsonField<String> reason = JsonField.missing();
-        private JsonField<String> resourceId = JsonField.missing();
-        private JsonField<OffsetDateTime> revokedAt = JsonField.missing();
-        private JsonField<String> revokedBy = JsonField.missing();
+        private LevelKind level;
+        private EntitlementOwner owner;
+        private Policy policy;
+        private DefaultReach reach;
+        private String reason;
+        private ResourceRef resource;
+        private String resourceType;
+        private OffsetDateTime revokedAt;
+        private String revokedBy;
         private OffsetDateTime updatedAt;
-        private JsonField<OffsetDateTime> validFrom = JsonField.missing();
-        private JsonField<OffsetDateTime> validUntil = JsonField.missing();
+        private OffsetDateTime validFrom;
+        private OffsetDateTime validUntil;
         private EntitlementValue value;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code condition} property.
+         * <code>{"&lt;type&gt;.&lt;attribute&gt;": [values]}</code>: the row applies only where
+         * each attribute holds one of its values.
          *
-         * @param condition the value, null to send an explicit {@code null}
+         * @param condition the value
          * @return this builder
          */
         public Builder condition(Map<String, List<String>> condition) {
-            this.condition = JsonField.ofNullable(Utils.mutableMap(condition));
+            this.condition = Utils.mutableMap(condition);
             return this;
         }
 
@@ -464,17 +515,15 @@ public final class Entitlement {
          * @return this builder
          */
         public Builder putConditionItem(String key, List<String> item) {
-            Map<String, List<String>> items = this.condition.orNull();
-            if (items == null) {
-                items = new LinkedHashMap<>();
-                this.condition = JsonField.ofNullable(items);
+            if (this.condition == null) {
+                this.condition = new LinkedHashMap<>();
             }
-            items.put(key, item);
+            this.condition.put(key, item);
             return this;
         }
 
         /**
-         * When the lineage was created.
+         * When the row was first written.
          *
          * @param createdAt the value
          * @return this builder
@@ -485,18 +534,30 @@ public final class Entitlement {
         }
 
         /**
-         * The {@code created_by} property.
+         * Who wrote this version; absent when it was not recorded.
          *
-         * @param createdBy the value, null to send an explicit {@code null}
+         * @param createdBy the value
          * @return this builder
          */
-        public Builder createdBy(Actor createdBy) {
-            this.createdBy = JsonField.ofNullable(createdBy);
+        public Builder createdBy(ChangeActor createdBy) {
+            this.createdBy = createdBy;
             return this;
         }
 
         /**
-         * The {@code effect} property.
+         * A limit counted from credits, in a plan version's or an add-on's list: the credits its
+         * credit charges grant of the unit.
+         *
+         * @param credits the value
+         * @return this builder
+         */
+        public Builder credits(GrantedCredits credits) {
+            this.credits = credits;
+            return this;
+        }
+
+        /**
+         * How the value combines with the rows before it.
          *
          * @param effect the value
          * @return this builder
@@ -507,18 +568,28 @@ public final class Entitlement {
         }
 
         /**
-         * The {@code feature_id} property.
+         * How the value combines with the rows before it.
          *
-         * @param featureId the value
+         * @param effect the value, known to this version of the SDK or not
          * @return this builder
          */
-        public Builder featureId(String featureId) {
-            this.featureId = featureId;
+        public Builder effect(String effect) {
+            return effect(EntitlementEffect.of(effect));
+        }
+
+        /**
+         * The feature, by code.
+         *
+         * @param feature the value
+         * @return this builder
+         */
+        public Builder feature(String feature) {
+            this.feature = feature;
             return this;
         }
 
         /**
-         * The {@code id} property.
+         * The row's id, kept by its edits.
          *
          * @param id the value
          * @return this builder
@@ -529,84 +600,128 @@ public final class Entitlement {
         }
 
         /**
-         * The {@code level} property.
+         * Where the value applies. A row written without <code>level</code> reads at its feature's
+         * level (<code>applies_per</code>).
          *
          * @param level the value
          * @return this builder
          */
-        public Builder level(EntitlementLevel level) {
+        public Builder level(LevelKind level) {
             this.level = level;
             return this;
         }
 
         /**
-         * The {@code level_type_id} property.
+         * Where the value applies. A row written without <code>level</code> reads at its feature's
+         * level (<code>applies_per</code>).
          *
-         * @param levelTypeId the value, null to send an explicit {@code null}
+         * @param level the value, known to this version of the SDK or not
          * @return this builder
          */
-        public Builder levelTypeId(String levelTypeId) {
-            this.levelTypeId = JsonField.ofNullable(levelTypeId);
+        public Builder level(String level) {
+            return level(LevelKind.of(level));
+        }
+
+        /**
+         * What the row belongs to.
+         *
+         * @param owner the value
+         * @return this builder
+         */
+        public Builder owner(EntitlementOwner owner) {
+            this.owner = owner;
             return this;
         }
 
         /**
-         * The {@code policy_override} property.
+         * A <code>set</code> row's own policy for its limit, in place of the feature's.
          *
-         * @param policyOverride the value, null to send an explicit {@code null}
+         * @param policy the value
          * @return this builder
          */
-        public Builder policyOverride(FeaturePolicy policyOverride) {
-            this.policyOverride = JsonField.ofNullable(policyOverride);
+        public Builder policy(Policy policy) {
+            this.policy = policy;
             return this;
         }
 
         /**
-         * The {@code reason} property.
+         * A feature's default row: who it reaches.
          *
-         * @param reason the value, null to send an explicit {@code null}
+         * @param reach the value
+         * @return this builder
+         */
+        public Builder reach(DefaultReach reach) {
+            this.reach = reach;
+            return this;
+        }
+
+        /**
+         * A feature's default row: who it reaches.
+         *
+         * @param reach the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder reach(String reach) {
+            return reach(DefaultReach.of(reach));
+        }
+
+        /**
+         * Why the row was written, as its writer said.
+         *
+         * @param reason the value
          * @return this builder
          */
         public Builder reason(String reason) {
-            this.reason = JsonField.ofNullable(reason);
+            this.reason = reason;
             return this;
         }
 
         /**
-         * A customer override on one stored resource.
+         * A customer's override for one of its stored resources only.
          *
-         * @param resourceId the value, null to send an explicit {@code null}
+         * @param resource the value
          * @return this builder
          */
-        public Builder resourceId(String resourceId) {
-            this.resourceId = JsonField.ofNullable(resourceId);
+        public Builder resource(ResourceRef resource) {
+            this.resource = resource;
             return this;
         }
 
         /**
-         * History rows: when an edit replaced the row, or it was deleted.
+         * With <code>level: resource_type</code>: the type's code.
          *
-         * @param revokedAt the value, null to send an explicit {@code null}
+         * @param resourceType the value
+         * @return this builder
+         */
+        public Builder resourceType(String resourceType) {
+            this.resourceType = resourceType;
+            return this;
+        }
+
+        /**
+         * When this version stopped applying: replaced by an edit, or revoked.
+         *
+         * @param revokedAt the value
          * @return this builder
          */
         public Builder revokedAt(OffsetDateTime revokedAt) {
-            this.revokedAt = JsonField.ofNullable(revokedAt);
+            this.revokedAt = revokedAt;
             return this;
         }
 
         /**
-         * The {@code revoked_by} property.
+         * Who revoked it, when it was revoked rather than edited.
          *
-         * @param revokedBy the value, null to send an explicit {@code null}
+         * @param revokedBy the value
          * @return this builder
          */
         public Builder revokedBy(String revokedBy) {
-            this.revokedBy = JsonField.ofNullable(revokedBy);
+            this.revokedBy = revokedBy;
             return this;
         }
 
         /**
-         * When this row was written.
+         * When this version was written.
          *
          * @param updatedAt the value
          * @return this builder
@@ -617,29 +732,29 @@ public final class Entitlement {
         }
 
         /**
-         * The {@code valid_from} property.
+         * When the row starts applying; absent: from its creation.
          *
-         * @param validFrom the value, null to send an explicit {@code null}
+         * @param validFrom the value
          * @return this builder
          */
         public Builder validFrom(OffsetDateTime validFrom) {
-            this.validFrom = JsonField.ofNullable(validFrom);
+            this.validFrom = validFrom;
             return this;
         }
 
         /**
-         * The {@code valid_until} property.
+         * When the row stops applying; absent: it does not end.
          *
-         * @param validUntil the value, null to send an explicit {@code null}
+         * @param validUntil the value
          * @return this builder
          */
         public Builder validUntil(OffsetDateTime validUntil) {
-            this.validUntil = JsonField.ofNullable(validUntil);
+            this.validUntil = validUntil;
             return this;
         }
 
         /**
-         * The {@code value} property.
+         * What the row gives the feature.
          *
          * @param value the value
          * @return this builder
@@ -692,9 +807,10 @@ public final class Entitlement {
         public Entitlement build() {
             Utils.checkRequired(createdAt, "created_at");
             Utils.checkRequired(effect, "effect");
-            Utils.checkRequired(featureId, "feature_id");
+            Utils.checkRequired(feature, "feature");
             Utils.checkRequired(id, "id");
             Utils.checkRequired(level, "level");
+            Utils.checkRequired(owner, "owner");
             Utils.checkRequired(updatedAt, "updated_at");
             Utils.checkRequired(value, "value");
             return new Entitlement(this);

@@ -9,23 +9,19 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 
 /**
- * A rollout's price change on a subscription: written on it to apply on <code>effective_date</code>
- * (<code>.scheduled</code>), in force (<code>.applied</code>), or withdrawn before its date (<code>
- * .withdrawn</code>).
+ * A rollout's price change on a subscription: written on it to apply on its date (<code>
+ * subscription.price_change.scheduled</code>), in force (<code>.applied</code>), or withdrawn
+ * before it (<code>.withdrawn</code>; a ramp withdrawn after its first step stays at that step's
+ * prices).
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -36,63 +32,27 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class PriceChangeEventData {
-    @JsonProperty("after_amount")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Long> afterAmount = JsonField.missing();
-
-    @JsonProperty("before_amount")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Long> beforeAmount = JsonField.missing();
-
-    @JsonProperty("currency")
-    private String currency;
-
-    @JsonProperty("customer_id")
-    private String customerId;
-
-    @JsonProperty("effective_date")
-    private LocalDate effectiveDate;
-
-    @JsonProperty("first_step_amount")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Long> firstStepAmount = JsonField.missing();
-
-    @JsonProperty("lines")
-    private List<PriceChangeLine> lines;
+    @JsonProperty("customer")
+    private CustomerRef customer;
 
     @JsonProperty("occurred_at")
     private OffsetDateTime occurredAt;
 
-    @JsonProperty("period_months")
-    private Integer periodMonths;
+    @JsonProperty("price_change")
+    private PriceChange priceChange;
 
-    @JsonProperty("ramp_from")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<LocalDate> rampFrom = JsonField.missing();
-
-    @JsonProperty("rollout_id")
-    private String rolloutId;
-
-    @JsonProperty("subscription_id")
-    private String subscriptionId;
+    @JsonProperty("subscription")
+    private Subscription subscription;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private PriceChangeEventData() {}
 
     private PriceChangeEventData(Builder builder) {
-        this.afterAmount = builder.afterAmount;
-        this.beforeAmount = builder.beforeAmount;
-        this.currency = builder.currency;
-        this.customerId = builder.customerId;
-        this.effectiveDate = builder.effectiveDate;
-        this.firstStepAmount = builder.firstStepAmount;
-        this.lines = Utils.copyList(builder.lines);
+        this.customer = builder.customer;
         this.occurredAt = builder.occurredAt;
-        this.periodMonths = builder.periodMonths;
-        this.rampFrom = builder.rampFrom;
-        this.rolloutId = builder.rolloutId;
-        this.subscriptionId = builder.subscriptionId;
+        this.priceChange = builder.priceChange;
+        this.subscription = builder.subscription;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -112,84 +72,21 @@ public final class PriceChangeEventData {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.afterAmount = afterAmount;
-        builder.beforeAmount = beforeAmount;
-        builder.currency = currency;
-        builder.customerId = customerId;
-        builder.effectiveDate = effectiveDate;
-        builder.firstStepAmount = firstStepAmount;
-        builder.lines = Utils.mutableList(lines);
+        builder.customer = customer;
         builder.occurredAt = occurredAt;
-        builder.periodMonths = periodMonths;
-        builder.rampFrom = rampFrom;
-        builder.rolloutId = rolloutId;
-        builder.subscriptionId = subscriptionId;
+        builder.priceChange = priceChange;
+        builder.subscription = subscription;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The same after the change.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<Long> afterAmount() {
-        return afterAmount.asOptional();
-    }
-
-    /**
-     * A billing period's recurring amount before the change, in minor units, coupons taken off and
-     * usage aside; absent when the date is past what can be projected.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<Long> beforeAmount() {
-        return beforeAmount.asOptional();
-    }
-
-    /**
-     * The {@code currency} property.
+     * The {@code customer} property.
      *
      * @return the value, never null
      */
-    public String currency() {
-        return Utils.required(currency, "currency");
-    }
-
-    /**
-     * The {@code customer_id} property.
-     *
-     * @return the value, never null
-     */
-    public String customerId() {
-        return Utils.required(customerId, "customer_id");
-    }
-
-    /**
-     * When the whole change is in force: a renewal, or a contract's term end.
-     *
-     * @return the value, never null
-     */
-    public LocalDate effectiveDate() {
-        return Utils.required(effectiveDate, "effective_date");
-    }
-
-    /**
-     * The same at a ramp's first step.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<Long> firstStepAmount() {
-        return firstStepAmount.asOptional();
-    }
-
-    /**
-     * The {@code lines} property.
-     *
-     * @return the value, never null
-     */
-    public List<PriceChangeLine> lines() {
-        return Utils.required(lines, "lines");
+    public CustomerRef customer() {
+        return Utils.required(customer, "customer");
     }
 
     /**
@@ -202,39 +99,21 @@ public final class PriceChangeEventData {
     }
 
     /**
-     * Months in the billing period the amounts are of.
+     * The {@code price_change} property.
      *
      * @return the value, never null
      */
-    public Integer periodMonths() {
-        return Utils.required(periodMonths, "period_months");
+    public PriceChange priceChange() {
+        return Utils.required(priceChange, "price_change");
     }
 
     /**
-     * A ramp's first step, half of each price change, before <code>effective_date</code>.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<LocalDate> rampFrom() {
-        return rampFrom.asOptional();
-    }
-
-    /**
-     * The {@code rollout_id} property.
+     * The subscription, as <code>GET /subscriptions/{id}</code> reads it.
      *
      * @return the value, never null
      */
-    public String rolloutId() {
-        return Utils.required(rolloutId, "rollout_id");
-    }
-
-    /**
-     * The {@code subscription_id} property.
-     *
-     * @return the value, never null
-     */
-    public String subscriptionId() {
-        return Utils.required(subscriptionId, "subscription_id");
+    public Subscription subscription() {
+        return Utils.required(subscription, "subscription");
     }
 
     /**
@@ -265,66 +144,29 @@ public final class PriceChangeEventData {
             return false;
         }
         PriceChangeEventData that = (PriceChangeEventData) o;
-        return Objects.equals(afterAmount, that.afterAmount)
-                && Objects.equals(beforeAmount, that.beforeAmount)
-                && Objects.equals(currency, that.currency)
-                && Objects.equals(customerId, that.customerId)
-                && Objects.equals(effectiveDate, that.effectiveDate)
-                && Objects.equals(firstStepAmount, that.firstStepAmount)
-                && Objects.equals(lines, that.lines)
+        return Objects.equals(customer, that.customer)
                 && Objects.equals(occurredAt, that.occurredAt)
-                && Objects.equals(periodMonths, that.periodMonths)
-                && Objects.equals(rampFrom, that.rampFrom)
-                && Objects.equals(rolloutId, that.rolloutId)
-                && Objects.equals(subscriptionId, that.subscriptionId)
+                && Objects.equals(priceChange, that.priceChange)
+                && Objects.equals(subscription, that.subscription)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(
-                afterAmount,
-                beforeAmount,
-                currency,
-                customerId,
-                effectiveDate,
-                firstStepAmount,
-                lines,
-                occurredAt,
-                periodMonths,
-                rampFrom,
-                rolloutId,
-                subscriptionId,
-                additionalProperties);
+        return Objects.hash(customer, occurredAt, priceChange, subscription, additionalProperties);
     }
 
     @Override
     public String toString() {
         return "PriceChangeEventData{"
-                + "afterAmount="
-                + afterAmount
-                + ", beforeAmount="
-                + beforeAmount
-                + ", currency="
-                + currency
-                + ", customerId="
-                + customerId
-                + ", effectiveDate="
-                + effectiveDate
-                + ", firstStepAmount="
-                + firstStepAmount
-                + ", lines="
-                + lines
+                + "customer="
+                + customer
                 + ", occurredAt="
                 + occurredAt
-                + ", periodMonths="
-                + periodMonths
-                + ", rampFrom="
-                + rampFrom
-                + ", rolloutId="
-                + rolloutId
-                + ", subscriptionId="
-                + subscriptionId
+                + ", priceChange="
+                + priceChange
+                + ", subscription="
+                + subscription
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -332,111 +174,22 @@ public final class PriceChangeEventData {
 
     /** Builds {@link PriceChangeEventData}. */
     public static final class Builder {
-        private JsonField<Long> afterAmount = JsonField.missing();
-        private JsonField<Long> beforeAmount = JsonField.missing();
-        private String currency;
-        private String customerId;
-        private LocalDate effectiveDate;
-        private JsonField<Long> firstStepAmount = JsonField.missing();
-        private List<PriceChangeLine> lines;
+        private CustomerRef customer;
         private OffsetDateTime occurredAt;
-        private Integer periodMonths;
-        private JsonField<LocalDate> rampFrom = JsonField.missing();
-        private String rolloutId;
-        private String subscriptionId;
+        private PriceChange priceChange;
+        private Subscription subscription;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The same after the change.
+         * The {@code customer} property.
          *
-         * @param afterAmount the value, null to send an explicit {@code null}
+         * @param customer the value
          * @return this builder
          */
-        public Builder afterAmount(Long afterAmount) {
-            this.afterAmount = JsonField.ofNullable(afterAmount);
-            return this;
-        }
-
-        /**
-         * A billing period's recurring amount before the change, in minor units, coupons taken off
-         * and usage aside; absent when the date is past what can be projected.
-         *
-         * @param beforeAmount the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder beforeAmount(Long beforeAmount) {
-            this.beforeAmount = JsonField.ofNullable(beforeAmount);
-            return this;
-        }
-
-        /**
-         * The {@code currency} property.
-         *
-         * @param currency the value
-         * @return this builder
-         */
-        public Builder currency(String currency) {
-            this.currency = currency;
-            return this;
-        }
-
-        /**
-         * The {@code customer_id} property.
-         *
-         * @param customerId the value
-         * @return this builder
-         */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
-            return this;
-        }
-
-        /**
-         * When the whole change is in force: a renewal, or a contract's term end.
-         *
-         * @param effectiveDate the value
-         * @return this builder
-         */
-        public Builder effectiveDate(LocalDate effectiveDate) {
-            this.effectiveDate = effectiveDate;
-            return this;
-        }
-
-        /**
-         * The same at a ramp's first step.
-         *
-         * @param firstStepAmount the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder firstStepAmount(Long firstStepAmount) {
-            this.firstStepAmount = JsonField.ofNullable(firstStepAmount);
-            return this;
-        }
-
-        /**
-         * The {@code lines} property.
-         *
-         * @param lines the value
-         * @return this builder
-         */
-        public Builder lines(List<PriceChangeLine> lines) {
-            this.lines = Utils.mutableList(lines);
-            return this;
-        }
-
-        /**
-         * Adds an item to {@code lines}.
-         *
-         * @param item the item
-         * @return this builder
-         */
-        public Builder addLinesItem(PriceChangeLine item) {
-            if (this.lines == null) {
-                this.lines = new ArrayList<>();
-            }
-            this.lines.add(item);
+        public Builder customer(CustomerRef customer) {
+            this.customer = customer;
             return this;
         }
 
@@ -452,46 +205,24 @@ public final class PriceChangeEventData {
         }
 
         /**
-         * Months in the billing period the amounts are of.
+         * The {@code price_change} property.
          *
-         * @param periodMonths the value
+         * @param priceChange the value
          * @return this builder
          */
-        public Builder periodMonths(Integer periodMonths) {
-            this.periodMonths = periodMonths;
+        public Builder priceChange(PriceChange priceChange) {
+            this.priceChange = priceChange;
             return this;
         }
 
         /**
-         * A ramp's first step, half of each price change, before <code>effective_date</code>.
+         * The subscription, as <code>GET /subscriptions/{id}</code> reads it.
          *
-         * @param rampFrom the value, null to send an explicit {@code null}
+         * @param subscription the value
          * @return this builder
          */
-        public Builder rampFrom(LocalDate rampFrom) {
-            this.rampFrom = JsonField.ofNullable(rampFrom);
-            return this;
-        }
-
-        /**
-         * The {@code rollout_id} property.
-         *
-         * @param rolloutId the value
-         * @return this builder
-         */
-        public Builder rolloutId(String rolloutId) {
-            this.rolloutId = rolloutId;
-            return this;
-        }
-
-        /**
-         * The {@code subscription_id} property.
-         *
-         * @param subscriptionId the value
-         * @return this builder
-         */
-        public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = subscriptionId;
+        public Builder subscription(Subscription subscription) {
+            this.subscription = subscription;
             return this;
         }
 
@@ -536,14 +267,10 @@ public final class PriceChangeEventData {
          * @throws IllegalStateException when a required property is not set
          */
         public PriceChangeEventData build() {
-            Utils.checkRequired(currency, "currency");
-            Utils.checkRequired(customerId, "customer_id");
-            Utils.checkRequired(effectiveDate, "effective_date");
-            Utils.checkRequired(lines, "lines");
+            Utils.checkRequired(customer, "customer");
             Utils.checkRequired(occurredAt, "occurred_at");
-            Utils.checkRequired(periodMonths, "period_months");
-            Utils.checkRequired(rolloutId, "rollout_id");
-            Utils.checkRequired(subscriptionId, "subscription_id");
+            Utils.checkRequired(priceChange, "price_change");
+            Utils.checkRequired(subscription, "subscription");
             return new PriceChangeEventData(this);
         }
     }

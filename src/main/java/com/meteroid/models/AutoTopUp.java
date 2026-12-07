@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
@@ -20,8 +19,10 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Automatic top-up of the credit that applies to ALL charges: it charges the customer's payment
- * method when the balance falls below <code>threshold</code>.
+ * Automatic top-up of the credit that pays any charge: it charges the customer's payment method
+ * when the balance falls to <code>threshold</code>. Threshold, amount and target are credit in
+ * minor units of the wallet; for a credit unit wallet, the minimum, maximum and caps are money in
+ * minor units of the customer's currency.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -33,54 +34,43 @@ import java.util.Optional;
         setterVisibility = Visibility.NONE)
 public final class AutoTopUp {
     @JsonProperty("amount")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Long> amount = JsonField.missing();
+    private Long amount;
 
     @JsonProperty("customer_consent_attested_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> customerConsentAttestedAt = JsonField.missing();
+    private OffsetDateTime customerConsentAttestedAt;
 
     @JsonProperty("daily_cap")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Long> dailyCap = JsonField.missing();
+    private Long dailyCap;
 
     @JsonProperty("last_error")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> lastError = JsonField.missing();
+    private String lastError;
 
     @JsonProperty("last_succeeded_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> lastSucceededAt = JsonField.missing();
+    private OffsetDateTime lastSucceededAt;
 
     @JsonProperty("maximum")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Long> maximum = JsonField.missing();
+    private Long maximum;
 
     @JsonProperty("method")
     private AutoTopUpMethod method;
 
     @JsonProperty("minimum")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Long> minimum = JsonField.missing();
+    private Long minimum;
 
     @JsonProperty("monthly_cap")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Long> monthlyCap = JsonField.missing();
+    private Long monthlyCap;
 
-    @JsonProperty("payment_method_id")
-    @JsonInclude(JsonInclude.Include.ALWAYS)
-    private String paymentMethodId;
+    @JsonProperty("payment_method")
+    private String paymentMethod;
 
     @JsonProperty("status")
     private AutoTopUpStatus status;
 
     @JsonProperty("suspended_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> suspendedAt = JsonField.missing();
+    private OffsetDateTime suspendedAt;
 
     @JsonProperty("target")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Long> target = JsonField.missing();
+    private Long target;
 
     @JsonProperty("threshold")
     private Long threshold;
@@ -99,7 +89,7 @@ public final class AutoTopUp {
         this.method = builder.method;
         this.minimum = builder.minimum;
         this.monthlyCap = builder.monthlyCap;
-        this.paymentMethodId = builder.paymentMethodId;
+        this.paymentMethod = builder.paymentMethod;
         this.status = builder.status;
         this.suspendedAt = builder.suspendedAt;
         this.target = builder.target;
@@ -132,7 +122,7 @@ public final class AutoTopUp {
         builder.method = method;
         builder.minimum = minimum;
         builder.monthlyCap = monthlyCap;
-        builder.paymentMethodId = paymentMethodId;
+        builder.paymentMethod = paymentMethod;
         builder.status = status;
         builder.suspendedAt = suspendedAt;
         builder.target = target;
@@ -142,63 +132,62 @@ public final class AutoTopUp {
     }
 
     /**
-     * FIXED only: credit bought each time, in minor units of the wallet.
+     * With <code>fixed</code>: the credit each top-up buys.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<Long> amount() {
-        return amount.asOptional();
+        return Optional.ofNullable(amount);
     }
 
     /**
-     * When an operator attested that the customer agreed to automatic charges on exactly these
-     * terms. Absent when the customer confirmed them in their portal, or the terms changed since.
+     * When an operator attested the customer agreed to these terms; absent when the customer
+     * confirmed them in the portal.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> customerConsentAttestedAt() {
-        return customerConsentAttestedAt.asOptional();
+        return Optional.ofNullable(customerConsentAttestedAt);
     }
 
     /**
-     * Most charged in a rolling day, tax included. For a credit unit wallet caps are money, in
-     * minor units of the customer's currency.
+     * Most charged in a rolling day, tax included.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<Long> dailyCap() {
-        return dailyCap.asOptional();
+        return Optional.ofNullable(dailyCap);
     }
 
     /**
-     * Why the last charge failed; may carry payment provider detail.
+     * Why the last charge failed.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> lastError() {
-        return lastError.asOptional();
+        return Optional.ofNullable(lastError);
     }
 
     /**
-     * The last charge that succeeded.
+     * When the last top-up was paid.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> lastSucceededAt() {
-        return lastSucceededAt.asOptional();
+        return Optional.ofNullable(lastSucceededAt);
     }
 
     /**
-     * Largest single charge, in the same money as <code>minimum</code>.
+     * Largest single charge.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<Long> maximum() {
-        return maximum.asOptional();
+        return Optional.ofNullable(maximum);
     }
 
     /**
-     * FIXED buys <code>amount</code> each time; TO_TARGET buys back up to <code>target</code>.
+     * How much each top-up buys.
      *
      * @return the value, never null
      */
@@ -207,36 +196,34 @@ public final class AutoTopUp {
     }
 
     /**
-     * Smallest single charge. For a credit unit wallet it is money (the price before tax, in minor
-     * units of the customer's currency), like the caps; the threshold, amount and target are
-     * credits.
+     * Smallest single charge.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<Long> minimum() {
-        return minimum.asOptional();
+        return Optional.ofNullable(minimum);
     }
 
     /**
      * Most charged in a calendar month (UTC), tax included.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<Long> monthlyCap() {
-        return monthlyCap.asOptional();
+        return Optional.ofNullable(monthlyCap);
     }
 
     /**
-     * Absent charges the customer's default payment method.
+     * The payment method charged; the customer's default when absent.
      *
-     * @return the value, empty when null
+     * @return the value, empty when unset
      */
-    public Optional<String> paymentMethodId() {
-        return Optional.ofNullable(paymentMethodId);
+    public Optional<String> paymentMethod() {
+        return Optional.ofNullable(paymentMethod);
     }
 
     /**
-     * ACTIVE, DISABLED (terms kept) or SUSPENDED after repeated failed charges.
+     * Whether it charges.
      *
      * @return the value, never null
      */
@@ -245,25 +232,25 @@ public final class AutoTopUp {
     }
 
     /**
-     * Set while SUSPENDED: since when.
+     * When it was suspended; absent unless <code>status</code> is <code>suspended</code>.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> suspendedAt() {
-        return suspendedAt.asOptional();
+        return Optional.ofNullable(suspendedAt);
     }
 
     /**
-     * TO_TARGET only: the balance a top-up brings the wallet back to, in minor units.
+     * With <code>to_target</code>: the balance each top-up buys back up to.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<Long> target() {
-        return target.asOptional();
+        return Optional.ofNullable(target);
     }
 
     /**
-     * Tops up once the balance is at or below this, in minor units of the wallet.
+     * The balance a top-up is bought at, once it falls to it.
      *
      * @return the value, never null
      */
@@ -308,7 +295,7 @@ public final class AutoTopUp {
                 && Objects.equals(method, that.method)
                 && Objects.equals(minimum, that.minimum)
                 && Objects.equals(monthlyCap, that.monthlyCap)
-                && Objects.equals(paymentMethodId, that.paymentMethodId)
+                && Objects.equals(paymentMethod, that.paymentMethod)
                 && Objects.equals(status, that.status)
                 && Objects.equals(suspendedAt, that.suspendedAt)
                 && Objects.equals(target, that.target)
@@ -328,7 +315,7 @@ public final class AutoTopUp {
                 method,
                 minimum,
                 monthlyCap,
-                paymentMethodId,
+                paymentMethod,
                 status,
                 suspendedAt,
                 target,
@@ -357,8 +344,8 @@ public final class AutoTopUp {
                 + minimum
                 + ", monthlyCap="
                 + monthlyCap
-                + ", paymentMethodId="
-                + paymentMethodId
+                + ", paymentMethod="
+                + paymentMethod
                 + ", status="
                 + status
                 + ", suspendedAt="
@@ -374,95 +361,93 @@ public final class AutoTopUp {
 
     /** Builds {@link AutoTopUp}. */
     public static final class Builder {
-        private JsonField<Long> amount = JsonField.missing();
-        private JsonField<OffsetDateTime> customerConsentAttestedAt = JsonField.missing();
-        private JsonField<Long> dailyCap = JsonField.missing();
-        private JsonField<String> lastError = JsonField.missing();
-        private JsonField<OffsetDateTime> lastSucceededAt = JsonField.missing();
-        private JsonField<Long> maximum = JsonField.missing();
+        private Long amount;
+        private OffsetDateTime customerConsentAttestedAt;
+        private Long dailyCap;
+        private String lastError;
+        private OffsetDateTime lastSucceededAt;
+        private Long maximum;
         private AutoTopUpMethod method;
-        private JsonField<Long> minimum = JsonField.missing();
-        private JsonField<Long> monthlyCap = JsonField.missing();
-        private String paymentMethodId;
+        private Long minimum;
+        private Long monthlyCap;
+        private String paymentMethod;
         private AutoTopUpStatus status;
-        private JsonField<OffsetDateTime> suspendedAt = JsonField.missing();
-        private JsonField<Long> target = JsonField.missing();
+        private OffsetDateTime suspendedAt;
+        private Long target;
         private Long threshold;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * FIXED only: credit bought each time, in minor units of the wallet.
+         * With <code>fixed</code>: the credit each top-up buys.
          *
-         * @param amount the value, null to send an explicit {@code null}
+         * @param amount the value
          * @return this builder
          */
         public Builder amount(Long amount) {
-            this.amount = JsonField.ofNullable(amount);
+            this.amount = amount;
             return this;
         }
 
         /**
-         * When an operator attested that the customer agreed to automatic charges on exactly these
-         * terms. Absent when the customer confirmed them in their portal, or the terms changed
-         * since.
+         * When an operator attested the customer agreed to these terms; absent when the customer
+         * confirmed them in the portal.
          *
-         * @param customerConsentAttestedAt the value, null to send an explicit {@code null}
+         * @param customerConsentAttestedAt the value
          * @return this builder
          */
         public Builder customerConsentAttestedAt(OffsetDateTime customerConsentAttestedAt) {
-            this.customerConsentAttestedAt = JsonField.ofNullable(customerConsentAttestedAt);
+            this.customerConsentAttestedAt = customerConsentAttestedAt;
             return this;
         }
 
         /**
-         * Most charged in a rolling day, tax included. For a credit unit wallet caps are money, in
-         * minor units of the customer's currency.
+         * Most charged in a rolling day, tax included.
          *
-         * @param dailyCap the value, null to send an explicit {@code null}
+         * @param dailyCap the value
          * @return this builder
          */
         public Builder dailyCap(Long dailyCap) {
-            this.dailyCap = JsonField.ofNullable(dailyCap);
+            this.dailyCap = dailyCap;
             return this;
         }
 
         /**
-         * Why the last charge failed; may carry payment provider detail.
+         * Why the last charge failed.
          *
-         * @param lastError the value, null to send an explicit {@code null}
+         * @param lastError the value
          * @return this builder
          */
         public Builder lastError(String lastError) {
-            this.lastError = JsonField.ofNullable(lastError);
+            this.lastError = lastError;
             return this;
         }
 
         /**
-         * The last charge that succeeded.
+         * When the last top-up was paid.
          *
-         * @param lastSucceededAt the value, null to send an explicit {@code null}
+         * @param lastSucceededAt the value
          * @return this builder
          */
         public Builder lastSucceededAt(OffsetDateTime lastSucceededAt) {
-            this.lastSucceededAt = JsonField.ofNullable(lastSucceededAt);
+            this.lastSucceededAt = lastSucceededAt;
             return this;
         }
 
         /**
-         * Largest single charge, in the same money as <code>minimum</code>.
+         * Largest single charge.
          *
-         * @param maximum the value, null to send an explicit {@code null}
+         * @param maximum the value
          * @return this builder
          */
         public Builder maximum(Long maximum) {
-            this.maximum = JsonField.ofNullable(maximum);
+            this.maximum = maximum;
             return this;
         }
 
         /**
-         * FIXED buys <code>amount</code> each time; TO_TARGET buys back up to <code>target</code>.
+         * How much each top-up buys.
          *
          * @param method the value
          * @return this builder
@@ -473,42 +458,50 @@ public final class AutoTopUp {
         }
 
         /**
-         * Smallest single charge. For a credit unit wallet it is money (the price before tax, in
-         * minor units of the customer's currency), like the caps; the threshold, amount and target
-         * are credits.
+         * How much each top-up buys.
          *
-         * @param minimum the value, null to send an explicit {@code null}
+         * @param method the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder method(String method) {
+            return method(AutoTopUpMethod.of(method));
+        }
+
+        /**
+         * Smallest single charge.
+         *
+         * @param minimum the value
          * @return this builder
          */
         public Builder minimum(Long minimum) {
-            this.minimum = JsonField.ofNullable(minimum);
+            this.minimum = minimum;
             return this;
         }
 
         /**
          * Most charged in a calendar month (UTC), tax included.
          *
-         * @param monthlyCap the value, null to send an explicit {@code null}
+         * @param monthlyCap the value
          * @return this builder
          */
         public Builder monthlyCap(Long monthlyCap) {
-            this.monthlyCap = JsonField.ofNullable(monthlyCap);
+            this.monthlyCap = monthlyCap;
             return this;
         }
 
         /**
-         * Absent charges the customer's default payment method.
+         * The payment method charged; the customer's default when absent.
          *
-         * @param paymentMethodId the value
+         * @param paymentMethod the value
          * @return this builder
          */
-        public Builder paymentMethodId(String paymentMethodId) {
-            this.paymentMethodId = paymentMethodId;
+        public Builder paymentMethod(String paymentMethod) {
+            this.paymentMethod = paymentMethod;
             return this;
         }
 
         /**
-         * ACTIVE, DISABLED (terms kept) or SUSPENDED after repeated failed charges.
+         * Whether it charges.
          *
          * @param status the value
          * @return this builder
@@ -519,29 +512,39 @@ public final class AutoTopUp {
         }
 
         /**
-         * Set while SUSPENDED: since when.
+         * Whether it charges.
          *
-         * @param suspendedAt the value, null to send an explicit {@code null}
+         * @param status the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder status(String status) {
+            return status(AutoTopUpStatus.of(status));
+        }
+
+        /**
+         * When it was suspended; absent unless <code>status</code> is <code>suspended</code>.
+         *
+         * @param suspendedAt the value
          * @return this builder
          */
         public Builder suspendedAt(OffsetDateTime suspendedAt) {
-            this.suspendedAt = JsonField.ofNullable(suspendedAt);
+            this.suspendedAt = suspendedAt;
             return this;
         }
 
         /**
-         * TO_TARGET only: the balance a top-up brings the wallet back to, in minor units.
+         * With <code>to_target</code>: the balance each top-up buys back up to.
          *
-         * @param target the value, null to send an explicit {@code null}
+         * @param target the value
          * @return this builder
          */
         public Builder target(Long target) {
-            this.target = JsonField.ofNullable(target);
+            this.target = target;
             return this;
         }
 
         /**
-         * Tops up once the balance is at or below this, in minor units of the wallet.
+         * The balance a top-up is bought at, once it falls to it.
          *
          * @param threshold the value
          * @return this builder

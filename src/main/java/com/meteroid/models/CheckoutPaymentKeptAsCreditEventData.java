@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.util.Collections;
@@ -21,7 +20,7 @@ import java.util.Optional;
 /**
  * A self-serve checkout was paid but its subscription could not be created (its resource was sold
  * meanwhile, or is no longer the customer's): the payment is kept as the customer's credit and the
- * checkout is cancelled.
+ * session is cancelled.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -35,28 +34,26 @@ public final class CheckoutPaymentKeptAsCreditEventData {
     @JsonProperty("amount")
     private Long amount;
 
-    @JsonProperty("checkout_session_id")
-    private String checkoutSessionId;
+    @JsonProperty("checkout_session")
+    private CheckoutSession checkoutSession;
 
     @JsonProperty("currency")
     private String currency;
 
-    @JsonProperty("customer_id")
-    private String customerId;
+    @JsonProperty("customer")
+    private CustomerRef customer;
 
-    @JsonProperty("payment_id")
-    private String paymentId;
+    @JsonProperty("payment")
+    private String payment;
 
-    @JsonProperty("plan_version_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> planVersionId = JsonField.missing();
+    @JsonProperty("plan")
+    private PlanRef plan;
 
     @JsonProperty("reason")
     private String reason;
 
-    @JsonProperty("resource_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> resourceId = JsonField.missing();
+    @JsonProperty("resource")
+    private ResourceRef resource;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -64,13 +61,13 @@ public final class CheckoutPaymentKeptAsCreditEventData {
 
     private CheckoutPaymentKeptAsCreditEventData(Builder builder) {
         this.amount = builder.amount;
-        this.checkoutSessionId = builder.checkoutSessionId;
+        this.checkoutSession = builder.checkoutSession;
         this.currency = builder.currency;
-        this.customerId = builder.customerId;
-        this.paymentId = builder.paymentId;
-        this.planVersionId = builder.planVersionId;
+        this.customer = builder.customer;
+        this.payment = builder.payment;
+        this.plan = builder.plan;
         this.reason = builder.reason;
-        this.resourceId = builder.resourceId;
+        this.resource = builder.resource;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -91,19 +88,19 @@ public final class CheckoutPaymentKeptAsCreditEventData {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.amount = amount;
-        builder.checkoutSessionId = checkoutSessionId;
+        builder.checkoutSession = checkoutSession;
         builder.currency = currency;
-        builder.customerId = customerId;
-        builder.paymentId = paymentId;
-        builder.planVersionId = planVersionId;
+        builder.customer = customer;
+        builder.payment = payment;
+        builder.plan = plan;
         builder.reason = reason;
-        builder.resourceId = resourceId;
+        builder.resource = resource;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * Credited to the customer, in the currency's minor units.
+     * Credited to the customer, in minor units of <code>currency</code>.
      *
      * @return the value, never null
      */
@@ -112,12 +109,12 @@ public final class CheckoutPaymentKeptAsCreditEventData {
     }
 
     /**
-     * The {@code checkout_session_id} property.
+     * The checkout session, cancelled, as <code>GET /checkout-sessions/{id}</code> reads it.
      *
      * @return the value, never null
      */
-    public String checkoutSessionId() {
-        return Utils.required(checkoutSessionId, "checkout_session_id");
+    public CheckoutSession checkoutSession() {
+        return Utils.required(checkoutSession, "checkout_session");
     }
 
     /**
@@ -130,12 +127,12 @@ public final class CheckoutPaymentKeptAsCreditEventData {
     }
 
     /**
-     * The {@code customer_id} property.
+     * The {@code customer} property.
      *
      * @return the value, never null
      */
-    public String customerId() {
-        return Utils.required(customerId, "customer_id");
+    public CustomerRef customer() {
+        return Utils.required(customer, "customer");
     }
 
     /**
@@ -143,17 +140,17 @@ public final class CheckoutPaymentKeptAsCreditEventData {
      *
      * @return the value, never null
      */
-    public String paymentId() {
-        return Utils.required(paymentId, "payment_id");
+    public String payment() {
+        return Utils.required(payment, "payment");
     }
 
     /**
-     * The plan version the checkout sold.
+     * The plan the session sold, with its version.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<String> planVersionId() {
-        return planVersionId.asOptional();
+    public Optional<PlanRef> plan() {
+        return Optional.ofNullable(plan);
     }
 
     /**
@@ -168,10 +165,10 @@ public final class CheckoutPaymentKeptAsCreditEventData {
     /**
      * The resource the subscription was for; absent for the whole customer.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<String> resourceId() {
-        return resourceId.asOptional();
+    public Optional<ResourceRef> resource() {
+        return Optional.ofNullable(resource);
     }
 
     /**
@@ -203,13 +200,13 @@ public final class CheckoutPaymentKeptAsCreditEventData {
         }
         CheckoutPaymentKeptAsCreditEventData that = (CheckoutPaymentKeptAsCreditEventData) o;
         return Objects.equals(amount, that.amount)
-                && Objects.equals(checkoutSessionId, that.checkoutSessionId)
+                && Objects.equals(checkoutSession, that.checkoutSession)
                 && Objects.equals(currency, that.currency)
-                && Objects.equals(customerId, that.customerId)
-                && Objects.equals(paymentId, that.paymentId)
-                && Objects.equals(planVersionId, that.planVersionId)
+                && Objects.equals(customer, that.customer)
+                && Objects.equals(payment, that.payment)
+                && Objects.equals(plan, that.plan)
                 && Objects.equals(reason, that.reason)
-                && Objects.equals(resourceId, that.resourceId)
+                && Objects.equals(resource, that.resource)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
@@ -217,13 +214,13 @@ public final class CheckoutPaymentKeptAsCreditEventData {
     public int hashCode() {
         return Objects.hash(
                 amount,
-                checkoutSessionId,
+                checkoutSession,
                 currency,
-                customerId,
-                paymentId,
-                planVersionId,
+                customer,
+                payment,
+                plan,
                 reason,
-                resourceId,
+                resource,
                 additionalProperties);
     }
 
@@ -232,20 +229,20 @@ public final class CheckoutPaymentKeptAsCreditEventData {
         return "CheckoutPaymentKeptAsCreditEventData{"
                 + "amount="
                 + amount
-                + ", checkoutSessionId="
-                + checkoutSessionId
+                + ", checkoutSession="
+                + checkoutSession
                 + ", currency="
                 + currency
-                + ", customerId="
-                + customerId
-                + ", paymentId="
-                + paymentId
-                + ", planVersionId="
-                + planVersionId
+                + ", customer="
+                + customer
+                + ", payment="
+                + payment
+                + ", plan="
+                + plan
                 + ", reason="
                 + reason
-                + ", resourceId="
-                + resourceId
+                + ", resource="
+                + resource
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -254,19 +251,19 @@ public final class CheckoutPaymentKeptAsCreditEventData {
     /** Builds {@link CheckoutPaymentKeptAsCreditEventData}. */
     public static final class Builder {
         private Long amount;
-        private String checkoutSessionId;
+        private CheckoutSession checkoutSession;
         private String currency;
-        private String customerId;
-        private String paymentId;
-        private JsonField<String> planVersionId = JsonField.missing();
+        private CustomerRef customer;
+        private String payment;
+        private PlanRef plan;
         private String reason;
-        private JsonField<String> resourceId = JsonField.missing();
+        private ResourceRef resource;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * Credited to the customer, in the currency's minor units.
+         * Credited to the customer, in minor units of <code>currency</code>.
          *
          * @param amount the value
          * @return this builder
@@ -277,13 +274,13 @@ public final class CheckoutPaymentKeptAsCreditEventData {
         }
 
         /**
-         * The {@code checkout_session_id} property.
+         * The checkout session, cancelled, as <code>GET /checkout-sessions/{id}</code> reads it.
          *
-         * @param checkoutSessionId the value
+         * @param checkoutSession the value
          * @return this builder
          */
-        public Builder checkoutSessionId(String checkoutSessionId) {
-            this.checkoutSessionId = checkoutSessionId;
+        public Builder checkoutSession(CheckoutSession checkoutSession) {
+            this.checkoutSession = checkoutSession;
             return this;
         }
 
@@ -299,35 +296,35 @@ public final class CheckoutPaymentKeptAsCreditEventData {
         }
 
         /**
-         * The {@code customer_id} property.
+         * The {@code customer} property.
          *
-         * @param customerId the value
+         * @param customer the value
          * @return this builder
          */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
+        public Builder customer(CustomerRef customer) {
+            this.customer = customer;
             return this;
         }
 
         /**
          * The payment kept as credit.
          *
-         * @param paymentId the value
+         * @param payment the value
          * @return this builder
          */
-        public Builder paymentId(String paymentId) {
-            this.paymentId = paymentId;
+        public Builder payment(String payment) {
+            this.payment = payment;
             return this;
         }
 
         /**
-         * The plan version the checkout sold.
+         * The plan the session sold, with its version.
          *
-         * @param planVersionId the value, null to send an explicit {@code null}
+         * @param plan the value
          * @return this builder
          */
-        public Builder planVersionId(String planVersionId) {
-            this.planVersionId = JsonField.ofNullable(planVersionId);
+        public Builder plan(PlanRef plan) {
+            this.plan = plan;
             return this;
         }
 
@@ -345,11 +342,11 @@ public final class CheckoutPaymentKeptAsCreditEventData {
         /**
          * The resource the subscription was for; absent for the whole customer.
          *
-         * @param resourceId the value, null to send an explicit {@code null}
+         * @param resource the value
          * @return this builder
          */
-        public Builder resourceId(String resourceId) {
-            this.resourceId = JsonField.ofNullable(resourceId);
+        public Builder resource(ResourceRef resource) {
+            this.resource = resource;
             return this;
         }
 
@@ -395,10 +392,10 @@ public final class CheckoutPaymentKeptAsCreditEventData {
          */
         public CheckoutPaymentKeptAsCreditEventData build() {
             Utils.checkRequired(amount, "amount");
-            Utils.checkRequired(checkoutSessionId, "checkout_session_id");
+            Utils.checkRequired(checkoutSession, "checkout_session");
             Utils.checkRequired(currency, "currency");
-            Utils.checkRequired(customerId, "customer_id");
-            Utils.checkRequired(paymentId, "payment_id");
+            Utils.checkRequired(customer, "customer");
+            Utils.checkRequired(payment, "payment");
             Utils.checkRequired(reason, "reason");
             return new CheckoutPaymentKeptAsCreditEventData(this);
         }

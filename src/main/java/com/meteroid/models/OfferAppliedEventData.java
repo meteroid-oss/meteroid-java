@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
@@ -22,7 +21,9 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * An offer was applied to a subscription: at its creation, from a coupon, or later.
+ * An offer was applied to a subscription: its plan's start offer or a catalog offer at its
+ * creation, one a coupon's code, the cancel flow or a signed quote gives, or one applied to the
+ * running subscription. Sent once per application.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -36,25 +37,23 @@ public final class OfferAppliedEventData {
     @JsonProperty("applied_at")
     private OffsetDateTime appliedAt;
 
-    @JsonProperty("coupon_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> couponId = JsonField.missing();
+    @JsonProperty("coupon")
+    private CouponRef coupon;
 
-    @JsonProperty("customer_id")
-    private String customerId;
+    @JsonProperty("customer")
+    private CustomerRef customer;
 
-    @JsonProperty("grant_ids")
-    private List<String> grantIds;
+    @JsonProperty("grants")
+    private List<SubscriptionGrant> grants;
 
-    @JsonProperty("offer_id")
-    private String offerId;
+    @JsonProperty("offer")
+    private OfferRef offer;
 
     @JsonProperty("source")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OfferApplicationSource> source = JsonField.missing();
+    private OfferGrantSourceType source;
 
-    @JsonProperty("subscription_id")
-    private String subscriptionId;
+    @JsonProperty("subscription")
+    private Subscription subscription;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -62,12 +61,12 @@ public final class OfferAppliedEventData {
 
     private OfferAppliedEventData(Builder builder) {
         this.appliedAt = builder.appliedAt;
-        this.couponId = builder.couponId;
-        this.customerId = builder.customerId;
-        this.grantIds = Utils.copyList(builder.grantIds);
-        this.offerId = builder.offerId;
+        this.coupon = builder.coupon;
+        this.customer = builder.customer;
+        this.grants = Utils.copyList(builder.grants);
+        this.offer = builder.offer;
         this.source = builder.source;
-        this.subscriptionId = builder.subscriptionId;
+        this.subscription = builder.subscription;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -88,12 +87,12 @@ public final class OfferAppliedEventData {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.appliedAt = appliedAt;
-        builder.couponId = couponId;
-        builder.customerId = customerId;
-        builder.grantIds = Utils.mutableList(grantIds);
-        builder.offerId = offerId;
+        builder.coupon = coupon;
+        builder.customer = customer;
+        builder.grants = Utils.mutableList(grants);
+        builder.offer = offer;
         builder.source = source;
-        builder.subscriptionId = subscriptionId;
+        builder.subscription = subscription;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
@@ -110,55 +109,55 @@ public final class OfferAppliedEventData {
     /**
      * The coupon whose code gave it.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<String> couponId() {
-        return couponId.asOptional();
+    public Optional<CouponRef> coupon() {
+        return Optional.ofNullable(coupon);
     }
 
     /**
-     * The {@code customer_id} property.
+     * The {@code customer} property.
      *
      * @return the value, never null
      */
-    public String customerId() {
-        return Utils.required(customerId, "customer_id");
+    public CustomerRef customer() {
+        return Utils.required(customer, "customer");
     }
 
     /**
-     * The grants it gives.
+     * The grants it gives, as the subscription's <code>grants</code> read them.
      *
      * @return the value, never null
      */
-    public List<String> grantIds() {
-        return Utils.required(grantIds, "grant_ids");
+    public List<SubscriptionGrant> grants() {
+        return Utils.required(grants, "grants");
     }
 
     /**
-     * The {@code offer_id} property.
+     * The offer applied.
      *
      * @return the value, never null
      */
-    public String offerId() {
-        return Utils.required(offerId, "offer_id");
+    public OfferRef offer() {
+        return Utils.required(offer, "offer");
     }
 
     /**
-     * Absent for a source this version does not know.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<OfferApplicationSource> source() {
-        return source.asOptional();
-    }
-
-    /**
-     * The {@code subscription_id} property.
+     * How it came to the subscription.
      *
      * @return the value, never null
      */
-    public String subscriptionId() {
-        return Utils.required(subscriptionId, "subscription_id");
+    public OfferGrantSourceType source() {
+        return Utils.required(source, "source");
+    }
+
+    /**
+     * The subscription, as <code>GET /subscriptions/{id}</code> reads it.
+     *
+     * @return the value, never null
+     */
+    public Subscription subscription() {
+        return Utils.required(subscription, "subscription");
     }
 
     /**
@@ -190,12 +189,12 @@ public final class OfferAppliedEventData {
         }
         OfferAppliedEventData that = (OfferAppliedEventData) o;
         return Objects.equals(appliedAt, that.appliedAt)
-                && Objects.equals(couponId, that.couponId)
-                && Objects.equals(customerId, that.customerId)
-                && Objects.equals(grantIds, that.grantIds)
-                && Objects.equals(offerId, that.offerId)
+                && Objects.equals(coupon, that.coupon)
+                && Objects.equals(customer, that.customer)
+                && Objects.equals(grants, that.grants)
+                && Objects.equals(offer, that.offer)
                 && Objects.equals(source, that.source)
-                && Objects.equals(subscriptionId, that.subscriptionId)
+                && Objects.equals(subscription, that.subscription)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
@@ -203,12 +202,12 @@ public final class OfferAppliedEventData {
     public int hashCode() {
         return Objects.hash(
                 appliedAt,
-                couponId,
-                customerId,
-                grantIds,
-                offerId,
+                coupon,
+                customer,
+                grants,
+                offer,
                 source,
-                subscriptionId,
+                subscription,
                 additionalProperties);
     }
 
@@ -217,18 +216,18 @@ public final class OfferAppliedEventData {
         return "OfferAppliedEventData{"
                 + "appliedAt="
                 + appliedAt
-                + ", couponId="
-                + couponId
-                + ", customerId="
-                + customerId
-                + ", grantIds="
-                + grantIds
-                + ", offerId="
-                + offerId
+                + ", coupon="
+                + coupon
+                + ", customer="
+                + customer
+                + ", grants="
+                + grants
+                + ", offer="
+                + offer
                 + ", source="
                 + source
-                + ", subscriptionId="
-                + subscriptionId
+                + ", subscription="
+                + subscription
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -237,12 +236,12 @@ public final class OfferAppliedEventData {
     /** Builds {@link OfferAppliedEventData}. */
     public static final class Builder {
         private OffsetDateTime appliedAt;
-        private JsonField<String> couponId = JsonField.missing();
-        private String customerId;
-        private List<String> grantIds;
-        private String offerId;
-        private JsonField<OfferApplicationSource> source = JsonField.missing();
-        private String subscriptionId;
+        private CouponRef coupon;
+        private CustomerRef customer;
+        private List<SubscriptionGrant> grants;
+        private OfferRef offer;
+        private OfferGrantSourceType source;
+        private Subscription subscription;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
@@ -261,80 +260,90 @@ public final class OfferAppliedEventData {
         /**
          * The coupon whose code gave it.
          *
-         * @param couponId the value, null to send an explicit {@code null}
+         * @param coupon the value
          * @return this builder
          */
-        public Builder couponId(String couponId) {
-            this.couponId = JsonField.ofNullable(couponId);
+        public Builder coupon(CouponRef coupon) {
+            this.coupon = coupon;
             return this;
         }
 
         /**
-         * The {@code customer_id} property.
+         * The {@code customer} property.
          *
-         * @param customerId the value
+         * @param customer the value
          * @return this builder
          */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
+        public Builder customer(CustomerRef customer) {
+            this.customer = customer;
             return this;
         }
 
         /**
-         * The grants it gives.
+         * The grants it gives, as the subscription's <code>grants</code> read them.
          *
-         * @param grantIds the value
+         * @param grants the value
          * @return this builder
          */
-        public Builder grantIds(List<String> grantIds) {
-            this.grantIds = Utils.mutableList(grantIds);
+        public Builder grants(List<SubscriptionGrant> grants) {
+            this.grants = Utils.mutableList(grants);
             return this;
         }
 
         /**
-         * Adds an item to {@code grant_ids}.
+         * Adds an item to {@code grants}.
          *
          * @param item the item
          * @return this builder
          */
-        public Builder addGrantIdsItem(String item) {
-            if (this.grantIds == null) {
-                this.grantIds = new ArrayList<>();
+        public Builder addGrantsItem(SubscriptionGrant item) {
+            if (this.grants == null) {
+                this.grants = new ArrayList<>();
             }
-            this.grantIds.add(item);
+            this.grants.add(item);
             return this;
         }
 
         /**
-         * The {@code offer_id} property.
+         * The offer applied.
          *
-         * @param offerId the value
+         * @param offer the value
          * @return this builder
          */
-        public Builder offerId(String offerId) {
-            this.offerId = offerId;
+        public Builder offer(OfferRef offer) {
+            this.offer = offer;
             return this;
         }
 
         /**
-         * Absent for a source this version does not know.
+         * How it came to the subscription.
          *
-         * @param source the value, null to send an explicit {@code null}
+         * @param source the value
          * @return this builder
          */
-        public Builder source(OfferApplicationSource source) {
-            this.source = JsonField.ofNullable(source);
+        public Builder source(OfferGrantSourceType source) {
+            this.source = source;
             return this;
         }
 
         /**
-         * The {@code subscription_id} property.
+         * How it came to the subscription.
          *
-         * @param subscriptionId the value
+         * @param source the value, known to this version of the SDK or not
          * @return this builder
          */
-        public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = subscriptionId;
+        public Builder source(String source) {
+            return source(OfferGrantSourceType.of(source));
+        }
+
+        /**
+         * The subscription, as <code>GET /subscriptions/{id}</code> reads it.
+         *
+         * @param subscription the value
+         * @return this builder
+         */
+        public Builder subscription(Subscription subscription) {
+            this.subscription = subscription;
             return this;
         }
 
@@ -380,10 +389,11 @@ public final class OfferAppliedEventData {
          */
         public OfferAppliedEventData build() {
             Utils.checkRequired(appliedAt, "applied_at");
-            Utils.checkRequired(customerId, "customer_id");
-            Utils.checkRequired(grantIds, "grant_ids");
-            Utils.checkRequired(offerId, "offer_id");
-            Utils.checkRequired(subscriptionId, "subscription_id");
+            Utils.checkRequired(customer, "customer");
+            Utils.checkRequired(grants, "grants");
+            Utils.checkRequired(offer, "offer");
+            Utils.checkRequired(source, "source");
+            Utils.checkRequired(subscription, "subscription");
             return new OfferAppliedEventData(this);
         }
     }

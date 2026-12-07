@@ -11,12 +11,17 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.meteroid.internal.Utils;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A tax rate applied to this customer's invoices in place of the computed ones.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -28,7 +33,7 @@ public final class CustomTaxRate {
     private String name;
 
     @JsonProperty("rate")
-    private String rate;
+    private BigDecimal rate;
 
     @JsonProperty("tax_code")
     private String taxCode;
@@ -68,7 +73,7 @@ public final class CustomTaxRate {
     }
 
     /**
-     * The {@code name} property.
+     * The tax's name, printed on the invoice (<code>VAT</code>, <code>GST</code>).
      *
      * @return the value, never null
      */
@@ -77,16 +82,16 @@ public final class CustomTaxRate {
     }
 
     /**
-     * A decimal string; a JSON number is read too.
+     * A percentage as a decimal string: <code>"20"</code> is 20%.
      *
      * @return the value, never null
      */
-    public String rate() {
+    public BigDecimal rate() {
         return Utils.required(rate, "rate");
     }
 
     /**
-     * The {@code tax_code} property.
+     * The tax's accounting code, kept on the invoice's tax breakdown.
      *
      * @return the value, never null
      */
@@ -150,14 +155,14 @@ public final class CustomTaxRate {
     /** Builds {@link CustomTaxRate}. */
     public static final class Builder {
         private String name;
-        private String rate;
+        private BigDecimal rate;
         private String taxCode;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code name} property.
+         * The tax's name, printed on the invoice (<code>VAT</code>, <code>GST</code>).
          *
          * @param name the value
          * @return this builder
@@ -168,18 +173,18 @@ public final class CustomTaxRate {
         }
 
         /**
-         * A decimal string; a JSON number is read too.
+         * A percentage as a decimal string: <code>"20"</code> is 20%.
          *
          * @param rate the value
          * @return this builder
          */
-        public Builder rate(String rate) {
+        public Builder rate(BigDecimal rate) {
             this.rate = rate;
             return this;
         }
 
         /**
-         * The {@code tax_code} property.
+         * The tax's accounting code, kept on the invoice's tax breakdown.
          *
          * @param taxCode the value
          * @return this builder

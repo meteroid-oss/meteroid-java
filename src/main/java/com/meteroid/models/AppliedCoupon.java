@@ -9,10 +9,9 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
-import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -20,7 +19,14 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A code redeemed on the subscription. A code with its own discount carries the discount as it was
+ * redeemed (<code>id</code>, <code>duration</code>, its dates and <code>applied_count</code>); a
+ * code giving a catalog offer names the offer, its grants carrying what it gives (<code>grants
+ * </code>).
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -28,42 +34,47 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class AppliedCoupon {
-    @JsonProperty("applied_amount")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<BigDecimal> appliedAmount = JsonField.missing();
-
     @JsonProperty("applied_count")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> appliedCount = JsonField.missing();
+    private Integer appliedCount;
 
-    @JsonProperty("coupon_id")
-    private String couponId;
+    @JsonProperty("coupon")
+    private CouponRef coupon;
 
-    @JsonProperty("created_at")
-    private OffsetDateTime createdAt;
+    @JsonProperty("duration")
+    private DurationModel duration;
+
+    @JsonProperty("end_date")
+    private LocalDate endDate;
 
     @JsonProperty("id")
     private String id;
 
-    @JsonProperty("is_active")
-    private Boolean isActive;
+    @JsonProperty("offer")
+    private OfferRef offer;
 
-    @JsonProperty("last_applied_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> lastAppliedAt = JsonField.missing();
+    @JsonProperty("redeemed_at")
+    private OffsetDateTime redeemedAt;
+
+    @JsonProperty("start_date")
+    private LocalDate startDate;
+
+    @JsonProperty("status")
+    private AppliedCouponStatus status;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private AppliedCoupon() {}
 
     private AppliedCoupon(Builder builder) {
-        this.appliedAmount = builder.appliedAmount;
         this.appliedCount = builder.appliedCount;
-        this.couponId = builder.couponId;
-        this.createdAt = builder.createdAt;
+        this.coupon = builder.coupon;
+        this.duration = builder.duration;
+        this.endDate = builder.endDate;
         this.id = builder.id;
-        this.isActive = builder.isActive;
-        this.lastAppliedAt = builder.lastAppliedAt;
+        this.offer = builder.offer;
+        this.redeemedAt = builder.redeemedAt;
+        this.startDate = builder.startDate;
+        this.status = builder.status;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -83,78 +94,100 @@ public final class AppliedCoupon {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.appliedAmount = appliedAmount;
         builder.appliedCount = appliedCount;
-        builder.couponId = couponId;
-        builder.createdAt = createdAt;
+        builder.coupon = coupon;
+        builder.duration = duration;
+        builder.endDate = endDate;
         builder.id = id;
-        builder.isActive = isActive;
-        builder.lastAppliedAt = lastAppliedAt;
+        builder.offer = offer;
+        builder.redeemedAt = redeemedAt;
+        builder.startDate = startDate;
+        builder.status = status;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The {@code applied_amount} property.
+     * Invoices it discounted; absent before the first.
      *
-     * @return the value, empty when unset or null
-     */
-    public Optional<BigDecimal> appliedAmount() {
-        return appliedAmount.asOptional();
-    }
-
-    /**
-     * The {@code applied_count} property.
-     *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<Integer> appliedCount() {
-        return appliedCount.asOptional();
+        return Optional.ofNullable(appliedCount);
     }
 
     /**
-     * The {@code coupon_id} property.
+     * The coupon whose code was redeemed.
      *
      * @return the value, never null
      */
-    public String couponId() {
-        return Utils.required(couponId, "coupon_id");
+    public CouponRef coupon() {
+        return Utils.required(coupon, "coupon");
     }
 
     /**
-     * The {@code created_at} property.
+     * How long it discounts, as redeemed (an edit of the coupon reaches later redemptions only);
+     * absent for credit and for a code giving an offer.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<DurationModel> duration() {
+        return Optional.ofNullable(duration);
+    }
+
+    /**
+     * Exclusive: the day it stops discounting, for one lasting months.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<LocalDate> endDate() {
+        return Optional.ofNullable(endDate);
+    }
+
+    /**
+     * The redemption of a code with its own discount, as a grant's <code>applied_coupon</code>
+     * names one; absent for a code giving a catalog offer.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<String> id() {
+        return Optional.ofNullable(id);
+    }
+
+    /**
+     * The catalog offer the code gives; absent for a code with its own discount.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<OfferRef> offer() {
+        return Optional.ofNullable(offer);
+    }
+
+    /**
+     * When the code was redeemed.
      *
      * @return the value, never null
      */
-    public OffsetDateTime createdAt() {
-        return Utils.required(createdAt, "created_at");
+    public OffsetDateTime redeemedAt() {
+        return Utils.required(redeemedAt, "redeemed_at");
     }
 
     /**
-     * The {@code id} property.
+     * The first day of the first period it discounts.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<LocalDate> startDate() {
+        return Optional.ofNullable(startDate);
+    }
+
+    /**
+     * Where the redemption stands.
      *
      * @return the value, never null
      */
-    public String id() {
-        return Utils.required(id, "id");
-    }
-
-    /**
-     * The {@code is_active} property.
-     *
-     * @return the value, never null
-     */
-    public Boolean isActive() {
-        return Utils.required(isActive, "is_active");
-    }
-
-    /**
-     * The {@code last_applied_at} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<OffsetDateTime> lastAppliedAt() {
-        return lastAppliedAt.asOptional();
+    public AppliedCouponStatus status() {
+        return Utils.required(status, "status");
     }
 
     /**
@@ -185,46 +218,54 @@ public final class AppliedCoupon {
             return false;
         }
         AppliedCoupon that = (AppliedCoupon) o;
-        return Objects.equals(appliedAmount, that.appliedAmount)
-                && Objects.equals(appliedCount, that.appliedCount)
-                && Objects.equals(couponId, that.couponId)
-                && Objects.equals(createdAt, that.createdAt)
+        return Objects.equals(appliedCount, that.appliedCount)
+                && Objects.equals(coupon, that.coupon)
+                && Objects.equals(duration, that.duration)
+                && Objects.equals(endDate, that.endDate)
                 && Objects.equals(id, that.id)
-                && Objects.equals(isActive, that.isActive)
-                && Objects.equals(lastAppliedAt, that.lastAppliedAt)
+                && Objects.equals(offer, that.offer)
+                && Objects.equals(redeemedAt, that.redeemedAt)
+                && Objects.equals(startDate, that.startDate)
+                && Objects.equals(status, that.status)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
-                appliedAmount,
                 appliedCount,
-                couponId,
-                createdAt,
+                coupon,
+                duration,
+                endDate,
                 id,
-                isActive,
-                lastAppliedAt,
+                offer,
+                redeemedAt,
+                startDate,
+                status,
                 additionalProperties);
     }
 
     @Override
     public String toString() {
         return "AppliedCoupon{"
-                + "appliedAmount="
-                + appliedAmount
-                + ", appliedCount="
+                + "appliedCount="
                 + appliedCount
-                + ", couponId="
-                + couponId
-                + ", createdAt="
-                + createdAt
+                + ", coupon="
+                + coupon
+                + ", duration="
+                + duration
+                + ", endDate="
+                + endDate
                 + ", id="
                 + id
-                + ", isActive="
-                + isActive
-                + ", lastAppliedAt="
-                + lastAppliedAt
+                + ", offer="
+                + offer
+                + ", redeemedAt="
+                + redeemedAt
+                + ", startDate="
+                + startDate
+                + ", status="
+                + status
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -232,63 +273,67 @@ public final class AppliedCoupon {
 
     /** Builds {@link AppliedCoupon}. */
     public static final class Builder {
-        private JsonField<BigDecimal> appliedAmount = JsonField.missing();
-        private JsonField<Integer> appliedCount = JsonField.missing();
-        private String couponId;
-        private OffsetDateTime createdAt;
+        private Integer appliedCount;
+        private CouponRef coupon;
+        private DurationModel duration;
+        private LocalDate endDate;
         private String id;
-        private Boolean isActive;
-        private JsonField<OffsetDateTime> lastAppliedAt = JsonField.missing();
+        private OfferRef offer;
+        private OffsetDateTime redeemedAt;
+        private LocalDate startDate;
+        private AppliedCouponStatus status;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code applied_amount} property.
+         * Invoices it discounted; absent before the first.
          *
-         * @param appliedAmount the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder appliedAmount(BigDecimal appliedAmount) {
-            this.appliedAmount = JsonField.ofNullable(appliedAmount);
-            return this;
-        }
-
-        /**
-         * The {@code applied_count} property.
-         *
-         * @param appliedCount the value, null to send an explicit {@code null}
+         * @param appliedCount the value
          * @return this builder
          */
         public Builder appliedCount(Integer appliedCount) {
-            this.appliedCount = JsonField.ofNullable(appliedCount);
+            this.appliedCount = appliedCount;
             return this;
         }
 
         /**
-         * The {@code coupon_id} property.
+         * The coupon whose code was redeemed.
          *
-         * @param couponId the value
+         * @param coupon the value
          * @return this builder
          */
-        public Builder couponId(String couponId) {
-            this.couponId = couponId;
+        public Builder coupon(CouponRef coupon) {
+            this.coupon = coupon;
             return this;
         }
 
         /**
-         * The {@code created_at} property.
+         * How long it discounts, as redeemed (an edit of the coupon reaches later redemptions
+         * only); absent for credit and for a code giving an offer.
          *
-         * @param createdAt the value
+         * @param duration the value
          * @return this builder
          */
-        public Builder createdAt(OffsetDateTime createdAt) {
-            this.createdAt = createdAt;
+        public Builder duration(DurationModel duration) {
+            this.duration = duration;
             return this;
         }
 
         /**
-         * The {@code id} property.
+         * Exclusive: the day it stops discounting, for one lasting months.
+         *
+         * @param endDate the value
+         * @return this builder
+         */
+        public Builder endDate(LocalDate endDate) {
+            this.endDate = endDate;
+            return this;
+        }
+
+        /**
+         * The redemption of a code with its own discount, as a grant's <code>applied_coupon</code>
+         * names one; absent for a code giving a catalog offer.
          *
          * @param id the value
          * @return this builder
@@ -299,25 +344,57 @@ public final class AppliedCoupon {
         }
 
         /**
-         * The {@code is_active} property.
+         * The catalog offer the code gives; absent for a code with its own discount.
          *
-         * @param isActive the value
+         * @param offer the value
          * @return this builder
          */
-        public Builder isActive(Boolean isActive) {
-            this.isActive = isActive;
+        public Builder offer(OfferRef offer) {
+            this.offer = offer;
             return this;
         }
 
         /**
-         * The {@code last_applied_at} property.
+         * When the code was redeemed.
          *
-         * @param lastAppliedAt the value, null to send an explicit {@code null}
+         * @param redeemedAt the value
          * @return this builder
          */
-        public Builder lastAppliedAt(OffsetDateTime lastAppliedAt) {
-            this.lastAppliedAt = JsonField.ofNullable(lastAppliedAt);
+        public Builder redeemedAt(OffsetDateTime redeemedAt) {
+            this.redeemedAt = redeemedAt;
             return this;
+        }
+
+        /**
+         * The first day of the first period it discounts.
+         *
+         * @param startDate the value
+         * @return this builder
+         */
+        public Builder startDate(LocalDate startDate) {
+            this.startDate = startDate;
+            return this;
+        }
+
+        /**
+         * Where the redemption stands.
+         *
+         * @param status the value
+         * @return this builder
+         */
+        public Builder status(AppliedCouponStatus status) {
+            this.status = status;
+            return this;
+        }
+
+        /**
+         * Where the redemption stands.
+         *
+         * @param status the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder status(String status) {
+            return status(AppliedCouponStatus.of(status));
         }
 
         /**
@@ -361,10 +438,9 @@ public final class AppliedCoupon {
          * @throws IllegalStateException when a required property is not set
          */
         public AppliedCoupon build() {
-            Utils.checkRequired(couponId, "coupon_id");
-            Utils.checkRequired(createdAt, "created_at");
-            Utils.checkRequired(id, "id");
-            Utils.checkRequired(isActive, "is_active");
+            Utils.checkRequired(coupon, "coupon");
+            Utils.checkRequired(redeemedAt, "redeemed_at");
+            Utils.checkRequired(status, "status");
             return new AppliedCoupon(this);
         }
     }

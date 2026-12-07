@@ -18,7 +18,12 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * An add-on bought with a new subscription or quote: at its catalog price, or at its own (<code>
+ * override</code>).
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -26,12 +31,12 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class CreateSubscriptionAddOn {
-    @JsonProperty("add_on_id")
-    private String addOnId;
+    @JsonProperty("add_on")
+    private String addOn;
 
-    @JsonProperty("customization")
+    @JsonProperty("override")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<SubscriptionAddOnCustomization> customization = JsonField.missing();
+    private JsonField<AddOnOverride> override = JsonField.missing();
 
     @JsonProperty("quantity")
     private Integer quantity;
@@ -41,8 +46,8 @@ public final class CreateSubscriptionAddOn {
     private CreateSubscriptionAddOn() {}
 
     private CreateSubscriptionAddOn(Builder builder) {
-        this.addOnId = builder.addOnId;
-        this.customization = builder.customization;
+        this.addOn = builder.addOn;
+        this.override = builder.override;
         this.quantity = builder.quantity;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
@@ -63,33 +68,34 @@ public final class CreateSubscriptionAddOn {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.addOnId = addOnId;
-        builder.customization = customization;
+        builder.addOn = addOn;
+        builder.override = override;
         builder.quantity = quantity;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The {@code add_on_id} property.
+     * The add-on, by code or id.
      *
      * @return the value, never null
      */
-    public String addOnId() {
-        return Utils.required(addOnId, "add_on_id");
+    public String addOn() {
+        return Utils.required(addOn, "add_on");
     }
 
     /**
-     * The {@code customization} property.
+     * Its price for this subscription in place of its catalog price; the catalog price when left
+     * out.
      *
      * @return the value, empty when unset or null
      */
-    public Optional<SubscriptionAddOnCustomization> customization() {
-        return customization.asOptional();
+    public Optional<AddOnOverride> override() {
+        return override.asOptional();
     }
 
     /**
-     * The {@code quantity} property.
+     * Instances held, a whole number from 1 to 2147483647; 1 when left out.
      *
      * @return the value, empty when unset
      */
@@ -125,24 +131,24 @@ public final class CreateSubscriptionAddOn {
             return false;
         }
         CreateSubscriptionAddOn that = (CreateSubscriptionAddOn) o;
-        return Objects.equals(addOnId, that.addOnId)
-                && Objects.equals(customization, that.customization)
+        return Objects.equals(addOn, that.addOn)
+                && Objects.equals(override, that.override)
                 && Objects.equals(quantity, that.quantity)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(addOnId, customization, quantity, additionalProperties);
+        return Objects.hash(addOn, override, quantity, additionalProperties);
     }
 
     @Override
     public String toString() {
         return "CreateSubscriptionAddOn{"
-                + "addOnId="
-                + addOnId
-                + ", customization="
-                + customization
+                + "addOn="
+                + addOn
+                + ", override="
+                + override
                 + ", quantity="
                 + quantity
                 + ", additionalProperties="
@@ -152,37 +158,38 @@ public final class CreateSubscriptionAddOn {
 
     /** Builds {@link CreateSubscriptionAddOn}. */
     public static final class Builder {
-        private String addOnId;
-        private JsonField<SubscriptionAddOnCustomization> customization = JsonField.missing();
+        private String addOn;
+        private JsonField<AddOnOverride> override = JsonField.missing();
         private Integer quantity;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code add_on_id} property.
+         * The add-on, by code or id.
          *
-         * @param addOnId the value
+         * @param addOn the value
          * @return this builder
          */
-        public Builder addOnId(String addOnId) {
-            this.addOnId = addOnId;
+        public Builder addOn(String addOn) {
+            this.addOn = addOn;
             return this;
         }
 
         /**
-         * The {@code customization} property.
+         * Its price for this subscription in place of its catalog price; the catalog price when
+         * left out.
          *
-         * @param customization the value, null to send an explicit {@code null}
+         * @param override the value, null to send an explicit {@code null}
          * @return this builder
          */
-        public Builder customization(SubscriptionAddOnCustomization customization) {
-            this.customization = JsonField.ofNullable(customization);
+        public Builder override(AddOnOverride override) {
+            this.override = JsonField.ofNullable(override);
             return this;
         }
 
         /**
-         * The {@code quantity} property.
+         * Instances held, a whole number from 1 to 2147483647; 1 when left out.
          *
          * @param quantity the value
          * @return this builder
@@ -233,7 +240,7 @@ public final class CreateSubscriptionAddOn {
          * @throws IllegalStateException when a required property is not set
          */
         public CreateSubscriptionAddOn build() {
-            Utils.checkRequired(addOnId, "add_on_id");
+            Utils.checkRequired(addOn, "add_on");
             return new CreateSubscriptionAddOn(this);
         }
     }

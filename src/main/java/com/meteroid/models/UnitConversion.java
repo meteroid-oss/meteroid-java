@@ -17,10 +17,8 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Converts the aggregated usage into the unit prices are set in, e.g. tokens priced per 1M. The
- * usage is divided by <code>factor</code>, then rounded. Rounding applies to each priced group's
- * total for the billing period: each group of a segmented or grouped metric, and each matrix cell,
- * is rounded on its own, never each event.
+ * Usage divided by <code>factor</code> (tokens priced per 1M: 1000000), then each period's total
+ * rounded.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -35,7 +33,7 @@ public final class UnitConversion {
     private Integer factor;
 
     @JsonProperty("rounding")
-    private UnitConversionRoundingEnum rounding;
+    private Rounding rounding;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -70,7 +68,7 @@ public final class UnitConversion {
     }
 
     /**
-     * Raw units per priced unit, e.g. <code>1000000</code> to price per 1M.
+     * What usage is divided by, 1 or more.
      *
      * @return the value, never null
      */
@@ -79,11 +77,11 @@ public final class UnitConversion {
     }
 
     /**
-     * The {@code rounding} property.
+     * How each period's divided total is rounded.
      *
      * @return the value, never null
      */
-    public UnitConversionRoundingEnum rounding() {
+    public Rounding rounding() {
         return Utils.required(rounding, "rounding");
     }
 
@@ -140,13 +138,13 @@ public final class UnitConversion {
     /** Builds {@link UnitConversion}. */
     public static final class Builder {
         private Integer factor;
-        private UnitConversionRoundingEnum rounding;
+        private Rounding rounding;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * Raw units per priced unit, e.g. <code>1000000</code> to price per 1M.
+         * What usage is divided by, 1 or more.
          *
          * @param factor the value
          * @return this builder
@@ -157,14 +155,24 @@ public final class UnitConversion {
         }
 
         /**
-         * The {@code rounding} property.
+         * How each period's divided total is rounded.
          *
          * @param rounding the value
          * @return this builder
          */
-        public Builder rounding(UnitConversionRoundingEnum rounding) {
+        public Builder rounding(Rounding rounding) {
             this.rounding = rounding;
             return this;
+        }
+
+        /**
+         * How each period's divided total is rounded.
+         *
+         * @param rounding the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder rounding(String rounding) {
+            return rounding(Rounding.of(rounding));
         }
 
         /**

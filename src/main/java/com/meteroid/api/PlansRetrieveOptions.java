@@ -1,12 +1,14 @@
 // this file is @generated
 package com.meteroid.api;
 
+import com.meteroid.models.GetPlanVersion;
+
 import java.util.Objects;
 import java.util.Optional;
 
 /** Optional parameters of {@code retrieve}, immutable: build them with {@link #builder()}. */
 public final class PlansRetrieveOptions {
-    private final String version;
+    private final GetPlanVersion version;
 
     private PlansRetrieveOptions(Builder builder) {
         this.version = builder.version;
@@ -42,11 +44,11 @@ public final class PlansRetrieveOptions {
     }
 
     /**
-     * Filter by version: "draft", a version number, or omitted for active
+     * The {@code version} parameter.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> version() {
+    public Optional<GetPlanVersion> version() {
         return Optional.ofNullable(version);
     }
 
@@ -74,17 +76,17 @@ public final class PlansRetrieveOptions {
 
     /** Builds {@link PlansRetrieveOptions}. */
     public static final class Builder {
-        private String version;
+        private GetPlanVersion version;
 
         private Builder() {}
 
         /**
-         * Filter by version: "draft", a version number, or omitted for active
+         * The {@code version} parameter.
          *
          * @param version the value, null to leave it out
          * @return this builder
          */
-        public Builder version(String version) {
+        public Builder version(GetPlanVersion version) {
             this.version = version;
             return this;
         }

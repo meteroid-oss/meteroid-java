@@ -9,20 +9,19 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
-import java.util.ArrayList;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A tenant-defined denomination usage can be priced or credit granted in, instead of money. <code>
- * code</code> and <code>precision</code> are immutable once created.
+ * A denomination usage is priced and credit granted in instead of money, with its selling price per
+ * currency.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -39,6 +38,9 @@ public final class CreditUnit {
     @JsonProperty("code")
     private String code;
 
+    @JsonProperty("created_at")
+    private OffsetDateTime createdAt;
+
     @JsonProperty("id")
     private String id;
 
@@ -52,15 +54,16 @@ public final class CreditUnit {
     private Integer precision;
 
     @JsonProperty("prices")
-    private List<CreditUnitPrice> prices;
+    private Map<String, BigDecimal> prices;
 
-    @JsonProperty("product_id")
-    @JsonInclude(JsonInclude.Include.ALWAYS)
-    private String productId;
+    @JsonProperty("product")
+    private ProductRef product;
 
     @JsonProperty("symbol")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> symbol = JsonField.missing();
+    private String symbol;
+
+    @JsonProperty("updated_at")
+    private OffsetDateTime updatedAt;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -69,13 +72,15 @@ public final class CreditUnit {
     private CreditUnit(Builder builder) {
         this.archived = builder.archived;
         this.code = builder.code;
+        this.createdAt = builder.createdAt;
         this.id = builder.id;
         this.name = builder.name;
         this.pluralName = builder.pluralName;
         this.precision = builder.precision;
-        this.prices = Utils.copyList(builder.prices);
-        this.productId = builder.productId;
+        this.prices = Utils.copyMap(builder.prices);
+        this.product = builder.product;
         this.symbol = builder.symbol;
+        this.updatedAt = builder.updatedAt;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -97,19 +102,21 @@ public final class CreditUnit {
         Builder builder = new Builder();
         builder.archived = archived;
         builder.code = code;
+        builder.createdAt = createdAt;
         builder.id = id;
         builder.name = name;
         builder.pluralName = pluralName;
         builder.precision = precision;
-        builder.prices = Utils.mutableList(prices);
-        builder.productId = productId;
+        builder.prices = Utils.mutableMap(prices);
+        builder.product = product;
         builder.symbol = symbol;
+        builder.updatedAt = updatedAt;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * Archived units take no new prices, packs or grants; existing ones keep working.
+     * No new price, pack or grant may use it; what uses it keeps working.
      *
      * @return the value, never null
      */
@@ -118,7 +125,7 @@ public final class CreditUnit {
     }
 
     /**
-     * Upper-case code naming the unit in wallets, grants and webhooks, e.g. <code>CREDITS</code>.
+     * 4 to 64 characters A-Z, 0-9 or <code>_</code>, starting with a letter; immutable.
      *
      * @return the value, never null
      */
@@ -127,7 +134,16 @@ public final class CreditUnit {
     }
 
     /**
-     * The unit's id (<code>cun_…</code>).
+     * The {@code created_at} property.
+     *
+     * @return the value, never null
+     */
+    public OffsetDateTime createdAt() {
+        return Utils.required(createdAt, "created_at");
+    }
+
+    /**
+     * The {@code id} property.
      *
      * @return the value, never null
      */
@@ -136,7 +152,7 @@ public final class CreditUnit {
     }
 
     /**
-     * Singular display name, e.g. "Credit".
+     * "Credit".
      *
      * @return the value, never null
      */
@@ -145,7 +161,7 @@ public final class CreditUnit {
     }
 
     /**
-     * Plural display name, e.g. "Credits".
+     * "Credits".
      *
      * @return the value, never null
      */
@@ -154,7 +170,7 @@ public final class CreditUnit {
     }
 
     /**
-     * Minor-unit exponent: amounts of this unit are integers of 10^-precision credit.
+     * Decimal places of an amount in the unit, 0 to 6; immutable.
      *
      * @return the value, never null
      */
@@ -163,31 +179,40 @@ public final class CreditUnit {
     }
 
     /**
-     * The active selling prices, one per currency.
+     * The price of one unit per currency, in its major unit.
      *
      * @return the value, never null
      */
-    public List<CreditUnitPrice> prices() {
+    public Map<String, BigDecimal> prices() {
         return Utils.required(prices, "prices");
     }
 
     /**
-     * The product sales of this unit are booked under: their tax category and accounting code. The
-     * unit can be sold (top-ups) only once it is set.
+     * The product its sales are booked under (tax category, accounting code); none: the unit is not
+     * sold.
      *
-     * @return the value, empty when null
+     * @return the value, empty when unset
      */
-    public Optional<String> productId() {
-        return Optional.ofNullable(productId);
+    public Optional<ProductRef> product() {
+        return Optional.ofNullable(product);
     }
 
     /**
-     * Short display symbol, e.g. "cr".
+     * Printed beside amounts in the unit, at most 8 characters.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> symbol() {
-        return symbol.asOptional();
+        return Optional.ofNullable(symbol);
+    }
+
+    /**
+     * The {@code updated_at} property.
+     *
+     * @return the value, never null
+     */
+    public OffsetDateTime updatedAt() {
+        return Utils.required(updatedAt, "updated_at");
     }
 
     /**
@@ -220,13 +245,15 @@ public final class CreditUnit {
         CreditUnit that = (CreditUnit) o;
         return Objects.equals(archived, that.archived)
                 && Objects.equals(code, that.code)
+                && Objects.equals(createdAt, that.createdAt)
                 && Objects.equals(id, that.id)
                 && Objects.equals(name, that.name)
                 && Objects.equals(pluralName, that.pluralName)
                 && Objects.equals(precision, that.precision)
                 && Objects.equals(prices, that.prices)
-                && Objects.equals(productId, that.productId)
+                && Objects.equals(product, that.product)
                 && Objects.equals(symbol, that.symbol)
+                && Objects.equals(updatedAt, that.updatedAt)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
@@ -235,13 +262,15 @@ public final class CreditUnit {
         return Objects.hash(
                 archived,
                 code,
+                createdAt,
                 id,
                 name,
                 pluralName,
                 precision,
                 prices,
-                productId,
+                product,
                 symbol,
+                updatedAt,
                 additionalProperties);
     }
 
@@ -252,6 +281,8 @@ public final class CreditUnit {
                 + archived
                 + ", code="
                 + code
+                + ", createdAt="
+                + createdAt
                 + ", id="
                 + id
                 + ", name="
@@ -262,10 +293,12 @@ public final class CreditUnit {
                 + precision
                 + ", prices="
                 + prices
-                + ", productId="
-                + productId
+                + ", product="
+                + product
                 + ", symbol="
                 + symbol
+                + ", updatedAt="
+                + updatedAt
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -275,19 +308,21 @@ public final class CreditUnit {
     public static final class Builder {
         private Boolean archived;
         private String code;
+        private OffsetDateTime createdAt;
         private String id;
         private String name;
         private String pluralName;
         private Integer precision;
-        private List<CreditUnitPrice> prices;
-        private String productId;
-        private JsonField<String> symbol = JsonField.missing();
+        private Map<String, BigDecimal> prices;
+        private ProductRef product;
+        private String symbol;
+        private OffsetDateTime updatedAt;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * Archived units take no new prices, packs or grants; existing ones keep working.
+         * No new price, pack or grant may use it; what uses it keeps working.
          *
          * @param archived the value
          * @return this builder
@@ -298,8 +333,7 @@ public final class CreditUnit {
         }
 
         /**
-         * Upper-case code naming the unit in wallets, grants and webhooks, e.g. <code>CREDITS
-         * </code>.
+         * 4 to 64 characters A-Z, 0-9 or <code>_</code>, starting with a letter; immutable.
          *
          * @param code the value
          * @return this builder
@@ -310,7 +344,18 @@ public final class CreditUnit {
         }
 
         /**
-         * The unit's id (<code>cun_…</code>).
+         * The {@code created_at} property.
+         *
+         * @param createdAt the value
+         * @return this builder
+         */
+        public Builder createdAt(OffsetDateTime createdAt) {
+            this.createdAt = createdAt;
+            return this;
+        }
+
+        /**
+         * The {@code id} property.
          *
          * @param id the value
          * @return this builder
@@ -321,7 +366,7 @@ public final class CreditUnit {
         }
 
         /**
-         * Singular display name, e.g. "Credit".
+         * "Credit".
          *
          * @param name the value
          * @return this builder
@@ -332,7 +377,7 @@ public final class CreditUnit {
         }
 
         /**
-         * Plural display name, e.g. "Credits".
+         * "Credits".
          *
          * @param pluralName the value
          * @return this builder
@@ -343,7 +388,7 @@ public final class CreditUnit {
         }
 
         /**
-         * Minor-unit exponent: amounts of this unit are integers of 10^-precision credit.
+         * Decimal places of an amount in the unit, 0 to 6; immutable.
          *
          * @param precision the value
          * @return this builder
@@ -354,50 +399,62 @@ public final class CreditUnit {
         }
 
         /**
-         * The active selling prices, one per currency.
+         * The price of one unit per currency, in its major unit.
          *
          * @param prices the value
          * @return this builder
          */
-        public Builder prices(List<CreditUnitPrice> prices) {
-            this.prices = Utils.mutableList(prices);
+        public Builder prices(Map<String, BigDecimal> prices) {
+            this.prices = Utils.mutableMap(prices);
             return this;
         }
 
         /**
-         * Adds an item to {@code prices}.
+         * Puts an entry in {@code prices}.
          *
+         * @param key the key
          * @param item the item
          * @return this builder
          */
-        public Builder addPricesItem(CreditUnitPrice item) {
+        public Builder putPricesItem(String key, BigDecimal item) {
             if (this.prices == null) {
-                this.prices = new ArrayList<>();
+                this.prices = new LinkedHashMap<>();
             }
-            this.prices.add(item);
+            this.prices.put(key, item);
             return this;
         }
 
         /**
-         * The product sales of this unit are booked under: their tax category and accounting code.
-         * The unit can be sold (top-ups) only once it is set.
+         * The product its sales are booked under (tax category, accounting code); none: the unit is
+         * not sold.
          *
-         * @param productId the value
+         * @param product the value
          * @return this builder
          */
-        public Builder productId(String productId) {
-            this.productId = productId;
+        public Builder product(ProductRef product) {
+            this.product = product;
             return this;
         }
 
         /**
-         * Short display symbol, e.g. "cr".
+         * Printed beside amounts in the unit, at most 8 characters.
          *
-         * @param symbol the value, null to send an explicit {@code null}
+         * @param symbol the value
          * @return this builder
          */
         public Builder symbol(String symbol) {
-            this.symbol = JsonField.ofNullable(symbol);
+            this.symbol = symbol;
+            return this;
+        }
+
+        /**
+         * The {@code updated_at} property.
+         *
+         * @param updatedAt the value
+         * @return this builder
+         */
+        public Builder updatedAt(OffsetDateTime updatedAt) {
+            this.updatedAt = updatedAt;
             return this;
         }
 
@@ -444,11 +501,13 @@ public final class CreditUnit {
         public CreditUnit build() {
             Utils.checkRequired(archived, "archived");
             Utils.checkRequired(code, "code");
+            Utils.checkRequired(createdAt, "created_at");
             Utils.checkRequired(id, "id");
             Utils.checkRequired(name, "name");
             Utils.checkRequired(pluralName, "plural_name");
             Utils.checkRequired(precision, "precision");
             Utils.checkRequired(prices, "prices");
+            Utils.checkRequired(updatedAt, "updated_at");
             return new CreditUnit(this);
         }
     }

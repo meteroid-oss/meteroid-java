@@ -9,16 +9,21 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
+import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A custom property: the key a resource's <code>custom_properties</code> holds its value under, and
+ * what that value may be.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -29,21 +34,26 @@ public final class CustomPropertyDefinition {
     @JsonProperty("archived")
     private Boolean archived;
 
+    @JsonProperty("archived_at")
+    private OffsetDateTime archivedAt;
+
     @JsonProperty("config")
-    private PropertyConfig config;
+    private CustomPropertyConfig config;
+
+    @JsonProperty("created_at")
+    private OffsetDateTime createdAt;
 
     @JsonProperty("default_value")
     private Object defaultValue;
 
     @JsonProperty("description")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> description = JsonField.missing();
+    private String description;
 
     @JsonProperty("display_order")
     private Integer displayOrder;
 
     @JsonProperty("entity_type")
-    private CustomPropertyEntityType entityType;
+    private CustomPropertyEntity entityType;
 
     @JsonProperty("id")
     private String id;
@@ -54,11 +64,14 @@ public final class CustomPropertyDefinition {
     @JsonProperty("name")
     private String name;
 
-    @JsonProperty("property_type")
-    private CustomPropertyType propertyType;
-
     @JsonProperty("required")
     private Boolean required;
+
+    @JsonProperty("type")
+    private CustomPropertyType type;
+
+    @JsonProperty("updated_at")
+    private OffsetDateTime updatedAt;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -66,7 +79,9 @@ public final class CustomPropertyDefinition {
 
     private CustomPropertyDefinition(Builder builder) {
         this.archived = builder.archived;
+        this.archivedAt = builder.archivedAt;
         this.config = builder.config;
+        this.createdAt = builder.createdAt;
         this.defaultValue = builder.defaultValue;
         this.description = builder.description;
         this.displayOrder = builder.displayOrder;
@@ -74,8 +89,9 @@ public final class CustomPropertyDefinition {
         this.id = builder.id;
         this.key = builder.key;
         this.name = builder.name;
-        this.propertyType = builder.propertyType;
         this.required = builder.required;
+        this.type = builder.type;
+        this.updatedAt = builder.updatedAt;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -96,7 +112,9 @@ public final class CustomPropertyDefinition {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.archived = archived;
+        builder.archivedAt = archivedAt;
         builder.config = config;
+        builder.createdAt = createdAt;
         builder.defaultValue = defaultValue;
         builder.description = description;
         builder.displayOrder = displayOrder;
@@ -104,14 +122,15 @@ public final class CustomPropertyDefinition {
         builder.id = id;
         builder.key = key;
         builder.name = name;
-        builder.propertyType = propertyType;
         builder.required = required;
+        builder.type = type;
+        builder.updatedAt = updatedAt;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The {@code archived} property.
+     * Archived: no longer checked on writes; the values held are kept.
      *
      * @return the value, never null
      */
@@ -120,16 +139,34 @@ public final class CustomPropertyDefinition {
     }
 
     /**
-     * The {@code config} property.
+     * When it was archived; absent on a live definition.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<OffsetDateTime> archivedAt() {
+        return Optional.ofNullable(archivedAt);
+    }
+
+    /**
+     * What a value is checked against, beside its type.
      *
      * @return the value, never null
      */
-    public PropertyConfig config() {
+    public CustomPropertyConfig config() {
         return Utils.required(config, "config");
     }
 
     /**
-     * The {@code default_value} property.
+     * When it was created.
+     *
+     * @return the value, never null
+     */
+    public OffsetDateTime createdAt() {
+        return Utils.required(createdAt, "created_at");
+    }
+
+    /**
+     * The value a resource created without one gets.
      *
      * @return the value, empty when unset
      */
@@ -138,16 +175,16 @@ public final class CustomPropertyDefinition {
     }
 
     /**
-     * The {@code description} property.
+     * What the property is for.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> description() {
-        return description.asOptional();
+        return Optional.ofNullable(description);
     }
 
     /**
-     * The {@code display_order} property.
+     * Where the dashboard shows it, lowest first.
      *
      * @return the value, never null
      */
@@ -156,16 +193,16 @@ public final class CustomPropertyDefinition {
     }
 
     /**
-     * The {@code entity_type} property.
+     * The resource it applies to; immutable.
      *
      * @return the value, never null
      */
-    public CustomPropertyEntityType entityType() {
+    public CustomPropertyEntity entityType() {
         return Utils.required(entityType, "entity_type");
     }
 
     /**
-     * The {@code id} property.
+     * The definition's id.
      *
      * @return the value, never null
      */
@@ -174,7 +211,7 @@ public final class CustomPropertyDefinition {
     }
 
     /**
-     * The {@code key} property.
+     * Unique among the live definitions of its entity type, immutable.
      *
      * @return the value, never null
      */
@@ -183,7 +220,7 @@ public final class CustomPropertyDefinition {
     }
 
     /**
-     * The {@code name} property.
+     * The property's name, as the dashboard shows it.
      *
      * @return the value, never null
      */
@@ -192,21 +229,30 @@ public final class CustomPropertyDefinition {
     }
 
     /**
-     * The {@code property_type} property.
-     *
-     * @return the value, never null
-     */
-    public CustomPropertyType propertyType() {
-        return Utils.required(propertyType, "property_type");
-    }
-
-    /**
-     * The {@code required} property.
+     * A resource of its type is refused without a value.
      *
      * @return the value, never null
      */
     public Boolean required() {
         return Utils.required(required, "required");
+    }
+
+    /**
+     * Immutable.
+     *
+     * @return the value, never null
+     */
+    public CustomPropertyType type() {
+        return Utils.required(type, "type");
+    }
+
+    /**
+     * When it last changed; absent when it never did.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<OffsetDateTime> updatedAt() {
+        return Optional.ofNullable(updatedAt);
     }
 
     /**
@@ -238,7 +284,9 @@ public final class CustomPropertyDefinition {
         }
         CustomPropertyDefinition that = (CustomPropertyDefinition) o;
         return Objects.equals(archived, that.archived)
+                && Objects.equals(archivedAt, that.archivedAt)
                 && Objects.equals(config, that.config)
+                && Objects.equals(createdAt, that.createdAt)
                 && Objects.equals(defaultValue, that.defaultValue)
                 && Objects.equals(description, that.description)
                 && Objects.equals(displayOrder, that.displayOrder)
@@ -246,8 +294,9 @@ public final class CustomPropertyDefinition {
                 && Objects.equals(id, that.id)
                 && Objects.equals(key, that.key)
                 && Objects.equals(name, that.name)
-                && Objects.equals(propertyType, that.propertyType)
                 && Objects.equals(required, that.required)
+                && Objects.equals(type, that.type)
+                && Objects.equals(updatedAt, that.updatedAt)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
@@ -255,7 +304,9 @@ public final class CustomPropertyDefinition {
     public int hashCode() {
         return Objects.hash(
                 archived,
+                archivedAt,
                 config,
+                createdAt,
                 defaultValue,
                 description,
                 displayOrder,
@@ -263,8 +314,9 @@ public final class CustomPropertyDefinition {
                 id,
                 key,
                 name,
-                propertyType,
                 required,
+                type,
+                updatedAt,
                 additionalProperties);
     }
 
@@ -273,8 +325,12 @@ public final class CustomPropertyDefinition {
         return "CustomPropertyDefinition{"
                 + "archived="
                 + archived
+                + ", archivedAt="
+                + archivedAt
                 + ", config="
                 + config
+                + ", createdAt="
+                + createdAt
                 + ", defaultValue="
                 + defaultValue
                 + ", description="
@@ -289,10 +345,12 @@ public final class CustomPropertyDefinition {
                 + key
                 + ", name="
                 + name
-                + ", propertyType="
-                + propertyType
                 + ", required="
                 + required
+                + ", type="
+                + type
+                + ", updatedAt="
+                + updatedAt
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -301,22 +359,25 @@ public final class CustomPropertyDefinition {
     /** Builds {@link CustomPropertyDefinition}. */
     public static final class Builder {
         private Boolean archived;
-        private PropertyConfig config;
+        private OffsetDateTime archivedAt;
+        private CustomPropertyConfig config;
+        private OffsetDateTime createdAt;
         private Object defaultValue;
-        private JsonField<String> description = JsonField.missing();
+        private String description;
         private Integer displayOrder;
-        private CustomPropertyEntityType entityType;
+        private CustomPropertyEntity entityType;
         private String id;
         private String key;
         private String name;
-        private CustomPropertyType propertyType;
         private Boolean required;
+        private CustomPropertyType type;
+        private OffsetDateTime updatedAt;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code archived} property.
+         * Archived: no longer checked on writes; the values held are kept.
          *
          * @param archived the value
          * @return this builder
@@ -327,18 +388,40 @@ public final class CustomPropertyDefinition {
         }
 
         /**
-         * The {@code config} property.
+         * When it was archived; absent on a live definition.
+         *
+         * @param archivedAt the value
+         * @return this builder
+         */
+        public Builder archivedAt(OffsetDateTime archivedAt) {
+            this.archivedAt = archivedAt;
+            return this;
+        }
+
+        /**
+         * What a value is checked against, beside its type.
          *
          * @param config the value
          * @return this builder
          */
-        public Builder config(PropertyConfig config) {
+        public Builder config(CustomPropertyConfig config) {
             this.config = config;
             return this;
         }
 
         /**
-         * The {@code default_value} property.
+         * When it was created.
+         *
+         * @param createdAt the value
+         * @return this builder
+         */
+        public Builder createdAt(OffsetDateTime createdAt) {
+            this.createdAt = createdAt;
+            return this;
+        }
+
+        /**
+         * The value a resource created without one gets.
          *
          * @param defaultValue the value
          * @return this builder
@@ -349,18 +432,18 @@ public final class CustomPropertyDefinition {
         }
 
         /**
-         * The {@code description} property.
+         * What the property is for.
          *
-         * @param description the value, null to send an explicit {@code null}
+         * @param description the value
          * @return this builder
          */
         public Builder description(String description) {
-            this.description = JsonField.ofNullable(description);
+            this.description = description;
             return this;
         }
 
         /**
-         * The {@code display_order} property.
+         * Where the dashboard shows it, lowest first.
          *
          * @param displayOrder the value
          * @return this builder
@@ -371,18 +454,28 @@ public final class CustomPropertyDefinition {
         }
 
         /**
-         * The {@code entity_type} property.
+         * The resource it applies to; immutable.
          *
          * @param entityType the value
          * @return this builder
          */
-        public Builder entityType(CustomPropertyEntityType entityType) {
+        public Builder entityType(CustomPropertyEntity entityType) {
             this.entityType = entityType;
             return this;
         }
 
         /**
-         * The {@code id} property.
+         * The resource it applies to; immutable.
+         *
+         * @param entityType the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder entityType(String entityType) {
+            return entityType(CustomPropertyEntity.of(entityType));
+        }
+
+        /**
+         * The definition's id.
          *
          * @param id the value
          * @return this builder
@@ -393,7 +486,7 @@ public final class CustomPropertyDefinition {
         }
 
         /**
-         * The {@code key} property.
+         * Unique among the live definitions of its entity type, immutable.
          *
          * @param key the value
          * @return this builder
@@ -404,7 +497,7 @@ public final class CustomPropertyDefinition {
         }
 
         /**
-         * The {@code name} property.
+         * The property's name, as the dashboard shows it.
          *
          * @param name the value
          * @return this builder
@@ -415,24 +508,45 @@ public final class CustomPropertyDefinition {
         }
 
         /**
-         * The {@code property_type} property.
-         *
-         * @param propertyType the value
-         * @return this builder
-         */
-        public Builder propertyType(CustomPropertyType propertyType) {
-            this.propertyType = propertyType;
-            return this;
-        }
-
-        /**
-         * The {@code required} property.
+         * A resource of its type is refused without a value.
          *
          * @param required the value
          * @return this builder
          */
         public Builder required(Boolean required) {
             this.required = required;
+            return this;
+        }
+
+        /**
+         * Immutable.
+         *
+         * @param type the value
+         * @return this builder
+         */
+        public Builder type(CustomPropertyType type) {
+            this.type = type;
+            return this;
+        }
+
+        /**
+         * Immutable.
+         *
+         * @param type the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder type(String type) {
+            return type(CustomPropertyType.of(type));
+        }
+
+        /**
+         * When it last changed; absent when it never did.
+         *
+         * @param updatedAt the value
+         * @return this builder
+         */
+        public Builder updatedAt(OffsetDateTime updatedAt) {
+            this.updatedAt = updatedAt;
             return this;
         }
 
@@ -479,13 +593,14 @@ public final class CustomPropertyDefinition {
         public CustomPropertyDefinition build() {
             Utils.checkRequired(archived, "archived");
             Utils.checkRequired(config, "config");
+            Utils.checkRequired(createdAt, "created_at");
             Utils.checkRequired(displayOrder, "display_order");
             Utils.checkRequired(entityType, "entity_type");
             Utils.checkRequired(id, "id");
             Utils.checkRequired(key, "key");
             Utils.checkRequired(name, "name");
-            Utils.checkRequired(propertyType, "property_type");
             Utils.checkRequired(required, "required");
+            Utils.checkRequired(type, "type");
             return new CustomPropertyDefinition(this);
         }
     }

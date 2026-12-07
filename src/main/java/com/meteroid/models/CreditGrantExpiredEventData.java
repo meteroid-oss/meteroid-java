@@ -9,20 +9,16 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 
 /**
- * A credit grant expired, or the subscription it belongs to ended, with credit left, which lapsed.
+ * What was left of a grant lapsed: it expired, or the subscription it was for ended.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -33,29 +29,11 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class CreditGrantExpiredEventData {
-    @JsonProperty("applicable_product_ids")
-    private List<String> applicableProductIds;
+    @JsonProperty("credit_grant")
+    private CustomerCreditGrant creditGrant;
 
-    @JsonProperty("applies_to")
-    private CreditAppliesTo appliesTo;
-
-    @JsonProperty("credit_grant_id")
-    private String creditGrantId;
-
-    @JsonProperty("credit_unit")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> creditUnit = JsonField.missing();
-
-    @JsonProperty("credit_unit_precision")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> creditUnitPrecision = JsonField.missing();
-
-    @JsonProperty("currency")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> currency = JsonField.missing();
-
-    @JsonProperty("customer_id")
-    private String customerId;
+    @JsonProperty("customer")
+    private CustomerRef customer;
 
     @JsonProperty("expired_amount")
     private Long expiredAmount;
@@ -63,33 +41,23 @@ public final class CreditGrantExpiredEventData {
     @JsonProperty("expired_at")
     private OffsetDateTime expiredAt;
 
-    @JsonProperty("ledger_entry_id")
-    private String ledgerEntryId;
+    @JsonProperty("ledger_entry")
+    private LedgerEntry ledgerEntry;
 
     @JsonProperty("reason")
-    private CreditGrantLapseReason reason;
-
-    @JsonProperty("subscription_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> subscriptionId = JsonField.missing();
+    private GrantLapseReason reason;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private CreditGrantExpiredEventData() {}
 
     private CreditGrantExpiredEventData(Builder builder) {
-        this.applicableProductIds = Utils.copyList(builder.applicableProductIds);
-        this.appliesTo = builder.appliesTo;
-        this.creditGrantId = builder.creditGrantId;
-        this.creditUnit = builder.creditUnit;
-        this.creditUnitPrecision = builder.creditUnitPrecision;
-        this.currency = builder.currency;
-        this.customerId = builder.customerId;
+        this.creditGrant = builder.creditGrant;
+        this.customer = builder.customer;
         this.expiredAmount = builder.expiredAmount;
         this.expiredAt = builder.expiredAt;
-        this.ledgerEntryId = builder.ledgerEntryId;
+        this.ledgerEntry = builder.ledgerEntry;
         this.reason = builder.reason;
-        this.subscriptionId = builder.subscriptionId;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -109,88 +77,36 @@ public final class CreditGrantExpiredEventData {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.applicableProductIds = Utils.mutableList(applicableProductIds);
-        builder.appliesTo = appliesTo;
-        builder.creditGrantId = creditGrantId;
-        builder.creditUnit = creditUnit;
-        builder.creditUnitPrecision = creditUnitPrecision;
-        builder.currency = currency;
-        builder.customerId = customerId;
+        builder.creditGrant = creditGrant;
+        builder.customer = customer;
         builder.expiredAmount = expiredAmount;
         builder.expiredAt = expiredAt;
-        builder.ledgerEntryId = ledgerEntryId;
+        builder.ledgerEntry = ledgerEntry;
         builder.reason = reason;
-        builder.subscriptionId = subscriptionId;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The products whose charges the grant pays; empty when it pays every product.
+     * The grant, as <code>GET /customers/{id_or_external_id}/credit-grants/{id}</code> reads it.
      *
      * @return the value, never null
      */
-    public List<String> applicableProductIds() {
-        return Utils.required(applicableProductIds, "applicable_product_ids");
+    public CustomerCreditGrant creditGrant() {
+        return Utils.required(creditGrant, "credit_grant");
     }
 
     /**
-     * What the grant pays: ALL any charge, USAGE only usage charges.
+     * The {@code customer} property.
      *
      * @return the value, never null
      */
-    public CreditAppliesTo appliesTo() {
-        return Utils.required(appliesTo, "applies_to");
+    public CustomerRef customer() {
+        return Utils.required(customer, "customer");
     }
 
     /**
-     * The grant that expired.
-     *
-     * @return the value, never null
-     */
-    public String creditGrantId() {
-        return Utils.required(creditGrantId, "credit_grant_id");
-    }
-
-    /**
-     * The credit unit (its code) the amounts are in; absent for a currency.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> creditUnit() {
-        return creditUnit.asOptional();
-    }
-
-    /**
-     * Decimal places of <code>credit_unit</code>: amounts are integers of 10^-precision credit.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<Integer> creditUnitPrecision() {
-        return creditUnitPrecision.asOptional();
-    }
-
-    /**
-     * Absent when the amounts are in a credit unit.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> currency() {
-        return currency.asOptional();
-    }
-
-    /**
-     * The {@code customer_id} property.
-     *
-     * @return the value, never null
-     */
-    public String customerId() {
-        return Utils.required(customerId, "customer_id");
-    }
-
-    /**
-     * Unspent credit that lapsed, in minor units of <code>currency</code> or <code>credit_unit
-     * </code>.
+     * In minor units of the wallet.
      *
      * @return the value, never null
      */
@@ -199,7 +115,7 @@ public final class CreditGrantExpiredEventData {
     }
 
     /**
-     * When the grant expired, or its subscription ended.
+     * The {@code expired_at} property.
      *
      * @return the value, never null
      */
@@ -208,32 +124,21 @@ public final class CreditGrantExpiredEventData {
     }
 
     /**
-     * The credit ledger entry recording the expiry.
+     * The lapse, as <code>GET /customers/{id}/credit-ledger</code> lists it.
      *
      * @return the value, never null
      */
-    public String ledgerEntryId() {
-        return Utils.required(ledgerEntryId, "ledger_entry_id");
+    public LedgerEntry ledgerEntry() {
+        return Utils.required(ledgerEntry, "ledger_entry");
     }
 
     /**
-     * SUBSCRIPTION_ENDED when the subscription the grant belongs to ended at or before the grant's
-     * expiry, EXPIRED otherwise.
+     * The {@code reason} property.
      *
      * @return the value, never null
      */
-    public CreditGrantLapseReason reason() {
+    public GrantLapseReason reason() {
         return Utils.required(reason, "reason");
-    }
-
-    /**
-     * The subscription the grant belongs to: it pays only that subscription's charges. Null when it
-     * pays any of the customer's subscriptions.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> subscriptionId() {
-        return subscriptionId.asOptional();
     }
 
     /**
@@ -264,66 +169,42 @@ public final class CreditGrantExpiredEventData {
             return false;
         }
         CreditGrantExpiredEventData that = (CreditGrantExpiredEventData) o;
-        return Objects.equals(applicableProductIds, that.applicableProductIds)
-                && Objects.equals(appliesTo, that.appliesTo)
-                && Objects.equals(creditGrantId, that.creditGrantId)
-                && Objects.equals(creditUnit, that.creditUnit)
-                && Objects.equals(creditUnitPrecision, that.creditUnitPrecision)
-                && Objects.equals(currency, that.currency)
-                && Objects.equals(customerId, that.customerId)
+        return Objects.equals(creditGrant, that.creditGrant)
+                && Objects.equals(customer, that.customer)
                 && Objects.equals(expiredAmount, that.expiredAmount)
                 && Objects.equals(expiredAt, that.expiredAt)
-                && Objects.equals(ledgerEntryId, that.ledgerEntryId)
+                && Objects.equals(ledgerEntry, that.ledgerEntry)
                 && Objects.equals(reason, that.reason)
-                && Objects.equals(subscriptionId, that.subscriptionId)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
-                applicableProductIds,
-                appliesTo,
-                creditGrantId,
-                creditUnit,
-                creditUnitPrecision,
-                currency,
-                customerId,
+                creditGrant,
+                customer,
                 expiredAmount,
                 expiredAt,
-                ledgerEntryId,
+                ledgerEntry,
                 reason,
-                subscriptionId,
                 additionalProperties);
     }
 
     @Override
     public String toString() {
         return "CreditGrantExpiredEventData{"
-                + "applicableProductIds="
-                + applicableProductIds
-                + ", appliesTo="
-                + appliesTo
-                + ", creditGrantId="
-                + creditGrantId
-                + ", creditUnit="
-                + creditUnit
-                + ", creditUnitPrecision="
-                + creditUnitPrecision
-                + ", currency="
-                + currency
-                + ", customerId="
-                + customerId
+                + "creditGrant="
+                + creditGrant
+                + ", customer="
+                + customer
                 + ", expiredAmount="
                 + expiredAmount
                 + ", expiredAt="
                 + expiredAt
-                + ", ledgerEntryId="
-                + ledgerEntryId
+                + ", ledgerEntry="
+                + ledgerEntry
                 + ", reason="
                 + reason
-                + ", subscriptionId="
-                + subscriptionId
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -331,116 +212,41 @@ public final class CreditGrantExpiredEventData {
 
     /** Builds {@link CreditGrantExpiredEventData}. */
     public static final class Builder {
-        private List<String> applicableProductIds;
-        private CreditAppliesTo appliesTo;
-        private String creditGrantId;
-        private JsonField<String> creditUnit = JsonField.missing();
-        private JsonField<Integer> creditUnitPrecision = JsonField.missing();
-        private JsonField<String> currency = JsonField.missing();
-        private String customerId;
+        private CustomerCreditGrant creditGrant;
+        private CustomerRef customer;
         private Long expiredAmount;
         private OffsetDateTime expiredAt;
-        private String ledgerEntryId;
-        private CreditGrantLapseReason reason;
-        private JsonField<String> subscriptionId = JsonField.missing();
+        private LedgerEntry ledgerEntry;
+        private GrantLapseReason reason;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The products whose charges the grant pays; empty when it pays every product.
+         * The grant, as <code>GET /customers/{id_or_external_id}/credit-grants/{id}</code> reads
+         * it.
          *
-         * @param applicableProductIds the value
+         * @param creditGrant the value
          * @return this builder
          */
-        public Builder applicableProductIds(List<String> applicableProductIds) {
-            this.applicableProductIds = Utils.mutableList(applicableProductIds);
+        public Builder creditGrant(CustomerCreditGrant creditGrant) {
+            this.creditGrant = creditGrant;
             return this;
         }
 
         /**
-         * Adds an item to {@code applicable_product_ids}.
+         * The {@code customer} property.
          *
-         * @param item the item
+         * @param customer the value
          * @return this builder
          */
-        public Builder addApplicableProductIdsItem(String item) {
-            if (this.applicableProductIds == null) {
-                this.applicableProductIds = new ArrayList<>();
-            }
-            this.applicableProductIds.add(item);
+        public Builder customer(CustomerRef customer) {
+            this.customer = customer;
             return this;
         }
 
         /**
-         * What the grant pays: ALL any charge, USAGE only usage charges.
-         *
-         * @param appliesTo the value
-         * @return this builder
-         */
-        public Builder appliesTo(CreditAppliesTo appliesTo) {
-            this.appliesTo = appliesTo;
-            return this;
-        }
-
-        /**
-         * The grant that expired.
-         *
-         * @param creditGrantId the value
-         * @return this builder
-         */
-        public Builder creditGrantId(String creditGrantId) {
-            this.creditGrantId = creditGrantId;
-            return this;
-        }
-
-        /**
-         * The credit unit (its code) the amounts are in; absent for a currency.
-         *
-         * @param creditUnit the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder creditUnit(String creditUnit) {
-            this.creditUnit = JsonField.ofNullable(creditUnit);
-            return this;
-        }
-
-        /**
-         * Decimal places of <code>credit_unit</code>: amounts are integers of 10^-precision credit.
-         *
-         * @param creditUnitPrecision the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder creditUnitPrecision(Integer creditUnitPrecision) {
-            this.creditUnitPrecision = JsonField.ofNullable(creditUnitPrecision);
-            return this;
-        }
-
-        /**
-         * Absent when the amounts are in a credit unit.
-         *
-         * @param currency the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder currency(String currency) {
-            this.currency = JsonField.ofNullable(currency);
-            return this;
-        }
-
-        /**
-         * The {@code customer_id} property.
-         *
-         * @param customerId the value
-         * @return this builder
-         */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
-            return this;
-        }
-
-        /**
-         * Unspent credit that lapsed, in minor units of <code>currency</code> or <code>credit_unit
-         * </code>.
+         * In minor units of the wallet.
          *
          * @param expiredAmount the value
          * @return this builder
@@ -451,7 +257,7 @@ public final class CreditGrantExpiredEventData {
         }
 
         /**
-         * When the grant expired, or its subscription ended.
+         * The {@code expired_at} property.
          *
          * @param expiredAt the value
          * @return this builder
@@ -462,38 +268,35 @@ public final class CreditGrantExpiredEventData {
         }
 
         /**
-         * The credit ledger entry recording the expiry.
+         * The lapse, as <code>GET /customers/{id}/credit-ledger</code> lists it.
          *
-         * @param ledgerEntryId the value
+         * @param ledgerEntry the value
          * @return this builder
          */
-        public Builder ledgerEntryId(String ledgerEntryId) {
-            this.ledgerEntryId = ledgerEntryId;
+        public Builder ledgerEntry(LedgerEntry ledgerEntry) {
+            this.ledgerEntry = ledgerEntry;
             return this;
         }
 
         /**
-         * SUBSCRIPTION_ENDED when the subscription the grant belongs to ended at or before the
-         * grant's expiry, EXPIRED otherwise.
+         * The {@code reason} property.
          *
          * @param reason the value
          * @return this builder
          */
-        public Builder reason(CreditGrantLapseReason reason) {
+        public Builder reason(GrantLapseReason reason) {
             this.reason = reason;
             return this;
         }
 
         /**
-         * The subscription the grant belongs to: it pays only that subscription's charges. Null
-         * when it pays any of the customer's subscriptions.
+         * The {@code reason} property.
          *
-         * @param subscriptionId the value, null to send an explicit {@code null}
+         * @param reason the value, known to this version of the SDK or not
          * @return this builder
          */
-        public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = JsonField.ofNullable(subscriptionId);
-            return this;
+        public Builder reason(String reason) {
+            return reason(GrantLapseReason.of(reason));
         }
 
         /**
@@ -537,13 +340,11 @@ public final class CreditGrantExpiredEventData {
          * @throws IllegalStateException when a required property is not set
          */
         public CreditGrantExpiredEventData build() {
-            Utils.checkRequired(applicableProductIds, "applicable_product_ids");
-            Utils.checkRequired(appliesTo, "applies_to");
-            Utils.checkRequired(creditGrantId, "credit_grant_id");
-            Utils.checkRequired(customerId, "customer_id");
+            Utils.checkRequired(creditGrant, "credit_grant");
+            Utils.checkRequired(customer, "customer");
             Utils.checkRequired(expiredAmount, "expired_amount");
             Utils.checkRequired(expiredAt, "expired_at");
-            Utils.checkRequired(ledgerEntryId, "ledger_entry_id");
+            Utils.checkRequired(ledgerEntry, "ledger_entry");
             Utils.checkRequired(reason, "reason");
             return new CreditGrantExpiredEventData(this);
         }

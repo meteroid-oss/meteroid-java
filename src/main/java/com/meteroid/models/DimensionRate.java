@@ -21,7 +21,12 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A rate of a dimension rates price: the usage whose dimensions match <code>key</code>, at <code>
+ * unit_price</code>.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -36,8 +41,8 @@ public final class DimensionRate {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> label = JsonField.missing();
 
-    @JsonProperty("rate")
-    private BigDecimal rate;
+    @JsonProperty("unit_price")
+    private BigDecimal unitPrice;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -46,7 +51,7 @@ public final class DimensionRate {
     private DimensionRate(Builder builder) {
         this.key = Utils.copyList(builder.key);
         this.label = builder.label;
-        this.rate = builder.rate;
+        this.unitPrice = builder.unitPrice;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -68,13 +73,14 @@ public final class DimensionRate {
         Builder builder = new Builder();
         builder.key = Utils.mutableList(key);
         builder.label = label;
-        builder.rate = rate;
+        builder.unitPrice = unitPrice;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * A pattern per dimension: a value, a prefix ending in <code>*</code>, or <code>*</code>.
+     * A pattern per dimension, in the order of the price's <code>dimensions</code>: a value, a
+     * prefix ending in <code>*</code>, or <code>*</code>. Two rates never share a key.
      *
      * @return the value, never null
      */
@@ -83,7 +89,7 @@ public final class DimensionRate {
     }
 
     /**
-     * The {@code label} property.
+     * A name for the rate, kept with it.
      *
      * @return the value, empty when unset or null
      */
@@ -92,12 +98,12 @@ public final class DimensionRate {
     }
 
     /**
-     * Per <code>unit_size</code> units.
+     * Per <code>unit_size</code> units, a decimal string in the currency's major unit.
      *
      * @return the value, never null
      */
-    public BigDecimal rate() {
-        return Utils.required(rate, "rate");
+    public BigDecimal unitPrice() {
+        return Utils.required(unitPrice, "unit_price");
     }
 
     /**
@@ -130,13 +136,13 @@ public final class DimensionRate {
         DimensionRate that = (DimensionRate) o;
         return Objects.equals(key, that.key)
                 && Objects.equals(label, that.label)
-                && Objects.equals(rate, that.rate)
+                && Objects.equals(unitPrice, that.unitPrice)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(key, label, rate, additionalProperties);
+        return Objects.hash(key, label, unitPrice, additionalProperties);
     }
 
     @Override
@@ -146,8 +152,8 @@ public final class DimensionRate {
                 + key
                 + ", label="
                 + label
-                + ", rate="
-                + rate
+                + ", unitPrice="
+                + unitPrice
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -157,13 +163,14 @@ public final class DimensionRate {
     public static final class Builder {
         private List<String> key;
         private JsonField<String> label = JsonField.missing();
-        private BigDecimal rate;
+        private BigDecimal unitPrice;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * A pattern per dimension: a value, a prefix ending in <code>*</code>, or <code>*</code>.
+         * A pattern per dimension, in the order of the price's <code>dimensions</code>: a value, a
+         * prefix ending in <code>*</code>, or <code>*</code>. Two rates never share a key.
          *
          * @param key the value
          * @return this builder
@@ -188,7 +195,7 @@ public final class DimensionRate {
         }
 
         /**
-         * The {@code label} property.
+         * A name for the rate, kept with it.
          *
          * @param label the value, null to send an explicit {@code null}
          * @return this builder
@@ -199,13 +206,13 @@ public final class DimensionRate {
         }
 
         /**
-         * Per <code>unit_size</code> units.
+         * Per <code>unit_size</code> units, a decimal string in the currency's major unit.
          *
-         * @param rate the value
+         * @param unitPrice the value
          * @return this builder
          */
-        public Builder rate(BigDecimal rate) {
-            this.rate = rate;
+        public Builder unitPrice(BigDecimal unitPrice) {
+            this.unitPrice = unitPrice;
             return this;
         }
 
@@ -251,7 +258,7 @@ public final class DimensionRate {
          */
         public DimensionRate build() {
             Utils.checkRequired(key, "key");
-            Utils.checkRequired(rate, "rate");
+            Utils.checkRequired(unitPrice, "unit_price");
             return new DimensionRate(this);
         }
     }

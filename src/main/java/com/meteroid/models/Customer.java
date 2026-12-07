@@ -9,18 +9,20 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
-import java.util.ArrayList;
+import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A customer: who is billed, in one currency, with its addresses, tax and invoicing settings.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -28,112 +30,87 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class Customer {
-    @JsonProperty("alias")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> alias = JsonField.missing();
+    @JsonProperty("acquisition")
+    private Acquisition acquisition;
+
+    @JsonProperty("archived")
+    private Boolean archived;
+
+    @JsonProperty("archived_at")
+    private OffsetDateTime archivedAt;
 
     @JsonProperty("billing_address")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Address> billingAddress = JsonField.missing();
+    private Address billingAddress;
 
-    @JsonProperty("billing_email")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> billingEmail = JsonField.missing();
-
-    @JsonProperty("buyer_reference")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> buyerReference = JsonField.missing();
-
-    @JsonProperty("connected_account_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> connectedAccountId = JsonField.missing();
+    @JsonProperty("created_at")
+    private OffsetDateTime createdAt;
 
     @JsonProperty("currency")
-    private Currency currency;
+    private String currency;
 
     @JsonProperty("custom_properties")
-    private Object customProperties;
+    private Map<String, Object> customProperties;
 
-    @JsonProperty("custom_taxes")
-    private List<CustomTaxRate> customTaxes;
+    @JsonProperty("email")
+    private String email;
 
-    @JsonProperty("customer_type")
-    private CustomerType customerType;
-
-    @JsonProperty("electronic_address")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<ElectronicAddress> electronicAddress = JsonField.missing();
+    @JsonProperty("external_id")
+    private String externalId;
 
     @JsonProperty("first_name")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> firstName = JsonField.missing();
+    private String firstName;
 
     @JsonProperty("id")
     private String id;
 
-    @JsonProperty("invoicing_emails")
-    private List<String> invoicingEmails;
-
-    @JsonProperty("invoicing_entity_id")
-    private String invoicingEntityId;
-
-    @JsonProperty("invoicing_language")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> invoicingLanguage = JsonField.missing();
+    @JsonProperty("invoicing")
+    private CustomerInvoicing invoicing;
 
     @JsonProperty("last_name")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> lastName = JsonField.missing();
-
-    @JsonProperty("legal_number")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> legalNumber = JsonField.missing();
+    private String lastName;
 
     @JsonProperty("name")
     private String name;
 
     @JsonProperty("phone")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> phone = JsonField.missing();
-
-    @JsonProperty("preferred_locales")
-    private List<String> preferredLocales;
+    private String phone;
 
     @JsonProperty("shipping_address")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<ShippingAddress> shippingAddress = JsonField.missing();
+    private ShippingAddress shippingAddress;
 
-    @JsonProperty("vat_number")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> vatNumber = JsonField.missing();
+    @JsonProperty("tax")
+    private CustomerTax tax;
+
+    @JsonProperty("type")
+    private CustomerKind type;
+
+    @JsonProperty("updated_at")
+    private OffsetDateTime updatedAt;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private Customer() {}
 
     private Customer(Builder builder) {
-        this.alias = builder.alias;
+        this.acquisition = builder.acquisition;
+        this.archived = builder.archived;
+        this.archivedAt = builder.archivedAt;
         this.billingAddress = builder.billingAddress;
-        this.billingEmail = builder.billingEmail;
-        this.buyerReference = builder.buyerReference;
-        this.connectedAccountId = builder.connectedAccountId;
+        this.createdAt = builder.createdAt;
         this.currency = builder.currency;
-        this.customProperties = builder.customProperties;
-        this.customTaxes = Utils.copyList(builder.customTaxes);
-        this.customerType = builder.customerType;
-        this.electronicAddress = builder.electronicAddress;
+        this.customProperties = Utils.copyMap(builder.customProperties);
+        this.email = builder.email;
+        this.externalId = builder.externalId;
         this.firstName = builder.firstName;
         this.id = builder.id;
-        this.invoicingEmails = Utils.copyList(builder.invoicingEmails);
-        this.invoicingEntityId = builder.invoicingEntityId;
-        this.invoicingLanguage = builder.invoicingLanguage;
+        this.invoicing = builder.invoicing;
         this.lastName = builder.lastName;
-        this.legalNumber = builder.legalNumber;
         this.name = builder.name;
         this.phone = builder.phone;
-        this.preferredLocales = Utils.copyList(builder.preferredLocales);
         this.shippingAddress = builder.shippingAddress;
-        this.vatNumber = builder.vatNumber;
+        this.tax = builder.tax;
+        this.type = builder.type;
+        this.updatedAt = builder.updatedAt;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -153,135 +130,122 @@ public final class Customer {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.alias = alias;
+        builder.acquisition = acquisition;
+        builder.archived = archived;
+        builder.archivedAt = archivedAt;
         builder.billingAddress = billingAddress;
-        builder.billingEmail = billingEmail;
-        builder.buyerReference = buyerReference;
-        builder.connectedAccountId = connectedAccountId;
+        builder.createdAt = createdAt;
         builder.currency = currency;
-        builder.customProperties = customProperties;
-        builder.customTaxes = Utils.mutableList(customTaxes);
-        builder.customerType = customerType;
-        builder.electronicAddress = electronicAddress;
+        builder.customProperties = Utils.mutableMap(customProperties);
+        builder.email = email;
+        builder.externalId = externalId;
         builder.firstName = firstName;
         builder.id = id;
-        builder.invoicingEmails = Utils.mutableList(invoicingEmails);
-        builder.invoicingEntityId = invoicingEntityId;
-        builder.invoicingLanguage = invoicingLanguage;
+        builder.invoicing = invoicing;
         builder.lastName = lastName;
-        builder.legalNumber = legalNumber;
         builder.name = name;
         builder.phone = phone;
-        builder.preferredLocales = Utils.mutableList(preferredLocales);
         builder.shippingAddress = shippingAddress;
-        builder.vatNumber = vatNumber;
+        builder.tax = tax;
+        builder.type = type;
+        builder.updatedAt = updatedAt;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The {@code alias} property.
+     * Where the customer came from; absent when nothing was recorded.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<String> alias() {
-        return alias.asOptional();
+    public Optional<Acquisition> acquisition() {
+        return Optional.ofNullable(acquisition);
     }
 
     /**
-     * The {@code billing_address} property.
+     * Archived: kept, with what is linked to it, but left out of lists unless asked.
      *
-     * @return the value, empty when unset or null
+     * @return the value, never null
+     */
+    public Boolean archived() {
+        return Utils.required(archived, "archived");
+    }
+
+    /**
+     * When it was archived; absent on a live customer.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<OffsetDateTime> archivedAt() {
+        return Optional.ofNullable(archivedAt);
+    }
+
+    /**
+     * The address printed on its invoices, which its tax is computed from.
+     *
+     * @return the value, empty when unset
      */
     public Optional<Address> billingAddress() {
-        return billingAddress.asOptional();
+        return Optional.ofNullable(billingAddress);
     }
 
     /**
-     * The {@code billing_email} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> billingEmail() {
-        return billingEmail.asOptional();
-    }
-
-    /**
-     * BT-10 — the reference the buyer routes invoices by (a Leitweg-ID for German public bodies).
-     * Required by XRechnung.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> buyerReference() {
-        return buyerReference.asOptional();
-    }
-
-    /**
-     * The {@code connected_account_id} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> connectedAccountId() {
-        return connectedAccountId.asOptional();
-    }
-
-    /**
-     * The customer's currency; the tenant's reporting currency until its first subscription,
-     * invoice or wallet credit sets one.
+     * When it was created.
      *
      * @return the value, never null
      */
-    public Currency currency() {
-        return Utils.required(currency, "currency");
+    public OffsetDateTime createdAt() {
+        return Utils.required(createdAt, "created_at");
     }
 
     /**
-     * User-defined custom property values, keyed by definition <code>key</code>.
+     * What the customer is billed in (ISO 4217); absent until its first subscription, invoice or
+     * wallet credit sets it.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<String> currency() {
+        return Optional.ofNullable(currency);
+    }
+
+    /**
+     * Values of the tenant's customer properties, by key.
      *
      * @return the value, never null
      */
-    public Object customProperties() {
+    public Map<String, Object> customProperties() {
         return Utils.required(customProperties, "custom_properties");
     }
 
     /**
-     * The {@code custom_taxes} property.
-     *
-     * @return the value, never null
-     */
-    public List<CustomTaxRate> customTaxes() {
-        return Utils.required(customTaxes, "custom_taxes");
-    }
-
-    /**
-     * The {@code customer_type} property.
+     * The billing email.
      *
      * @return the value, empty when unset
      */
-    public Optional<CustomerType> customerType() {
-        return Optional.ofNullable(customerType);
+    public Optional<String> email() {
+        return Optional.ofNullable(email);
     }
 
     /**
-     * BT-49 — where the buyer receives e-invoices.
+     * The integrator's own id, unique per tenant; paths take it as the id does.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<ElectronicAddress> electronicAddress() {
-        return electronicAddress.asOptional();
+    public Optional<String> externalId() {
+        return Optional.ofNullable(externalId);
     }
 
     /**
-     * The {@code first_name} property.
+     * The person's given name; with <code>last_name</code>, an individual's name.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> firstName() {
-        return firstName.asOptional();
+        return Optional.ofNullable(firstName);
     }
 
     /**
-     * The {@code id} property.
+     * The customer's id; paths take it, or the external id.
      *
      * @return the value, never null
      */
@@ -290,54 +254,25 @@ public final class Customer {
     }
 
     /**
-     * The {@code invoicing_emails} property.
+     * How the customer's invoices are issued and sent.
      *
      * @return the value, never null
      */
-    public List<String> invoicingEmails() {
-        return Utils.required(invoicingEmails, "invoicing_emails");
+    public CustomerInvoicing invoicing() {
+        return Utils.required(invoicing, "invoicing");
     }
 
     /**
-     * The {@code invoicing_entity_id} property.
+     * The person's family name; with <code>first_name</code>, an individual's name.
      *
-     * @return the value, never null
-     */
-    public String invoicingEntityId() {
-        return Utils.required(invoicingEntityId, "invoicing_entity_id");
-    }
-
-    /**
-     * Deprecated: the first entry of <code>preferred_locales</code>.
-     *
-     * @return the value, empty when unset or null
-     * @deprecated the API deprecates this property.
-     */
-    @Deprecated
-    public Optional<String> invoicingLanguage() {
-        return invoicingLanguage.asOptional();
-    }
-
-    /**
-     * The {@code last_name} property.
-     *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> lastName() {
-        return lastName.asOptional();
+        return Optional.ofNullable(lastName);
     }
 
     /**
-     * BT-47 — the buyer's national register identifier (SIREN/SIRET, HRB).
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> legalNumber() {
-        return legalNumber.asOptional();
-    }
-
-    /**
-     * The {@code name} property.
+     * A company's name, or a person's full name.
      *
      * @return the value, never null
      */
@@ -346,40 +281,48 @@ public final class Customer {
     }
 
     /**
-     * The {@code phone} property.
+     * The customer's phone number, as written.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> phone() {
-        return phone.asOptional();
+        return Optional.ofNullable(phone);
     }
 
     /**
-     * Preferred document languages, most-preferred first (BCP-47 tags, e.g. <code>["fr-FR", "en"]
-     * </code>); overrides the invoicing entity default.
+     * Where goods are shipped.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<ShippingAddress> shippingAddress() {
+        return Optional.ofNullable(shippingAddress);
+    }
+
+    /**
+     * How the customer is taxed, and the identifiers its invoices carry.
      *
      * @return the value, never null
      */
-    public List<String> preferredLocales() {
-        return Utils.required(preferredLocales, "preferred_locales");
+    public CustomerTax tax() {
+        return Utils.required(tax, "tax");
     }
 
     /**
-     * The {@code shipping_address} property.
+     * A company or a person.
      *
-     * @return the value, empty when unset or null
+     * @return the value, never null
      */
-    public Optional<ShippingAddress> shippingAddress() {
-        return shippingAddress.asOptional();
+    public CustomerKind type() {
+        return Utils.required(type, "type");
     }
 
     /**
-     * The {@code vat_number} property.
+     * When it last changed.
      *
-     * @return the value, empty when unset or null
+     * @return the value, never null
      */
-    public Optional<String> vatNumber() {
-        return vatNumber.asOptional();
+    public OffsetDateTime updatedAt() {
+        return Utils.required(updatedAt, "updated_at");
     }
 
     /**
@@ -410,106 +353,94 @@ public final class Customer {
             return false;
         }
         Customer that = (Customer) o;
-        return Objects.equals(alias, that.alias)
+        return Objects.equals(acquisition, that.acquisition)
+                && Objects.equals(archived, that.archived)
+                && Objects.equals(archivedAt, that.archivedAt)
                 && Objects.equals(billingAddress, that.billingAddress)
-                && Objects.equals(billingEmail, that.billingEmail)
-                && Objects.equals(buyerReference, that.buyerReference)
-                && Objects.equals(connectedAccountId, that.connectedAccountId)
+                && Objects.equals(createdAt, that.createdAt)
                 && Objects.equals(currency, that.currency)
                 && Objects.equals(customProperties, that.customProperties)
-                && Objects.equals(customTaxes, that.customTaxes)
-                && Objects.equals(customerType, that.customerType)
-                && Objects.equals(electronicAddress, that.electronicAddress)
+                && Objects.equals(email, that.email)
+                && Objects.equals(externalId, that.externalId)
                 && Objects.equals(firstName, that.firstName)
                 && Objects.equals(id, that.id)
-                && Objects.equals(invoicingEmails, that.invoicingEmails)
-                && Objects.equals(invoicingEntityId, that.invoicingEntityId)
-                && Objects.equals(invoicingLanguage, that.invoicingLanguage)
+                && Objects.equals(invoicing, that.invoicing)
                 && Objects.equals(lastName, that.lastName)
-                && Objects.equals(legalNumber, that.legalNumber)
                 && Objects.equals(name, that.name)
                 && Objects.equals(phone, that.phone)
-                && Objects.equals(preferredLocales, that.preferredLocales)
                 && Objects.equals(shippingAddress, that.shippingAddress)
-                && Objects.equals(vatNumber, that.vatNumber)
+                && Objects.equals(tax, that.tax)
+                && Objects.equals(type, that.type)
+                && Objects.equals(updatedAt, that.updatedAt)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
-                alias,
+                acquisition,
+                archived,
+                archivedAt,
                 billingAddress,
-                billingEmail,
-                buyerReference,
-                connectedAccountId,
+                createdAt,
                 currency,
                 customProperties,
-                customTaxes,
-                customerType,
-                electronicAddress,
+                email,
+                externalId,
                 firstName,
                 id,
-                invoicingEmails,
-                invoicingEntityId,
-                invoicingLanguage,
+                invoicing,
                 lastName,
-                legalNumber,
                 name,
                 phone,
-                preferredLocales,
                 shippingAddress,
-                vatNumber,
+                tax,
+                type,
+                updatedAt,
                 additionalProperties);
     }
 
     @Override
     public String toString() {
         return "Customer{"
-                + "alias="
-                + alias
+                + "acquisition="
+                + acquisition
+                + ", archived="
+                + archived
+                + ", archivedAt="
+                + archivedAt
                 + ", billingAddress="
                 + billingAddress
-                + ", billingEmail="
-                + billingEmail
-                + ", buyerReference="
-                + buyerReference
-                + ", connectedAccountId="
-                + connectedAccountId
+                + ", createdAt="
+                + createdAt
                 + ", currency="
                 + currency
                 + ", customProperties="
                 + customProperties
-                + ", customTaxes="
-                + customTaxes
-                + ", customerType="
-                + customerType
-                + ", electronicAddress="
-                + electronicAddress
+                + ", email="
+                + email
+                + ", externalId="
+                + externalId
                 + ", firstName="
                 + firstName
                 + ", id="
                 + id
-                + ", invoicingEmails="
-                + invoicingEmails
-                + ", invoicingEntityId="
-                + invoicingEntityId
-                + ", invoicingLanguage="
-                + invoicingLanguage
+                + ", invoicing="
+                + invoicing
                 + ", lastName="
                 + lastName
-                + ", legalNumber="
-                + legalNumber
                 + ", name="
                 + name
                 + ", phone="
                 + phone
-                + ", preferredLocales="
-                + preferredLocales
                 + ", shippingAddress="
                 + shippingAddress
-                + ", vatNumber="
-                + vatNumber
+                + ", tax="
+                + tax
+                + ", type="
+                + type
+                + ", updatedAt="
+                + updatedAt
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -517,171 +448,157 @@ public final class Customer {
 
     /** Builds {@link Customer}. */
     public static final class Builder {
-        private JsonField<String> alias = JsonField.missing();
-        private JsonField<Address> billingAddress = JsonField.missing();
-        private JsonField<String> billingEmail = JsonField.missing();
-        private JsonField<String> buyerReference = JsonField.missing();
-        private JsonField<String> connectedAccountId = JsonField.missing();
-        private Currency currency;
-        private Object customProperties;
-        private List<CustomTaxRate> customTaxes;
-        private CustomerType customerType;
-        private JsonField<ElectronicAddress> electronicAddress = JsonField.missing();
-        private JsonField<String> firstName = JsonField.missing();
+        private Acquisition acquisition;
+        private Boolean archived;
+        private OffsetDateTime archivedAt;
+        private Address billingAddress;
+        private OffsetDateTime createdAt;
+        private String currency;
+        private Map<String, Object> customProperties;
+        private String email;
+        private String externalId;
+        private String firstName;
         private String id;
-        private List<String> invoicingEmails;
-        private String invoicingEntityId;
-        private JsonField<String> invoicingLanguage = JsonField.missing();
-        private JsonField<String> lastName = JsonField.missing();
-        private JsonField<String> legalNumber = JsonField.missing();
+        private CustomerInvoicing invoicing;
+        private String lastName;
         private String name;
-        private JsonField<String> phone = JsonField.missing();
-        private List<String> preferredLocales;
-        private JsonField<ShippingAddress> shippingAddress = JsonField.missing();
-        private JsonField<String> vatNumber = JsonField.missing();
+        private String phone;
+        private ShippingAddress shippingAddress;
+        private CustomerTax tax;
+        private CustomerKind type;
+        private OffsetDateTime updatedAt;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code alias} property.
+         * Where the customer came from; absent when nothing was recorded.
          *
-         * @param alias the value, null to send an explicit {@code null}
+         * @param acquisition the value
          * @return this builder
          */
-        public Builder alias(String alias) {
-            this.alias = JsonField.ofNullable(alias);
+        public Builder acquisition(Acquisition acquisition) {
+            this.acquisition = acquisition;
             return this;
         }
 
         /**
-         * The {@code billing_address} property.
+         * Archived: kept, with what is linked to it, but left out of lists unless asked.
          *
-         * @param billingAddress the value, null to send an explicit {@code null}
+         * @param archived the value
+         * @return this builder
+         */
+        public Builder archived(Boolean archived) {
+            this.archived = archived;
+            return this;
+        }
+
+        /**
+         * When it was archived; absent on a live customer.
+         *
+         * @param archivedAt the value
+         * @return this builder
+         */
+        public Builder archivedAt(OffsetDateTime archivedAt) {
+            this.archivedAt = archivedAt;
+            return this;
+        }
+
+        /**
+         * The address printed on its invoices, which its tax is computed from.
+         *
+         * @param billingAddress the value
          * @return this builder
          */
         public Builder billingAddress(Address billingAddress) {
-            this.billingAddress = JsonField.ofNullable(billingAddress);
+            this.billingAddress = billingAddress;
             return this;
         }
 
         /**
-         * The {@code billing_email} property.
+         * When it was created.
          *
-         * @param billingEmail the value, null to send an explicit {@code null}
+         * @param createdAt the value
          * @return this builder
          */
-        public Builder billingEmail(String billingEmail) {
-            this.billingEmail = JsonField.ofNullable(billingEmail);
+        public Builder createdAt(OffsetDateTime createdAt) {
+            this.createdAt = createdAt;
             return this;
         }
 
         /**
-         * BT-10 — the reference the buyer routes invoices by (a Leitweg-ID for German public
-         * bodies). Required by XRechnung.
-         *
-         * @param buyerReference the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder buyerReference(String buyerReference) {
-            this.buyerReference = JsonField.ofNullable(buyerReference);
-            return this;
-        }
-
-        /**
-         * The {@code connected_account_id} property.
-         *
-         * @param connectedAccountId the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder connectedAccountId(String connectedAccountId) {
-            this.connectedAccountId = JsonField.ofNullable(connectedAccountId);
-            return this;
-        }
-
-        /**
-         * The customer's currency; the tenant's reporting currency until its first subscription,
-         * invoice or wallet credit sets one.
+         * What the customer is billed in (ISO 4217); absent until its first subscription, invoice
+         * or wallet credit sets it.
          *
          * @param currency the value
          * @return this builder
          */
-        public Builder currency(Currency currency) {
+        public Builder currency(String currency) {
             this.currency = currency;
             return this;
         }
 
         /**
-         * User-defined custom property values, keyed by definition <code>key</code>.
+         * Values of the tenant's customer properties, by key.
          *
          * @param customProperties the value
          * @return this builder
          */
-        public Builder customProperties(Object customProperties) {
-            this.customProperties = customProperties;
+        public Builder customProperties(Map<String, Object> customProperties) {
+            this.customProperties = Utils.mutableMap(customProperties);
             return this;
         }
 
         /**
-         * The {@code custom_taxes} property.
+         * Puts an entry in {@code custom_properties}.
          *
-         * @param customTaxes the value
-         * @return this builder
-         */
-        public Builder customTaxes(List<CustomTaxRate> customTaxes) {
-            this.customTaxes = Utils.mutableList(customTaxes);
-            return this;
-        }
-
-        /**
-         * Adds an item to {@code custom_taxes}.
-         *
+         * @param key the key
          * @param item the item
          * @return this builder
          */
-        public Builder addCustomTaxesItem(CustomTaxRate item) {
-            if (this.customTaxes == null) {
-                this.customTaxes = new ArrayList<>();
+        public Builder putCustomPropertiesItem(String key, Object item) {
+            if (this.customProperties == null) {
+                this.customProperties = new LinkedHashMap<>();
             }
-            this.customTaxes.add(item);
+            this.customProperties.put(key, item);
             return this;
         }
 
         /**
-         * The {@code customer_type} property.
+         * The billing email.
          *
-         * @param customerType the value
+         * @param email the value
          * @return this builder
          */
-        public Builder customerType(CustomerType customerType) {
-            this.customerType = customerType;
+        public Builder email(String email) {
+            this.email = email;
             return this;
         }
 
         /**
-         * BT-49 — where the buyer receives e-invoices.
+         * The integrator's own id, unique per tenant; paths take it as the id does.
          *
-         * @param electronicAddress the value, null to send an explicit {@code null}
+         * @param externalId the value
          * @return this builder
          */
-        public Builder electronicAddress(ElectronicAddress electronicAddress) {
-            this.electronicAddress = JsonField.ofNullable(electronicAddress);
+        public Builder externalId(String externalId) {
+            this.externalId = externalId;
             return this;
         }
 
         /**
-         * The {@code first_name} property.
+         * The person's given name; with <code>last_name</code>, an individual's name.
          *
-         * @param firstName the value, null to send an explicit {@code null}
+         * @param firstName the value
          * @return this builder
          */
         public Builder firstName(String firstName) {
-            this.firstName = JsonField.ofNullable(firstName);
+            this.firstName = firstName;
             return this;
         }
 
         /**
-         * The {@code id} property.
+         * The customer's id; paths take it, or the external id.
          *
          * @param id the value
          * @return this builder
@@ -692,78 +609,29 @@ public final class Customer {
         }
 
         /**
-         * The {@code invoicing_emails} property.
+         * How the customer's invoices are issued and sent.
          *
-         * @param invoicingEmails the value
+         * @param invoicing the value
          * @return this builder
          */
-        public Builder invoicingEmails(List<String> invoicingEmails) {
-            this.invoicingEmails = Utils.mutableList(invoicingEmails);
+        public Builder invoicing(CustomerInvoicing invoicing) {
+            this.invoicing = invoicing;
             return this;
         }
 
         /**
-         * Adds an item to {@code invoicing_emails}.
+         * The person's family name; with <code>first_name</code>, an individual's name.
          *
-         * @param item the item
-         * @return this builder
-         */
-        public Builder addInvoicingEmailsItem(String item) {
-            if (this.invoicingEmails == null) {
-                this.invoicingEmails = new ArrayList<>();
-            }
-            this.invoicingEmails.add(item);
-            return this;
-        }
-
-        /**
-         * The {@code invoicing_entity_id} property.
-         *
-         * @param invoicingEntityId the value
-         * @return this builder
-         */
-        public Builder invoicingEntityId(String invoicingEntityId) {
-            this.invoicingEntityId = invoicingEntityId;
-            return this;
-        }
-
-        /**
-         * Deprecated: the first entry of <code>preferred_locales</code>.
-         *
-         * @param invoicingLanguage the value, null to send an explicit {@code null}
-         * @return this builder
-         * @deprecated the API deprecates this property.
-         */
-        @Deprecated
-        public Builder invoicingLanguage(String invoicingLanguage) {
-            this.invoicingLanguage = JsonField.ofNullable(invoicingLanguage);
-            return this;
-        }
-
-        /**
-         * The {@code last_name} property.
-         *
-         * @param lastName the value, null to send an explicit {@code null}
+         * @param lastName the value
          * @return this builder
          */
         public Builder lastName(String lastName) {
-            this.lastName = JsonField.ofNullable(lastName);
+            this.lastName = lastName;
             return this;
         }
 
         /**
-         * BT-47 — the buyer's national register identifier (SIREN/SIRET, HRB).
-         *
-         * @param legalNumber the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder legalNumber(String legalNumber) {
-            this.legalNumber = JsonField.ofNullable(legalNumber);
-            return this;
-        }
-
-        /**
-         * The {@code name} property.
+         * A company's name, or a person's full name.
          *
          * @param name the value
          * @return this builder
@@ -774,61 +642,67 @@ public final class Customer {
         }
 
         /**
-         * The {@code phone} property.
+         * The customer's phone number, as written.
          *
-         * @param phone the value, null to send an explicit {@code null}
+         * @param phone the value
          * @return this builder
          */
         public Builder phone(String phone) {
-            this.phone = JsonField.ofNullable(phone);
+            this.phone = phone;
             return this;
         }
 
         /**
-         * Preferred document languages, most-preferred first (BCP-47 tags, e.g. <code>
-         * ["fr-FR", "en"]</code>); overrides the invoicing entity default.
+         * Where goods are shipped.
          *
-         * @param preferredLocales the value
-         * @return this builder
-         */
-        public Builder preferredLocales(List<String> preferredLocales) {
-            this.preferredLocales = Utils.mutableList(preferredLocales);
-            return this;
-        }
-
-        /**
-         * Adds an item to {@code preferred_locales}.
-         *
-         * @param item the item
-         * @return this builder
-         */
-        public Builder addPreferredLocalesItem(String item) {
-            if (this.preferredLocales == null) {
-                this.preferredLocales = new ArrayList<>();
-            }
-            this.preferredLocales.add(item);
-            return this;
-        }
-
-        /**
-         * The {@code shipping_address} property.
-         *
-         * @param shippingAddress the value, null to send an explicit {@code null}
+         * @param shippingAddress the value
          * @return this builder
          */
         public Builder shippingAddress(ShippingAddress shippingAddress) {
-            this.shippingAddress = JsonField.ofNullable(shippingAddress);
+            this.shippingAddress = shippingAddress;
             return this;
         }
 
         /**
-         * The {@code vat_number} property.
+         * How the customer is taxed, and the identifiers its invoices carry.
          *
-         * @param vatNumber the value, null to send an explicit {@code null}
+         * @param tax the value
          * @return this builder
          */
-        public Builder vatNumber(String vatNumber) {
-            this.vatNumber = JsonField.ofNullable(vatNumber);
+        public Builder tax(CustomerTax tax) {
+            this.tax = tax;
+            return this;
+        }
+
+        /**
+         * A company or a person.
+         *
+         * @param type the value
+         * @return this builder
+         */
+        public Builder type(CustomerKind type) {
+            this.type = type;
+            return this;
+        }
+
+        /**
+         * A company or a person.
+         *
+         * @param type the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder type(String type) {
+            return type(CustomerKind.of(type));
+        }
+
+        /**
+         * When it last changed.
+         *
+         * @param updatedAt the value
+         * @return this builder
+         */
+        public Builder updatedAt(OffsetDateTime updatedAt) {
+            this.updatedAt = updatedAt;
             return this;
         }
 
@@ -873,14 +747,15 @@ public final class Customer {
          * @throws IllegalStateException when a required property is not set
          */
         public Customer build() {
-            Utils.checkRequired(currency, "currency");
+            Utils.checkRequired(archived, "archived");
+            Utils.checkRequired(createdAt, "created_at");
             Utils.checkRequired(customProperties, "custom_properties");
-            Utils.checkRequired(customTaxes, "custom_taxes");
             Utils.checkRequired(id, "id");
-            Utils.checkRequired(invoicingEmails, "invoicing_emails");
-            Utils.checkRequired(invoicingEntityId, "invoicing_entity_id");
+            Utils.checkRequired(invoicing, "invoicing");
             Utils.checkRequired(name, "name");
-            Utils.checkRequired(preferredLocales, "preferred_locales");
+            Utils.checkRequired(tax, "tax");
+            Utils.checkRequired(type, "type");
+            Utils.checkRequired(updatedAt, "updated_at");
             return new Customer(this);
         }
     }

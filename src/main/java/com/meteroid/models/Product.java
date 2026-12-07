@@ -9,17 +9,22 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * What is sold. A product has no price of its own: each charge naming it says how it bills.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -27,33 +32,29 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class Product {
-    @JsonProperty("archived_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> archivedAt = JsonField.missing();
+    @JsonProperty("archived")
+    private Boolean archived;
 
-    @JsonProperty("catalog")
-    private Boolean catalog;
+    @JsonProperty("code")
+    private String code;
 
     @JsonProperty("color")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> color = JsonField.missing();
+    private String color;
 
     @JsonProperty("created_at")
     private OffsetDateTime createdAt;
 
     @JsonProperty("description")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> description = JsonField.missing();
+    private String description;
 
-    @JsonProperty("fee_structure")
-    private ProductFeeStructure feeStructure;
+    @JsonProperty("entitlements")
+    private List<Entitlement> entitlements;
 
-    @JsonProperty("fee_type")
-    private ProductFeeTypeEnum feeType;
+    @JsonProperty("family")
+    private ProductFamilyRef family;
 
     @JsonProperty("icon")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> icon = JsonField.missing();
+    private String icon;
 
     @JsonProperty("id")
     private String id;
@@ -61,25 +62,21 @@ public final class Product {
     @JsonProperty("name")
     private String name;
 
-    @JsonProperty("product_family_id")
-    private String productFamilyId;
-
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private Product() {}
 
     private Product(Builder builder) {
-        this.archivedAt = builder.archivedAt;
-        this.catalog = builder.catalog;
+        this.archived = builder.archived;
+        this.code = builder.code;
         this.color = builder.color;
         this.createdAt = builder.createdAt;
         this.description = builder.description;
-        this.feeStructure = builder.feeStructure;
-        this.feeType = builder.feeType;
+        this.entitlements = Utils.copyList(builder.entitlements);
+        this.family = builder.family;
         this.icon = builder.icon;
         this.id = builder.id;
         this.name = builder.name;
-        this.productFamilyId = builder.productFamilyId;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -99,50 +96,49 @@ public final class Product {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.archivedAt = archivedAt;
-        builder.catalog = catalog;
+        builder.archived = archived;
+        builder.code = code;
         builder.color = color;
         builder.createdAt = createdAt;
         builder.description = description;
-        builder.feeStructure = feeStructure;
-        builder.feeType = feeType;
+        builder.entitlements = Utils.mutableList(entitlements);
+        builder.family = family;
         builder.icon = icon;
         builder.id = id;
         builder.name = name;
-        builder.productFamilyId = productFamilyId;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The {@code archived_at} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<OffsetDateTime> archivedAt() {
-        return archivedAt.asOptional();
-    }
-
-    /**
-     * The {@code catalog} property.
+     * Off the catalog for new charges; the charges billing it keep billing it.
      *
      * @return the value, never null
      */
-    public Boolean catalog() {
-        return Utils.required(catalog, "catalog");
+    public Boolean archived() {
+        return Utils.required(archived, "archived");
     }
 
     /**
-     * The color token of its icon.
+     * Unique per tenant, immutable; paths and charges take it in place of the id.
      *
-     * @return the value, empty when unset or null
+     * @return the value, never null
+     */
+    public String code() {
+        return Utils.required(code, "code");
+    }
+
+    /**
+     * A color token the dashboard shows it in.
+     *
+     * @return the value, empty when unset
      */
     public Optional<String> color() {
-        return color.asOptional();
+        return Optional.ofNullable(color);
     }
 
     /**
-     * The {@code created_at} property.
+     * When the product was created.
      *
      * @return the value, never null
      */
@@ -151,44 +147,43 @@ public final class Product {
     }
 
     /**
-     * The {@code description} property.
+     * What the product is, in the tenant's words.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> description() {
-        return description.asOptional();
+        return Optional.ofNullable(description);
     }
 
     /**
-     * The {@code fee_structure} property.
+     * The default rows of its features, canonical.
+     *
+     * @return the value, never null
+     */
+    public List<Entitlement> entitlements() {
+        return Utils.required(entitlements, "entitlements");
+    }
+
+    /**
+     * The product family it is in.
+     *
+     * @return the value, never null
+     */
+    public ProductFamilyRef family() {
+        return Utils.required(family, "family");
+    }
+
+    /**
+     * A lucide icon name the dashboard shows it with.
      *
      * @return the value, empty when unset
-     */
-    public Optional<ProductFeeStructure> feeStructure() {
-        return Optional.ofNullable(feeStructure);
-    }
-
-    /**
-     * How the product's charges bill it, when they all bill it one way; else the structure it was
-     * created with (or had before charges owned theirs); absent otherwise.
-     *
-     * @return the value, empty when unset
-     */
-    public Optional<ProductFeeTypeEnum> feeType() {
-        return Optional.ofNullable(feeType);
-    }
-
-    /**
-     * The icon the dashboard draws the product with, a lucide name.
-     *
-     * @return the value, empty when unset or null
      */
     public Optional<String> icon() {
-        return icon.asOptional();
+        return Optional.ofNullable(icon);
     }
 
     /**
-     * The {@code id} property.
+     * The product's id, <code>prd_…</code>.
      *
      * @return the value, never null
      */
@@ -197,21 +192,12 @@ public final class Product {
     }
 
     /**
-     * The {@code name} property.
+     * What it is called: a charge billing it takes this name unless it has its own.
      *
      * @return the value, never null
      */
     public String name() {
         return Utils.required(name, "name");
-    }
-
-    /**
-     * The {@code product_family_id} property.
-     *
-     * @return the value, never null
-     */
-    public String productFamilyId() {
-        return Utils.required(productFamilyId, "product_family_id");
     }
 
     /**
@@ -242,62 +228,58 @@ public final class Product {
             return false;
         }
         Product that = (Product) o;
-        return Objects.equals(archivedAt, that.archivedAt)
-                && Objects.equals(catalog, that.catalog)
+        return Objects.equals(archived, that.archived)
+                && Objects.equals(code, that.code)
                 && Objects.equals(color, that.color)
                 && Objects.equals(createdAt, that.createdAt)
                 && Objects.equals(description, that.description)
-                && Objects.equals(feeStructure, that.feeStructure)
-                && Objects.equals(feeType, that.feeType)
+                && Objects.equals(entitlements, that.entitlements)
+                && Objects.equals(family, that.family)
                 && Objects.equals(icon, that.icon)
                 && Objects.equals(id, that.id)
                 && Objects.equals(name, that.name)
-                && Objects.equals(productFamilyId, that.productFamilyId)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
-                archivedAt,
-                catalog,
+                archived,
+                code,
                 color,
                 createdAt,
                 description,
-                feeStructure,
-                feeType,
+                entitlements,
+                family,
                 icon,
                 id,
                 name,
-                productFamilyId,
                 additionalProperties);
     }
 
     @Override
     public String toString() {
         return "Product{"
-                + "archivedAt="
-                + archivedAt
-                + ", catalog="
-                + catalog
+                + "archived="
+                + archived
+                + ", code="
+                + code
                 + ", color="
                 + color
                 + ", createdAt="
                 + createdAt
                 + ", description="
                 + description
-                + ", feeStructure="
-                + feeStructure
-                + ", feeType="
-                + feeType
+                + ", entitlements="
+                + entitlements
+                + ", family="
+                + family
                 + ", icon="
                 + icon
                 + ", id="
                 + id
                 + ", name="
                 + name
-                + ", productFamilyId="
-                + productFamilyId
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -305,56 +287,55 @@ public final class Product {
 
     /** Builds {@link Product}. */
     public static final class Builder {
-        private JsonField<OffsetDateTime> archivedAt = JsonField.missing();
-        private Boolean catalog;
-        private JsonField<String> color = JsonField.missing();
+        private Boolean archived;
+        private String code;
+        private String color;
         private OffsetDateTime createdAt;
-        private JsonField<String> description = JsonField.missing();
-        private ProductFeeStructure feeStructure;
-        private ProductFeeTypeEnum feeType;
-        private JsonField<String> icon = JsonField.missing();
+        private String description;
+        private List<Entitlement> entitlements;
+        private ProductFamilyRef family;
+        private String icon;
         private String id;
         private String name;
-        private String productFamilyId;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code archived_at} property.
+         * Off the catalog for new charges; the charges billing it keep billing it.
          *
-         * @param archivedAt the value, null to send an explicit {@code null}
+         * @param archived the value
          * @return this builder
          */
-        public Builder archivedAt(OffsetDateTime archivedAt) {
-            this.archivedAt = JsonField.ofNullable(archivedAt);
+        public Builder archived(Boolean archived) {
+            this.archived = archived;
             return this;
         }
 
         /**
-         * The {@code catalog} property.
+         * Unique per tenant, immutable; paths and charges take it in place of the id.
          *
-         * @param catalog the value
+         * @param code the value
          * @return this builder
          */
-        public Builder catalog(Boolean catalog) {
-            this.catalog = catalog;
+        public Builder code(String code) {
+            this.code = code;
             return this;
         }
 
         /**
-         * The color token of its icon.
+         * A color token the dashboard shows it in.
          *
-         * @param color the value, null to send an explicit {@code null}
+         * @param color the value
          * @return this builder
          */
         public Builder color(String color) {
-            this.color = JsonField.ofNullable(color);
+            this.color = color;
             return this;
         }
 
         /**
-         * The {@code created_at} property.
+         * When the product was created.
          *
          * @param createdAt the value
          * @return this builder
@@ -365,52 +346,65 @@ public final class Product {
         }
 
         /**
-         * The {@code description} property.
+         * What the product is, in the tenant's words.
          *
-         * @param description the value, null to send an explicit {@code null}
+         * @param description the value
          * @return this builder
          */
         public Builder description(String description) {
-            this.description = JsonField.ofNullable(description);
+            this.description = description;
             return this;
         }
 
         /**
-         * The {@code fee_structure} property.
+         * The default rows of its features, canonical.
          *
-         * @param feeStructure the value
+         * @param entitlements the value
          * @return this builder
          */
-        public Builder feeStructure(ProductFeeStructure feeStructure) {
-            this.feeStructure = feeStructure;
+        public Builder entitlements(List<Entitlement> entitlements) {
+            this.entitlements = Utils.mutableList(entitlements);
             return this;
         }
 
         /**
-         * How the product's charges bill it, when they all bill it one way; else the structure it
-         * was created with (or had before charges owned theirs); absent otherwise.
+         * Adds an item to {@code entitlements}.
          *
-         * @param feeType the value
+         * @param item the item
          * @return this builder
          */
-        public Builder feeType(ProductFeeTypeEnum feeType) {
-            this.feeType = feeType;
+        public Builder addEntitlementsItem(Entitlement item) {
+            if (this.entitlements == null) {
+                this.entitlements = new ArrayList<>();
+            }
+            this.entitlements.add(item);
             return this;
         }
 
         /**
-         * The icon the dashboard draws the product with, a lucide name.
+         * The product family it is in.
          *
-         * @param icon the value, null to send an explicit {@code null}
+         * @param family the value
+         * @return this builder
+         */
+        public Builder family(ProductFamilyRef family) {
+            this.family = family;
+            return this;
+        }
+
+        /**
+         * A lucide icon name the dashboard shows it with.
+         *
+         * @param icon the value
          * @return this builder
          */
         public Builder icon(String icon) {
-            this.icon = JsonField.ofNullable(icon);
+            this.icon = icon;
             return this;
         }
 
         /**
-         * The {@code id} property.
+         * The product's id, <code>prd_…</code>.
          *
          * @param id the value
          * @return this builder
@@ -421,24 +415,13 @@ public final class Product {
         }
 
         /**
-         * The {@code name} property.
+         * What it is called: a charge billing it takes this name unless it has its own.
          *
          * @param name the value
          * @return this builder
          */
         public Builder name(String name) {
             this.name = name;
-            return this;
-        }
-
-        /**
-         * The {@code product_family_id} property.
-         *
-         * @param productFamilyId the value
-         * @return this builder
-         */
-        public Builder productFamilyId(String productFamilyId) {
-            this.productFamilyId = productFamilyId;
             return this;
         }
 
@@ -483,11 +466,13 @@ public final class Product {
          * @throws IllegalStateException when a required property is not set
          */
         public Product build() {
-            Utils.checkRequired(catalog, "catalog");
+            Utils.checkRequired(archived, "archived");
+            Utils.checkRequired(code, "code");
             Utils.checkRequired(createdAt, "created_at");
+            Utils.checkRequired(entitlements, "entitlements");
+            Utils.checkRequired(family, "family");
             Utils.checkRequired(id, "id");
             Utils.checkRequired(name, "name");
-            Utils.checkRequired(productFamilyId, "product_family_id");
             return new Product(this);
         }
     }

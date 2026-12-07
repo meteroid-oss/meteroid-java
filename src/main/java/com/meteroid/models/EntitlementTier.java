@@ -9,43 +9,54 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Values this version of the SDK does not know are kept, and sent back unchanged: {@link #value()}
- * is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on them.
+ * Where a row sits in the order rows apply in, first to last: the feature's defaults for everyone,
+ * its defaults where held, the plan, the plan version, the subscription, its add-ons, the
+ * customer's override, and an override for one resource.
+ *
+ * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
+ * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
+ * them.
  */
 public final class EntitlementTier implements ToQueryParam {
-    /** The value {@code "DEFAULT"}. */
-    public static final EntitlementTier DEFAULT = new EntitlementTier("DEFAULT", Value.DEFAULT);
+    /** The value {@code "default_for_everyone"}. */
+    public static final EntitlementTier DEFAULT_FOR_EVERYONE =
+            new EntitlementTier("default_for_everyone", Value.DEFAULT_FOR_EVERYONE);
 
-    /** The value {@code "PLAN"}. */
-    public static final EntitlementTier PLAN = new EntitlementTier("PLAN", Value.PLAN);
+    /** The value {@code "default"}. */
+    public static final EntitlementTier DEFAULT = new EntitlementTier("default", Value.DEFAULT);
 
-    /** The value {@code "PLAN_VERSION"}. */
+    /** The value {@code "plan"}. */
+    public static final EntitlementTier PLAN = new EntitlementTier("plan", Value.PLAN);
+
+    /** The value {@code "plan_version"}. */
     public static final EntitlementTier PLAN_VERSION =
-            new EntitlementTier("PLAN_VERSION", Value.PLAN_VERSION);
+            new EntitlementTier("plan_version", Value.PLAN_VERSION);
 
-    /** The value {@code "SUBSCRIPTION"}. */
+    /** The value {@code "subscription"}. */
     public static final EntitlementTier SUBSCRIPTION =
-            new EntitlementTier("SUBSCRIPTION", Value.SUBSCRIPTION);
+            new EntitlementTier("subscription", Value.SUBSCRIPTION);
 
-    /** The value {@code "ADD_ON"}. */
-    public static final EntitlementTier ADD_ON = new EntitlementTier("ADD_ON", Value.ADD_ON);
+    /** The value {@code "add_on"}. */
+    public static final EntitlementTier ADD_ON = new EntitlementTier("add_on", Value.ADD_ON);
 
-    /** The value {@code "CUSTOMER"}. */
-    public static final EntitlementTier CUSTOMER = new EntitlementTier("CUSTOMER", Value.CUSTOMER);
+    /** The value {@code "customer_override"}. */
+    public static final EntitlementTier CUSTOMER_OVERRIDE =
+            new EntitlementTier("customer_override", Value.CUSTOMER_OVERRIDE);
 
-    /** The value {@code "RESOURCE_OVERRIDE"}. */
-    public static final EntitlementTier RESOURCE_OVERRIDE =
-            new EntitlementTier("RESOURCE_OVERRIDE", Value.RESOURCE_OVERRIDE);
+    /** The value {@code "override_for_resource"}. */
+    public static final EntitlementTier OVERRIDE_FOR_RESOURCE =
+            new EntitlementTier("override_for_resource", Value.OVERRIDE_FOR_RESOURCE);
 
     private static final Map<String, EntitlementTier> constants =
             Map.ofEntries(
-                    Map.entry("DEFAULT", DEFAULT),
-                    Map.entry("PLAN", PLAN),
-                    Map.entry("PLAN_VERSION", PLAN_VERSION),
-                    Map.entry("SUBSCRIPTION", SUBSCRIPTION),
-                    Map.entry("ADD_ON", ADD_ON),
-                    Map.entry("CUSTOMER", CUSTOMER),
-                    Map.entry("RESOURCE_OVERRIDE", RESOURCE_OVERRIDE));
+                    Map.entry("default_for_everyone", DEFAULT_FOR_EVERYONE),
+                    Map.entry("default", DEFAULT),
+                    Map.entry("plan", PLAN),
+                    Map.entry("plan_version", PLAN_VERSION),
+                    Map.entry("subscription", SUBSCRIPTION),
+                    Map.entry("add_on", ADD_ON),
+                    Map.entry("customer_override", CUSTOMER_OVERRIDE),
+                    Map.entry("override_for_resource", OVERRIDE_FOR_RESOURCE));
 
     private final String value;
     private final Value variant;
@@ -132,6 +143,8 @@ public final class EntitlementTier implements ToQueryParam {
 
     /** The values this version of the SDK knows. */
     public enum Known {
+        /** The {@code DEFAULT_FOR_EVERYONE} constant. */
+        DEFAULT_FOR_EVERYONE,
         /** The {@code DEFAULT} constant. */
         DEFAULT,
         /** The {@code PLAN} constant. */
@@ -142,14 +155,16 @@ public final class EntitlementTier implements ToQueryParam {
         SUBSCRIPTION,
         /** The {@code ADD_ON} constant. */
         ADD_ON,
-        /** The {@code CUSTOMER} constant. */
-        CUSTOMER,
-        /** The {@code RESOURCE_OVERRIDE} constant. */
-        RESOURCE_OVERRIDE
+        /** The {@code CUSTOMER_OVERRIDE} constant. */
+        CUSTOMER_OVERRIDE,
+        /** The {@code OVERRIDE_FOR_RESOURCE} constant. */
+        OVERRIDE_FOR_RESOURCE
     }
 
     /** The values this version of the SDK knows, and {@code _UNKNOWN} for the others. */
     public enum Value {
+        /** The {@code DEFAULT_FOR_EVERYONE} constant. */
+        DEFAULT_FOR_EVERYONE,
         /** The {@code DEFAULT} constant. */
         DEFAULT,
         /** The {@code PLAN} constant. */
@@ -160,10 +175,10 @@ public final class EntitlementTier implements ToQueryParam {
         SUBSCRIPTION,
         /** The {@code ADD_ON} constant. */
         ADD_ON,
-        /** The {@code CUSTOMER} constant. */
-        CUSTOMER,
-        /** The {@code RESOURCE_OVERRIDE} constant. */
-        RESOURCE_OVERRIDE,
+        /** The {@code CUSTOMER_OVERRIDE} constant. */
+        CUSTOMER_OVERRIDE,
+        /** The {@code OVERRIDE_FOR_RESOURCE} constant. */
+        OVERRIDE_FOR_RESOURCE,
         /** A value this version of the SDK does not know. */
         _UNKNOWN
     }

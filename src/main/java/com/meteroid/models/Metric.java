@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
@@ -21,7 +20,12 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * What usage is measured by: the usage events carrying <code>event_code</code>, filtered, then
+ * aggregated per period.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -29,19 +33,20 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class Metric {
+    @JsonProperty("aggregation")
+    private Aggregation aggregation;
+
     @JsonProperty("aggregation_key")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> aggregationKey = JsonField.missing();
+    private String aggregationKey;
 
-    @JsonProperty("aggregation_type")
-    private BillingMetricAggregateEnum aggregationType;
-
-    @JsonProperty("archived_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> archivedAt = JsonField.missing();
+    @JsonProperty("archived")
+    private Boolean archived;
 
     @JsonProperty("attributed_to")
     private AttributedTo attributedTo;
+
+    @JsonProperty("breakdown_by")
+    private String breakdownBy;
 
     @JsonProperty("code")
     private String code;
@@ -50,11 +55,19 @@ public final class Metric {
     private OffsetDateTime createdAt;
 
     @JsonProperty("description")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> description = JsonField.missing();
+    private String description;
+
+    @JsonProperty("event_code")
+    private String eventCode;
+
+    @JsonProperty("family")
+    private ProductFamilyRef family;
 
     @JsonProperty("filters")
-    private List<MetricFilter> filters;
+    private List<Filter> filters;
+
+    @JsonProperty("group_by")
+    private String groupBy;
 
     @JsonProperty("id")
     private String id;
@@ -62,60 +75,41 @@ public final class Metric {
     @JsonProperty("name")
     private String name;
 
-    @JsonProperty("product_family_id")
-    private String productFamilyId;
-
-    @JsonProperty("product_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> productId = JsonField.missing();
-
-    @JsonProperty("segmentation_matrix")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<MetricSegmentationMatrix> segmentationMatrix = JsonField.missing();
+    @JsonProperty("product")
+    private ProductRef product;
 
     @JsonProperty("unit_conversion")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<UnitConversion> unitConversion = JsonField.missing();
+    private UnitConversion unitConversion;
 
     @JsonProperty("unit_plural")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> unitPlural = JsonField.missing();
+    private String unitPlural;
 
     @JsonProperty("unit_singular")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> unitSingular = JsonField.missing();
-
-    @JsonProperty("usage_breakdown_key")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> usageBreakdownKey = JsonField.missing();
-
-    @JsonProperty("usage_group_key")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> usageGroupKey = JsonField.missing();
+    private String unitSingular;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private Metric() {}
 
     private Metric(Builder builder) {
+        this.aggregation = builder.aggregation;
         this.aggregationKey = builder.aggregationKey;
-        this.aggregationType = builder.aggregationType;
-        this.archivedAt = builder.archivedAt;
+        this.archived = builder.archived;
         this.attributedTo = builder.attributedTo;
+        this.breakdownBy = builder.breakdownBy;
         this.code = builder.code;
         this.createdAt = builder.createdAt;
         this.description = builder.description;
+        this.eventCode = builder.eventCode;
+        this.family = builder.family;
         this.filters = Utils.copyList(builder.filters);
+        this.groupBy = builder.groupBy;
         this.id = builder.id;
         this.name = builder.name;
-        this.productFamilyId = builder.productFamilyId;
-        this.productId = builder.productId;
-        this.segmentationMatrix = builder.segmentationMatrix;
+        this.product = builder.product;
         this.unitConversion = builder.unitConversion;
         this.unitPlural = builder.unitPlural;
         this.unitSingular = builder.unitSingular;
-        this.usageBreakdownKey = builder.usageBreakdownKey;
-        this.usageGroupKey = builder.usageGroupKey;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -135,57 +129,57 @@ public final class Metric {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
+        builder.aggregation = aggregation;
         builder.aggregationKey = aggregationKey;
-        builder.aggregationType = aggregationType;
-        builder.archivedAt = archivedAt;
+        builder.archived = archived;
         builder.attributedTo = attributedTo;
+        builder.breakdownBy = breakdownBy;
         builder.code = code;
         builder.createdAt = createdAt;
         builder.description = description;
+        builder.eventCode = eventCode;
+        builder.family = family;
         builder.filters = Utils.mutableList(filters);
+        builder.groupBy = groupBy;
         builder.id = id;
         builder.name = name;
-        builder.productFamilyId = productFamilyId;
-        builder.productId = productId;
-        builder.segmentationMatrix = segmentationMatrix;
+        builder.product = product;
         builder.unitConversion = unitConversion;
         builder.unitPlural = unitPlural;
         builder.unitSingular = unitSingular;
-        builder.usageBreakdownKey = usageBreakdownKey;
-        builder.usageGroupKey = usageGroupKey;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The {@code aggregation_key} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> aggregationKey() {
-        return aggregationKey.asOptional();
-    }
-
-    /**
-     * The {@code aggregation_type} property.
+     * The {@code aggregation} property.
      *
      * @return the value, never null
      */
-    public BillingMetricAggregateEnum aggregationType() {
-        return Utils.required(aggregationType, "aggregation_type");
+    public Aggregation aggregation() {
+        return Utils.required(aggregation, "aggregation");
     }
 
     /**
-     * The {@code archived_at} property.
+     * The event property aggregated, for all but a count.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<OffsetDateTime> archivedAt() {
-        return archivedAt.asOptional();
+    public Optional<String> aggregationKey() {
+        return Optional.ofNullable(aggregationKey);
     }
 
     /**
-     * The {@code attributed_to} property.
+     * Archived: off the catalog for new uses; what already names it keeps billing.
+     *
+     * @return the value, never null
+     */
+    public Boolean archived() {
+        return Utils.required(archived, "archived");
+    }
+
+    /**
+     * Whose subscriptions bill its events.
      *
      * @return the value, never null
      */
@@ -194,7 +188,16 @@ public final class Metric {
     }
 
     /**
-     * The {@code code} property.
+     * The event property each invoice line is broken down by, still priced on its total.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<String> breakdownBy() {
+        return Optional.ofNullable(breakdownBy);
+    }
+
+    /**
+     * Unique per tenant, immutable: what paths and references name the metric by.
      *
      * @return the value, never null
      */
@@ -214,19 +217,46 @@ public final class Metric {
     /**
      * The {@code description} property.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> description() {
-        return description.asOptional();
+        return Optional.ofNullable(description);
     }
 
     /**
-     * The {@code filters} property.
+     * The code the usage events it reads carry; several metrics may read one.
+     *
+     * @return the value, never null
+     */
+    public String eventCode() {
+        return Utils.required(eventCode, "event_code");
+    }
+
+    /**
+     * The {@code family} property.
+     *
+     * @return the value, never null
+     */
+    public ProductFamilyRef family() {
+        return Utils.required(family, "family");
+    }
+
+    /**
+     * Only the events matching every one count; empty counts them all.
+     *
+     * @return the value, never null
+     */
+    public List<Filter> filters() {
+        return Utils.required(filters, "filters");
+    }
+
+    /**
+     * The event property whose values are billed as lines of their own, each priced alone.
      *
      * @return the value, empty when unset
      */
-    public Optional<List<MetricFilter>> filters() {
-        return Optional.ofNullable(filters);
+    public Optional<String> groupBy() {
+        return Optional.ofNullable(groupBy);
     }
 
     /**
@@ -248,79 +278,39 @@ public final class Metric {
     }
 
     /**
-     * The {@code product_family_id} property.
+     * The product it measures.
      *
-     * @return the value, never null
+     * @return the value, empty when unset
      */
-    public String productFamilyId() {
-        return Utils.required(productFamilyId, "product_family_id");
+    public Optional<ProductRef> product() {
+        return Optional.ofNullable(product);
     }
 
     /**
-     * The {@code product_id} property.
+     * How usage is scaled before it is priced; absent when it is priced as aggregated.
      *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> productId() {
-        return productId.asOptional();
-    }
-
-    /**
-     * The {@code segmentation_matrix} property.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<MetricSegmentationMatrix> segmentationMatrix() {
-        return segmentationMatrix.asOptional();
-    }
-
-    /**
-     * The {@code unit_conversion} property.
-     *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<UnitConversion> unitConversion() {
-        return unitConversion.asOptional();
+        return Optional.ofNullable(unitConversion);
     }
 
     /**
-     * What several units of the metric are called, e.g. <code>tokens</code>.
+     * What several units are called (<code>tokens</code>); absent without a unit.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> unitPlural() {
-        return unitPlural.asOptional();
+        return Optional.ofNullable(unitPlural);
     }
 
     /**
-     * What one unit of the metric is called, e.g. <code>token</code>. Set together with <code>
-     * unit_plural</code>.
+     * What one unit is called (<code>token</code>); absent without a unit.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> unitSingular() {
-        return unitSingular.asOptional();
-    }
-
-    /**
-     * Event property, e.g. <code>project_id</code>, that breaks each invoice line down by value.
-     * The line is still priced on its total usage, and each value shows its quantity and share of
-     * the amount.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> usageBreakdownKey() {
-        return usageBreakdownKey.asOptional();
-    }
-
-    /**
-     * Event property, e.g. <code>cluster_id</code>, whose values are billed as separate invoice
-     * lines, each priced on its own usage.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> usageGroupKey() {
-        return usageGroupKey.asOptional();
+        return Optional.ofNullable(unitSingular);
     }
 
     /**
@@ -351,90 +341,90 @@ public final class Metric {
             return false;
         }
         Metric that = (Metric) o;
-        return Objects.equals(aggregationKey, that.aggregationKey)
-                && Objects.equals(aggregationType, that.aggregationType)
-                && Objects.equals(archivedAt, that.archivedAt)
+        return Objects.equals(aggregation, that.aggregation)
+                && Objects.equals(aggregationKey, that.aggregationKey)
+                && Objects.equals(archived, that.archived)
                 && Objects.equals(attributedTo, that.attributedTo)
+                && Objects.equals(breakdownBy, that.breakdownBy)
                 && Objects.equals(code, that.code)
                 && Objects.equals(createdAt, that.createdAt)
                 && Objects.equals(description, that.description)
+                && Objects.equals(eventCode, that.eventCode)
+                && Objects.equals(family, that.family)
                 && Objects.equals(filters, that.filters)
+                && Objects.equals(groupBy, that.groupBy)
                 && Objects.equals(id, that.id)
                 && Objects.equals(name, that.name)
-                && Objects.equals(productFamilyId, that.productFamilyId)
-                && Objects.equals(productId, that.productId)
-                && Objects.equals(segmentationMatrix, that.segmentationMatrix)
+                && Objects.equals(product, that.product)
                 && Objects.equals(unitConversion, that.unitConversion)
                 && Objects.equals(unitPlural, that.unitPlural)
                 && Objects.equals(unitSingular, that.unitSingular)
-                && Objects.equals(usageBreakdownKey, that.usageBreakdownKey)
-                && Objects.equals(usageGroupKey, that.usageGroupKey)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
+                aggregation,
                 aggregationKey,
-                aggregationType,
-                archivedAt,
+                archived,
                 attributedTo,
+                breakdownBy,
                 code,
                 createdAt,
                 description,
+                eventCode,
+                family,
                 filters,
+                groupBy,
                 id,
                 name,
-                productFamilyId,
-                productId,
-                segmentationMatrix,
+                product,
                 unitConversion,
                 unitPlural,
                 unitSingular,
-                usageBreakdownKey,
-                usageGroupKey,
                 additionalProperties);
     }
 
     @Override
     public String toString() {
         return "Metric{"
-                + "aggregationKey="
+                + "aggregation="
+                + aggregation
+                + ", aggregationKey="
                 + aggregationKey
-                + ", aggregationType="
-                + aggregationType
-                + ", archivedAt="
-                + archivedAt
+                + ", archived="
+                + archived
                 + ", attributedTo="
                 + attributedTo
+                + ", breakdownBy="
+                + breakdownBy
                 + ", code="
                 + code
                 + ", createdAt="
                 + createdAt
                 + ", description="
                 + description
+                + ", eventCode="
+                + eventCode
+                + ", family="
+                + family
                 + ", filters="
                 + filters
+                + ", groupBy="
+                + groupBy
                 + ", id="
                 + id
                 + ", name="
                 + name
-                + ", productFamilyId="
-                + productFamilyId
-                + ", productId="
-                + productId
-                + ", segmentationMatrix="
-                + segmentationMatrix
+                + ", product="
+                + product
                 + ", unitConversion="
                 + unitConversion
                 + ", unitPlural="
                 + unitPlural
                 + ", unitSingular="
                 + unitSingular
-                + ", usageBreakdownKey="
-                + usageBreakdownKey
-                + ", usageGroupKey="
-                + usageGroupKey
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -442,63 +432,73 @@ public final class Metric {
 
     /** Builds {@link Metric}. */
     public static final class Builder {
-        private JsonField<String> aggregationKey = JsonField.missing();
-        private BillingMetricAggregateEnum aggregationType;
-        private JsonField<OffsetDateTime> archivedAt = JsonField.missing();
+        private Aggregation aggregation;
+        private String aggregationKey;
+        private Boolean archived;
         private AttributedTo attributedTo;
+        private String breakdownBy;
         private String code;
         private OffsetDateTime createdAt;
-        private JsonField<String> description = JsonField.missing();
-        private List<MetricFilter> filters;
+        private String description;
+        private String eventCode;
+        private ProductFamilyRef family;
+        private List<Filter> filters;
+        private String groupBy;
         private String id;
         private String name;
-        private String productFamilyId;
-        private JsonField<String> productId = JsonField.missing();
-        private JsonField<MetricSegmentationMatrix> segmentationMatrix = JsonField.missing();
-        private JsonField<UnitConversion> unitConversion = JsonField.missing();
-        private JsonField<String> unitPlural = JsonField.missing();
-        private JsonField<String> unitSingular = JsonField.missing();
-        private JsonField<String> usageBreakdownKey = JsonField.missing();
-        private JsonField<String> usageGroupKey = JsonField.missing();
+        private ProductRef product;
+        private UnitConversion unitConversion;
+        private String unitPlural;
+        private String unitSingular;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code aggregation_key} property.
+         * The {@code aggregation} property.
          *
-         * @param aggregationKey the value, null to send an explicit {@code null}
+         * @param aggregation the value
+         * @return this builder
+         */
+        public Builder aggregation(Aggregation aggregation) {
+            this.aggregation = aggregation;
+            return this;
+        }
+
+        /**
+         * The {@code aggregation} property.
+         *
+         * @param aggregation the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder aggregation(String aggregation) {
+            return aggregation(Aggregation.of(aggregation));
+        }
+
+        /**
+         * The event property aggregated, for all but a count.
+         *
+         * @param aggregationKey the value
          * @return this builder
          */
         public Builder aggregationKey(String aggregationKey) {
-            this.aggregationKey = JsonField.ofNullable(aggregationKey);
+            this.aggregationKey = aggregationKey;
             return this;
         }
 
         /**
-         * The {@code aggregation_type} property.
+         * Archived: off the catalog for new uses; what already names it keeps billing.
          *
-         * @param aggregationType the value
+         * @param archived the value
          * @return this builder
          */
-        public Builder aggregationType(BillingMetricAggregateEnum aggregationType) {
-            this.aggregationType = aggregationType;
+        public Builder archived(Boolean archived) {
+            this.archived = archived;
             return this;
         }
 
         /**
-         * The {@code archived_at} property.
-         *
-         * @param archivedAt the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder archivedAt(OffsetDateTime archivedAt) {
-            this.archivedAt = JsonField.ofNullable(archivedAt);
-            return this;
-        }
-
-        /**
-         * The {@code attributed_to} property.
+         * Whose subscriptions bill its events.
          *
          * @param attributedTo the value
          * @return this builder
@@ -509,7 +509,18 @@ public final class Metric {
         }
 
         /**
-         * The {@code code} property.
+         * The event property each invoice line is broken down by, still priced on its total.
+         *
+         * @param breakdownBy the value
+         * @return this builder
+         */
+        public Builder breakdownBy(String breakdownBy) {
+            this.breakdownBy = breakdownBy;
+            return this;
+        }
+
+        /**
+         * Unique per tenant, immutable: what paths and references name the metric by.
          *
          * @param code the value
          * @return this builder
@@ -533,21 +544,43 @@ public final class Metric {
         /**
          * The {@code description} property.
          *
-         * @param description the value, null to send an explicit {@code null}
+         * @param description the value
          * @return this builder
          */
         public Builder description(String description) {
-            this.description = JsonField.ofNullable(description);
+            this.description = description;
             return this;
         }
 
         /**
-         * The {@code filters} property.
+         * The code the usage events it reads carry; several metrics may read one.
+         *
+         * @param eventCode the value
+         * @return this builder
+         */
+        public Builder eventCode(String eventCode) {
+            this.eventCode = eventCode;
+            return this;
+        }
+
+        /**
+         * The {@code family} property.
+         *
+         * @param family the value
+         * @return this builder
+         */
+        public Builder family(ProductFamilyRef family) {
+            this.family = family;
+            return this;
+        }
+
+        /**
+         * Only the events matching every one count; empty counts them all.
          *
          * @param filters the value
          * @return this builder
          */
-        public Builder filters(List<MetricFilter> filters) {
+        public Builder filters(List<Filter> filters) {
             this.filters = Utils.mutableList(filters);
             return this;
         }
@@ -558,11 +591,22 @@ public final class Metric {
          * @param item the item
          * @return this builder
          */
-        public Builder addFiltersItem(MetricFilter item) {
+        public Builder addFiltersItem(Filter item) {
             if (this.filters == null) {
                 this.filters = new ArrayList<>();
             }
             this.filters.add(item);
+            return this;
+        }
+
+        /**
+         * The event property whose values are billed as lines of their own, each priced alone.
+         *
+         * @param groupBy the value
+         * @return this builder
+         */
+        public Builder groupBy(String groupBy) {
+            this.groupBy = groupBy;
             return this;
         }
 
@@ -589,94 +633,46 @@ public final class Metric {
         }
 
         /**
-         * The {@code product_family_id} property.
+         * The product it measures.
          *
-         * @param productFamilyId the value
+         * @param product the value
          * @return this builder
          */
-        public Builder productFamilyId(String productFamilyId) {
-            this.productFamilyId = productFamilyId;
+        public Builder product(ProductRef product) {
+            this.product = product;
             return this;
         }
 
         /**
-         * The {@code product_id} property.
+         * How usage is scaled before it is priced; absent when it is priced as aggregated.
          *
-         * @param productId the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder productId(String productId) {
-            this.productId = JsonField.ofNullable(productId);
-            return this;
-        }
-
-        /**
-         * The {@code segmentation_matrix} property.
-         *
-         * @param segmentationMatrix the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder segmentationMatrix(MetricSegmentationMatrix segmentationMatrix) {
-            this.segmentationMatrix = JsonField.ofNullable(segmentationMatrix);
-            return this;
-        }
-
-        /**
-         * The {@code unit_conversion} property.
-         *
-         * @param unitConversion the value, null to send an explicit {@code null}
+         * @param unitConversion the value
          * @return this builder
          */
         public Builder unitConversion(UnitConversion unitConversion) {
-            this.unitConversion = JsonField.ofNullable(unitConversion);
+            this.unitConversion = unitConversion;
             return this;
         }
 
         /**
-         * What several units of the metric are called, e.g. <code>tokens</code>.
+         * What several units are called (<code>tokens</code>); absent without a unit.
          *
-         * @param unitPlural the value, null to send an explicit {@code null}
+         * @param unitPlural the value
          * @return this builder
          */
         public Builder unitPlural(String unitPlural) {
-            this.unitPlural = JsonField.ofNullable(unitPlural);
+            this.unitPlural = unitPlural;
             return this;
         }
 
         /**
-         * What one unit of the metric is called, e.g. <code>token</code>. Set together with <code>
-         * unit_plural</code>.
+         * What one unit is called (<code>token</code>); absent without a unit.
          *
-         * @param unitSingular the value, null to send an explicit {@code null}
+         * @param unitSingular the value
          * @return this builder
          */
         public Builder unitSingular(String unitSingular) {
-            this.unitSingular = JsonField.ofNullable(unitSingular);
-            return this;
-        }
-
-        /**
-         * Event property, e.g. <code>project_id</code>, that breaks each invoice line down by
-         * value. The line is still priced on its total usage, and each value shows its quantity and
-         * share of the amount.
-         *
-         * @param usageBreakdownKey the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder usageBreakdownKey(String usageBreakdownKey) {
-            this.usageBreakdownKey = JsonField.ofNullable(usageBreakdownKey);
-            return this;
-        }
-
-        /**
-         * Event property, e.g. <code>cluster_id</code>, whose values are billed as separate invoice
-         * lines, each priced on its own usage.
-         *
-         * @param usageGroupKey the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder usageGroupKey(String usageGroupKey) {
-            this.usageGroupKey = JsonField.ofNullable(usageGroupKey);
+            this.unitSingular = unitSingular;
             return this;
         }
 
@@ -721,13 +717,16 @@ public final class Metric {
          * @throws IllegalStateException when a required property is not set
          */
         public Metric build() {
-            Utils.checkRequired(aggregationType, "aggregation_type");
+            Utils.checkRequired(aggregation, "aggregation");
+            Utils.checkRequired(archived, "archived");
             Utils.checkRequired(attributedTo, "attributed_to");
             Utils.checkRequired(code, "code");
             Utils.checkRequired(createdAt, "created_at");
+            Utils.checkRequired(eventCode, "event_code");
+            Utils.checkRequired(family, "family");
+            Utils.checkRequired(filters, "filters");
             Utils.checkRequired(id, "id");
             Utils.checkRequired(name, "name");
-            Utils.checkRequired(productFamilyId, "product_family_id");
             return new Metric(this);
         }
     }

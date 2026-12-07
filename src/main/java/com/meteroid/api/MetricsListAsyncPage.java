@@ -2,20 +2,20 @@
 package com.meteroid.api;
 
 import com.meteroid.AsyncPage;
-import com.meteroid.models.MetricListResponse;
-import com.meteroid.models.MetricSummary;
-import com.meteroid.models.PaginationResponse;
+import com.meteroid.models.Metric;
+import com.meteroid.models.MetricList;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
 /**
- * A page of {@link MetricsAsync#list}: the {@link MetricSummary} items of one response, and the
- * properties of its body, {@link MetricListResponse}.
+ * A page of {@link MetricsAsync#list}: the {@link Metric} items of one response, and the properties
+ * of its body, {@link MetricList}.
  */
-public final class MetricsListAsyncPage extends AsyncPage<MetricsListAsyncPage, MetricSummary> {
-    private final MetricListResponse body;
+public final class MetricsListAsyncPage extends AsyncPage<MetricsListAsyncPage, Metric> {
+    private final MetricList body;
 
     /**
      * A page, built by the SDK.
@@ -25,8 +25,8 @@ public final class MetricsListAsyncPage extends AsyncPage<MetricsListAsyncPage, 
      * @param next fetches the next page, or null on the last page
      */
     public MetricsListAsyncPage(
-            MetricListResponse body,
-            List<MetricSummary> items,
+            MetricList body,
+            List<Metric> items,
             Supplier<CompletableFuture<MetricsListAsyncPage>> next) {
         super(items, next);
         this.body = body;
@@ -37,26 +37,35 @@ public final class MetricsListAsyncPage extends AsyncPage<MetricsListAsyncPage, 
      *
      * @return the body
      */
-    public MetricListResponse body() {
+    public MetricList body() {
         return body;
     }
 
     /**
-     * The {@code data} property.
+     * The items of the page, in the list's order.
      *
      * @return the value, never null
      */
-    public List<MetricSummary> data() {
+    public List<Metric> data() {
         return body.data();
     }
 
     /**
-     * The {@code pagination_meta} property.
+     * Whether another page follows: <code>next_cursor</code> is set when it does.
      *
      * @return the value, never null
      */
-    public PaginationResponse paginationMeta() {
-        return body.paginationMeta();
+    public Boolean hasMore() {
+        return body.hasMore();
+    }
+
+    /**
+     * Pass it as <code>after</code> for the next page; null on the last.
+     *
+     * @return the value, empty when null
+     */
+    public Optional<String> nextCursor() {
+        return body.nextCursor();
     }
 
     @Override

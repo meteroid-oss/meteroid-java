@@ -2,6 +2,8 @@
 package com.meteroid.api;
 
 import com.meteroid.models.FeatureStatus;
+import com.meteroid.models.LimitCountedBy;
+import com.meteroid.models.Order;
 
 import java.util.List;
 import java.util.Objects;
@@ -9,18 +11,24 @@ import java.util.Optional;
 
 /** Optional parameters of {@code list}, immutable: build them with {@link #builder()}. */
 public final class FeaturesListOptions {
-    private final List<FeatureStatus> statuses;
-    private final String productId;
-    private final String search;
-    private final Integer page;
-    private final Integer perPage;
+    private final String product;
+    private final List<FeatureStatus> status;
+    private final Boolean includeArchived;
+    private final String appliesPer;
+    private final LimitCountedBy countedBy;
+    private final Integer limit;
+    private final String after;
+    private final Order order;
 
     private FeaturesListOptions(Builder builder) {
-        this.statuses = builder.statuses;
-        this.productId = builder.productId;
-        this.search = builder.search;
-        this.page = builder.page;
-        this.perPage = builder.perPage;
+        this.product = builder.product;
+        this.status = builder.status;
+        this.includeArchived = builder.includeArchived;
+        this.appliesPer = builder.appliesPer;
+        this.countedBy = builder.countedBy;
+        this.limit = builder.limit;
+        this.after = builder.after;
+        this.order = builder.order;
     }
 
     /**
@@ -48,57 +56,92 @@ public final class FeaturesListOptions {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.statuses = statuses;
-        builder.productId = productId;
-        builder.search = search;
-        builder.page = page;
-        builder.perPage = perPage;
+        builder.product = product;
+        builder.status = status;
+        builder.includeArchived = includeArchived;
+        builder.appliesPer = appliesPer;
+        builder.countedBy = countedBy;
+        builder.limit = limit;
+        builder.after = after;
+        builder.order = order;
         return builder;
     }
 
     /**
-     * Filter by feature status. Repeat the param to select multiple, omit to return all.
+     * Only the features of this product, by code or id.
      *
      * @return the value, empty when unset
      */
-    public Optional<List<FeatureStatus>> statuses() {
-        return Optional.ofNullable(statuses);
+    public Optional<String> product() {
+        return Optional.ofNullable(product);
     }
 
     /**
-     * Filter by product. Omit to return features across all products.
+     * Only the features of these statuses (repeatable); archived ones are left out unless asked.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> productId() {
-        return Optional.ofNullable(productId);
+    public Optional<List<FeatureStatus>> status() {
+        return Optional.ofNullable(status);
     }
 
     /**
-     * Search by feature name.
+     * The archived features too; refused with <code>status</code>, which lists <code>archived
+     * </code> itself.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> search() {
-        return Optional.ofNullable(search);
+    public Optional<Boolean> includeArchived() {
+        return Optional.ofNullable(includeArchived);
     }
 
     /**
-     * Page number (0-indexed)
+     * Only the features applying per this resource type (by code or id), or <code>customer</code>.
      *
      * @return the value, empty when unset
      */
-    public Optional<Integer> page() {
-        return Optional.ofNullable(page);
+    public Optional<String> appliesPer() {
+        return Optional.ofNullable(appliesPer);
     }
 
     /**
-     * Number of items per page
+     * Only the limits counted this way: <code>events</code>, <code>app</code> or <code>credits
+     * </code>.
      *
      * @return the value, empty when unset
      */
-    public Optional<Integer> perPage() {
-        return Optional.ofNullable(perPage);
+    public Optional<LimitCountedBy> countedBy() {
+        return Optional.ofNullable(countedBy);
+    }
+
+    /**
+     * How many items, 1 to 100; 20 by default.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Integer> limit() {
+        return Optional.ofNullable(limit);
+    }
+
+    /**
+     * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it back
+     * as is, with the same filters and <code>order</code>: pages never repeat or skip an item as
+     * the list changes. A cursor from another list is refused (<code>422 validation_failed</code>,
+     * <code>invalid</code> at <code>after</code>).
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<String> after() {
+        return Optional.ofNullable(after);
+    }
+
+    /**
+     * <code>desc</code>, newest first (the default), or <code>asc</code>, oldest first.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Order> order() {
+        return Optional.ofNullable(order);
     }
 
     @Override
@@ -110,96 +153,149 @@ public final class FeaturesListOptions {
             return false;
         }
         FeaturesListOptions that = (FeaturesListOptions) o;
-        return Objects.equals(statuses, that.statuses)
-                && Objects.equals(productId, that.productId)
-                && Objects.equals(search, that.search)
-                && Objects.equals(page, that.page)
-                && Objects.equals(perPage, that.perPage);
+        return Objects.equals(product, that.product)
+                && Objects.equals(status, that.status)
+                && Objects.equals(includeArchived, that.includeArchived)
+                && Objects.equals(appliesPer, that.appliesPer)
+                && Objects.equals(countedBy, that.countedBy)
+                && Objects.equals(limit, that.limit)
+                && Objects.equals(after, that.after)
+                && Objects.equals(order, that.order);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(statuses, productId, search, page, perPage);
+        return Objects.hash(
+                product, status, includeArchived, appliesPer, countedBy, limit, after, order);
     }
 
     @Override
     public String toString() {
         return "FeaturesListOptions{"
-                + "statuses="
-                + statuses
-                + ", productId="
-                + productId
-                + ", search="
-                + search
-                + ", page="
-                + page
-                + ", perPage="
-                + perPage
+                + "product="
+                + product
+                + ", status="
+                + status
+                + ", includeArchived="
+                + includeArchived
+                + ", appliesPer="
+                + appliesPer
+                + ", countedBy="
+                + countedBy
+                + ", limit="
+                + limit
+                + ", after="
+                + after
+                + ", order="
+                + order
                 + "}";
     }
 
     /** Builds {@link FeaturesListOptions}. */
     public static final class Builder {
-        private List<FeatureStatus> statuses;
-        private String productId;
-        private String search;
-        private Integer page;
-        private Integer perPage;
+        private String product;
+        private List<FeatureStatus> status;
+        private Boolean includeArchived;
+        private String appliesPer;
+        private LimitCountedBy countedBy;
+        private Integer limit;
+        private String after;
+        private Order order;
 
         private Builder() {}
 
         /**
-         * Filter by feature status. Repeat the param to select multiple, omit to return all.
+         * Only the features of this product, by code or id.
          *
-         * @param statuses the value, null to leave it out
+         * @param product the value, null to leave it out
          * @return this builder
          */
-        public Builder statuses(List<FeatureStatus> statuses) {
-            this.statuses = statuses;
+        public Builder product(String product) {
+            this.product = product;
             return this;
         }
 
         /**
-         * Filter by product. Omit to return features across all products.
+         * Only the features of these statuses (repeatable); archived ones are left out unless
+         * asked.
          *
-         * @param productId the value, null to leave it out
+         * @param status the value, null to leave it out
          * @return this builder
          */
-        public Builder productId(String productId) {
-            this.productId = productId;
+        public Builder status(List<FeatureStatus> status) {
+            this.status = status;
             return this;
         }
 
         /**
-         * Search by feature name.
+         * The archived features too; refused with <code>status</code>, which lists <code>archived
+         * </code> itself.
          *
-         * @param search the value, null to leave it out
+         * @param includeArchived the value, null to leave it out
          * @return this builder
          */
-        public Builder search(String search) {
-            this.search = search;
+        public Builder includeArchived(Boolean includeArchived) {
+            this.includeArchived = includeArchived;
             return this;
         }
 
         /**
-         * Page number (0-indexed)
+         * Only the features applying per this resource type (by code or id), or <code>customer
+         * </code>.
          *
-         * @param page the value, null to leave it out
+         * @param appliesPer the value, null to leave it out
          * @return this builder
          */
-        public Builder page(Integer page) {
-            this.page = page;
+        public Builder appliesPer(String appliesPer) {
+            this.appliesPer = appliesPer;
             return this;
         }
 
         /**
-         * Number of items per page
+         * Only the limits counted this way: <code>events</code>, <code>app</code> or <code>credits
+         * </code>.
          *
-         * @param perPage the value, null to leave it out
+         * @param countedBy the value, null to leave it out
          * @return this builder
          */
-        public Builder perPage(Integer perPage) {
-            this.perPage = perPage;
+        public Builder countedBy(LimitCountedBy countedBy) {
+            this.countedBy = countedBy;
+            return this;
+        }
+
+        /**
+         * How many items, 1 to 100; 20 by default.
+         *
+         * @param limit the value, null to leave it out
+         * @return this builder
+         */
+        public Builder limit(Integer limit) {
+            this.limit = limit;
+            return this;
+        }
+
+        /**
+         * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it
+         * back as is, with the same filters and <code>order</code>: pages never repeat or skip an
+         * item as the list changes. A cursor from another list is refused (<code>
+         * 422 validation_failed</code>, <code>invalid</code> at <code>after</code>).
+         *
+         * @param after the value, null to leave it out
+         * @return this builder
+         */
+        public Builder after(String after) {
+            this.after = after;
+            return this;
+        }
+
+        /**
+         * <code>desc</code>, newest first (the default), or <code>asc</code>, oldest first.
+         *
+         * @param order the value, null to leave it out
+         * @return this builder
+         */
+        public Builder order(Order order) {
+            this.order = order;
             return this;
         }
 

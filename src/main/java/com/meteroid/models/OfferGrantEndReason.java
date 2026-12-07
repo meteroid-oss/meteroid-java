@@ -9,40 +9,43 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Why a grant ended.
+ * Why a grant ended: <code>withdrawn</code> its subscription never started; <code>
+ * subscription_ended</code> its subscription ended; <code>window_ended</code> its window is over;
+ * <code>revoked</code> ended early on request; <code>plan_changed</code> its subscription moved off
+ * the plans its coupon is restricted to.
  *
  * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
  * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
  * them.
  */
 public final class OfferGrantEndReason implements ToQueryParam {
-    /** The value {@code "WITHDRAWN"}. */
+    /** The value {@code "withdrawn"}. */
     public static final OfferGrantEndReason WITHDRAWN =
-            new OfferGrantEndReason("WITHDRAWN", Value.WITHDRAWN);
+            new OfferGrantEndReason("withdrawn", Value.WITHDRAWN);
 
-    /** The value {@code "SUBSCRIPTION_ENDED"}. */
+    /** The value {@code "subscription_ended"}. */
     public static final OfferGrantEndReason SUBSCRIPTION_ENDED =
-            new OfferGrantEndReason("SUBSCRIPTION_ENDED", Value.SUBSCRIPTION_ENDED);
+            new OfferGrantEndReason("subscription_ended", Value.SUBSCRIPTION_ENDED);
 
-    /** The value {@code "WINDOW_ENDED"}. */
+    /** The value {@code "window_ended"}. */
     public static final OfferGrantEndReason WINDOW_ENDED =
-            new OfferGrantEndReason("WINDOW_ENDED", Value.WINDOW_ENDED);
+            new OfferGrantEndReason("window_ended", Value.WINDOW_ENDED);
 
-    /** The value {@code "REVOKED"}. */
+    /** The value {@code "revoked"}. */
     public static final OfferGrantEndReason REVOKED =
-            new OfferGrantEndReason("REVOKED", Value.REVOKED);
+            new OfferGrantEndReason("revoked", Value.REVOKED);
 
-    /** The value {@code "PLAN_CHANGED"}. */
+    /** The value {@code "plan_changed"}. */
     public static final OfferGrantEndReason PLAN_CHANGED =
-            new OfferGrantEndReason("PLAN_CHANGED", Value.PLAN_CHANGED);
+            new OfferGrantEndReason("plan_changed", Value.PLAN_CHANGED);
 
     private static final Map<String, OfferGrantEndReason> constants =
             Map.ofEntries(
-                    Map.entry("WITHDRAWN", WITHDRAWN),
-                    Map.entry("SUBSCRIPTION_ENDED", SUBSCRIPTION_ENDED),
-                    Map.entry("WINDOW_ENDED", WINDOW_ENDED),
-                    Map.entry("REVOKED", REVOKED),
-                    Map.entry("PLAN_CHANGED", PLAN_CHANGED));
+                    Map.entry("withdrawn", WITHDRAWN),
+                    Map.entry("subscription_ended", SUBSCRIPTION_ENDED),
+                    Map.entry("window_ended", WINDOW_ENDED),
+                    Map.entry("revoked", REVOKED),
+                    Map.entry("plan_changed", PLAN_CHANGED));
 
     private final String value;
     private final Value variant;

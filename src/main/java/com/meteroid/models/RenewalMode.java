@@ -9,24 +9,27 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Values this version of the SDK does not know are kept, and sent back unchanged: {@link #value()}
- * is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on them.
+ * What the date of a renewal notice is.
+ *
+ * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
+ * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
+ * them.
  */
 public final class RenewalMode implements ToQueryParam {
-    /** The value {@code "RENEWING"}. */
-    public static final RenewalMode RENEWING = new RenewalMode("RENEWING", Value.RENEWING);
+    /** The value {@code "renewing"}. */
+    public static final RenewalMode RENEWING = new RenewalMode("renewing", Value.RENEWING);
 
-    /** The value {@code "ENDING"}. */
-    public static final RenewalMode ENDING = new RenewalMode("ENDING", Value.ENDING);
+    /** The value {@code "ending"}. */
+    public static final RenewalMode ENDING = new RenewalMode("ending", Value.ENDING);
 
-    /** The value {@code "CANCELLING"}. */
-    public static final RenewalMode CANCELLING = new RenewalMode("CANCELLING", Value.CANCELLING);
+    /** The value {@code "cancelling"}. */
+    public static final RenewalMode CANCELLING = new RenewalMode("cancelling", Value.CANCELLING);
 
     private static final Map<String, RenewalMode> constants =
             Map.ofEntries(
-                    Map.entry("RENEWING", RENEWING),
-                    Map.entry("ENDING", ENDING),
-                    Map.entry("CANCELLING", CANCELLING));
+                    Map.entry("renewing", RENEWING),
+                    Map.entry("ending", ENDING),
+                    Map.entry("cancelling", CANCELLING));
 
     private final String value;
     private final Value variant;

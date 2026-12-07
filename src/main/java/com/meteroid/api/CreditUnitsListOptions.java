@@ -1,15 +1,23 @@
 // this file is @generated
 package com.meteroid.api;
 
+import com.meteroid.models.Order;
+
 import java.util.Objects;
 import java.util.Optional;
 
 /** Optional parameters of {@code list}, immutable: build them with {@link #builder()}. */
 public final class CreditUnitsListOptions {
     private final Boolean includeArchived;
+    private final Integer limit;
+    private final String after;
+    private final Order order;
 
     private CreditUnitsListOptions(Builder builder) {
         this.includeArchived = builder.includeArchived;
+        this.limit = builder.limit;
+        this.after = builder.after;
+        this.order = builder.order;
     }
 
     /**
@@ -38,16 +46,49 @@ public final class CreditUnitsListOptions {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.includeArchived = includeArchived;
+        builder.limit = limit;
+        builder.after = after;
+        builder.order = order;
         return builder;
     }
 
     /**
-     * Include archived units. Defaults to false.
+     * Archived units too.
      *
      * @return the value, empty when unset
      */
     public Optional<Boolean> includeArchived() {
         return Optional.ofNullable(includeArchived);
+    }
+
+    /**
+     * How many items, 1 to 100; 20 by default.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Integer> limit() {
+        return Optional.ofNullable(limit);
+    }
+
+    /**
+     * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it back
+     * as is, with the same filters and <code>order</code>: pages never repeat or skip an item as
+     * the list changes. A cursor from another list is refused (<code>422 validation_failed</code>,
+     * <code>invalid</code> at <code>after</code>).
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<String> after() {
+        return Optional.ofNullable(after);
+    }
+
+    /**
+     * <code>desc</code>, newest first (the default), or <code>asc</code>, oldest first.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Order> order() {
+        return Optional.ofNullable(order);
     }
 
     @Override
@@ -59,33 +100,84 @@ public final class CreditUnitsListOptions {
             return false;
         }
         CreditUnitsListOptions that = (CreditUnitsListOptions) o;
-        return Objects.equals(includeArchived, that.includeArchived);
+        return Objects.equals(includeArchived, that.includeArchived)
+                && Objects.equals(limit, that.limit)
+                && Objects.equals(after, that.after)
+                && Objects.equals(order, that.order);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(includeArchived);
+        return Objects.hash(includeArchived, limit, after, order);
     }
 
     @Override
     public String toString() {
-        return "CreditUnitsListOptions{" + "includeArchived=" + includeArchived + "}";
+        return "CreditUnitsListOptions{"
+                + "includeArchived="
+                + includeArchived
+                + ", limit="
+                + limit
+                + ", after="
+                + after
+                + ", order="
+                + order
+                + "}";
     }
 
     /** Builds {@link CreditUnitsListOptions}. */
     public static final class Builder {
         private Boolean includeArchived;
+        private Integer limit;
+        private String after;
+        private Order order;
 
         private Builder() {}
 
         /**
-         * Include archived units. Defaults to false.
+         * Archived units too.
          *
          * @param includeArchived the value, null to leave it out
          * @return this builder
          */
         public Builder includeArchived(Boolean includeArchived) {
             this.includeArchived = includeArchived;
+            return this;
+        }
+
+        /**
+         * How many items, 1 to 100; 20 by default.
+         *
+         * @param limit the value, null to leave it out
+         * @return this builder
+         */
+        public Builder limit(Integer limit) {
+            this.limit = limit;
+            return this;
+        }
+
+        /**
+         * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it
+         * back as is, with the same filters and <code>order</code>: pages never repeat or skip an
+         * item as the list changes. A cursor from another list is refused (<code>
+         * 422 validation_failed</code>, <code>invalid</code> at <code>after</code>).
+         *
+         * @param after the value, null to leave it out
+         * @return this builder
+         */
+        public Builder after(String after) {
+            this.after = after;
+            return this;
+        }
+
+        /**
+         * <code>desc</code>, newest first (the default), or <code>asc</code>, oldest first.
+         *
+         * @param order the value, null to leave it out
+         * @return this builder
+         */
+        public Builder order(Order order) {
+            this.order = order;
             return this;
         }
 

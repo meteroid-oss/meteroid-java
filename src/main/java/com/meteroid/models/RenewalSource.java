@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * What dates the renewal: the contract term, an annual or semiannual period, an end date, or a
+ * What dates a renewal: the contract term, an annual or semiannual period, an end date, or a
  * scheduled cancellation.
  *
  * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
@@ -17,25 +17,25 @@ import java.util.Objects;
  * them.
  */
 public final class RenewalSource implements ToQueryParam {
-    /** The value {@code "TERM"}. */
-    public static final RenewalSource TERM = new RenewalSource("TERM", Value.TERM);
+    /** The value {@code "term"}. */
+    public static final RenewalSource TERM = new RenewalSource("term", Value.TERM);
 
-    /** The value {@code "PERIOD"}. */
-    public static final RenewalSource PERIOD = new RenewalSource("PERIOD", Value.PERIOD);
+    /** The value {@code "period"}. */
+    public static final RenewalSource PERIOD = new RenewalSource("period", Value.PERIOD);
 
-    /** The value {@code "END_DATE"}. */
-    public static final RenewalSource END_DATE = new RenewalSource("END_DATE", Value.END_DATE);
+    /** The value {@code "end_date"}. */
+    public static final RenewalSource END_DATE = new RenewalSource("end_date", Value.END_DATE);
 
-    /** The value {@code "CANCELLATION"}. */
+    /** The value {@code "cancellation"}. */
     public static final RenewalSource CANCELLATION =
-            new RenewalSource("CANCELLATION", Value.CANCELLATION);
+            new RenewalSource("cancellation", Value.CANCELLATION);
 
     private static final Map<String, RenewalSource> constants =
             Map.ofEntries(
-                    Map.entry("TERM", TERM),
-                    Map.entry("PERIOD", PERIOD),
-                    Map.entry("END_DATE", END_DATE),
-                    Map.entry("CANCELLATION", CANCELLATION));
+                    Map.entry("term", TERM),
+                    Map.entry("period", PERIOD),
+                    Map.entry("end_date", END_DATE),
+                    Map.entry("cancellation", CANCELLATION));
 
     private final String value;
     private final Value variant;

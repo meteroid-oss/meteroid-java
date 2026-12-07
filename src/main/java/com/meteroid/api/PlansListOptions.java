@@ -1,8 +1,8 @@
 // this file is @generated
 package com.meteroid.api;
 
-import com.meteroid.models.PlanStatusEnum;
-import com.meteroid.models.PlanTypeEnum;
+import com.meteroid.models.Order;
+import com.meteroid.models.PlanStatus;
 
 import java.util.List;
 import java.util.Objects;
@@ -10,22 +10,20 @@ import java.util.Optional;
 
 /** Optional parameters of {@code list}, immutable: build them with {@link #builder()}. */
 public final class PlansListOptions {
-    private final String productFamilyId;
-    private final String search;
-    private final List<PlanStatusEnum> status;
-    private final List<PlanTypeEnum> planType;
-    private final String orderBy;
-    private final Integer page;
-    private final Integer perPage;
+    private final String family;
+    private final List<PlanStatus> status;
+    private final Boolean includeArchived;
+    private final Integer limit;
+    private final String after;
+    private final Order order;
 
     private PlansListOptions(Builder builder) {
-        this.productFamilyId = builder.productFamilyId;
-        this.search = builder.search;
+        this.family = builder.family;
         this.status = builder.status;
-        this.planType = builder.planType;
-        this.orderBy = builder.orderBy;
-        this.page = builder.page;
-        this.perPage = builder.perPage;
+        this.includeArchived = builder.includeArchived;
+        this.limit = builder.limit;
+        this.after = builder.after;
+        this.order = builder.order;
     }
 
     /**
@@ -53,79 +51,72 @@ public final class PlansListOptions {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.productFamilyId = productFamilyId;
-        builder.search = search;
+        builder.family = family;
         builder.status = status;
-        builder.planType = planType;
-        builder.orderBy = orderBy;
-        builder.page = page;
-        builder.perPage = perPage;
+        builder.includeArchived = includeArchived;
+        builder.limit = limit;
+        builder.after = after;
+        builder.order = order;
         return builder;
     }
 
     /**
-     * The {@code product_family_id} parameter.
+     * Only the plans of this family, by code or id.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> productFamilyId() {
-        return Optional.ofNullable(productFamilyId);
+    public Optional<String> family() {
+        return Optional.ofNullable(family);
     }
 
     /**
-     * Search by plan name
+     * Only the plans in one of these statuses (repeat the parameter for several); left out, every
+     * plan but the archived ones.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> search() {
-        return Optional.ofNullable(search);
-    }
-
-    /**
-     * Filter by plan status (can be repeated)
-     *
-     * @return the value, empty when unset
-     */
-    public Optional<List<PlanStatusEnum>> status() {
+    public Optional<List<PlanStatus>> status() {
         return Optional.ofNullable(status);
     }
 
     /**
-     * Filter by plan type (can be repeated)
+     * The archived plans too; refused with <code>status</code>, which lists <code>archived</code>
+     * itself.
      *
      * @return the value, empty when unset
      */
-    public Optional<List<PlanTypeEnum>> planType() {
-        return Optional.ofNullable(planType);
+    public Optional<Boolean> includeArchived() {
+        return Optional.ofNullable(includeArchived);
     }
 
     /**
-     * Sort order. Format: <code>column.direction</code>. Allowed columns: <code>name</code>, <code>
-     * status</code>, <code>plan_type</code>, <code>created_at</code>. Direction: <code>asc</code>
-     * or <code>desc</code>. Default: <code>created_at.desc</code>.
+     * How many items, 1 to 100; 20 by default.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> orderBy() {
-        return Optional.ofNullable(orderBy);
+    public Optional<Integer> limit() {
+        return Optional.ofNullable(limit);
     }
 
     /**
-     * Page number (0-indexed)
+     * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it back
+     * as is, with the same filters and <code>order</code>: pages never repeat or skip an item as
+     * the list changes. A cursor from another list is refused (<code>422 validation_failed</code>,
+     * <code>invalid</code> at <code>after</code>).
      *
      * @return the value, empty when unset
      */
-    public Optional<Integer> page() {
-        return Optional.ofNullable(page);
+    public Optional<String> after() {
+        return Optional.ofNullable(after);
     }
 
     /**
-     * Number of items per page
+     * <code>desc</code>, newest first (the default), or <code>asc</code>, oldest first.
      *
      * @return the value, empty when unset
      */
-    public Optional<Integer> perPage() {
-        return Optional.ofNullable(perPage);
+    public Optional<Order> order() {
+        return Optional.ofNullable(order);
     }
 
     @Override
@@ -137,128 +128,116 @@ public final class PlansListOptions {
             return false;
         }
         PlansListOptions that = (PlansListOptions) o;
-        return Objects.equals(productFamilyId, that.productFamilyId)
-                && Objects.equals(search, that.search)
+        return Objects.equals(family, that.family)
                 && Objects.equals(status, that.status)
-                && Objects.equals(planType, that.planType)
-                && Objects.equals(orderBy, that.orderBy)
-                && Objects.equals(page, that.page)
-                && Objects.equals(perPage, that.perPage);
+                && Objects.equals(includeArchived, that.includeArchived)
+                && Objects.equals(limit, that.limit)
+                && Objects.equals(after, that.after)
+                && Objects.equals(order, that.order);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(productFamilyId, search, status, planType, orderBy, page, perPage);
+        return Objects.hash(family, status, includeArchived, limit, after, order);
     }
 
     @Override
     public String toString() {
         return "PlansListOptions{"
-                + "productFamilyId="
-                + productFamilyId
-                + ", search="
-                + search
+                + "family="
+                + family
                 + ", status="
                 + status
-                + ", planType="
-                + planType
-                + ", orderBy="
-                + orderBy
-                + ", page="
-                + page
-                + ", perPage="
-                + perPage
+                + ", includeArchived="
+                + includeArchived
+                + ", limit="
+                + limit
+                + ", after="
+                + after
+                + ", order="
+                + order
                 + "}";
     }
 
     /** Builds {@link PlansListOptions}. */
     public static final class Builder {
-        private String productFamilyId;
-        private String search;
-        private List<PlanStatusEnum> status;
-        private List<PlanTypeEnum> planType;
-        private String orderBy;
-        private Integer page;
-        private Integer perPage;
+        private String family;
+        private List<PlanStatus> status;
+        private Boolean includeArchived;
+        private Integer limit;
+        private String after;
+        private Order order;
 
         private Builder() {}
 
         /**
-         * The {@code product_family_id} parameter.
+         * Only the plans of this family, by code or id.
          *
-         * @param productFamilyId the value, null to leave it out
+         * @param family the value, null to leave it out
          * @return this builder
          */
-        public Builder productFamilyId(String productFamilyId) {
-            this.productFamilyId = productFamilyId;
+        public Builder family(String family) {
+            this.family = family;
             return this;
         }
 
         /**
-         * Search by plan name
-         *
-         * @param search the value, null to leave it out
-         * @return this builder
-         */
-        public Builder search(String search) {
-            this.search = search;
-            return this;
-        }
-
-        /**
-         * Filter by plan status (can be repeated)
+         * Only the plans in one of these statuses (repeat the parameter for several); left out,
+         * every plan but the archived ones.
          *
          * @param status the value, null to leave it out
          * @return this builder
          */
-        public Builder status(List<PlanStatusEnum> status) {
+        public Builder status(List<PlanStatus> status) {
             this.status = status;
             return this;
         }
 
         /**
-         * Filter by plan type (can be repeated)
+         * The archived plans too; refused with <code>status</code>, which lists <code>archived
+         * </code> itself.
          *
-         * @param planType the value, null to leave it out
+         * @param includeArchived the value, null to leave it out
          * @return this builder
          */
-        public Builder planType(List<PlanTypeEnum> planType) {
-            this.planType = planType;
+        public Builder includeArchived(Boolean includeArchived) {
+            this.includeArchived = includeArchived;
             return this;
         }
 
         /**
-         * Sort order. Format: <code>column.direction</code>. Allowed columns: <code>name</code>,
-         * <code>status</code>, <code>plan_type</code>, <code>created_at</code>. Direction: <code>
-         * asc</code> or <code>desc</code>. Default: <code>created_at.desc</code>.
+         * How many items, 1 to 100; 20 by default.
          *
-         * @param orderBy the value, null to leave it out
+         * @param limit the value, null to leave it out
          * @return this builder
          */
-        public Builder orderBy(String orderBy) {
-            this.orderBy = orderBy;
+        public Builder limit(Integer limit) {
+            this.limit = limit;
             return this;
         }
 
         /**
-         * Page number (0-indexed)
+         * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it
+         * back as is, with the same filters and <code>order</code>: pages never repeat or skip an
+         * item as the list changes. A cursor from another list is refused (<code>
+         * 422 validation_failed</code>, <code>invalid</code> at <code>after</code>).
          *
-         * @param page the value, null to leave it out
+         * @param after the value, null to leave it out
          * @return this builder
          */
-        public Builder page(Integer page) {
-            this.page = page;
+        public Builder after(String after) {
+            this.after = after;
             return this;
         }
 
         /**
-         * Number of items per page
+         * <code>desc</code>, newest first (the default), or <code>asc</code>, oldest first.
          *
-         * @param perPage the value, null to leave it out
+         * @param order the value, null to leave it out
          * @return this builder
          */
-        public Builder perPage(Integer perPage) {
-            this.perPage = perPage;
+        public Builder order(Order order) {
+            this.order = order;
             return this;
         }
 

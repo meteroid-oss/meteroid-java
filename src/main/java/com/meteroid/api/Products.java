@@ -5,11 +5,13 @@ import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
 import com.meteroid.internal.MeteroidHttpClient;
 import com.meteroid.internal.Utils;
-import com.meteroid.models.CreateProductRequest;
+import com.meteroid.models.CreateProduct;
+import com.meteroid.models.Order;
 import com.meteroid.models.Product;
-import com.meteroid.models.ProductListResponse;
-import com.meteroid.models.UpdateProductRequest;
+import com.meteroid.models.ProductList;
+import com.meteroid.models.UpdateProduct;
 
+import okhttp3.Headers;
 import okhttp3.HttpUrl;
 
 import java.util.List;
@@ -23,8 +25,6 @@ public final class Products {
     private final MeteroidHttpClient client;
     private final WithRawResponse withRawResponse;
 
-    private final ProductsEntitlements entitlements;
-
     /**
      * The operations, sending through {@code client}.
      *
@@ -33,8 +33,6 @@ public final class Products {
     public Products(MeteroidHttpClient client) {
         this.client = client;
         this.withRawResponse = new WithRawResponse();
-
-        this.entitlements = new ProductsEntitlements(client);
     }
 
     /**
@@ -47,16 +45,11 @@ public final class Products {
     }
 
     /**
-     * The {@code entitlements} operations.
-     *
-     * @return the operations
-     */
-    public ProductsEntitlements entitlements() {
-        return entitlements;
-    }
-
-    /**
      * List products
+     *
+     * <p>The tenant's products, newest first unless <code>order=asc</code>, paged by cursor,
+     * narrowed to one <code>family</code>. Archived ones are left out unless <code>include_archived
+     * </code>.
      *
      * @return the page: the response body, its items and the way to the next pages
      */
@@ -66,6 +59,10 @@ public final class Products {
 
     /**
      * List products
+     *
+     * <p>The tenant's products, newest first unless <code>order=asc</code>, paged by cursor,
+     * narrowed to one <code>family</code>. Archived ones are left out unless <code>include_archived
+     * </code>.
      *
      * @param options the optional parameters
      * @return the page: the response body, its items and the way to the next pages
@@ -77,6 +74,10 @@ public final class Products {
     /**
      * List products
      *
+     * <p>The tenant's products, newest first unless <code>order=asc</code>, paged by cursor,
+     * narrowed to one <code>family</code>. Archived ones are left out unless <code>include_archived
+     * </code>.
+     *
      * @param requestOptions headers, timeout and retries of this call
      * @return the page: the response body, its items and the way to the next pages
      */
@@ -87,6 +88,10 @@ public final class Products {
     /**
      * List products
      *
+     * <p>The tenant's products, newest first unless <code>order=asc</code>, paged by cursor,
+     * narrowed to one <code>family</code>. Archived ones are left out unless <code>include_archived
+     * </code>.
+     *
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
      * @return the page: the response body, its items and the way to the next pages
@@ -96,134 +101,207 @@ public final class Products {
         return pageOfList(exchangeList(options, requestOptions).send(), options, requestOptions);
     }
 
-    MeteroidHttpClient.Exchange<ProductListResponse> exchangeList(
+    MeteroidHttpClient.Exchange<ProductList> exchangeList(
             final ProductsListOptions options, final RequestOptions requestOptions) {
         Objects.requireNonNull(options, "options");
-        HttpUrl.Builder url = client.newUrlBuilder().addPathSegments("api/v1/products");
-        String value1 = options.productFamilyId().orElse(null);
+        HttpUrl.Builder url = client.newUrlBuilder().addPathSegments("api/v2/products");
+        String value1 = options.family().orElse(null);
         if (value1 != null) {
-            url.addQueryParameter("product_family_id", value1);
+            url.addQueryParameter("family", value1);
         }
-        String value2 = options.search().orElse(null);
+        Boolean value2 = options.includeArchived().orElse(null);
         if (value2 != null) {
-            url.addQueryParameter("search", value2);
+            url.addQueryParameter("include_archived", Utils.serializeQueryParam(value2));
         }
-        String value3 = options.orderBy().orElse(null);
+        Integer value3 = options.limit().orElse(null);
         if (value3 != null) {
-            url.addQueryParameter("order_by", value3);
+            url.addQueryParameter("limit", Utils.serializeQueryParam(value3));
         }
-        Integer value4 = options.page().orElse(null);
+        String value4 = options.after().orElse(null);
         if (value4 != null) {
-            url.addQueryParameter("page", Utils.serializeQueryParam(value4));
+            url.addQueryParameter("after", value4);
         }
-        Integer value5 = options.perPage().orElse(null);
+        Order value5 = options.order().orElse(null);
         if (value5 != null) {
-            url.addQueryParameter("per_page", Utils.serializeQueryParam(value5));
+            url.addQueryParameter("order", Utils.serializeQueryParam(value5));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "default")
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
-                .returning(ProductListResponse.class);
+                .returning(ProductList.class);
     }
 
     private ProductsListPage pageOfList(
-            ProductListResponse response,
+            ProductList response,
             final ProductsListOptions options,
             final RequestOptions requestOptions) {
         List<Product> items = itemsOfList(response);
-        Integer next = nextOfList(response, items, options.page().orElse(0));
+        String next = nextOfList(response, items, options.after().orElse(null));
         return new ProductsListPage(
                 response,
                 items,
                 next == null
                         ? null
-                        : () -> list(options.toBuilder().page(next).build(), requestOptions));
+                        : () -> list(options.toBuilder().after(next).build(), requestOptions));
     }
 
-    static List<Product> itemsOfList(ProductListResponse response) {
+    static List<Product> itemsOfList(ProductList response) {
         return Utils.optional(response.data()).orElse(List.of());
     }
 
     /** The parameter of the page after {@code response}, null after the last one. */
-    static Integer nextOfList(ProductListResponse response, List<Product> items, Integer current) {
-        if (items.isEmpty()) {
+    static String nextOfList(ProductList response, List<Product> items, String current) {
+        if (items.isEmpty() || !Utils.optional(response.hasMore()).orElse(true)) {
             return null;
         }
-        long pages =
-                Utils.optional(response.paginationMeta())
-                        .flatMap(v2 -> Utils.optional(v2.totalPages()))
-                        .map(Number::longValue)
-                        .orElse(Long.MAX_VALUE);
-        if (current - 0 + 1 >= pages) {
-            return null;
-        }
-        return current + 1;
+        String next = Utils.optional(response.nextCursor()).map(Object::toString).orElse(null);
+        return next == null || next.isEmpty() || next.equals(current) ? null : next;
     }
 
     /**
      * Create a product
      *
-     * @param createProductRequest the request body
+     * <p>In the family named (live), else the tenant's default family. It grants nothing yet: its
+     * features are made with <code>POST /features</code>, then its entitlements set with <code>
+     * PATCH /products/{id_or_code}</code>.
+     *
+     * @param createProduct the request body
      * @return the response body
      */
-    public Product create(final CreateProductRequest createProductRequest) {
-        return create(createProductRequest, RequestOptions.none());
+    public Product create(final CreateProduct createProduct) {
+        return create(createProduct, ProductsCreateOptions.none(), RequestOptions.none());
     }
 
     /**
      * Create a product
      *
-     * @param createProductRequest the request body
+     * <p>In the family named (live), else the tenant's default family. It grants nothing yet: its
+     * features are made with <code>POST /features</code>, then its entitlements set with <code>
+     * PATCH /products/{id_or_code}</code>.
+     *
+     * @param createProduct the request body
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public Product create(final CreateProduct createProduct, final ProductsCreateOptions options) {
+        return create(createProduct, options, RequestOptions.none());
+    }
+
+    /**
+     * Create a product
+     *
+     * <p>In the family named (live), else the tenant's default family. It grants nothing yet: its
+     * features are made with <code>POST /features</code>, then its entitlements set with <code>
+     * PATCH /products/{id_or_code}</code>.
+     *
+     * @param createProduct the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Product create(final CreateProduct createProduct, final RequestOptions requestOptions) {
+        return create(createProduct, ProductsCreateOptions.none(), requestOptions);
+    }
+
+    /**
+     * Create a product
+     *
+     * <p>In the family named (live), else the tenant's default family. It grants nothing yet: its
+     * features are made with <code>POST /features</code>, then its entitlements set with <code>
+     * PATCH /products/{id_or_code}</code>.
+     *
+     * @param createProduct the request body
+     * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
     public Product create(
-            final CreateProductRequest createProductRequest, final RequestOptions requestOptions) {
-        return exchangeCreate(createProductRequest, requestOptions).send();
+            final CreateProduct createProduct,
+            final ProductsCreateOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeCreate(createProduct, options, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<Product> exchangeCreate(
-            final CreateProductRequest createProductRequest, final RequestOptions requestOptions) {
-        Objects.requireNonNull(createProductRequest, "body");
-        HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/products").build();
+            final CreateProduct createProduct,
+            final ProductsCreateOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(options, "options");
+        Objects.requireNonNull(createProduct, "body");
+        HttpUrl url = client.newUrlBuilder().addPathSegments("api/v2/products").build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
         return client.call("POST", url)
-                .json(createProductRequest)
-                .errors(com.meteroid.models.RestErrorResponse.class, "400", "401", "429", "default")
+                .headers(headers.build())
+                .json(createProduct)
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
                 .returning(Product.class);
     }
 
     /**
-     * Get product details
+     * Get a product
      *
-     * @param productId the {@code product_id} path parameter
+     * <p>By id or code, archived or not, with what it grants.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @return the response body
      */
-    public Product retrieve(final String productId) {
-        return retrieve(productId, RequestOptions.none());
+    public Product retrieve(final String idOrCode) {
+        return retrieve(idOrCode, RequestOptions.none());
     }
 
     /**
-     * Get product details
+     * Get a product
      *
-     * @param productId the {@code product_id} path parameter
+     * <p>By id or code, archived or not, with what it grants.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public Product retrieve(final String productId, final RequestOptions requestOptions) {
-        return exchangeRetrieve(productId, requestOptions).send();
+    public Product retrieve(final String idOrCode, final RequestOptions requestOptions) {
+        return exchangeRetrieve(idOrCode, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<Product> exchangeRetrieve(
-            final String productId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(productId, "product_id");
+            final String idOrCode, final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrCode, "id_or_code");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/products")
-                        .addPathSegment(Utils.pathSegment("product_id", productId))
+                        .addPathSegments("api/v2/products")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
                         .build();
         return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
                 .returning(Product.class);
     }
@@ -231,55 +309,56 @@ public final class Products {
     /**
      * Update a product
      *
-     * <p>Partially update product fields. A <code>fee_structure</code> is ignored: the charges
-     * using the product own how it is billed.
+     * <p>A JSON merge patch; the code never changes.
      *
-     * @param productId the {@code product_id} path parameter
-     * @param updateProductRequest the request body
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param updateProduct the request body
      * @return the response body
      */
-    public Product update(final String productId, final UpdateProductRequest updateProductRequest) {
-        return update(productId, updateProductRequest, RequestOptions.none());
+    public Product update(final String idOrCode, final UpdateProduct updateProduct) {
+        return update(idOrCode, updateProduct, RequestOptions.none());
     }
 
     /**
      * Update a product
      *
-     * <p>Partially update product fields. A <code>fee_structure</code> is ignored: the charges
-     * using the product own how it is billed.
+     * <p>A JSON merge patch; the code never changes.
      *
-     * @param productId the {@code product_id} path parameter
-     * @param updateProductRequest the request body
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param updateProduct the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
     public Product update(
-            final String productId,
-            final UpdateProductRequest updateProductRequest,
+            final String idOrCode,
+            final UpdateProduct updateProduct,
             final RequestOptions requestOptions) {
-        return exchangeUpdate(productId, updateProductRequest, requestOptions).send();
+        return exchangeUpdate(idOrCode, updateProduct, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<Product> exchangeUpdate(
-            final String productId,
-            final UpdateProductRequest updateProductRequest,
+            final String idOrCode,
+            final UpdateProduct updateProduct,
             final RequestOptions requestOptions) {
-        Objects.requireNonNull(productId, "product_id");
-        Objects.requireNonNull(updateProductRequest, "body");
+        Objects.requireNonNull(idOrCode, "id_or_code");
+        Objects.requireNonNull(updateProduct, "body");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/products")
-                        .addPathSegment(Utils.pathSegment("product_id", productId))
+                        .addPathSegments("api/v2/products")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
                         .build();
         return client.call("PATCH", url)
-                .json(updateProductRequest)
+                .json(updateProduct)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
                         "400",
                         "401",
+                        "403",
                         "404",
+                        "422",
                         "429",
-                        "default")
+                        "500",
+                        "503")
                 .options(requestOptions)
                 .returning(Product.class);
     }
@@ -287,69 +366,179 @@ public final class Products {
     /**
      * Archive a product
      *
-     * @param productId the {@code product_id} path parameter
+     * <p>Off the catalog for new charges; the charges billing it keep billing it.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @return the response body
      */
-    public void archive(final String productId) {
-        archive(productId, RequestOptions.none());
+    public Product archive(final String idOrCode) {
+        return archive(idOrCode, ProductsArchiveOptions.none(), RequestOptions.none());
     }
 
     /**
      * Archive a product
      *
-     * @param productId the {@code product_id} path parameter
-     * @param requestOptions headers, timeout and retries of this call
+     * <p>Off the catalog for new charges; the charges billing it keep billing it.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body
      */
-    public void archive(final String productId, final RequestOptions requestOptions) {
-        exchangeArchive(productId, requestOptions).send();
+    public Product archive(final String idOrCode, final ProductsArchiveOptions options) {
+        return archive(idOrCode, options, RequestOptions.none());
     }
 
-    MeteroidHttpClient.Exchange<Void> exchangeArchive(
-            final String productId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(productId, "product_id");
+    /**
+     * Archive a product
+     *
+     * <p>Off the catalog for new charges; the charges billing it keep billing it.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Product archive(final String idOrCode, final RequestOptions requestOptions) {
+        return archive(idOrCode, ProductsArchiveOptions.none(), requestOptions);
+    }
+
+    /**
+     * Archive a product
+     *
+     * <p>Off the catalog for new charges; the charges billing it keep billing it.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Product archive(
+            final String idOrCode,
+            final ProductsArchiveOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeArchive(idOrCode, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<Product> exchangeArchive(
+            final String idOrCode,
+            final ProductsArchiveOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrCode, "id_or_code");
+        Objects.requireNonNull(options, "options");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/products")
-                        .addPathSegment(Utils.pathSegment("product_id", productId))
+                        .addPathSegments("api/v2/products")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
                         .addPathSegments("archive")
                         .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
+                .headers(headers.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
-                .returningNothing();
+                .returning(Product.class);
     }
 
     /**
      * Unarchive a product
      *
-     * @param productId the {@code product_id} path parameter
+     * <p>Back on the catalog for new charges. Unarchiving a live product changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @return the response body
      */
-    public void unarchive(final String productId) {
-        unarchive(productId, RequestOptions.none());
+    public Product unarchive(final String idOrCode) {
+        return unarchive(idOrCode, ProductsUnarchiveOptions.none(), RequestOptions.none());
     }
 
     /**
      * Unarchive a product
      *
-     * @param productId the {@code product_id} path parameter
+     * <p>Back on the catalog for new charges. Unarchiving a live product changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public Product unarchive(final String idOrCode, final ProductsUnarchiveOptions options) {
+        return unarchive(idOrCode, options, RequestOptions.none());
+    }
+
+    /**
+     * Unarchive a product
+     *
+     * <p>Back on the catalog for new charges. Unarchiving a live product changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
      * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
      */
-    public void unarchive(final String productId, final RequestOptions requestOptions) {
-        exchangeUnarchive(productId, requestOptions).send();
+    public Product unarchive(final String idOrCode, final RequestOptions requestOptions) {
+        return unarchive(idOrCode, ProductsUnarchiveOptions.none(), requestOptions);
     }
 
-    MeteroidHttpClient.Exchange<Void> exchangeUnarchive(
-            final String productId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(productId, "product_id");
+    /**
+     * Unarchive a product
+     *
+     * <p>Back on the catalog for new charges. Unarchiving a live product changes nothing.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Product unarchive(
+            final String idOrCode,
+            final ProductsUnarchiveOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeUnarchive(idOrCode, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<Product> exchangeUnarchive(
+            final String idOrCode,
+            final ProductsUnarchiveOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrCode, "id_or_code");
+        Objects.requireNonNull(options, "options");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/products")
-                        .addPathSegment(Utils.pathSegment("product_id", productId))
+                        .addPathSegments("api/v2/products")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
                         .addPathSegments("unarchive")
                         .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
+                .headers(headers.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
-                .returningNothing();
+                .returning(Product.class);
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -357,16 +546,11 @@ public final class Products {
         private WithRawResponse() {}
 
         /**
-         * The {@code entitlements} operations.
-         *
-         * @return the operations
-         */
-        public ProductsEntitlements.WithRawResponse entitlements() {
-            return Products.this.entitlements.withRawResponse();
-        }
-
-        /**
          * List products
+         *
+         * <p>The tenant's products, newest first unless <code>order=asc</code>, paged by cursor,
+         * narrowed to one <code>family</code>. Archived ones are left out unless <code>
+         * include_archived</code>.
          *
          * @return the status, headers and page
          */
@@ -376,6 +560,10 @@ public final class Products {
 
         /**
          * List products
+         *
+         * <p>The tenant's products, newest first unless <code>order=asc</code>, paged by cursor,
+         * narrowed to one <code>family</code>. Archived ones are left out unless <code>
+         * include_archived</code>.
          *
          * @param options the optional parameters
          * @return the status, headers and page
@@ -387,6 +575,10 @@ public final class Products {
         /**
          * List products
          *
+         * <p>The tenant's products, newest first unless <code>order=asc</code>, paged by cursor,
+         * narrowed to one <code>family</code>. Archived ones are left out unless <code>
+         * include_archived</code>.
+         *
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page
          */
@@ -397,14 +589,17 @@ public final class Products {
         /**
          * List products
          *
+         * <p>The tenant's products, newest first unless <code>order=asc</code>, paged by cursor,
+         * narrowed to one <code>family</code>. Archived ones are left out unless <code>
+         * include_archived</code>.
+         *
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page
          */
         public ApiResponse<ProductsListPage> list(
                 final ProductsListOptions options, final RequestOptions requestOptions) {
-            ApiResponse<ProductListResponse> response =
-                    exchangeList(options, requestOptions).sendRaw();
+            ApiResponse<ProductList> response = exchangeList(options, requestOptions).sendRaw();
             return new ApiResponse<>(
                     response.statusCode(),
                     response.headers(),
@@ -414,125 +609,237 @@ public final class Products {
         /**
          * Create a product
          *
-         * @param createProductRequest the request body
+         * <p>In the family named (live), else the tenant's default family. It grants nothing yet:
+         * its features are made with <code>POST /features</code>, then its entitlements set with
+         * <code>PATCH /products/{id_or_code}</code>.
+         *
+         * @param createProduct the request body
          * @return the status, headers and body
          */
-        public ApiResponse<Product> create(final CreateProductRequest createProductRequest) {
-            return create(createProductRequest, RequestOptions.none());
+        public ApiResponse<Product> create(final CreateProduct createProduct) {
+            return create(createProduct, ProductsCreateOptions.none(), RequestOptions.none());
         }
 
         /**
          * Create a product
          *
-         * @param createProductRequest the request body
+         * <p>In the family named (live), else the tenant's default family. It grants nothing yet:
+         * its features are made with <code>POST /features</code>, then its entitlements set with
+         * <code>PATCH /products/{id_or_code}</code>.
+         *
+         * @param createProduct the request body
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<Product> create(
+                final CreateProduct createProduct, final ProductsCreateOptions options) {
+            return create(createProduct, options, RequestOptions.none());
+        }
+
+        /**
+         * Create a product
+         *
+         * <p>In the family named (live), else the tenant's default family. It grants nothing yet:
+         * its features are made with <code>POST /features</code>, then its entitlements set with
+         * <code>PATCH /products/{id_or_code}</code>.
+         *
+         * @param createProduct the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<Product> create(
-                final CreateProductRequest createProductRequest,
-                final RequestOptions requestOptions) {
-            return Products.this.exchangeCreate(createProductRequest, requestOptions).sendRaw();
+                final CreateProduct createProduct, final RequestOptions requestOptions) {
+            return create(createProduct, ProductsCreateOptions.none(), requestOptions);
         }
 
         /**
-         * Get product details
+         * Create a product
          *
-         * @param productId the {@code product_id} path parameter
+         * <p>In the family named (live), else the tenant's default family. It grants nothing yet:
+         * its features are made with <code>POST /features</code>, then its entitlements set with
+         * <code>PATCH /products/{id_or_code}</code>.
+         *
+         * @param createProduct the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Product> retrieve(final String productId) {
-            return retrieve(productId, RequestOptions.none());
+        public ApiResponse<Product> create(
+                final CreateProduct createProduct,
+                final ProductsCreateOptions options,
+                final RequestOptions requestOptions) {
+            return Products.this.exchangeCreate(createProduct, options, requestOptions).sendRaw();
         }
 
         /**
-         * Get product details
+         * Get a product
          *
-         * @param productId the {@code product_id} path parameter
+         * <p>By id or code, archived or not, with what it grants.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<Product> retrieve(final String idOrCode) {
+            return retrieve(idOrCode, RequestOptions.none());
+        }
+
+        /**
+         * Get a product
+         *
+         * <p>By id or code, archived or not, with what it grants.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<Product> retrieve(
-                final String productId, final RequestOptions requestOptions) {
-            return Products.this.exchangeRetrieve(productId, requestOptions).sendRaw();
+                final String idOrCode, final RequestOptions requestOptions) {
+            return Products.this.exchangeRetrieve(idOrCode, requestOptions).sendRaw();
         }
 
         /**
          * Update a product
          *
-         * <p>Partially update product fields. A <code>fee_structure</code> is ignored: the charges
-         * using the product own how it is billed.
+         * <p>A JSON merge patch; the code never changes.
          *
-         * @param productId the {@code product_id} path parameter
-         * @param updateProductRequest the request body
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param updateProduct the request body
          * @return the status, headers and body
          */
         public ApiResponse<Product> update(
-                final String productId, final UpdateProductRequest updateProductRequest) {
-            return update(productId, updateProductRequest, RequestOptions.none());
+                final String idOrCode, final UpdateProduct updateProduct) {
+            return update(idOrCode, updateProduct, RequestOptions.none());
         }
 
         /**
          * Update a product
          *
-         * <p>Partially update product fields. A <code>fee_structure</code> is ignored: the charges
-         * using the product own how it is billed.
+         * <p>A JSON merge patch; the code never changes.
          *
-         * @param productId the {@code product_id} path parameter
-         * @param updateProductRequest the request body
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param updateProduct the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<Product> update(
-                final String productId,
-                final UpdateProductRequest updateProductRequest,
+                final String idOrCode,
+                final UpdateProduct updateProduct,
                 final RequestOptions requestOptions) {
-            return Products.this
-                    .exchangeUpdate(productId, updateProductRequest, requestOptions)
-                    .sendRaw();
+            return Products.this.exchangeUpdate(idOrCode, updateProduct, requestOptions).sendRaw();
         }
 
         /**
          * Archive a product
          *
-         * @param productId the {@code product_id} path parameter
+         * <p>Off the catalog for new charges; the charges billing it keep billing it.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<Void> archive(final String productId) {
-            return archive(productId, RequestOptions.none());
+        public ApiResponse<Product> archive(final String idOrCode) {
+            return archive(idOrCode, ProductsArchiveOptions.none(), RequestOptions.none());
         }
 
         /**
          * Archive a product
          *
-         * @param productId the {@code product_id} path parameter
+         * <p>Off the catalog for new charges; the charges billing it keep billing it.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<Product> archive(
+                final String idOrCode, final ProductsArchiveOptions options) {
+            return archive(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Archive a product
+         *
+         * <p>Off the catalog for new charges; the charges billing it keep billing it.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Void> archive(
-                final String productId, final RequestOptions requestOptions) {
-            return Products.this.exchangeArchive(productId, requestOptions).sendRaw();
+        public ApiResponse<Product> archive(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return archive(idOrCode, ProductsArchiveOptions.none(), requestOptions);
+        }
+
+        /**
+         * Archive a product
+         *
+         * <p>Off the catalog for new charges; the charges billing it keep billing it.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Product> archive(
+                final String idOrCode,
+                final ProductsArchiveOptions options,
+                final RequestOptions requestOptions) {
+            return Products.this.exchangeArchive(idOrCode, options, requestOptions).sendRaw();
         }
 
         /**
          * Unarchive a product
          *
-         * @param productId the {@code product_id} path parameter
+         * <p>Back on the catalog for new charges. Unarchiving a live product changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<Void> unarchive(final String productId) {
-            return unarchive(productId, RequestOptions.none());
+        public ApiResponse<Product> unarchive(final String idOrCode) {
+            return unarchive(idOrCode, ProductsUnarchiveOptions.none(), RequestOptions.none());
         }
 
         /**
          * Unarchive a product
          *
-         * @param productId the {@code product_id} path parameter
+         * <p>Back on the catalog for new charges. Unarchiving a live product changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<Product> unarchive(
+                final String idOrCode, final ProductsUnarchiveOptions options) {
+            return unarchive(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Unarchive a product
+         *
+         * <p>Back on the catalog for new charges. Unarchiving a live product changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Void> unarchive(
-                final String productId, final RequestOptions requestOptions) {
-            return Products.this.exchangeUnarchive(productId, requestOptions).sendRaw();
+        public ApiResponse<Product> unarchive(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return unarchive(idOrCode, ProductsUnarchiveOptions.none(), requestOptions);
+        }
+
+        /**
+         * Unarchive a product
+         *
+         * <p>Back on the catalog for new charges. Unarchiving a live product changes nothing.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Product> unarchive(
+                final String idOrCode,
+                final ProductsUnarchiveOptions options,
+                final RequestOptions requestOptions) {
+            return Products.this.exchangeUnarchive(idOrCode, options, requestOptions).sendRaw();
         }
     }
 }

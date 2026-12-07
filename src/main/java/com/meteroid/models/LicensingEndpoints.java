@@ -77,7 +77,7 @@ public final class LicensingEndpoints {
     }
 
     /**
-     * The {@code activate_url} property.
+     * Where an installation activates a license with its activation code.
      *
      * @return the value, never null
      */
@@ -86,7 +86,7 @@ public final class LicensingEndpoints {
     }
 
     /**
-     * The {@code events_url} property.
+     * Where an installation reports usage events with its license credentials.
      *
      * @return the value, never null
      */
@@ -95,7 +95,7 @@ public final class LicensingEndpoints {
     }
 
     /**
-     * The {@code jwks_url} property.
+     * The JWKS of the signing keys, to verify licenses with.
      *
      * @return the value, never null
      */
@@ -104,7 +104,7 @@ public final class LicensingEndpoints {
     }
 
     /**
-     * The {@code refresh_url} property.
+     * Where an installation refreshes its license.
      *
      * @return the value, never null
      */
@@ -179,7 +179,7 @@ public final class LicensingEndpoints {
         private Builder() {}
 
         /**
-         * The {@code activate_url} property.
+         * Where an installation activates a license with its activation code.
          *
          * @param activateUrl the value
          * @return this builder
@@ -190,7 +190,7 @@ public final class LicensingEndpoints {
         }
 
         /**
-         * The {@code events_url} property.
+         * Where an installation reports usage events with its license credentials.
          *
          * @param eventsUrl the value
          * @return this builder
@@ -201,7 +201,7 @@ public final class LicensingEndpoints {
         }
 
         /**
-         * The {@code jwks_url} property.
+         * The JWKS of the signing keys, to verify licenses with.
          *
          * @param jwksUrl the value
          * @return this builder
@@ -212,7 +212,7 @@ public final class LicensingEndpoints {
         }
 
         /**
-         * The {@code refresh_url} property.
+         * Where an installation refreshes its license.
          *
          * @param refreshUrl the value
          * @return this builder

@@ -252,6 +252,16 @@ public final class EventType implements ToQueryParam {
     public static final EventType CREDIT_GRANT_UPDATED =
             new EventType("credit_grant.updated", Value.CREDIT_GRANT_UPDATED);
 
+    /** The value {@code "entitlement.usage_threshold_reached"}. */
+    public static final EventType ENTITLEMENT_USAGE_THRESHOLD_REACHED =
+            new EventType(
+                    "entitlement.usage_threshold_reached",
+                    Value.ENTITLEMENT_USAGE_THRESHOLD_REACHED);
+
+    /** The value {@code "entitlement.limit_reached"}. */
+    public static final EventType ENTITLEMENT_LIMIT_REACHED =
+            new EventType("entitlement.limit_reached", Value.ENTITLEMENT_LIMIT_REACHED);
+
     /** The value {@code "spend_limit.threshold_reached"}. */
     public static final EventType SPEND_LIMIT_THRESHOLD_REACHED =
             new EventType("spend_limit.threshold_reached", Value.SPEND_LIMIT_THRESHOLD_REACHED);
@@ -278,9 +288,13 @@ public final class EventType implements ToQueryParam {
     public static final EventType RETENTION_CONTACT_REQUESTED =
             new EventType("retention.contact_requested", Value.RETENTION_CONTACT_REQUESTED);
 
-    /** The value {@code "sql.scheduled_run.completed"}. */
-    public static final EventType SQL_SCHEDULED_RUN_COMPLETED =
-            new EventType("sql.scheduled_run.completed", Value.SQL_SCHEDULED_RUN_COMPLETED);
+    /** The value {@code "feature_request.created"}. */
+    public static final EventType FEATURE_REQUEST_CREATED =
+            new EventType("feature_request.created", Value.FEATURE_REQUEST_CREATED);
+
+    /** The value {@code "feature_request.resolved"}. */
+    public static final EventType FEATURE_REQUEST_RESOLVED =
+            new EventType("feature_request.resolved", Value.FEATURE_REQUEST_RESOLVED);
 
     /** The value {@code "alert.triggered"}. */
     public static final EventType ALERT_TRIGGERED =
@@ -290,21 +304,18 @@ public final class EventType implements ToQueryParam {
     public static final EventType SUBSCRIPTION_RENEWAL_UPCOMING =
             new EventType("subscription.renewal_upcoming", Value.SUBSCRIPTION_RENEWAL_UPCOMING);
 
+    /** The value {@code "entitlement.override_ending_soon"}. */
+    public static final EventType ENTITLEMENT_OVERRIDE_ENDING_SOON =
+            new EventType(
+                    "entitlement.override_ending_soon", Value.ENTITLEMENT_OVERRIDE_ENDING_SOON);
+
+    /** The value {@code "entitlement.override_ended"}. */
+    public static final EventType ENTITLEMENT_OVERRIDE_ENDED =
+            new EventType("entitlement.override_ended", Value.ENTITLEMENT_OVERRIDE_ENDED);
+
     /** The value {@code "subscription.trial_ending_soon"}. */
     public static final EventType SUBSCRIPTION_TRIAL_ENDING_SOON =
             new EventType("subscription.trial_ending_soon", Value.SUBSCRIPTION_TRIAL_ENDING_SOON);
-
-    /** The value {@code "workflow_run.started"}. */
-    public static final EventType WORKFLOW_RUN_STARTED =
-            new EventType("workflow_run.started", Value.WORKFLOW_RUN_STARTED);
-
-    /** The value {@code "workflow_run.succeeded"}. */
-    public static final EventType WORKFLOW_RUN_SUCCEEDED =
-            new EventType("workflow_run.succeeded", Value.WORKFLOW_RUN_SUCCEEDED);
-
-    /** The value {@code "workflow_run.failed"}. */
-    public static final EventType WORKFLOW_RUN_FAILED =
-            new EventType("workflow_run.failed", Value.WORKFLOW_RUN_FAILED);
 
     /** The value {@code "customer_signal.raised"}. */
     public static final EventType CUSTOMER_SIGNAL_RAISED =
@@ -410,6 +421,10 @@ public final class EventType implements ToQueryParam {
                     Map.entry("wallet.auto_top_up_cap_reached", WALLET_AUTO_TOP_UP_CAP_REACHED),
                     Map.entry("credit_grant.expired", CREDIT_GRANT_EXPIRED),
                     Map.entry("credit_grant.updated", CREDIT_GRANT_UPDATED),
+                    Map.entry(
+                            "entitlement.usage_threshold_reached",
+                            ENTITLEMENT_USAGE_THRESHOLD_REACHED),
+                    Map.entry("entitlement.limit_reached", ENTITLEMENT_LIMIT_REACHED),
                     Map.entry("spend_limit.threshold_reached", SPEND_LIMIT_THRESHOLD_REACHED),
                     Map.entry("spend_limit.reached", SPEND_LIMIT_REACHED),
                     Map.entry("spend_limit.cleared", SPEND_LIMIT_CLEARED),
@@ -418,13 +433,13 @@ public final class EventType implements ToQueryParam {
                             CHECKOUT_SESSION_PAYMENT_KEPT_AS_CREDIT),
                     Map.entry("retention.session_completed", RETENTION_SESSION_COMPLETED),
                     Map.entry("retention.contact_requested", RETENTION_CONTACT_REQUESTED),
-                    Map.entry("sql.scheduled_run.completed", SQL_SCHEDULED_RUN_COMPLETED),
+                    Map.entry("feature_request.created", FEATURE_REQUEST_CREATED),
+                    Map.entry("feature_request.resolved", FEATURE_REQUEST_RESOLVED),
                     Map.entry("alert.triggered", ALERT_TRIGGERED),
                     Map.entry("subscription.renewal_upcoming", SUBSCRIPTION_RENEWAL_UPCOMING),
+                    Map.entry("entitlement.override_ending_soon", ENTITLEMENT_OVERRIDE_ENDING_SOON),
+                    Map.entry("entitlement.override_ended", ENTITLEMENT_OVERRIDE_ENDED),
                     Map.entry("subscription.trial_ending_soon", SUBSCRIPTION_TRIAL_ENDING_SOON),
-                    Map.entry("workflow_run.started", WORKFLOW_RUN_STARTED),
-                    Map.entry("workflow_run.succeeded", WORKFLOW_RUN_SUCCEEDED),
-                    Map.entry("workflow_run.failed", WORKFLOW_RUN_FAILED),
                     Map.entry("customer_signal.raised", CUSTOMER_SIGNAL_RAISED),
                     Map.entry("customer_signal.escalated", CUSTOMER_SIGNAL_ESCALATED),
                     Map.entry("customer_signal.resolved", CUSTOMER_SIGNAL_RESOLVED),
@@ -642,6 +657,10 @@ public final class EventType implements ToQueryParam {
         CREDIT_GRANT_EXPIRED,
         /** The {@code CREDIT_GRANT_UPDATED} constant. */
         CREDIT_GRANT_UPDATED,
+        /** The {@code ENTITLEMENT_USAGE_THRESHOLD_REACHED} constant. */
+        ENTITLEMENT_USAGE_THRESHOLD_REACHED,
+        /** The {@code ENTITLEMENT_LIMIT_REACHED} constant. */
+        ENTITLEMENT_LIMIT_REACHED,
         /** The {@code SPEND_LIMIT_THRESHOLD_REACHED} constant. */
         SPEND_LIMIT_THRESHOLD_REACHED,
         /** The {@code SPEND_LIMIT_REACHED} constant. */
@@ -654,20 +673,20 @@ public final class EventType implements ToQueryParam {
         RETENTION_SESSION_COMPLETED,
         /** The {@code RETENTION_CONTACT_REQUESTED} constant. */
         RETENTION_CONTACT_REQUESTED,
-        /** The {@code SQL_SCHEDULED_RUN_COMPLETED} constant. */
-        SQL_SCHEDULED_RUN_COMPLETED,
+        /** The {@code FEATURE_REQUEST_CREATED} constant. */
+        FEATURE_REQUEST_CREATED,
+        /** The {@code FEATURE_REQUEST_RESOLVED} constant. */
+        FEATURE_REQUEST_RESOLVED,
         /** The {@code ALERT_TRIGGERED} constant. */
         ALERT_TRIGGERED,
         /** The {@code SUBSCRIPTION_RENEWAL_UPCOMING} constant. */
         SUBSCRIPTION_RENEWAL_UPCOMING,
+        /** The {@code ENTITLEMENT_OVERRIDE_ENDING_SOON} constant. */
+        ENTITLEMENT_OVERRIDE_ENDING_SOON,
+        /** The {@code ENTITLEMENT_OVERRIDE_ENDED} constant. */
+        ENTITLEMENT_OVERRIDE_ENDED,
         /** The {@code SUBSCRIPTION_TRIAL_ENDING_SOON} constant. */
         SUBSCRIPTION_TRIAL_ENDING_SOON,
-        /** The {@code WORKFLOW_RUN_STARTED} constant. */
-        WORKFLOW_RUN_STARTED,
-        /** The {@code WORKFLOW_RUN_SUCCEEDED} constant. */
-        WORKFLOW_RUN_SUCCEEDED,
-        /** The {@code WORKFLOW_RUN_FAILED} constant. */
-        WORKFLOW_RUN_FAILED,
         /** The {@code CUSTOMER_SIGNAL_RAISED} constant. */
         CUSTOMER_SIGNAL_RAISED,
         /** The {@code CUSTOMER_SIGNAL_ESCALATED} constant. */
@@ -808,6 +827,10 @@ public final class EventType implements ToQueryParam {
         CREDIT_GRANT_EXPIRED,
         /** The {@code CREDIT_GRANT_UPDATED} constant. */
         CREDIT_GRANT_UPDATED,
+        /** The {@code ENTITLEMENT_USAGE_THRESHOLD_REACHED} constant. */
+        ENTITLEMENT_USAGE_THRESHOLD_REACHED,
+        /** The {@code ENTITLEMENT_LIMIT_REACHED} constant. */
+        ENTITLEMENT_LIMIT_REACHED,
         /** The {@code SPEND_LIMIT_THRESHOLD_REACHED} constant. */
         SPEND_LIMIT_THRESHOLD_REACHED,
         /** The {@code SPEND_LIMIT_REACHED} constant. */
@@ -820,20 +843,20 @@ public final class EventType implements ToQueryParam {
         RETENTION_SESSION_COMPLETED,
         /** The {@code RETENTION_CONTACT_REQUESTED} constant. */
         RETENTION_CONTACT_REQUESTED,
-        /** The {@code SQL_SCHEDULED_RUN_COMPLETED} constant. */
-        SQL_SCHEDULED_RUN_COMPLETED,
+        /** The {@code FEATURE_REQUEST_CREATED} constant. */
+        FEATURE_REQUEST_CREATED,
+        /** The {@code FEATURE_REQUEST_RESOLVED} constant. */
+        FEATURE_REQUEST_RESOLVED,
         /** The {@code ALERT_TRIGGERED} constant. */
         ALERT_TRIGGERED,
         /** The {@code SUBSCRIPTION_RENEWAL_UPCOMING} constant. */
         SUBSCRIPTION_RENEWAL_UPCOMING,
+        /** The {@code ENTITLEMENT_OVERRIDE_ENDING_SOON} constant. */
+        ENTITLEMENT_OVERRIDE_ENDING_SOON,
+        /** The {@code ENTITLEMENT_OVERRIDE_ENDED} constant. */
+        ENTITLEMENT_OVERRIDE_ENDED,
         /** The {@code SUBSCRIPTION_TRIAL_ENDING_SOON} constant. */
         SUBSCRIPTION_TRIAL_ENDING_SOON,
-        /** The {@code WORKFLOW_RUN_STARTED} constant. */
-        WORKFLOW_RUN_STARTED,
-        /** The {@code WORKFLOW_RUN_SUCCEEDED} constant. */
-        WORKFLOW_RUN_SUCCEEDED,
-        /** The {@code WORKFLOW_RUN_FAILED} constant. */
-        WORKFLOW_RUN_FAILED,
         /** The {@code CUSTOMER_SIGNAL_RAISED} constant. */
         CUSTOMER_SIGNAL_RAISED,
         /** The {@code CUSTOMER_SIGNAL_ESCALATED} constant. */

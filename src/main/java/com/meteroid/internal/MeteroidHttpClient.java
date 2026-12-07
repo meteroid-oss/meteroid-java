@@ -69,10 +69,11 @@ public final class MeteroidHttpClient implements AutoCloseable {
      * Whether the API deduplicates POSTs by {@code Idempotency-Key}, so that each gets one to be
      * retried.
      */
-    private static final boolean AUTO_IDEMPOTENCY_KEY = false;
+    private static final boolean AUTO_IDEMPOTENCY_KEY = true;
 
     /** Sent with every request unless the client or the call sets them, such as the API version. */
-    private static final Map<String, String> FIXED_HEADERS = Map.ofEntries();
+    private static final Map<String, String> FIXED_HEADERS =
+            Map.ofEntries(Map.entry("Meteroid-Version", "2026-12-04"));
 
     private static final Duration MAX_RETRY_AFTER = Duration.ofSeconds(60);
     private static final Duration MAX_CONNECT_TIMEOUT = Duration.ofSeconds(10);

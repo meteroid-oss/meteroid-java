@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
@@ -22,7 +21,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A destination Meteroid POSTs signed event payloads to.
+ * Where Meteroid POSTs the signed payloads of the events it subscribes to.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -33,6 +32,15 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class WebhookEndpoint {
+    @JsonProperty("api_version")
+    private String apiVersion;
+
+    @JsonProperty("archived")
+    private Boolean archived;
+
+    @JsonProperty("archived_at")
+    private OffsetDateTime archivedAt;
+
     @JsonProperty("consecutive_failures")
     private Integer consecutiveFailures;
 
@@ -40,18 +48,16 @@ public final class WebhookEndpoint {
     private OffsetDateTime createdAt;
 
     @JsonProperty("description")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> description = JsonField.missing();
+    private String description;
 
     @JsonProperty("disabled")
     private Boolean disabled;
 
     @JsonProperty("disabled_reason")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<WebhookEndpointDisabledReason> disabledReason = JsonField.missing();
+    private DisabledReason disabledReason;
 
     @JsonProperty("event_types")
-    private List<String> eventTypes;
+    private List<EventType> eventTypes;
 
     @JsonProperty("headers")
     private List<WebhookHeader> headers;
@@ -60,12 +66,10 @@ public final class WebhookEndpoint {
     private String id;
 
     @JsonProperty("last_failure_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> lastFailureAt = JsonField.missing();
+    private OffsetDateTime lastFailureAt;
 
     @JsonProperty("last_success_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> lastSuccessAt = JsonField.missing();
+    private OffsetDateTime lastSuccessAt;
 
     @JsonProperty("max_in_flight")
     private Integer maxInFlight;
@@ -74,16 +78,13 @@ public final class WebhookEndpoint {
     private Boolean needsSetup;
 
     @JsonProperty("paused_until")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> pausedUntil = JsonField.missing();
+    private OffsetDateTime pausedUntil;
 
     @JsonProperty("rate_limit_per_sec")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> rateLimitPerSec = JsonField.missing();
+    private Integer rateLimitPerSec;
 
     @JsonProperty("updated_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> updatedAt = JsonField.missing();
+    private OffsetDateTime updatedAt;
 
     @JsonProperty("url")
     private String url;
@@ -93,6 +94,9 @@ public final class WebhookEndpoint {
     private WebhookEndpoint() {}
 
     private WebhookEndpoint(Builder builder) {
+        this.apiVersion = builder.apiVersion;
+        this.archived = builder.archived;
+        this.archivedAt = builder.archivedAt;
         this.consecutiveFailures = builder.consecutiveFailures;
         this.createdAt = builder.createdAt;
         this.description = builder.description;
@@ -128,6 +132,9 @@ public final class WebhookEndpoint {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
+        builder.apiVersion = apiVersion;
+        builder.archived = archived;
+        builder.archivedAt = archivedAt;
         builder.consecutiveFailures = consecutiveFailures;
         builder.createdAt = createdAt;
         builder.description = description;
@@ -149,7 +156,39 @@ public final class WebhookEndpoint {
     }
 
     /**
-     * Failures since the last success, reset to 0 on any 2xx.
+     * The API version its payloads are rendered at: the <code>Meteroid-Version</code> it was
+     * created at, or the one a patch set: v2's envelopes, whose <code>data</code> reads as the
+     * resource's v2 GET. Absent on an endpoint created through v1 (or the dashboard before it
+     * pinned versions), which keeps v1's payloads. A pinned endpoint never changes shape: only a
+     * patch moves it.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<String> apiVersion() {
+        return Optional.ofNullable(apiVersion);
+    }
+
+    /**
+     * Archived (<code>POST …/archive</code>): it receives nothing more, and is read only in that
+     * answer.
+     *
+     * @return the value, never null
+     */
+    public Boolean archived() {
+        return Utils.required(archived, "archived");
+    }
+
+    /**
+     * When it was archived; absent on a live endpoint.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<OffsetDateTime> archivedAt() {
+        return Optional.ofNullable(archivedAt);
+    }
+
+    /**
+     * Failures since the last success; 0 again on any 2xx.
      *
      * @return the value, never null
      */
@@ -158,7 +197,7 @@ public final class WebhookEndpoint {
     }
 
     /**
-     * The {@code created_at} property.
+     * When it was created.
      *
      * @return the value, never null
      */
@@ -167,16 +206,16 @@ public final class WebhookEndpoint {
     }
 
     /**
-     * The {@code description} property.
+     * What the endpoint is for, as the tenant wrote it.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> description() {
-        return description.asOptional();
+        return Optional.ofNullable(description);
     }
 
     /**
-     * The {@code disabled} property.
+     * A disabled endpoint receives nothing: its deliveries are cancelled.
      *
      * @return the value, never null
      */
@@ -185,27 +224,28 @@ public final class WebhookEndpoint {
     }
 
     /**
-     * The {@code disabled_reason} property.
+     * Why it is disabled; absent while it is enabled.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<WebhookEndpointDisabledReason> disabledReason() {
-        return disabledReason.asOptional();
+    public Optional<DisabledReason> disabledReason() {
+        return Optional.ofNullable(disabledReason);
     }
 
     /**
-     * Subscribed event types. Empty means every event type of the endpoint's API version (API v1's
-     * on v1 payloads, every type on API v2's) except Beta ones, which are sent only to endpoints
-     * that list them.
+     * The event types it receives, as a payload's <code>type</code> names them (<code>invoice.paid
+     * </code>). Empty: every event type of its <code>api_version</code> but the beta ones, sent
+     * only to endpoints naming them; with no <code>api_version</code> (API v1's payloads), API v1's
+     * event types.
      *
      * @return the value, never null
      */
-    public List<String> eventTypes() {
+    public List<EventType> eventTypes() {
         return Utils.required(eventTypes, "event_types");
     }
 
     /**
-     * Custom headers sent with every delivery.
+     * The headers sent with every delivery, beside the signature's.
      *
      * @return the value, never null
      */
@@ -214,7 +254,7 @@ public final class WebhookEndpoint {
     }
 
     /**
-     * The {@code id} property.
+     * The endpoint's id, <code>whe_…</code>.
      *
      * @return the value, never null
      */
@@ -223,26 +263,25 @@ public final class WebhookEndpoint {
     }
 
     /**
-     * The {@code last_failure_at} property.
+     * When a delivery to it last failed.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> lastFailureAt() {
-        return lastFailureAt.asOptional();
+        return Optional.ofNullable(lastFailureAt);
     }
 
     /**
-     * The {@code last_success_at} property.
+     * When it last answered a delivery with a 2xx.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> lastSuccessAt() {
-        return lastSuccessAt.asOptional();
+        return Optional.ofNullable(lastSuccessAt);
     }
 
     /**
-     * How many deliveries this endpoint may have in flight at once. Read-only; it is set from the
-     * tenant's environment when the endpoint is created.
+     * Deliveries in flight at once, at most; set from the tenant's environment.
      *
      * @return the value, never null
      */
@@ -251,7 +290,7 @@ public final class WebhookEndpoint {
     }
 
     /**
-     * A sensitive header still waits for its value; the endpoint cannot be enabled until it is set.
+     * A sensitive header waits for its value: the endpoint cannot be enabled before.
      *
      * @return the value, never null
      */
@@ -260,35 +299,35 @@ public final class WebhookEndpoint {
     }
 
     /**
-     * The endpoint was unreachable several times in a row: nothing is sent before this time, then
-     * it is retried one delivery at a time until it answers again.
+     * Unreachable several times in a row: nothing is sent before then, then one delivery at a time
+     * until it answers.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> pausedUntil() {
-        return pausedUntil.asOptional();
+        return Optional.ofNullable(pausedUntil);
     }
 
     /**
      * Deliveries started per second, at most.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<Integer> rateLimitPerSec() {
-        return rateLimitPerSec.asOptional();
+        return Optional.ofNullable(rateLimitPerSec);
     }
 
     /**
-     * The {@code updated_at} property.
+     * When it last changed; absent if it never did.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> updatedAt() {
-        return updatedAt.asOptional();
+        return Optional.ofNullable(updatedAt);
     }
 
     /**
-     * The {@code url} property.
+     * The HTTPS URL deliveries are POSTed to.
      *
      * @return the value, never null
      */
@@ -324,7 +363,10 @@ public final class WebhookEndpoint {
             return false;
         }
         WebhookEndpoint that = (WebhookEndpoint) o;
-        return Objects.equals(consecutiveFailures, that.consecutiveFailures)
+        return Objects.equals(apiVersion, that.apiVersion)
+                && Objects.equals(archived, that.archived)
+                && Objects.equals(archivedAt, that.archivedAt)
+                && Objects.equals(consecutiveFailures, that.consecutiveFailures)
                 && Objects.equals(createdAt, that.createdAt)
                 && Objects.equals(description, that.description)
                 && Objects.equals(disabled, that.disabled)
@@ -346,6 +388,9 @@ public final class WebhookEndpoint {
     @Override
     public int hashCode() {
         return Objects.hash(
+                apiVersion,
+                archived,
+                archivedAt,
                 consecutiveFailures,
                 createdAt,
                 description,
@@ -368,7 +413,13 @@ public final class WebhookEndpoint {
     @Override
     public String toString() {
         return "WebhookEndpoint{"
-                + "consecutiveFailures="
+                + "apiVersion="
+                + apiVersion
+                + ", archived="
+                + archived
+                + ", archivedAt="
+                + archivedAt
+                + ", consecutiveFailures="
                 + consecutiveFailures
                 + ", createdAt="
                 + createdAt
@@ -407,28 +458,69 @@ public final class WebhookEndpoint {
 
     /** Builds {@link WebhookEndpoint}. */
     public static final class Builder {
+        private String apiVersion;
+        private Boolean archived;
+        private OffsetDateTime archivedAt;
         private Integer consecutiveFailures;
         private OffsetDateTime createdAt;
-        private JsonField<String> description = JsonField.missing();
+        private String description;
         private Boolean disabled;
-        private JsonField<WebhookEndpointDisabledReason> disabledReason = JsonField.missing();
-        private List<String> eventTypes;
+        private DisabledReason disabledReason;
+        private List<EventType> eventTypes;
         private List<WebhookHeader> headers;
         private String id;
-        private JsonField<OffsetDateTime> lastFailureAt = JsonField.missing();
-        private JsonField<OffsetDateTime> lastSuccessAt = JsonField.missing();
+        private OffsetDateTime lastFailureAt;
+        private OffsetDateTime lastSuccessAt;
         private Integer maxInFlight;
         private Boolean needsSetup;
-        private JsonField<OffsetDateTime> pausedUntil = JsonField.missing();
-        private JsonField<Integer> rateLimitPerSec = JsonField.missing();
-        private JsonField<OffsetDateTime> updatedAt = JsonField.missing();
+        private OffsetDateTime pausedUntil;
+        private Integer rateLimitPerSec;
+        private OffsetDateTime updatedAt;
         private String url;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * Failures since the last success, reset to 0 on any 2xx.
+         * The API version its payloads are rendered at: the <code>Meteroid-Version</code> it was
+         * created at, or the one a patch set: v2's envelopes, whose <code>data</code> reads as the
+         * resource's v2 GET. Absent on an endpoint created through v1 (or the dashboard before it
+         * pinned versions), which keeps v1's payloads. A pinned endpoint never changes shape: only
+         * a patch moves it.
+         *
+         * @param apiVersion the value
+         * @return this builder
+         */
+        public Builder apiVersion(String apiVersion) {
+            this.apiVersion = apiVersion;
+            return this;
+        }
+
+        /**
+         * Archived (<code>POST …/archive</code>): it receives nothing more, and is read only in
+         * that answer.
+         *
+         * @param archived the value
+         * @return this builder
+         */
+        public Builder archived(Boolean archived) {
+            this.archived = archived;
+            return this;
+        }
+
+        /**
+         * When it was archived; absent on a live endpoint.
+         *
+         * @param archivedAt the value
+         * @return this builder
+         */
+        public Builder archivedAt(OffsetDateTime archivedAt) {
+            this.archivedAt = archivedAt;
+            return this;
+        }
+
+        /**
+         * Failures since the last success; 0 again on any 2xx.
          *
          * @param consecutiveFailures the value
          * @return this builder
@@ -439,7 +531,7 @@ public final class WebhookEndpoint {
         }
 
         /**
-         * The {@code created_at} property.
+         * When it was created.
          *
          * @param createdAt the value
          * @return this builder
@@ -450,18 +542,18 @@ public final class WebhookEndpoint {
         }
 
         /**
-         * The {@code description} property.
+         * What the endpoint is for, as the tenant wrote it.
          *
-         * @param description the value, null to send an explicit {@code null}
+         * @param description the value
          * @return this builder
          */
         public Builder description(String description) {
-            this.description = JsonField.ofNullable(description);
+            this.description = description;
             return this;
         }
 
         /**
-         * The {@code disabled} property.
+         * A disabled endpoint receives nothing: its deliveries are cancelled.
          *
          * @param disabled the value
          * @return this builder
@@ -472,25 +564,36 @@ public final class WebhookEndpoint {
         }
 
         /**
-         * The {@code disabled_reason} property.
+         * Why it is disabled; absent while it is enabled.
          *
-         * @param disabledReason the value, null to send an explicit {@code null}
+         * @param disabledReason the value
          * @return this builder
          */
-        public Builder disabledReason(WebhookEndpointDisabledReason disabledReason) {
-            this.disabledReason = JsonField.ofNullable(disabledReason);
+        public Builder disabledReason(DisabledReason disabledReason) {
+            this.disabledReason = disabledReason;
             return this;
         }
 
         /**
-         * Subscribed event types. Empty means every event type of the endpoint's API version (API
-         * v1's on v1 payloads, every type on API v2's) except Beta ones, which are sent only to
-         * endpoints that list them.
+         * Why it is disabled; absent while it is enabled.
+         *
+         * @param disabledReason the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder disabledReason(String disabledReason) {
+            return disabledReason(DisabledReason.of(disabledReason));
+        }
+
+        /**
+         * The event types it receives, as a payload's <code>type</code> names them (<code>
+         * invoice.paid</code>). Empty: every event type of its <code>api_version</code> but the
+         * beta ones, sent only to endpoints naming them; with no <code>api_version</code> (API v1's
+         * payloads), API v1's event types.
          *
          * @param eventTypes the value
          * @return this builder
          */
-        public Builder eventTypes(List<String> eventTypes) {
+        public Builder eventTypes(List<EventType> eventTypes) {
             this.eventTypes = Utils.mutableList(eventTypes);
             return this;
         }
@@ -501,7 +604,7 @@ public final class WebhookEndpoint {
          * @param item the item
          * @return this builder
          */
-        public Builder addEventTypesItem(String item) {
+        public Builder addEventTypesItem(EventType item) {
             if (this.eventTypes == null) {
                 this.eventTypes = new ArrayList<>();
             }
@@ -510,7 +613,7 @@ public final class WebhookEndpoint {
         }
 
         /**
-         * Custom headers sent with every delivery.
+         * The headers sent with every delivery, beside the signature's.
          *
          * @param headers the value
          * @return this builder
@@ -535,7 +638,7 @@ public final class WebhookEndpoint {
         }
 
         /**
-         * The {@code id} property.
+         * The endpoint's id, <code>whe_…</code>.
          *
          * @param id the value
          * @return this builder
@@ -546,30 +649,29 @@ public final class WebhookEndpoint {
         }
 
         /**
-         * The {@code last_failure_at} property.
+         * When a delivery to it last failed.
          *
-         * @param lastFailureAt the value, null to send an explicit {@code null}
+         * @param lastFailureAt the value
          * @return this builder
          */
         public Builder lastFailureAt(OffsetDateTime lastFailureAt) {
-            this.lastFailureAt = JsonField.ofNullable(lastFailureAt);
+            this.lastFailureAt = lastFailureAt;
             return this;
         }
 
         /**
-         * The {@code last_success_at} property.
+         * When it last answered a delivery with a 2xx.
          *
-         * @param lastSuccessAt the value, null to send an explicit {@code null}
+         * @param lastSuccessAt the value
          * @return this builder
          */
         public Builder lastSuccessAt(OffsetDateTime lastSuccessAt) {
-            this.lastSuccessAt = JsonField.ofNullable(lastSuccessAt);
+            this.lastSuccessAt = lastSuccessAt;
             return this;
         }
 
         /**
-         * How many deliveries this endpoint may have in flight at once. Read-only; it is set from
-         * the tenant's environment when the endpoint is created.
+         * Deliveries in flight at once, at most; set from the tenant's environment.
          *
          * @param maxInFlight the value
          * @return this builder
@@ -580,8 +682,7 @@ public final class WebhookEndpoint {
         }
 
         /**
-         * A sensitive header still waits for its value; the endpoint cannot be enabled until it is
-         * set.
+         * A sensitive header waits for its value: the endpoint cannot be enabled before.
          *
          * @param needsSetup the value
          * @return this builder
@@ -592,41 +693,41 @@ public final class WebhookEndpoint {
         }
 
         /**
-         * The endpoint was unreachable several times in a row: nothing is sent before this time,
-         * then it is retried one delivery at a time until it answers again.
+         * Unreachable several times in a row: nothing is sent before then, then one delivery at a
+         * time until it answers.
          *
-         * @param pausedUntil the value, null to send an explicit {@code null}
+         * @param pausedUntil the value
          * @return this builder
          */
         public Builder pausedUntil(OffsetDateTime pausedUntil) {
-            this.pausedUntil = JsonField.ofNullable(pausedUntil);
+            this.pausedUntil = pausedUntil;
             return this;
         }
 
         /**
          * Deliveries started per second, at most.
          *
-         * @param rateLimitPerSec the value, null to send an explicit {@code null}
+         * @param rateLimitPerSec the value
          * @return this builder
          */
         public Builder rateLimitPerSec(Integer rateLimitPerSec) {
-            this.rateLimitPerSec = JsonField.ofNullable(rateLimitPerSec);
+            this.rateLimitPerSec = rateLimitPerSec;
             return this;
         }
 
         /**
-         * The {@code updated_at} property.
+         * When it last changed; absent if it never did.
          *
-         * @param updatedAt the value, null to send an explicit {@code null}
+         * @param updatedAt the value
          * @return this builder
          */
         public Builder updatedAt(OffsetDateTime updatedAt) {
-            this.updatedAt = JsonField.ofNullable(updatedAt);
+            this.updatedAt = updatedAt;
             return this;
         }
 
         /**
-         * The {@code url} property.
+         * The HTTPS URL deliveries are POSTed to.
          *
          * @param url the value
          * @return this builder
@@ -677,6 +778,7 @@ public final class WebhookEndpoint {
          * @throws IllegalStateException when a required property is not set
          */
         public WebhookEndpoint build() {
+            Utils.checkRequired(archived, "archived");
             Utils.checkRequired(consecutiveFailures, "consecutive_failures");
             Utils.checkRequired(createdAt, "created_at");
             Utils.checkRequired(disabled, "disabled");

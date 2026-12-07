@@ -1,30 +1,28 @@
 // this file is @generated
 package com.meteroid.api;
 
-import com.meteroid.models.CreditGrantStatus;
-import com.meteroid.models.Currency;
+import com.meteroid.models.GrantStatus;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
 /** Optional parameters of {@code list}, immutable: build them with {@link #builder()}. */
 public final class CreditsGrantsListOptions {
-    private final Currency currency;
+    private final String currency;
     private final String creditUnit;
-    private final CreditGrantStatus status;
-    private final String subscriptionId;
-    private final String usableBySubscriptionId;
-    private final Integer page;
-    private final Integer perPage;
+    private final List<GrantStatus> status;
+    private final String subscription;
+    private final Integer limit;
+    private final String after;
 
     private CreditsGrantsListOptions(Builder builder) {
         this.currency = builder.currency;
         this.creditUnit = builder.creditUnit;
         this.status = builder.status;
-        this.subscriptionId = builder.subscriptionId;
-        this.usableBySubscriptionId = builder.usableBySubscriptionId;
-        this.page = builder.page;
-        this.perPage = builder.perPage;
+        this.subscription = builder.subscription;
+        this.limit = builder.limit;
+        this.after = builder.after;
     }
 
     /**
@@ -55,24 +53,23 @@ public final class CreditsGrantsListOptions {
         builder.currency = currency;
         builder.creditUnit = creditUnit;
         builder.status = status;
-        builder.subscriptionId = subscriptionId;
-        builder.usableBySubscriptionId = usableBySubscriptionId;
-        builder.page = page;
-        builder.perPage = perPage;
+        builder.subscription = subscription;
+        builder.limit = limit;
+        builder.after = after;
         return builder;
     }
 
     /**
-     * Only grants in this currency.
+     * Only the grants in this currency (ISO 4217).
      *
      * @return the value, empty when unset
      */
-    public Optional<Currency> currency() {
+    public Optional<String> currency() {
         return Optional.ofNullable(currency);
     }
 
     /**
-     * Only grants in this credit unit (its code); excludes <code>currency</code>.
+     * Only the grants in this credit unit (its code); excludes <code>currency</code>.
      *
      * @return the value, empty when unset
      */
@@ -81,50 +78,43 @@ public final class CreditsGrantsListOptions {
     }
 
     /**
-     * The {@code status} parameter.
+     * Only the grants in one of these statuses: repeat the parameter for several (<code>
+     * ?status=pending&amp;status=active</code>).
      *
      * @return the value, empty when unset
      */
-    public Optional<CreditGrantStatus> status() {
+    public Optional<List<GrantStatus>> status() {
         return Optional.ofNullable(status);
     }
 
     /**
-     * Only the grants that belong to this subscription (<code>sub_…</code>); excludes <code>
-     * usable_by_subscription_id</code>.
+     * Only the grants that belong to this subscription, by id or external id.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> subscriptionId() {
-        return Optional.ofNullable(subscriptionId);
+    public Optional<String> subscription() {
+        return Optional.ofNullable(subscription);
     }
 
     /**
-     * Only the credit this subscription (<code>sub_…</code>) can use: its own grants and the
-     * customer's grants that belong to no subscription. Excludes <code>subscription_id</code>.
+     * How many items, 1 to 100; 20 by default.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> usableBySubscriptionId() {
-        return Optional.ofNullable(usableBySubscriptionId);
+    public Optional<Integer> limit() {
+        return Optional.ofNullable(limit);
     }
 
     /**
-     * Page number (0-indexed)
+     * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it back
+     * as is, with the same filters and <code>order</code>: pages never repeat or skip an item as
+     * the list changes. A cursor from another list is refused (<code>422 validation_failed</code>,
+     * <code>invalid</code> at <code>after</code>).
      *
      * @return the value, empty when unset
      */
-    public Optional<Integer> page() {
-        return Optional.ofNullable(page);
-    }
-
-    /**
-     * Number of items per page
-     *
-     * @return the value, empty when unset
-     */
-    public Optional<Integer> perPage() {
-        return Optional.ofNullable(perPage);
+    public Optional<String> after() {
+        return Optional.ofNullable(after);
     }
 
     @Override
@@ -139,22 +129,14 @@ public final class CreditsGrantsListOptions {
         return Objects.equals(currency, that.currency)
                 && Objects.equals(creditUnit, that.creditUnit)
                 && Objects.equals(status, that.status)
-                && Objects.equals(subscriptionId, that.subscriptionId)
-                && Objects.equals(usableBySubscriptionId, that.usableBySubscriptionId)
-                && Objects.equals(page, that.page)
-                && Objects.equals(perPage, that.perPage);
+                && Objects.equals(subscription, that.subscription)
+                && Objects.equals(limit, that.limit)
+                && Objects.equals(after, that.after);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(
-                currency,
-                creditUnit,
-                status,
-                subscriptionId,
-                usableBySubscriptionId,
-                page,
-                perPage);
+        return Objects.hash(currency, creditUnit, status, subscription, limit, after);
     }
 
     @Override
@@ -166,42 +148,39 @@ public final class CreditsGrantsListOptions {
                 + creditUnit
                 + ", status="
                 + status
-                + ", subscriptionId="
-                + subscriptionId
-                + ", usableBySubscriptionId="
-                + usableBySubscriptionId
-                + ", page="
-                + page
-                + ", perPage="
-                + perPage
+                + ", subscription="
+                + subscription
+                + ", limit="
+                + limit
+                + ", after="
+                + after
                 + "}";
     }
 
     /** Builds {@link CreditsGrantsListOptions}. */
     public static final class Builder {
-        private Currency currency;
+        private String currency;
         private String creditUnit;
-        private CreditGrantStatus status;
-        private String subscriptionId;
-        private String usableBySubscriptionId;
-        private Integer page;
-        private Integer perPage;
+        private List<GrantStatus> status;
+        private String subscription;
+        private Integer limit;
+        private String after;
 
         private Builder() {}
 
         /**
-         * Only grants in this currency.
+         * Only the grants in this currency (ISO 4217).
          *
          * @param currency the value, null to leave it out
          * @return this builder
          */
-        public Builder currency(Currency currency) {
+        public Builder currency(String currency) {
             this.currency = currency;
             return this;
         }
 
         /**
-         * Only grants in this credit unit (its code); excludes <code>currency</code>.
+         * Only the grants in this credit unit (its code); excludes <code>currency</code>.
          *
          * @param creditUnit the value, null to leave it out
          * @return this builder
@@ -212,59 +191,50 @@ public final class CreditsGrantsListOptions {
         }
 
         /**
-         * The {@code status} parameter.
+         * Only the grants in one of these statuses: repeat the parameter for several (<code>
+         * ?status=pending&amp;status=active</code>).
          *
          * @param status the value, null to leave it out
          * @return this builder
          */
-        public Builder status(CreditGrantStatus status) {
+        public Builder status(List<GrantStatus> status) {
             this.status = status;
             return this;
         }
 
         /**
-         * Only the grants that belong to this subscription (<code>sub_…</code>); excludes <code>
-         * usable_by_subscription_id</code>.
+         * Only the grants that belong to this subscription, by id or external id.
          *
-         * @param subscriptionId the value, null to leave it out
+         * @param subscription the value, null to leave it out
          * @return this builder
          */
-        public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = subscriptionId;
+        public Builder subscription(String subscription) {
+            this.subscription = subscription;
             return this;
         }
 
         /**
-         * Only the credit this subscription (<code>sub_…</code>) can use: its own grants and the
-         * customer's grants that belong to no subscription. Excludes <code>subscription_id</code>.
+         * How many items, 1 to 100; 20 by default.
          *
-         * @param usableBySubscriptionId the value, null to leave it out
+         * @param limit the value, null to leave it out
          * @return this builder
          */
-        public Builder usableBySubscriptionId(String usableBySubscriptionId) {
-            this.usableBySubscriptionId = usableBySubscriptionId;
+        public Builder limit(Integer limit) {
+            this.limit = limit;
             return this;
         }
 
         /**
-         * Page number (0-indexed)
+         * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it
+         * back as is, with the same filters and <code>order</code>: pages never repeat or skip an
+         * item as the list changes. A cursor from another list is refused (<code>
+         * 422 validation_failed</code>, <code>invalid</code> at <code>after</code>).
          *
-         * @param page the value, null to leave it out
+         * @param after the value, null to leave it out
          * @return this builder
          */
-        public Builder page(Integer page) {
-            this.page = page;
-            return this;
-        }
-
-        /**
-         * Number of items per page
-         *
-         * @param perPage the value, null to leave it out
-         * @return this builder
-         */
-        public Builder perPage(Integer perPage) {
-            this.perPage = perPage;
+        public Builder after(String after) {
+            this.after = after;
             return this;
         }
 

@@ -9,50 +9,52 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Why a payment was involuntarily clawed back.
+ * Why a payment was clawed back. <code>chargeback</code>, <code>debtor_recall</code> (a direct
+ * debit recalled) and <code>dispute</code> (lost) leave the invoice paid and mark the payment
+ * disputed; any other kind makes the amount due again.
  *
  * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
  * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
  * them.
  */
 public final class ReversalKind implements ToQueryParam {
-    /** The value {@code "REFUND"}. */
-    public static final ReversalKind REFUND = new ReversalKind("REFUND", Value.REFUND);
+    /** The value {@code "refund"}. */
+    public static final ReversalKind REFUND = new ReversalKind("refund", Value.REFUND);
 
-    /** The value {@code "CHARGEBACK"}. */
-    public static final ReversalKind CHARGEBACK = new ReversalKind("CHARGEBACK", Value.CHARGEBACK);
+    /** The value {@code "chargeback"}. */
+    public static final ReversalKind CHARGEBACK = new ReversalKind("chargeback", Value.CHARGEBACK);
 
-    /** The value {@code "DEBTOR_RECALL"}. */
+    /** The value {@code "debtor_recall"}. */
     public static final ReversalKind DEBTOR_RECALL =
-            new ReversalKind("DEBTOR_RECALL", Value.DEBTOR_RECALL);
+            new ReversalKind("debtor_recall", Value.DEBTOR_RECALL);
 
-    /** The value {@code "INSUFFICIENT_FUNDS"}. */
+    /** The value {@code "insufficient_funds"}. */
     public static final ReversalKind INSUFFICIENT_FUNDS =
-            new ReversalKind("INSUFFICIENT_FUNDS", Value.INSUFFICIENT_FUNDS);
+            new ReversalKind("insufficient_funds", Value.INSUFFICIENT_FUNDS);
 
-    /** The value {@code "MANDATE_INVALID"}. */
+    /** The value {@code "mandate_invalid"}. */
     public static final ReversalKind MANDATE_INVALID =
-            new ReversalKind("MANDATE_INVALID", Value.MANDATE_INVALID);
+            new ReversalKind("mandate_invalid", Value.MANDATE_INVALID);
 
-    /** The value {@code "RETURNED"}. */
-    public static final ReversalKind RETURNED = new ReversalKind("RETURNED", Value.RETURNED);
+    /** The value {@code "returned"}. */
+    public static final ReversalKind RETURNED = new ReversalKind("returned", Value.RETURNED);
 
-    /** The value {@code "DISPUTE"}. */
-    public static final ReversalKind DISPUTE = new ReversalKind("DISPUTE", Value.DISPUTE);
+    /** The value {@code "dispute"}. */
+    public static final ReversalKind DISPUTE = new ReversalKind("dispute", Value.DISPUTE);
 
-    /** The value {@code "OTHER"}. */
-    public static final ReversalKind OTHER = new ReversalKind("OTHER", Value.OTHER);
+    /** The value {@code "other"}. */
+    public static final ReversalKind OTHER = new ReversalKind("other", Value.OTHER);
 
     private static final Map<String, ReversalKind> constants =
             Map.ofEntries(
-                    Map.entry("REFUND", REFUND),
-                    Map.entry("CHARGEBACK", CHARGEBACK),
-                    Map.entry("DEBTOR_RECALL", DEBTOR_RECALL),
-                    Map.entry("INSUFFICIENT_FUNDS", INSUFFICIENT_FUNDS),
-                    Map.entry("MANDATE_INVALID", MANDATE_INVALID),
-                    Map.entry("RETURNED", RETURNED),
-                    Map.entry("DISPUTE", DISPUTE),
-                    Map.entry("OTHER", OTHER));
+                    Map.entry("refund", REFUND),
+                    Map.entry("chargeback", CHARGEBACK),
+                    Map.entry("debtor_recall", DEBTOR_RECALL),
+                    Map.entry("insufficient_funds", INSUFFICIENT_FUNDS),
+                    Map.entry("mandate_invalid", MANDATE_INVALID),
+                    Map.entry("returned", RETURNED),
+                    Map.entry("dispute", DISPUTE),
+                    Map.entry("other", OTHER));
 
     private final String value;
     private final Value variant;

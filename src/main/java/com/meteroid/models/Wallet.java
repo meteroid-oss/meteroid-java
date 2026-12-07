@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
@@ -22,8 +21,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A customer's credit in one currency or credit unit. Amounts are minor units of it. Read with
- * <code>subscription_id</code>, every amount counts only the credit that subscription can use.
+ * A customer's credit in one currency or credit unit. The customer's own currency is always listed,
+ * even empty.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -35,65 +34,49 @@ import java.util.Optional;
         setterVisibility = Visibility.NONE)
 public final class Wallet {
     @JsonProperty("as_of")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> asOf = JsonField.missing();
+    private OffsetDateTime asOf;
 
     @JsonProperty("auto_top_up")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<AutoTopUp> autoTopUp = JsonField.missing();
+    private AutoTopUp autoTopUp;
 
     @JsonProperty("balance")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Long> balance = JsonField.missing();
+    private Long balance;
 
     @JsonProperty("credit_on_account")
     private Long creditOnAccount;
 
-    @JsonProperty("credit_on_account_usage_only")
-    private Long creditOnAccountUsageOnly;
-
     @JsonProperty("credit_unit")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> creditUnit = JsonField.missing();
+    private CreditUnitRef creditUnit;
 
     @JsonProperty("credit_unit_precision")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> creditUnitPrecision = JsonField.missing();
+    private Integer creditUnitPrecision;
 
     @JsonProperty("currency")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Currency> currency = JsonField.missing();
+    private String currency;
+
+    @JsonProperty("denies_at_zero")
+    private Boolean deniesAtZero;
 
     @JsonProperty("low_balance_thresholds")
     private List<Long> lowBalanceThresholds;
-
-    @JsonProperty("pauses_at_zero")
-    private Boolean pausesAtZero;
-
-    @JsonProperty("shared_balance")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Long> sharedBalance = JsonField.missing();
 
     @JsonProperty("subscription_credit")
     private List<SubscriptionCredit> subscriptionCredit;
 
     @JsonProperty("unbilled_usage")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Long> unbilledUsage = JsonField.missing();
+    private Long unbilledUsage;
 
     @JsonProperty("unit_price")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> unitPrice = JsonField.missing();
-
-    @JsonProperty("unit_price_currency")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Currency> unitPriceCurrency = JsonField.missing();
+    private UnitPrice unitPrice;
 
     @JsonProperty("upcoming_credit")
     private Long upcomingCredit;
 
     @JsonProperty("usage_at_zero")
     private UsageAtZero usageAtZero;
+
+    @JsonProperty("usage_only_credit")
+    private Long usageOnlyCredit;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -104,19 +87,17 @@ public final class Wallet {
         this.autoTopUp = builder.autoTopUp;
         this.balance = builder.balance;
         this.creditOnAccount = builder.creditOnAccount;
-        this.creditOnAccountUsageOnly = builder.creditOnAccountUsageOnly;
         this.creditUnit = builder.creditUnit;
         this.creditUnitPrecision = builder.creditUnitPrecision;
         this.currency = builder.currency;
+        this.deniesAtZero = builder.deniesAtZero;
         this.lowBalanceThresholds = Utils.copyList(builder.lowBalanceThresholds);
-        this.pausesAtZero = builder.pausesAtZero;
-        this.sharedBalance = builder.sharedBalance;
         this.subscriptionCredit = Utils.copyList(builder.subscriptionCredit);
         this.unbilledUsage = builder.unbilledUsage;
         this.unitPrice = builder.unitPrice;
-        this.unitPriceCurrency = builder.unitPriceCurrency;
         this.upcomingCredit = builder.upcomingCredit;
         this.usageAtZero = builder.usageAtZero;
+        this.usageOnlyCredit = builder.usageOnlyCredit;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -140,65 +121,52 @@ public final class Wallet {
         builder.autoTopUp = autoTopUp;
         builder.balance = balance;
         builder.creditOnAccount = creditOnAccount;
-        builder.creditOnAccountUsageOnly = creditOnAccountUsageOnly;
         builder.creditUnit = creditUnit;
         builder.creditUnitPrecision = creditUnitPrecision;
         builder.currency = currency;
+        builder.deniesAtZero = deniesAtZero;
         builder.lowBalanceThresholds = Utils.mutableList(lowBalanceThresholds);
-        builder.pausesAtZero = pausesAtZero;
-        builder.sharedBalance = sharedBalance;
         builder.subscriptionCredit = Utils.mutableList(subscriptionCredit);
         builder.unbilledUsage = unbilledUsage;
         builder.unitPrice = unitPrice;
-        builder.unitPriceCurrency = unitPriceCurrency;
         builder.upcomingCredit = upcomingCredit;
         builder.usageAtZero = usageAtZero;
+        builder.usageOnlyCredit = usageOnlyCredit;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * When <code>balance</code> and <code>unbilled_usage</code> were computed. They follow usage
-     * within a few seconds while the balance is near zero or a threshold, and within a minute
-     * otherwise.
+     * When <code>balance</code> and <code>unbilled_usage</code> were computed.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> asOf() {
-        return asOf.asOptional();
+        return Optional.ofNullable(asOf);
     }
 
     /**
-     * Automatic top-up of the credit that applies to ALL charges; absent when never set.
+     * Its automatic top-up; absent when none is set.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<AutoTopUp> autoTopUp() {
-        return autoTopUp.asOptional();
+        return Optional.ofNullable(autoTopUp);
     }
 
     /**
-     * What the customer has left: <code>credit_on_account</code> minus the part of <code>
-     * unbilled_usage</code> that credit will pay. Never negative: usage beyond the credit stays in
-     * <code>unbilled_usage</code>, to be invoiced. Low-balance alerts use it; automatic top-ups
-     * watch only its part that pays any charge (credit that belongs to no subscription and is not
-     * limited to usage or products). Absent, with <code>unbilled_usage</code> and <code>as_of
-     * </code>, until the customer's usage has been priced once. With <code>subscription_id</code>:
-     * the credit that subscription can spend once every subscription's unbilled usage is paid,
-     * minus its own unbilled usage no credit pays (negative then), as <code>GET /wallets/check
-     * </code> reads it. Credit restricted to products it is not charged for is left out. Credit
-     * that belongs to no subscription counts in the balance of every subscription that can use it
-     * (see <code>shared_balance</code>): never add subscriptions' balances up.
+     * <code>credit_on_account</code> less the part of <code>unbilled_usage</code> credit will pay;
+     * never negative. Absent until the customer's usage was priced once.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<Long> balance() {
-        return balance.asOptional();
+        return Optional.ofNullable(balance);
     }
 
     /**
-     * The ledger total: credit granted and effective, not yet applied to an invoice or expired,
-     * whatever it applies to. Usage not invoiced yet is not deducted (see <code>balance</code>).
+     * Credit granted, in effect, not applied to an invoice nor expired; usage not invoiced yet is
+     * not deducted (see <code>balance</code>).
      *
      * @return the value, never null
      */
@@ -207,47 +175,43 @@ public final class Wallet {
     }
 
     /**
-     * The part of <code>credit_on_account</code> that pays only usage charges.
+     * The credit unit; absent for a currency.
      *
-     * @return the value, never null
+     * @return the value, empty when unset
      */
-    public Long creditOnAccountUsageOnly() {
-        return Utils.required(creditOnAccountUsageOnly, "credit_on_account_usage_only");
-    }
-
-    /**
-     * The credit unit (its code) the wallet holds; absent for a currency.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> creditUnit() {
-        return creditUnit.asOptional();
+    public Optional<CreditUnitRef> creditUnit() {
+        return Optional.ofNullable(creditUnit);
     }
 
     /**
      * Decimal places of <code>credit_unit</code>: amounts are integers of 10^-precision credit.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<Integer> creditUnitPrecision() {
-        return creditUnitPrecision.asOptional();
+        return Optional.ofNullable(creditUnitPrecision);
     }
 
     /**
      * Absent for a credit unit wallet.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<Currency> currency() {
-        return currency.asOptional();
+    public Optional<String> currency() {
+        return Optional.ofNullable(currency);
     }
 
     /**
-     * Ascending, distinct, at most 5. <code>wallet.balance_low</code> fires once when <code>balance
-     * </code> falls below one; a drop below several at once fires once, for the lowest. All credit
-     * counts, including credit that belongs to a subscription or is limited to usage or products,
-     * which <code>wallet.depleted</code> leaves out: a wallet can be depleted without an alert
-     * firing.
+     * Usage is refused once the credit is used up, for one active subscription at least.
+     *
+     * @return the value, never null
+     */
+    public Boolean deniesAtZero() {
+        return Utils.required(deniesAtZero, "denies_at_zero");
+    }
+
+    /**
+     * Balances sending <code>wallet.balance_low</code> once crossed downward; ascending, at most 5.
      *
      * @return the value, never null
      */
@@ -256,28 +220,7 @@ public final class Wallet {
     }
 
     /**
-     * Usage stops as soon as the credit is used up, for at least one active subscription: by <code>
-     * usage_at_zero</code>, or by the plan of a subscription charging usage in this wallet.
-     *
-     * @return the value, never null
-     */
-    public Boolean pausesAtZero() {
-        return Utils.required(pausesAtZero, "pauses_at_zero");
-    }
-
-    /**
-     * With <code>subscription_id</code> only: the part of <code>balance</code> that belongs to no
-     * subscription, which the customer's other subscriptions can spend too.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<Long> sharedBalance() {
-        return sharedBalance.asOptional();
-    }
-
-    /**
-     * The part of <code>credit_on_account</code> that belongs to a subscription, which only that
-     * subscription's charges can use, per subscription. The rest pays any subscription.
+     * The part of <code>credit_on_account</code> only one subscription can use, per subscription.
      *
      * @return the value, never null
      */
@@ -286,37 +229,21 @@ public final class Wallet {
     }
 
     /**
-     * Usage recorded and priced but not invoiced yet, tax included, in minor units: what the next
-     * invoices will charge for it, paid from credit as far as the credit goes. With <code>
-     * subscription_id</code>, that subscription's usage only; other subscriptions' usage paid from
-     * shared credit still lowers <code>balance</code>.
+     * Usage priced but not invoiced yet, tax included.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<Long> unbilledUsage() {
-        return unbilledUsage.asOptional();
+        return Optional.ofNullable(unbilledUsage);
     }
 
     /**
-     * Credit unit wallets: the price this customer agreed for one credit, in major units of <code>
-     * unit_price_currency</code>, as a decimal string (e.g. "0.0008"). Purchases and automatic
-     * top-ups in that currency charge it instead of the list price, unless a purchase sets its own
-     * <code>unit_price</code>. Absent: the list price applies.
+     * A credit unit wallet: the customer's agreed price per credit; the list price when absent.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<String> unitPrice() {
-        return unitPrice.asOptional();
-    }
-
-    /**
-     * The currency of <code>unit_price</code>: the customer's currency when it was set. Absent with
-     * it.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<Currency> unitPriceCurrency() {
-        return unitPriceCurrency.asOptional();
+    public Optional<UnitPrice> unitPrice() {
+        return Optional.ofNullable(unitPrice);
     }
 
     /**
@@ -329,15 +256,21 @@ public final class Wallet {
     }
 
     /**
-     * What this customer's usage does once the credit a subscription can use for it is used up (its
-     * own credit, credit that belongs to no subscription, and credit limited to the product: the
-     * <code>balance</code> of <code>GET /wallets/check</code>). <code>FOLLOW_PLAN</code> applies
-     * the "when credit runs out" rule of each subscription's plan.
+     * What the customer's usage does once the credit runs out, as set for this customer.
      *
      * @return the value, never null
      */
     public UsageAtZero usageAtZero() {
         return Utils.required(usageAtZero, "usage_at_zero");
+    }
+
+    /**
+     * The part of <code>credit_on_account</code> that pays only usage charges.
+     *
+     * @return the value, never null
+     */
+    public Long usageOnlyCredit() {
+        return Utils.required(usageOnlyCredit, "usage_only_credit");
     }
 
     /**
@@ -372,19 +305,17 @@ public final class Wallet {
                 && Objects.equals(autoTopUp, that.autoTopUp)
                 && Objects.equals(balance, that.balance)
                 && Objects.equals(creditOnAccount, that.creditOnAccount)
-                && Objects.equals(creditOnAccountUsageOnly, that.creditOnAccountUsageOnly)
                 && Objects.equals(creditUnit, that.creditUnit)
                 && Objects.equals(creditUnitPrecision, that.creditUnitPrecision)
                 && Objects.equals(currency, that.currency)
+                && Objects.equals(deniesAtZero, that.deniesAtZero)
                 && Objects.equals(lowBalanceThresholds, that.lowBalanceThresholds)
-                && Objects.equals(pausesAtZero, that.pausesAtZero)
-                && Objects.equals(sharedBalance, that.sharedBalance)
                 && Objects.equals(subscriptionCredit, that.subscriptionCredit)
                 && Objects.equals(unbilledUsage, that.unbilledUsage)
                 && Objects.equals(unitPrice, that.unitPrice)
-                && Objects.equals(unitPriceCurrency, that.unitPriceCurrency)
                 && Objects.equals(upcomingCredit, that.upcomingCredit)
                 && Objects.equals(usageAtZero, that.usageAtZero)
+                && Objects.equals(usageOnlyCredit, that.usageOnlyCredit)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
@@ -395,19 +326,17 @@ public final class Wallet {
                 autoTopUp,
                 balance,
                 creditOnAccount,
-                creditOnAccountUsageOnly,
                 creditUnit,
                 creditUnitPrecision,
                 currency,
+                deniesAtZero,
                 lowBalanceThresholds,
-                pausesAtZero,
-                sharedBalance,
                 subscriptionCredit,
                 unbilledUsage,
                 unitPrice,
-                unitPriceCurrency,
                 upcomingCredit,
                 usageAtZero,
+                usageOnlyCredit,
                 additionalProperties);
     }
 
@@ -422,32 +351,28 @@ public final class Wallet {
                 + balance
                 + ", creditOnAccount="
                 + creditOnAccount
-                + ", creditOnAccountUsageOnly="
-                + creditOnAccountUsageOnly
                 + ", creditUnit="
                 + creditUnit
                 + ", creditUnitPrecision="
                 + creditUnitPrecision
                 + ", currency="
                 + currency
+                + ", deniesAtZero="
+                + deniesAtZero
                 + ", lowBalanceThresholds="
                 + lowBalanceThresholds
-                + ", pausesAtZero="
-                + pausesAtZero
-                + ", sharedBalance="
-                + sharedBalance
                 + ", subscriptionCredit="
                 + subscriptionCredit
                 + ", unbilledUsage="
                 + unbilledUsage
                 + ", unitPrice="
                 + unitPrice
-                + ", unitPriceCurrency="
-                + unitPriceCurrency
                 + ", upcomingCredit="
                 + upcomingCredit
                 + ", usageAtZero="
                 + usageAtZero
+                + ", usageOnlyCredit="
+                + usageOnlyCredit
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -455,77 +380,62 @@ public final class Wallet {
 
     /** Builds {@link Wallet}. */
     public static final class Builder {
-        private JsonField<OffsetDateTime> asOf = JsonField.missing();
-        private JsonField<AutoTopUp> autoTopUp = JsonField.missing();
-        private JsonField<Long> balance = JsonField.missing();
+        private OffsetDateTime asOf;
+        private AutoTopUp autoTopUp;
+        private Long balance;
         private Long creditOnAccount;
-        private Long creditOnAccountUsageOnly;
-        private JsonField<String> creditUnit = JsonField.missing();
-        private JsonField<Integer> creditUnitPrecision = JsonField.missing();
-        private JsonField<Currency> currency = JsonField.missing();
+        private CreditUnitRef creditUnit;
+        private Integer creditUnitPrecision;
+        private String currency;
+        private Boolean deniesAtZero;
         private List<Long> lowBalanceThresholds;
-        private Boolean pausesAtZero;
-        private JsonField<Long> sharedBalance = JsonField.missing();
         private List<SubscriptionCredit> subscriptionCredit;
-        private JsonField<Long> unbilledUsage = JsonField.missing();
-        private JsonField<String> unitPrice = JsonField.missing();
-        private JsonField<Currency> unitPriceCurrency = JsonField.missing();
+        private Long unbilledUsage;
+        private UnitPrice unitPrice;
         private Long upcomingCredit;
         private UsageAtZero usageAtZero;
+        private Long usageOnlyCredit;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * When <code>balance</code> and <code>unbilled_usage</code> were computed. They follow
-         * usage within a few seconds while the balance is near zero or a threshold, and within a
-         * minute otherwise.
+         * When <code>balance</code> and <code>unbilled_usage</code> were computed.
          *
-         * @param asOf the value, null to send an explicit {@code null}
+         * @param asOf the value
          * @return this builder
          */
         public Builder asOf(OffsetDateTime asOf) {
-            this.asOf = JsonField.ofNullable(asOf);
+            this.asOf = asOf;
             return this;
         }
 
         /**
-         * Automatic top-up of the credit that applies to ALL charges; absent when never set.
+         * Its automatic top-up; absent when none is set.
          *
-         * @param autoTopUp the value, null to send an explicit {@code null}
+         * @param autoTopUp the value
          * @return this builder
          */
         public Builder autoTopUp(AutoTopUp autoTopUp) {
-            this.autoTopUp = JsonField.ofNullable(autoTopUp);
+            this.autoTopUp = autoTopUp;
             return this;
         }
 
         /**
-         * What the customer has left: <code>credit_on_account</code> minus the part of <code>
-         * unbilled_usage</code> that credit will pay. Never negative: usage beyond the credit stays
-         * in <code>unbilled_usage</code>, to be invoiced. Low-balance alerts use it; automatic
-         * top-ups watch only its part that pays any charge (credit that belongs to no subscription
-         * and is not limited to usage or products). Absent, with <code>unbilled_usage</code> and
-         * <code>as_of</code>, until the customer's usage has been priced once. With <code>
-         * subscription_id</code>: the credit that subscription can spend once every subscription's
-         * unbilled usage is paid, minus its own unbilled usage no credit pays (negative then), as
-         * <code>GET /wallets/check</code> reads it. Credit restricted to products it is not charged
-         * for is left out. Credit that belongs to no subscription counts in the balance of every
-         * subscription that can use it (see <code>shared_balance</code>): never add subscriptions'
-         * balances up.
+         * <code>credit_on_account</code> less the part of <code>unbilled_usage</code> credit will
+         * pay; never negative. Absent until the customer's usage was priced once.
          *
-         * @param balance the value, null to send an explicit {@code null}
+         * @param balance the value
          * @return this builder
          */
         public Builder balance(Long balance) {
-            this.balance = JsonField.ofNullable(balance);
+            this.balance = balance;
             return this;
         }
 
         /**
-         * The ledger total: credit granted and effective, not yet applied to an invoice or expired,
-         * whatever it applies to. Usage not invoiced yet is not deducted (see <code>balance</code>
-         * ).
+         * Credit granted, in effect, not applied to an invoice nor expired; usage not invoiced yet
+         * is not deducted (see <code>balance</code>).
          *
          * @param creditOnAccount the value
          * @return this builder
@@ -536,55 +446,52 @@ public final class Wallet {
         }
 
         /**
-         * The part of <code>credit_on_account</code> that pays only usage charges.
+         * The credit unit; absent for a currency.
          *
-         * @param creditOnAccountUsageOnly the value
+         * @param creditUnit the value
          * @return this builder
          */
-        public Builder creditOnAccountUsageOnly(Long creditOnAccountUsageOnly) {
-            this.creditOnAccountUsageOnly = creditOnAccountUsageOnly;
-            return this;
-        }
-
-        /**
-         * The credit unit (its code) the wallet holds; absent for a currency.
-         *
-         * @param creditUnit the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder creditUnit(String creditUnit) {
-            this.creditUnit = JsonField.ofNullable(creditUnit);
+        public Builder creditUnit(CreditUnitRef creditUnit) {
+            this.creditUnit = creditUnit;
             return this;
         }
 
         /**
          * Decimal places of <code>credit_unit</code>: amounts are integers of 10^-precision credit.
          *
-         * @param creditUnitPrecision the value, null to send an explicit {@code null}
+         * @param creditUnitPrecision the value
          * @return this builder
          */
         public Builder creditUnitPrecision(Integer creditUnitPrecision) {
-            this.creditUnitPrecision = JsonField.ofNullable(creditUnitPrecision);
+            this.creditUnitPrecision = creditUnitPrecision;
             return this;
         }
 
         /**
          * Absent for a credit unit wallet.
          *
-         * @param currency the value, null to send an explicit {@code null}
+         * @param currency the value
          * @return this builder
          */
-        public Builder currency(Currency currency) {
-            this.currency = JsonField.ofNullable(currency);
+        public Builder currency(String currency) {
+            this.currency = currency;
             return this;
         }
 
         /**
-         * Ascending, distinct, at most 5. <code>wallet.balance_low</code> fires once when <code>
-         * balance</code> falls below one; a drop below several at once fires once, for the lowest.
-         * All credit counts, including credit that belongs to a subscription or is limited to usage
-         * or products, which <code>wallet.depleted</code> leaves out: a wallet can be depleted
-         * without an alert firing.
+         * Usage is refused once the credit is used up, for one active subscription at least.
+         *
+         * @param deniesAtZero the value
+         * @return this builder
+         */
+        public Builder deniesAtZero(Boolean deniesAtZero) {
+            this.deniesAtZero = deniesAtZero;
+            return this;
+        }
+
+        /**
+         * Balances sending <code>wallet.balance_low</code> once crossed downward; ascending, at
+         * most 5.
          *
          * @param lowBalanceThresholds the value
          * @return this builder
@@ -609,33 +516,8 @@ public final class Wallet {
         }
 
         /**
-         * Usage stops as soon as the credit is used up, for at least one active subscription: by
-         * <code>usage_at_zero</code>, or by the plan of a subscription charging usage in this
-         * wallet.
-         *
-         * @param pausesAtZero the value
-         * @return this builder
-         */
-        public Builder pausesAtZero(Boolean pausesAtZero) {
-            this.pausesAtZero = pausesAtZero;
-            return this;
-        }
-
-        /**
-         * With <code>subscription_id</code> only: the part of <code>balance</code> that belongs to
-         * no subscription, which the customer's other subscriptions can spend too.
-         *
-         * @param sharedBalance the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder sharedBalance(Long sharedBalance) {
-            this.sharedBalance = JsonField.ofNullable(sharedBalance);
-            return this;
-        }
-
-        /**
-         * The part of <code>credit_on_account</code> that belongs to a subscription, which only
-         * that subscription's charges can use, per subscription. The rest pays any subscription.
+         * The part of <code>credit_on_account</code> only one subscription can use, per
+         * subscription.
          *
          * @param subscriptionCredit the value
          * @return this builder
@@ -660,42 +542,24 @@ public final class Wallet {
         }
 
         /**
-         * Usage recorded and priced but not invoiced yet, tax included, in minor units: what the
-         * next invoices will charge for it, paid from credit as far as the credit goes. With <code>
-         * subscription_id</code>, that subscription's usage only; other subscriptions' usage paid
-         * from shared credit still lowers <code>balance</code>.
+         * Usage priced but not invoiced yet, tax included.
          *
-         * @param unbilledUsage the value, null to send an explicit {@code null}
+         * @param unbilledUsage the value
          * @return this builder
          */
         public Builder unbilledUsage(Long unbilledUsage) {
-            this.unbilledUsage = JsonField.ofNullable(unbilledUsage);
+            this.unbilledUsage = unbilledUsage;
             return this;
         }
 
         /**
-         * Credit unit wallets: the price this customer agreed for one credit, in major units of
-         * <code>unit_price_currency</code>, as a decimal string (e.g. "0.0008"). Purchases and
-         * automatic top-ups in that currency charge it instead of the list price, unless a purchase
-         * sets its own <code>unit_price</code>. Absent: the list price applies.
+         * A credit unit wallet: the customer's agreed price per credit; the list price when absent.
          *
-         * @param unitPrice the value, null to send an explicit {@code null}
+         * @param unitPrice the value
          * @return this builder
          */
-        public Builder unitPrice(String unitPrice) {
-            this.unitPrice = JsonField.ofNullable(unitPrice);
-            return this;
-        }
-
-        /**
-         * The currency of <code>unit_price</code>: the customer's currency when it was set. Absent
-         * with it.
-         *
-         * @param unitPriceCurrency the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder unitPriceCurrency(Currency unitPriceCurrency) {
-            this.unitPriceCurrency = JsonField.ofNullable(unitPriceCurrency);
+        public Builder unitPrice(UnitPrice unitPrice) {
+            this.unitPrice = unitPrice;
             return this;
         }
 
@@ -711,16 +575,34 @@ public final class Wallet {
         }
 
         /**
-         * What this customer's usage does once the credit a subscription can use for it is used up
-         * (its own credit, credit that belongs to no subscription, and credit limited to the
-         * product: the <code>balance</code> of <code>GET /wallets/check</code>). <code>FOLLOW_PLAN
-         * </code> applies the "when credit runs out" rule of each subscription's plan.
+         * What the customer's usage does once the credit runs out, as set for this customer.
          *
          * @param usageAtZero the value
          * @return this builder
          */
         public Builder usageAtZero(UsageAtZero usageAtZero) {
             this.usageAtZero = usageAtZero;
+            return this;
+        }
+
+        /**
+         * What the customer's usage does once the credit runs out, as set for this customer.
+         *
+         * @param usageAtZero the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder usageAtZero(String usageAtZero) {
+            return usageAtZero(UsageAtZero.of(usageAtZero));
+        }
+
+        /**
+         * The part of <code>credit_on_account</code> that pays only usage charges.
+         *
+         * @param usageOnlyCredit the value
+         * @return this builder
+         */
+        public Builder usageOnlyCredit(Long usageOnlyCredit) {
+            this.usageOnlyCredit = usageOnlyCredit;
             return this;
         }
 
@@ -766,12 +648,12 @@ public final class Wallet {
          */
         public Wallet build() {
             Utils.checkRequired(creditOnAccount, "credit_on_account");
-            Utils.checkRequired(creditOnAccountUsageOnly, "credit_on_account_usage_only");
+            Utils.checkRequired(deniesAtZero, "denies_at_zero");
             Utils.checkRequired(lowBalanceThresholds, "low_balance_thresholds");
-            Utils.checkRequired(pausesAtZero, "pauses_at_zero");
             Utils.checkRequired(subscriptionCredit, "subscription_credit");
             Utils.checkRequired(upcomingCredit, "upcoming_credit");
             Utils.checkRequired(usageAtZero, "usage_at_zero");
+            Utils.checkRequired(usageOnlyCredit, "usage_only_credit");
             return new Wallet(this);
         }
     }

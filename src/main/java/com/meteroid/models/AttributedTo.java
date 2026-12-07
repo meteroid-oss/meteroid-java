@@ -21,23 +21,23 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * <code>customer</code>: the customer's own subscriptions bill every event. <code>type</code>: the
- * subscriptions of the resource whose key the event carries (<code>property</code>, else the type's
- * keys, canonical first) bill it; events naming no subscribed resource go to the customer's own
- * subscriptions.
+ * Whose subscriptions bill the metric's events. <code>customer</code>: the customer's own. <code>
+ * resource_type</code>: the subscriptions of the resource whose key the event carries (<code>
+ * property</code>, else the type's keys, canonical first); an event naming no subscribed resource
+ * goes to the customer's own.
  *
- * <p>One of the variants below, told apart by {@code kind}. A value this version of the SDK does
+ * <p>One of the variants below, told apart by {@code type}. A value this version of the SDK does
  * not know parses as {@link Unrecognized}, which keeps its properties.
  */
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
         include = JsonTypeInfo.As.EXISTING_PROPERTY,
-        property = "kind",
+        property = "type",
         visible = true,
         defaultImpl = AttributedTo.Unrecognized.class)
 @JsonSubTypes({
     @JsonSubTypes.Type(value = AttributedTo.Customer.class, name = "customer"),
-    @JsonSubTypes.Type(value = AttributedTo.Type.class, name = "type")
+    @JsonSubTypes.Type(value = AttributedTo.ResourceType.class, name = "resource_type")
 })
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -52,10 +52,10 @@ public abstract class AttributedTo {
     /**
      * The discriminator value identifying this variant.
      *
-     * @return the {@code kind} value
+     * @return the {@code type} value
      */
-    @JsonProperty("kind")
-    public abstract String kind();
+    @JsonProperty("type")
+    public abstract String type();
 
     /**
      * Whether this is the {@code customer} variant.
@@ -76,29 +76,29 @@ public abstract class AttributedTo {
         if (this instanceof Customer) {
             return (Customer) this;
         }
-        throw new IllegalStateException("not the customer variant: " + kind());
+        throw new IllegalStateException("not the customer variant: " + type());
     }
 
     /**
-     * Whether this is the {@code type} variant.
+     * Whether this is the {@code resource_type} variant.
      *
      * @return whether it is
      */
-    public final boolean isType() {
-        return this instanceof Type;
+    public final boolean isResourceType() {
+        return this instanceof ResourceType;
     }
 
     /**
-     * This value as the {@code type} variant.
+     * This value as the {@code resource_type} variant.
      *
      * @return the variant
      * @throws IllegalStateException if this is another variant
      */
-    public final Type asType() {
-        if (this instanceof Type) {
-            return (Type) this;
+    public final ResourceType asResourceType() {
+        if (this instanceof ResourceType) {
+            return (ResourceType) this;
         }
-        throw new IllegalStateException("not the type variant: " + kind());
+        throw new IllegalStateException("not the resource_type variant: " + type());
     }
 
     /**
@@ -120,7 +120,7 @@ public abstract class AttributedTo {
         if (this instanceof Unrecognized) {
             return (Unrecognized) this;
         }
-        throw new IllegalStateException("not a known variant: " + kind());
+        throw new IllegalStateException("not a known variant: " + type());
     }
 
     /**
@@ -144,15 +144,15 @@ public abstract class AttributedTo {
          * @param value the variant
          * @return the result
          */
-        R visitCustomer(AttributedToCustomerVariant value);
+        R visitCustomer(CustomerAttribution value);
 
         /**
-         * Visits the {@code type} variant.
+         * Visits the {@code resource_type} variant.
          *
          * @param value the variant
          * @return the result
          */
-        R visitType(AttributedToTypeVariant value);
+        R visitResourceType(ResourceTypeAttribution value);
 
         /**
          * Visits a variant this version of the SDK does not know.
@@ -163,7 +163,7 @@ public abstract class AttributedTo {
          */
         default R visitUnknown(Unrecognized value) {
             throw new com.meteroid.exceptions.InvalidDataException(
-                    "unknown AttributedTo variant: " + value.kind());
+                    "unknown AttributedTo variant: " + value.type());
         }
     }
 
@@ -191,8 +191,8 @@ public abstract class AttributedTo {
     @JsonTypeName("customer")
     public static final class Customer extends AttributedTo {
         @JsonUnwrapped
-        @JsonIgnoreProperties(value = "kind", allowSetters = true)
-        private AttributedToCustomerVariant data;
+        @JsonIgnoreProperties(value = "type", allowSetters = true)
+        private CustomerAttribution data;
 
         private Customer() {}
 
@@ -201,7 +201,7 @@ public abstract class AttributedTo {
          *
          * @param data the value of the variant
          */
-        public Customer(AttributedToCustomerVariant data) {
+        public Customer(CustomerAttribution data) {
             this.data = Objects.requireNonNull(data, "data");
         }
 
@@ -211,13 +211,13 @@ public abstract class AttributedTo {
          * @param data the value of the variant
          * @return the variant
          */
-        public static Customer of(AttributedToCustomerVariant data) {
+        public static Customer of(CustomerAttribution data) {
             return new Customer(data);
         }
 
         @Override
-        @JsonProperty("kind")
-        public String kind() {
+        @JsonProperty("type")
+        public String type() {
             return "customer";
         }
 
@@ -226,7 +226,7 @@ public abstract class AttributedTo {
          *
          * @return the value
          */
-        public AttributedToCustomerVariant data() {
+        public CustomerAttribution data() {
             return data;
         }
 
@@ -258,21 +258,21 @@ public abstract class AttributedTo {
         }
     }
 
-    /** The {@code type} variant. */
-    @JsonTypeName("type")
-    public static final class Type extends AttributedTo {
+    /** The {@code resource_type} variant. */
+    @JsonTypeName("resource_type")
+    public static final class ResourceType extends AttributedTo {
         @JsonUnwrapped
-        @JsonIgnoreProperties(value = "kind", allowSetters = true)
-        private AttributedToTypeVariant data;
+        @JsonIgnoreProperties(value = "type", allowSetters = true)
+        private ResourceTypeAttribution data;
 
-        private Type() {}
+        private ResourceType() {}
 
         /**
          * The variant holding {@code data}.
          *
          * @param data the value of the variant
          */
-        public Type(AttributedToTypeVariant data) {
+        public ResourceType(ResourceTypeAttribution data) {
             this.data = Objects.requireNonNull(data, "data");
         }
 
@@ -282,14 +282,14 @@ public abstract class AttributedTo {
          * @param data the value of the variant
          * @return the variant
          */
-        public static Type of(AttributedToTypeVariant data) {
-            return new Type(data);
+        public static ResourceType of(ResourceTypeAttribution data) {
+            return new ResourceType(data);
         }
 
         @Override
-        @JsonProperty("kind")
-        public String kind() {
-            return "type";
+        @JsonProperty("type")
+        public String type() {
+            return "resource_type";
         }
 
         /**
@@ -297,7 +297,7 @@ public abstract class AttributedTo {
          *
          * @return the value
          */
-        public AttributedToTypeVariant data() {
+        public ResourceTypeAttribution data() {
             return data;
         }
 
@@ -309,7 +309,7 @@ public abstract class AttributedTo {
             if (o == null || getClass() != o.getClass()) {
                 return false;
             }
-            Type that = (Type) o;
+            ResourceType that = (ResourceType) o;
             return Objects.equals(data, that.data);
         }
 
@@ -320,18 +320,18 @@ public abstract class AttributedTo {
 
         @Override
         public String toString() {
-            return "Type{" + "data=" + data + "}";
+            return "ResourceType{" + "data=" + data + "}";
         }
 
         @Override
         public <R> R accept(Visitor<R> visitor) {
-            return visitor.visitType(data);
+            return visitor.visitResourceType(data);
         }
     }
 
     /** A variant this version of the SDK does not know. */
     public static final class Unrecognized extends AttributedTo {
-        @JsonProperty("kind")
+        @JsonProperty("type")
         private String discriminator;
 
         private final Map<String, JsonNode> properties = new LinkedHashMap<>();
@@ -339,8 +339,8 @@ public abstract class AttributedTo {
         private Unrecognized() {}
 
         @Override
-        @JsonProperty("kind")
-        public String kind() {
+        @JsonProperty("type")
+        public String type() {
             return discriminator;
         }
 

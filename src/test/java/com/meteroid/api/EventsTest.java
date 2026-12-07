@@ -11,14 +11,18 @@ class EventsTest {
 
     @Test
     void ingest() throws Exception {
-        PerseidMock mock = new PerseidMock(200, "application/json", "{}");
+        PerseidMock mock =
+                new PerseidMock(
+                        200,
+                        "application/json",
+                        "{\"accepted\":-9007199254740993,\"rejected\":[{\"event_id\":\"sample\",\"index\":-9007199254740993,\"message\":\"sample\",\"path\":\"sample\"}]}");
         mock.client
                 .events()
                 .ingest(
                         PerseidMock.decode(
-                                com.meteroid.models.IngestEventsRequest.class,
-                                "{\"events\":[{\"code\":\"sample\",\"customer_id\":\"sample\",\"event_id\":\"sample\"}]}"));
-        assertEquals(List.of("POST /api/v1/events/ingest"), mock.requests);
+                                com.meteroid.models.IngestEvents.class,
+                                "{\"events\":[{\"code\":\"sample\",\"customer\":\"sample\",\"event_id\":\"sample\"}]}"));
+        assertEquals(List.of("POST /api/v2/events/ingest"), mock.requests);
     }
 
     @Test
@@ -31,11 +35,11 @@ class EventsTest {
         mock.client
                 .events()
                 .amend(
-                        "event_id",
+                        "id",
                         PerseidMock.decode(
-                                com.meteroid.models.AmendEventRequest.class,
-                                "{\"properties\":{\"alpha\":\"sample\"},\"timestamp\":\"2023-12-31T23:59:59.999-05:30\"}"));
-        assertEquals(List.of("POST /api/v1/events/event_id/amend"), mock.requests);
+                                com.meteroid.models.AmendEvent.class,
+                                "{\"customer\":\"sample\",\"properties\":{\"alpha\":\"sample\"},\"timestamp\":\"2024-03-15T10:30:45.123+02:00\"}"));
+        assertEquals(List.of("POST /api/v2/events/id/amend"), mock.requests);
     }
 
     @Test
@@ -48,8 +52,9 @@ class EventsTest {
         mock.client
                 .events()
                 .voidEvent(
-                        "event_id",
-                        PerseidMock.decode(com.meteroid.models.VoidEventRequest.class, "{}"));
-        assertEquals(List.of("POST /api/v1/events/event_id/void"), mock.requests);
+                        "id",
+                        PerseidMock.decode(
+                                com.meteroid.models.VoidEvent.class, "{\"customer\":\"sample\"}"));
+        assertEquals(List.of("POST /api/v2/events/id/void"), mock.requests);
     }
 }

@@ -9,19 +9,21 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A code customers redeem: it gives its own discount or promotional credit, or a catalog offer,
+ * fixed when it is created.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -29,9 +31,11 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class Coupon {
-    @JsonProperty("archived_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> archivedAt = JsonField.missing();
+    @JsonProperty("applies_to")
+    private CouponAppliesTo appliesTo;
+
+    @JsonProperty("archived")
+    private Boolean archived;
 
     @JsonProperty("code")
     private String code;
@@ -40,62 +44,73 @@ public final class Coupon {
     private OffsetDateTime createdAt;
 
     @JsonProperty("description")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> description = JsonField.missing();
+    private String description;
 
     @JsonProperty("disabled")
     private Boolean disabled;
 
     @JsonProperty("discount")
+    @JsonInclude(JsonInclude.Include.ALWAYS)
     private CouponDiscount discount;
 
-    @JsonProperty("duration_months")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> durationMonths = JsonField.missing();
+    @JsonProperty("duration")
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private DurationModel duration;
+
+    @JsonProperty("eligibility")
+    private CouponEligibility eligibility;
 
     @JsonProperty("expires_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> expiresAt = JsonField.missing();
+    private OffsetDateTime expiresAt;
 
     @JsonProperty("id")
     private String id;
 
-    @JsonProperty("plan_ids")
-    private List<String> planIds;
+    @JsonProperty("last_redemption_at")
+    private OffsetDateTime lastRedemptionAt;
 
-    @JsonProperty("recurring_value")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> recurringValue = JsonField.missing();
+    @JsonProperty("offer")
+    @JsonInclude(JsonInclude.Include.ALWAYS)
+    private OfferRef offer;
 
     @JsonProperty("redemption_count")
     private Integer redemptionCount;
 
     @JsonProperty("redemption_limit")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> redemptionLimit = JsonField.missing();
+    private Integer redemptionLimit;
 
     @JsonProperty("reusable")
     private Boolean reusable;
+
+    @JsonProperty("updated_at")
+    private OffsetDateTime updatedAt;
+
+    @JsonProperty("valid_from")
+    private OffsetDateTime validFrom;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private Coupon() {}
 
     private Coupon(Builder builder) {
-        this.archivedAt = builder.archivedAt;
+        this.appliesTo = builder.appliesTo;
+        this.archived = builder.archived;
         this.code = builder.code;
         this.createdAt = builder.createdAt;
         this.description = builder.description;
         this.disabled = builder.disabled;
         this.discount = builder.discount;
-        this.durationMonths = builder.durationMonths;
+        this.duration = builder.duration;
+        this.eligibility = builder.eligibility;
         this.expiresAt = builder.expiresAt;
         this.id = builder.id;
-        this.planIds = Utils.copyList(builder.planIds);
-        this.recurringValue = builder.recurringValue;
+        this.lastRedemptionAt = builder.lastRedemptionAt;
+        this.offer = builder.offer;
         this.redemptionCount = builder.redemptionCount;
         this.redemptionLimit = builder.redemptionLimit;
         this.reusable = builder.reusable;
+        this.updatedAt = builder.updatedAt;
+        this.validFrom = builder.validFrom;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -115,38 +130,49 @@ public final class Coupon {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.archivedAt = archivedAt;
+        builder.appliesTo = appliesTo;
+        builder.archived = archived;
         builder.code = code;
         builder.createdAt = createdAt;
         builder.description = description;
         builder.disabled = disabled;
         builder.discount = discount;
-        builder.durationMonths = durationMonths;
+        builder.duration = duration;
+        builder.eligibility = eligibility;
         builder.expiresAt = expiresAt;
         builder.id = id;
-        builder.planIds = Utils.mutableList(planIds);
-        builder.recurringValue = recurringValue;
+        builder.lastRedemptionAt = lastRedemptionAt;
+        builder.offer = offer;
         builder.redemptionCount = redemptionCount;
         builder.redemptionLimit = redemptionLimit;
         builder.reusable = reusable;
+        builder.updatedAt = updatedAt;
+        builder.validFrom = validFrom;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The {@code archived_at} property.
+     * The plans and add-ons it may be redeemed with.
      *
-     * @return the value, empty when unset or null
+     * @return the value, never null
      */
-    public Optional<OffsetDateTime> archivedAt() {
-        return archivedAt.asOptional();
+    public CouponAppliesTo appliesTo() {
+        return Utils.required(appliesTo, "applies_to");
     }
 
     /**
-     * A promotional-credit (<code>CREDIT</code>) code is stored upper-case; other codes as written.
-     * A code is redeemed by the coupon with exactly that code, else by the only live coupon equal
-     * to it ignoring the case of ASCII letters; several such coupons and no exact match make it
-     * ambiguous.
+     * Archived: no longer redeemable, its code free for a new coupon.
+     *
+     * @return the value, never null
+     */
+    public Boolean archived() {
+        return Utils.required(archived, "archived");
+    }
+
+    /**
+     * What customers redeem: exactly, else ignoring the case of ASCII letters when one live coupon
+     * matches so. A promotional credit code is stored upper-case.
      *
      * @return the value, never null
      */
@@ -166,14 +192,14 @@ public final class Coupon {
     /**
      * The {@code description} property.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<String> description() {
-        return description.asOptional();
+        return Optional.ofNullable(description);
     }
 
     /**
-     * The {@code disabled} property.
+     * Not redeemable until enabled again; its redemptions keep what they were given.
      *
      * @return the value, never null
      */
@@ -182,33 +208,41 @@ public final class Coupon {
     }
 
     /**
-     * The {@code discount} property.
+     * What it takes off; null for a coupon giving an offer.
      *
-     * @return the value, never null
+     * @return the value, empty when null
      */
-    public CouponDiscount discount() {
-        return Utils.required(discount, "discount");
+    public Optional<CouponDiscount> discount() {
+        return Optional.ofNullable(discount);
     }
 
     /**
-     * Applies to billing periods starting within this many months of the first paid period: one
-     * whose service period (not invoice date) starts before that start plus these months. A free
-     * trial counts none; redemptions keep theirs. Neither this nor <code>recurring_value</code>:
-     * forever.
+     * How long it discounts a subscription it is redeemed on; null for promotional credit and a
+     * coupon giving an offer (its grants have their windows).
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
-    public Optional<Integer> durationMonths() {
-        return durationMonths.asOptional();
+    public Optional<DurationModel> duration() {
+        return Optional.ofNullable(duration);
     }
 
     /**
-     * The {@code expires_at} property.
+     * Absent: anyone with the code.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
+     */
+    public Optional<CouponEligibility> eligibility() {
+        return Optional.ofNullable(eligibility);
+    }
+
+    /**
+     * Not redeemable from then on; its redemptions keep what they were given. Absent: it never
+     * expires.
+     *
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> expiresAt() {
-        return expiresAt.asOptional();
+        return Optional.ofNullable(expiresAt);
     }
 
     /**
@@ -221,26 +255,25 @@ public final class Coupon {
     }
 
     /**
-     * The {@code plan_ids} property.
+     * Absent: never redeemed.
      *
-     * @return the value, never null
+     * @return the value, empty when unset
      */
-    public List<String> planIds() {
-        return Utils.required(planIds, "plan_ids");
+    public Optional<OffsetDateTime> lastRedemptionAt() {
+        return Optional.ofNullable(lastRedemptionAt);
     }
 
     /**
-     * Invoices it discounts on a subscription, for coupons made before <code>duration_months</code>
-     * .
+     * The catalog offer it gives; null for a coupon with a discount of its own.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when null
      */
-    public Optional<Integer> recurringValue() {
-        return recurringValue.asOptional();
+    public Optional<OfferRef> offer() {
+        return Optional.ofNullable(offer);
     }
 
     /**
-     * The {@code redemption_count} property.
+     * How many times it was redeemed.
      *
      * @return the value, never null
      */
@@ -249,21 +282,39 @@ public final class Coupon {
     }
 
     /**
-     * The {@code redemption_limit} property.
+     * How many subscriptions may redeem it; none: no limit.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<Integer> redemptionLimit() {
-        return redemptionLimit.asOptional();
+        return Optional.ofNullable(redemptionLimit);
     }
 
     /**
-     * The {@code reusable} property.
+     * One customer may redeem it more than once.
      *
      * @return the value, never null
      */
     public Boolean reusable() {
         return Utils.required(reusable, "reusable");
+    }
+
+    /**
+     * The {@code updated_at} property.
+     *
+     * @return the value, never null
+     */
+    public OffsetDateTime updatedAt() {
+        return Utils.required(updatedAt, "updated_at");
+    }
+
+    /**
+     * Not redeemable before; none: from its creation.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<OffsetDateTime> validFrom() {
+        return Optional.ofNullable(validFrom);
     }
 
     /**
@@ -294,48 +345,58 @@ public final class Coupon {
             return false;
         }
         Coupon that = (Coupon) o;
-        return Objects.equals(archivedAt, that.archivedAt)
+        return Objects.equals(appliesTo, that.appliesTo)
+                && Objects.equals(archived, that.archived)
                 && Objects.equals(code, that.code)
                 && Objects.equals(createdAt, that.createdAt)
                 && Objects.equals(description, that.description)
                 && Objects.equals(disabled, that.disabled)
                 && Objects.equals(discount, that.discount)
-                && Objects.equals(durationMonths, that.durationMonths)
+                && Objects.equals(duration, that.duration)
+                && Objects.equals(eligibility, that.eligibility)
                 && Objects.equals(expiresAt, that.expiresAt)
                 && Objects.equals(id, that.id)
-                && Objects.equals(planIds, that.planIds)
-                && Objects.equals(recurringValue, that.recurringValue)
+                && Objects.equals(lastRedemptionAt, that.lastRedemptionAt)
+                && Objects.equals(offer, that.offer)
                 && Objects.equals(redemptionCount, that.redemptionCount)
                 && Objects.equals(redemptionLimit, that.redemptionLimit)
                 && Objects.equals(reusable, that.reusable)
+                && Objects.equals(updatedAt, that.updatedAt)
+                && Objects.equals(validFrom, that.validFrom)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
-                archivedAt,
+                appliesTo,
+                archived,
                 code,
                 createdAt,
                 description,
                 disabled,
                 discount,
-                durationMonths,
+                duration,
+                eligibility,
                 expiresAt,
                 id,
-                planIds,
-                recurringValue,
+                lastRedemptionAt,
+                offer,
                 redemptionCount,
                 redemptionLimit,
                 reusable,
+                updatedAt,
+                validFrom,
                 additionalProperties);
     }
 
     @Override
     public String toString() {
         return "Coupon{"
-                + "archivedAt="
-                + archivedAt
+                + "appliesTo="
+                + appliesTo
+                + ", archived="
+                + archived
                 + ", code="
                 + code
                 + ", createdAt="
@@ -346,22 +407,28 @@ public final class Coupon {
                 + disabled
                 + ", discount="
                 + discount
-                + ", durationMonths="
-                + durationMonths
+                + ", duration="
+                + duration
+                + ", eligibility="
+                + eligibility
                 + ", expiresAt="
                 + expiresAt
                 + ", id="
                 + id
-                + ", planIds="
-                + planIds
-                + ", recurringValue="
-                + recurringValue
+                + ", lastRedemptionAt="
+                + lastRedemptionAt
+                + ", offer="
+                + offer
                 + ", redemptionCount="
                 + redemptionCount
                 + ", redemptionLimit="
                 + redemptionLimit
                 + ", reusable="
                 + reusable
+                + ", updatedAt="
+                + updatedAt
+                + ", validFrom="
+                + validFrom
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -369,40 +436,53 @@ public final class Coupon {
 
     /** Builds {@link Coupon}. */
     public static final class Builder {
-        private JsonField<OffsetDateTime> archivedAt = JsonField.missing();
+        private CouponAppliesTo appliesTo;
+        private Boolean archived;
         private String code;
         private OffsetDateTime createdAt;
-        private JsonField<String> description = JsonField.missing();
+        private String description;
         private Boolean disabled;
         private CouponDiscount discount;
-        private JsonField<Integer> durationMonths = JsonField.missing();
-        private JsonField<OffsetDateTime> expiresAt = JsonField.missing();
+        private DurationModel duration;
+        private CouponEligibility eligibility;
+        private OffsetDateTime expiresAt;
         private String id;
-        private List<String> planIds;
-        private JsonField<Integer> recurringValue = JsonField.missing();
+        private OffsetDateTime lastRedemptionAt;
+        private OfferRef offer;
         private Integer redemptionCount;
-        private JsonField<Integer> redemptionLimit = JsonField.missing();
+        private Integer redemptionLimit;
         private Boolean reusable;
+        private OffsetDateTime updatedAt;
+        private OffsetDateTime validFrom;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code archived_at} property.
+         * The plans and add-ons it may be redeemed with.
          *
-         * @param archivedAt the value, null to send an explicit {@code null}
+         * @param appliesTo the value
          * @return this builder
          */
-        public Builder archivedAt(OffsetDateTime archivedAt) {
-            this.archivedAt = JsonField.ofNullable(archivedAt);
+        public Builder appliesTo(CouponAppliesTo appliesTo) {
+            this.appliesTo = appliesTo;
             return this;
         }
 
         /**
-         * A promotional-credit (<code>CREDIT</code>) code is stored upper-case; other codes as
-         * written. A code is redeemed by the coupon with exactly that code, else by the only live
-         * coupon equal to it ignoring the case of ASCII letters; several such coupons and no exact
-         * match make it ambiguous.
+         * Archived: no longer redeemable, its code free for a new coupon.
+         *
+         * @param archived the value
+         * @return this builder
+         */
+        public Builder archived(Boolean archived) {
+            this.archived = archived;
+            return this;
+        }
+
+        /**
+         * What customers redeem: exactly, else ignoring the case of ASCII letters when one live
+         * coupon matches so. A promotional credit code is stored upper-case.
          *
          * @param code the value
          * @return this builder
@@ -426,16 +506,16 @@ public final class Coupon {
         /**
          * The {@code description} property.
          *
-         * @param description the value, null to send an explicit {@code null}
+         * @param description the value
          * @return this builder
          */
         public Builder description(String description) {
-            this.description = JsonField.ofNullable(description);
+            this.description = description;
             return this;
         }
 
         /**
-         * The {@code disabled} property.
+         * Not redeemable until enabled again; its redemptions keep what they were given.
          *
          * @param disabled the value
          * @return this builder
@@ -446,7 +526,7 @@ public final class Coupon {
         }
 
         /**
-         * The {@code discount} property.
+         * What it takes off; null for a coupon giving an offer.
          *
          * @param discount the value
          * @return this builder
@@ -457,27 +537,37 @@ public final class Coupon {
         }
 
         /**
-         * Applies to billing periods starting within this many months of the first paid period: one
-         * whose service period (not invoice date) starts before that start plus these months. A
-         * free trial counts none; redemptions keep theirs. Neither this nor <code>recurring_value
-         * </code>: forever.
+         * How long it discounts a subscription it is redeemed on; null for promotional credit and a
+         * coupon giving an offer (its grants have their windows).
          *
-         * @param durationMonths the value, null to send an explicit {@code null}
+         * @param duration the value
          * @return this builder
          */
-        public Builder durationMonths(Integer durationMonths) {
-            this.durationMonths = JsonField.ofNullable(durationMonths);
+        public Builder duration(DurationModel duration) {
+            this.duration = duration;
             return this;
         }
 
         /**
-         * The {@code expires_at} property.
+         * Absent: anyone with the code.
          *
-         * @param expiresAt the value, null to send an explicit {@code null}
+         * @param eligibility the value
+         * @return this builder
+         */
+        public Builder eligibility(CouponEligibility eligibility) {
+            this.eligibility = eligibility;
+            return this;
+        }
+
+        /**
+         * Not redeemable from then on; its redemptions keep what they were given. Absent: it never
+         * expires.
+         *
+         * @param expiresAt the value
          * @return this builder
          */
         public Builder expiresAt(OffsetDateTime expiresAt) {
-            this.expiresAt = JsonField.ofNullable(expiresAt);
+            this.expiresAt = expiresAt;
             return this;
         }
 
@@ -493,44 +583,29 @@ public final class Coupon {
         }
 
         /**
-         * The {@code plan_ids} property.
+         * Absent: never redeemed.
          *
-         * @param planIds the value
+         * @param lastRedemptionAt the value
          * @return this builder
          */
-        public Builder planIds(List<String> planIds) {
-            this.planIds = Utils.mutableList(planIds);
+        public Builder lastRedemptionAt(OffsetDateTime lastRedemptionAt) {
+            this.lastRedemptionAt = lastRedemptionAt;
             return this;
         }
 
         /**
-         * Adds an item to {@code plan_ids}.
+         * The catalog offer it gives; null for a coupon with a discount of its own.
          *
-         * @param item the item
+         * @param offer the value
          * @return this builder
          */
-        public Builder addPlanIdsItem(String item) {
-            if (this.planIds == null) {
-                this.planIds = new ArrayList<>();
-            }
-            this.planIds.add(item);
+        public Builder offer(OfferRef offer) {
+            this.offer = offer;
             return this;
         }
 
         /**
-         * Invoices it discounts on a subscription, for coupons made before <code>duration_months
-         * </code>.
-         *
-         * @param recurringValue the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder recurringValue(Integer recurringValue) {
-            this.recurringValue = JsonField.ofNullable(recurringValue);
-            return this;
-        }
-
-        /**
-         * The {@code redemption_count} property.
+         * How many times it was redeemed.
          *
          * @param redemptionCount the value
          * @return this builder
@@ -541,24 +616,46 @@ public final class Coupon {
         }
 
         /**
-         * The {@code redemption_limit} property.
+         * How many subscriptions may redeem it; none: no limit.
          *
-         * @param redemptionLimit the value, null to send an explicit {@code null}
+         * @param redemptionLimit the value
          * @return this builder
          */
         public Builder redemptionLimit(Integer redemptionLimit) {
-            this.redemptionLimit = JsonField.ofNullable(redemptionLimit);
+            this.redemptionLimit = redemptionLimit;
             return this;
         }
 
         /**
-         * The {@code reusable} property.
+         * One customer may redeem it more than once.
          *
          * @param reusable the value
          * @return this builder
          */
         public Builder reusable(Boolean reusable) {
             this.reusable = reusable;
+            return this;
+        }
+
+        /**
+         * The {@code updated_at} property.
+         *
+         * @param updatedAt the value
+         * @return this builder
+         */
+        public Builder updatedAt(OffsetDateTime updatedAt) {
+            this.updatedAt = updatedAt;
+            return this;
+        }
+
+        /**
+         * Not redeemable before; none: from its creation.
+         *
+         * @param validFrom the value
+         * @return this builder
+         */
+        public Builder validFrom(OffsetDateTime validFrom) {
+            this.validFrom = validFrom;
             return this;
         }
 
@@ -603,14 +700,15 @@ public final class Coupon {
          * @throws IllegalStateException when a required property is not set
          */
         public Coupon build() {
+            Utils.checkRequired(appliesTo, "applies_to");
+            Utils.checkRequired(archived, "archived");
             Utils.checkRequired(code, "code");
             Utils.checkRequired(createdAt, "created_at");
             Utils.checkRequired(disabled, "disabled");
-            Utils.checkRequired(discount, "discount");
             Utils.checkRequired(id, "id");
-            Utils.checkRequired(planIds, "plan_ids");
             Utils.checkRequired(redemptionCount, "redemption_count");
             Utils.checkRequired(reusable, "reusable");
+            Utils.checkRequired(updatedAt, "updated_at");
             return new Coupon(this);
         }
     }

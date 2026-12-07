@@ -1,23 +1,32 @@
 // this file is @generated
 package com.meteroid.api;
 
+import com.meteroid.models.Order;
+
+import java.time.OffsetDateTime;
 import java.util.Objects;
 import java.util.Optional;
 
 /** Optional parameters of {@code list}, immutable: build them with {@link #builder()}. */
 public final class CustomersListOptions {
-    private final String orderBy;
-    private final Integer page;
-    private final Integer perPage;
     private final String search;
-    private final Boolean archived;
+    private final Boolean includeArchived;
+    private final OffsetDateTime updatedAfter;
+    private final OffsetDateTime createdAfter;
+    private final OffsetDateTime createdBefore;
+    private final Integer limit;
+    private final String after;
+    private final Order order;
 
     private CustomersListOptions(Builder builder) {
-        this.orderBy = builder.orderBy;
-        this.page = builder.page;
-        this.perPage = builder.perPage;
         this.search = builder.search;
-        this.archived = builder.archived;
+        this.includeArchived = builder.includeArchived;
+        this.updatedAfter = builder.updatedAfter;
+        this.createdAfter = builder.createdAfter;
+        this.createdBefore = builder.createdBefore;
+        this.limit = builder.limit;
+        this.after = builder.after;
+        this.order = builder.order;
     }
 
     /**
@@ -45,45 +54,19 @@ public final class CustomersListOptions {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.orderBy = orderBy;
-        builder.page = page;
-        builder.perPage = perPage;
         builder.search = search;
-        builder.archived = archived;
+        builder.includeArchived = includeArchived;
+        builder.updatedAfter = updatedAfter;
+        builder.createdAfter = createdAfter;
+        builder.createdBefore = createdBefore;
+        builder.limit = limit;
+        builder.after = after;
+        builder.order = order;
         return builder;
     }
 
     /**
-     * Sort order. Format: <code>column.direction</code>. Allowed columns: <code>name</code>, <code>
-     * email</code>, <code>alias</code>, <code>created_at</code>. Direction: <code>asc</code> or
-     * <code>desc</code>. Default: <code>created_at.desc</code>.
-     *
-     * @return the value, empty when unset
-     */
-    public Optional<String> orderBy() {
-        return Optional.ofNullable(orderBy);
-    }
-
-    /**
-     * Page number (0-indexed)
-     *
-     * @return the value, empty when unset
-     */
-    public Optional<Integer> page() {
-        return Optional.ofNullable(page);
-    }
-
-    /**
-     * Number of items per page
-     *
-     * @return the value, empty when unset
-     */
-    public Optional<Integer> perPage() {
-        return Optional.ofNullable(perPage);
-    }
-
-    /**
-     * The {@code search} parameter.
+     * Matched anywhere in the name, the external id or the email, ignoring case.
      *
      * @return the value, empty when unset
      */
@@ -92,12 +75,71 @@ public final class CustomersListOptions {
     }
 
     /**
-     * Flattened into the list's query, a value reads as text: parsed from it.
+     * The archived customers too; <code>false</code> by default.
      *
      * @return the value, empty when unset
      */
-    public Optional<Boolean> archived() {
-        return Optional.ofNullable(archived);
+    public Optional<Boolean> includeArchived() {
+        return Optional.ofNullable(includeArchived);
+    }
+
+    /**
+     * Only those changed after this moment (RFC 3339), to sync changes since a last read. A change
+     * can commit under a time earlier than one already read: ask from the latest <code>updated_at
+     * </code> read minus 5 minutes, and skip what reads again unchanged.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<OffsetDateTime> updatedAfter() {
+        return Optional.ofNullable(updatedAfter);
+    }
+
+    /**
+     * Only those created after this moment (RFC 3339).
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<OffsetDateTime> createdAfter() {
+        return Optional.ofNullable(createdAfter);
+    }
+
+    /**
+     * Only those created before this moment (RFC 3339).
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<OffsetDateTime> createdBefore() {
+        return Optional.ofNullable(createdBefore);
+    }
+
+    /**
+     * How many items, 1 to 100; 20 by default.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Integer> limit() {
+        return Optional.ofNullable(limit);
+    }
+
+    /**
+     * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it back
+     * as is, with the same filters and <code>order</code>: pages never repeat or skip an item as
+     * the list changes. A cursor from another list is refused (<code>422 validation_failed</code>,
+     * <code>invalid</code> at <code>after</code>).
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<String> after() {
+        return Optional.ofNullable(after);
+    }
+
+    /**
+     * <code>desc</code>, newest first (the default), or <code>asc</code>, oldest first.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Order> order() {
+        return Optional.ofNullable(order);
     }
 
     @Override
@@ -109,81 +151,66 @@ public final class CustomersListOptions {
             return false;
         }
         CustomersListOptions that = (CustomersListOptions) o;
-        return Objects.equals(orderBy, that.orderBy)
-                && Objects.equals(page, that.page)
-                && Objects.equals(perPage, that.perPage)
-                && Objects.equals(search, that.search)
-                && Objects.equals(archived, that.archived);
+        return Objects.equals(search, that.search)
+                && Objects.equals(includeArchived, that.includeArchived)
+                && Objects.equals(updatedAfter, that.updatedAfter)
+                && Objects.equals(createdAfter, that.createdAfter)
+                && Objects.equals(createdBefore, that.createdBefore)
+                && Objects.equals(limit, that.limit)
+                && Objects.equals(after, that.after)
+                && Objects.equals(order, that.order);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(orderBy, page, perPage, search, archived);
+        return Objects.hash(
+                search,
+                includeArchived,
+                updatedAfter,
+                createdAfter,
+                createdBefore,
+                limit,
+                after,
+                order);
     }
 
     @Override
     public String toString() {
         return "CustomersListOptions{"
-                + "orderBy="
-                + orderBy
-                + ", page="
-                + page
-                + ", perPage="
-                + perPage
-                + ", search="
+                + "search="
                 + search
-                + ", archived="
-                + archived
+                + ", includeArchived="
+                + includeArchived
+                + ", updatedAfter="
+                + updatedAfter
+                + ", createdAfter="
+                + createdAfter
+                + ", createdBefore="
+                + createdBefore
+                + ", limit="
+                + limit
+                + ", after="
+                + after
+                + ", order="
+                + order
                 + "}";
     }
 
     /** Builds {@link CustomersListOptions}. */
     public static final class Builder {
-        private String orderBy;
-        private Integer page;
-        private Integer perPage;
         private String search;
-        private Boolean archived;
+        private Boolean includeArchived;
+        private OffsetDateTime updatedAfter;
+        private OffsetDateTime createdAfter;
+        private OffsetDateTime createdBefore;
+        private Integer limit;
+        private String after;
+        private Order order;
 
         private Builder() {}
 
         /**
-         * Sort order. Format: <code>column.direction</code>. Allowed columns: <code>name</code>,
-         * <code>email</code>, <code>alias</code>, <code>created_at</code>. Direction: <code>asc
-         * </code> or <code>desc</code>. Default: <code>created_at.desc</code>.
-         *
-         * @param orderBy the value, null to leave it out
-         * @return this builder
-         */
-        public Builder orderBy(String orderBy) {
-            this.orderBy = orderBy;
-            return this;
-        }
-
-        /**
-         * Page number (0-indexed)
-         *
-         * @param page the value, null to leave it out
-         * @return this builder
-         */
-        public Builder page(Integer page) {
-            this.page = page;
-            return this;
-        }
-
-        /**
-         * Number of items per page
-         *
-         * @param perPage the value, null to leave it out
-         * @return this builder
-         */
-        public Builder perPage(Integer perPage) {
-            this.perPage = perPage;
-            return this;
-        }
-
-        /**
-         * The {@code search} parameter.
+         * Matched anywhere in the name, the external id or the email, ignoring case.
          *
          * @param search the value, null to leave it out
          * @return this builder
@@ -194,13 +221,84 @@ public final class CustomersListOptions {
         }
 
         /**
-         * Flattened into the list's query, a value reads as text: parsed from it.
+         * The archived customers too; <code>false</code> by default.
          *
-         * @param archived the value, null to leave it out
+         * @param includeArchived the value, null to leave it out
          * @return this builder
          */
-        public Builder archived(Boolean archived) {
-            this.archived = archived;
+        public Builder includeArchived(Boolean includeArchived) {
+            this.includeArchived = includeArchived;
+            return this;
+        }
+
+        /**
+         * Only those changed after this moment (RFC 3339), to sync changes since a last read. A
+         * change can commit under a time earlier than one already read: ask from the latest <code>
+         * updated_at</code> read minus 5 minutes, and skip what reads again unchanged.
+         *
+         * @param updatedAfter the value, null to leave it out
+         * @return this builder
+         */
+        public Builder updatedAfter(OffsetDateTime updatedAfter) {
+            this.updatedAfter = updatedAfter;
+            return this;
+        }
+
+        /**
+         * Only those created after this moment (RFC 3339).
+         *
+         * @param createdAfter the value, null to leave it out
+         * @return this builder
+         */
+        public Builder createdAfter(OffsetDateTime createdAfter) {
+            this.createdAfter = createdAfter;
+            return this;
+        }
+
+        /**
+         * Only those created before this moment (RFC 3339).
+         *
+         * @param createdBefore the value, null to leave it out
+         * @return this builder
+         */
+        public Builder createdBefore(OffsetDateTime createdBefore) {
+            this.createdBefore = createdBefore;
+            return this;
+        }
+
+        /**
+         * How many items, 1 to 100; 20 by default.
+         *
+         * @param limit the value, null to leave it out
+         * @return this builder
+         */
+        public Builder limit(Integer limit) {
+            this.limit = limit;
+            return this;
+        }
+
+        /**
+         * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it
+         * back as is, with the same filters and <code>order</code>: pages never repeat or skip an
+         * item as the list changes. A cursor from another list is refused (<code>
+         * 422 validation_failed</code>, <code>invalid</code> at <code>after</code>).
+         *
+         * @param after the value, null to leave it out
+         * @return this builder
+         */
+        public Builder after(String after) {
+            this.after = after;
+            return this;
+        }
+
+        /**
+         * <code>desc</code>, newest first (the default), or <code>asc</code>, oldest first.
+         *
+         * @param order the value, null to leave it out
+         * @return this builder
+         */
+        public Builder order(Order order) {
+            this.order = order;
             return this;
         }
 

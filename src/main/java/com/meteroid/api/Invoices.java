@@ -5,18 +5,21 @@ import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
 import com.meteroid.internal.MeteroidHttpClient;
 import com.meteroid.internal.Utils;
-import com.meteroid.models.EInvoicingStatus;
+import com.meteroid.models.CreateInvoice;
 import com.meteroid.models.Invoice;
-import com.meteroid.models.InvoiceCustomPropertiesRequest;
-import com.meteroid.models.InvoiceListResponse;
+import com.meteroid.models.InvoiceList;
+import com.meteroid.models.InvoicePaymentLink;
 import com.meteroid.models.InvoiceStatus;
-import com.meteroid.models.RecordInvoicePaymentRequest;
-import com.meteroid.models.Transaction;
+import com.meteroid.models.MarkPaid;
+import com.meteroid.models.Order;
+import com.meteroid.models.PaymentStatus;
+import com.meteroid.models.UpdateInvoice;
 import com.meteroid.streaming.BinaryResponse;
 
 import okhttp3.Headers;
 import okhttp3.HttpUrl;
 
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Objects;
 
@@ -61,7 +64,11 @@ public final class Invoices {
     }
 
     /**
-     * List invoices with optional filtering by customer, subscription, or status.
+     * List invoices
+     *
+     * <p>The tenant's invoices, newest first unless <code>order=asc</code>, paged by cursor,
+     * without what is read on a single one (lines, payments, credit notes). An invoice merged into
+     * a consolidated one is listed under its subscription only.
      *
      * @return the page: the response body, its items and the way to the next pages
      */
@@ -70,7 +77,11 @@ public final class Invoices {
     }
 
     /**
-     * List invoices with optional filtering by customer, subscription, or status.
+     * List invoices
+     *
+     * <p>The tenant's invoices, newest first unless <code>order=asc</code>, paged by cursor,
+     * without what is read on a single one (lines, payments, credit notes). An invoice merged into
+     * a consolidated one is listed under its subscription only.
      *
      * @param options the optional parameters
      * @return the page: the response body, its items and the way to the next pages
@@ -80,7 +91,11 @@ public final class Invoices {
     }
 
     /**
-     * List invoices with optional filtering by customer, subscription, or status.
+     * List invoices
+     *
+     * <p>The tenant's invoices, newest first unless <code>order=asc</code>, paged by cursor,
+     * without what is read on a single one (lines, payments, credit notes). An invoice merged into
+     * a consolidated one is listed under its subscription only.
      *
      * @param requestOptions headers, timeout and retries of this call
      * @return the page: the response body, its items and the way to the next pages
@@ -90,7 +105,11 @@ public final class Invoices {
     }
 
     /**
-     * List invoices with optional filtering by customer, subscription, or status.
+     * List invoices
+     *
+     * <p>The tenant's invoices, newest first unless <code>order=asc</code>, paged by cursor,
+     * without what is read on a single one (lines, payments, credit notes). An invoice merged into
+     * a consolidated one is listed under its subscription only.
      *
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
@@ -101,478 +120,911 @@ public final class Invoices {
         return pageOfList(exchangeList(options, requestOptions).send(), options, requestOptions);
     }
 
-    MeteroidHttpClient.Exchange<InvoiceListResponse> exchangeList(
+    MeteroidHttpClient.Exchange<InvoiceList> exchangeList(
             final InvoicesListOptions options, final RequestOptions requestOptions) {
         Objects.requireNonNull(options, "options");
-        HttpUrl.Builder url = client.newUrlBuilder().addPathSegments("api/v1/invoices");
-        String value1 = options.customerId().orElse(null);
+        HttpUrl.Builder url = client.newUrlBuilder().addPathSegments("api/v2/invoices");
+        String value1 = options.customer().orElse(null);
         if (value1 != null) {
-            url.addQueryParameter("customer_id", value1);
+            url.addQueryParameter("customer", value1);
         }
-        String value2 = options.subscriptionId().orElse(null);
+        String value2 = options.subscription().orElse(null);
         if (value2 != null) {
-            url.addQueryParameter("subscription_id", value2);
+            url.addQueryParameter("subscription", value2);
         }
-        List<InvoiceStatus> value3 = options.statuses().orElse(null);
+        List<InvoiceStatus> value3 = options.status().orElse(null);
         if (value3 != null) {
-            Utils.addExplodedQueryParameter(url, "statuses", value3);
+            Utils.addExplodedQueryParameter(url, "status", value3);
         }
-        EInvoicingStatus value4 = options.einvoicingStatus().orElse(null);
+        List<PaymentStatus> value4 = options.paymentStatus().orElse(null);
         if (value4 != null) {
-            url.addQueryParameter("einvoicing_status", Utils.serializeQueryParam(value4));
+            Utils.addExplodedQueryParameter(url, "payment_status", value4);
         }
-        String value5 = options.orderBy().orElse(null);
+        String value5 = options.currency().orElse(null);
         if (value5 != null) {
-            url.addQueryParameter("order_by", value5);
+            url.addQueryParameter("currency", value5);
         }
-        Integer value6 = options.page().orElse(null);
+        OffsetDateTime value6 = options.issuedAfter().orElse(null);
         if (value6 != null) {
-            url.addQueryParameter("page", Utils.serializeQueryParam(value6));
+            url.addQueryParameter("issued_after", Utils.serializeQueryParam(value6));
         }
-        Integer value7 = options.perPage().orElse(null);
+        OffsetDateTime value7 = options.updatedAfter().orElse(null);
         if (value7 != null) {
-            url.addQueryParameter("per_page", Utils.serializeQueryParam(value7));
+            url.addQueryParameter("updated_after", Utils.serializeQueryParam(value7));
+        }
+        OffsetDateTime value8 = options.createdAfter().orElse(null);
+        if (value8 != null) {
+            url.addQueryParameter("created_after", Utils.serializeQueryParam(value8));
+        }
+        OffsetDateTime value9 = options.createdBefore().orElse(null);
+        if (value9 != null) {
+            url.addQueryParameter("created_before", Utils.serializeQueryParam(value9));
+        }
+        Integer value10 = options.limit().orElse(null);
+        if (value10 != null) {
+            url.addQueryParameter("limit", Utils.serializeQueryParam(value10));
+        }
+        String value11 = options.after().orElse(null);
+        if (value11 != null) {
+            url.addQueryParameter("after", value11);
+        }
+        Order value12 = options.order().orElse(null);
+        if (value12 != null) {
+            url.addQueryParameter("order", Utils.serializeQueryParam(value12));
         }
         return client.call("GET", url.build())
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
+                        "400",
                         "401",
+                        "403",
+                        "422",
                         "429",
                         "500",
-                        "503",
-                        "default")
+                        "503")
                 .options(requestOptions)
-                .returning(InvoiceListResponse.class);
+                .returning(InvoiceList.class);
     }
 
     private InvoicesListPage pageOfList(
-            InvoiceListResponse response,
+            InvoiceList response,
             final InvoicesListOptions options,
             final RequestOptions requestOptions) {
         List<Invoice> items = itemsOfList(response);
-        Integer next = nextOfList(response, items, options.page().orElse(0));
+        String next = nextOfList(response, items, options.after().orElse(null));
         return new InvoicesListPage(
                 response,
                 items,
                 next == null
                         ? null
-                        : () -> list(options.toBuilder().page(next).build(), requestOptions));
+                        : () -> list(options.toBuilder().after(next).build(), requestOptions));
     }
 
-    static List<Invoice> itemsOfList(InvoiceListResponse response) {
+    static List<Invoice> itemsOfList(InvoiceList response) {
         return Utils.optional(response.data()).orElse(List.of());
     }
 
     /** The parameter of the page after {@code response}, null after the last one. */
-    static Integer nextOfList(InvoiceListResponse response, List<Invoice> items, Integer current) {
-        if (items.isEmpty()) {
+    static String nextOfList(InvoiceList response, List<Invoice> items, String current) {
+        if (items.isEmpty() || !Utils.optional(response.hasMore()).orElse(true)) {
             return null;
         }
-        long pages =
-                Utils.optional(response.paginationMeta())
-                        .flatMap(v2 -> Utils.optional(v2.totalPages()))
-                        .map(Number::longValue)
-                        .orElse(Long.MAX_VALUE);
-        if (current - 0 + 1 >= pages) {
-            return null;
-        }
-        return current + 1;
+        String next = Utils.optional(response.nextCursor()).map(Object::toString).orElse(null);
+        return next == null || next.isEmpty() || next.equals(current) ? null : next;
     }
 
     /**
-     * Get invoice
+     * Create a one-off invoice
      *
-     * <p>Retrieve a single invoice with its payment transactions.
+     * <p>An invoice written by hand to a customer, beside any subscription: its lines priced as
+     * <code>quantity × unit_price</code>, each taxed at its <code>tax_rate</code>, totalled by the
+     * store as the dashboard's editor prices them. A draft unless <code>status: finalized</code>,
+     * which issues it at once. An <code>Idempotency-Key</code> is required: a retry never bills
+     * twice.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
+     * @param idempotencyKey the {@code Idempotency-Key} required parameter
+     * @param createInvoice the request body
      * @return the response body
      */
-    public Invoice retrieve(final String invoiceId) {
-        return retrieve(invoiceId, RequestOptions.none());
+    public Invoice create(final String idempotencyKey, final CreateInvoice createInvoice) {
+        return create(idempotencyKey, createInvoice, RequestOptions.none());
     }
 
     /**
-     * Get invoice
+     * Create a one-off invoice
      *
-     * <p>Retrieve a single invoice with its payment transactions.
+     * <p>An invoice written by hand to a customer, beside any subscription: its lines priced as
+     * <code>quantity × unit_price</code>, each taxed at its <code>tax_rate</code>, totalled by the
+     * store as the dashboard's editor prices them. A draft unless <code>status: finalized</code>,
+     * which issues it at once. An <code>Idempotency-Key</code> is required: a retry never bills
+     * twice.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
+     * @param idempotencyKey the {@code Idempotency-Key} required parameter
+     * @param createInvoice the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public Invoice retrieve(final String invoiceId, final RequestOptions requestOptions) {
-        return exchangeRetrieve(invoiceId, requestOptions).send();
+    public Invoice create(
+            final String idempotencyKey,
+            final CreateInvoice createInvoice,
+            final RequestOptions requestOptions) {
+        return exchangeCreate(idempotencyKey, createInvoice, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<Invoice> exchangeCreate(
+            final String idempotencyKey,
+            final CreateInvoice createInvoice,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(idempotencyKey, "Idempotency-Key");
+        Objects.requireNonNull(createInvoice, "body");
+        HttpUrl url = client.newUrlBuilder().addPathSegments("api/v2/invoices").build();
+        Headers.Builder headers = new Headers.Builder();
+        headers.set("Idempotency-Key", Utils.serializeQueryParam(idempotencyKey));
+        return client.call("POST", url)
+                .headers(headers.build())
+                .json(createInvoice)
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(Invoice.class);
+    }
+
+    /**
+     * Get an invoice
+     *
+     * <p>With its lines as they were billed (tiers, packages, dimension rates and levels as
+     * sublines), its taxes, coupons, payments and credit notes. A draft reads as it would be issued
+     * today.
+     *
+     * @param id the {@code id} path parameter
+     * @return the response body
+     */
+    public Invoice retrieve(final String id) {
+        return retrieve(id, RequestOptions.none());
+    }
+
+    /**
+     * Get an invoice
+     *
+     * <p>With its lines as they were billed (tiers, packages, dimension rates and levels as
+     * sublines), its taxes, coupons, payments and credit notes. A draft reads as it would be issued
+     * today.
+     *
+     * @param id the {@code id} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Invoice retrieve(final String id, final RequestOptions requestOptions) {
+        return exchangeRetrieve(id, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<Invoice> exchangeRetrieve(
-            final String invoiceId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(invoiceId, "invoice_id");
+            final String id, final RequestOptions requestOptions) {
+        Objects.requireNonNull(id, "id");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/invoices")
-                        .addPathSegment(Utils.pathSegment("invoice_id", invoiceId))
+                        .addPathSegments("api/v2/invoices")
+                        .addPathSegment(Utils.pathSegment("id", id))
                         .build();
         return client.call("GET", url)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
-                        "401",
-                        "404",
-                        "429",
-                        "500",
-                        "503",
-                        "default")
-                .options(requestOptions)
-                .returning(Invoice.class);
-    }
-
-    /**
-     * Update invoice custom properties
-     *
-     * <p>Merge custom property values onto an invoice (send a key with <code>null</code> to remove
-     * it). Values are validated against the tenant's <code>INVOICE</code> property definitions.
-     * Allowed at any status — custom properties are external workflow metadata and stay editable
-     * after the invoice is finalized.
-     *
-     * @param invoiceId the {@code invoice_id} path parameter
-     * @param invoiceCustomPropertiesRequest the request body
-     * @return the response body
-     */
-    public Invoice updateCustomProperties(
-            final String invoiceId,
-            final InvoiceCustomPropertiesRequest invoiceCustomPropertiesRequest) {
-        return updateCustomProperties(
-                invoiceId, invoiceCustomPropertiesRequest, RequestOptions.none());
-    }
-
-    /**
-     * Update invoice custom properties
-     *
-     * <p>Merge custom property values onto an invoice (send a key with <code>null</code> to remove
-     * it). Values are validated against the tenant's <code>INVOICE</code> property definitions.
-     * Allowed at any status — custom properties are external workflow metadata and stay editable
-     * after the invoice is finalized.
-     *
-     * @param invoiceId the {@code invoice_id} path parameter
-     * @param invoiceCustomPropertiesRequest the request body
-     * @param requestOptions headers, timeout and retries of this call
-     * @return the response body
-     */
-    public Invoice updateCustomProperties(
-            final String invoiceId,
-            final InvoiceCustomPropertiesRequest invoiceCustomPropertiesRequest,
-            final RequestOptions requestOptions) {
-        return exchangeUpdateCustomProperties(
-                        invoiceId, invoiceCustomPropertiesRequest, requestOptions)
-                .send();
-    }
-
-    MeteroidHttpClient.Exchange<Invoice> exchangeUpdateCustomProperties(
-            final String invoiceId,
-            final InvoiceCustomPropertiesRequest invoiceCustomPropertiesRequest,
-            final RequestOptions requestOptions) {
-        Objects.requireNonNull(invoiceId, "invoice_id");
-        Objects.requireNonNull(invoiceCustomPropertiesRequest, "body");
-        HttpUrl url =
-                client.newUrlBuilder()
-                        .addPathSegments("api/v1/invoices")
-                        .addPathSegment(Utils.pathSegment("invoice_id", invoiceId))
-                        .addPathSegments("custom-properties")
-                        .build();
-        return client.call("PATCH", url)
-                .json(invoiceCustomPropertiesRequest)
-                .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
                         "400",
                         "401",
+                        "403",
                         "404",
                         "429",
                         "500",
-                        "503",
-                        "default")
+                        "503")
                 .options(requestOptions)
                 .returning(Invoice.class);
     }
 
     /**
-     * Download invoice PDF
+     * Update an invoice
      *
-     * <p>Download the PDF document for an invoice.
+     * <p>A JSON merge patch. Custom properties change at any status. On a draft, the lines, memo,
+     * purchase order and due date change too: <code>lines</code> is the whole list, kept lines
+     * named by <code>id</code>, each priced as <code>quantity × unit_price</code>. The draft then
+     * finalizes from these lines, no longer from usage. Refused while a payment of the draft is in
+     * progress, and on a draft billing usage in credits.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
-     * @return the response body, streamed as it arrives: close it
+     * @param id the {@code id} path parameter
+     * @param updateInvoice the request body
+     * @return the response body
      */
-    public BinaryResponse download(final String invoiceId) {
-        return download(invoiceId, RequestOptions.none());
+    public Invoice update(final String id, final UpdateInvoice updateInvoice) {
+        return update(id, updateInvoice, RequestOptions.none());
     }
 
     /**
-     * Download invoice PDF
+     * Update an invoice
      *
-     * <p>Download the PDF document for an invoice.
+     * <p>A JSON merge patch. Custom properties change at any status. On a draft, the lines, memo,
+     * purchase order and due date change too: <code>lines</code> is the whole list, kept lines
+     * named by <code>id</code>, each priced as <code>quantity × unit_price</code>. The draft then
+     * finalizes from these lines, no longer from usage. Refused while a payment of the draft is in
+     * progress, and on a draft billing usage in credits.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
+     * @param id the {@code id} path parameter
+     * @param updateInvoice the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Invoice update(
+            final String id,
+            final UpdateInvoice updateInvoice,
+            final RequestOptions requestOptions) {
+        return exchangeUpdate(id, updateInvoice, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<Invoice> exchangeUpdate(
+            final String id,
+            final UpdateInvoice updateInvoice,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(updateInvoice, "body");
+        HttpUrl url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/invoices")
+                        .addPathSegment(Utils.pathSegment("id", id))
+                        .build();
+        return client.call("PATCH", url)
+                .json(updateInvoice)
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(Invoice.class);
+    }
+
+    /**
+     * Finalize a draft
+     *
+     * <p>Issues it now: priced a last time, numbered, dated, then sent and collected as its
+     * subscription or customer says. Its PDF follows shortly (<code>files.pdf</code>).
+     *
+     * @param id the {@code id} path parameter
+     * @return the response body
+     */
+    public Invoice finalizeInvoice(final String id) {
+        return finalizeInvoice(id, InvoicesFinalizeOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Finalize a draft
+     *
+     * <p>Issues it now: priced a last time, numbered, dated, then sent and collected as its
+     * subscription or customer says. Its PDF follows shortly (<code>files.pdf</code>).
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public Invoice finalizeInvoice(final String id, final InvoicesFinalizeOptions options) {
+        return finalizeInvoice(id, options, RequestOptions.none());
+    }
+
+    /**
+     * Finalize a draft
+     *
+     * <p>Issues it now: priced a last time, numbered, dated, then sent and collected as its
+     * subscription or customer says. Its PDF follows shortly (<code>files.pdf</code>).
+     *
+     * @param id the {@code id} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Invoice finalizeInvoice(final String id, final RequestOptions requestOptions) {
+        return finalizeInvoice(id, InvoicesFinalizeOptions.none(), requestOptions);
+    }
+
+    /**
+     * Finalize a draft
+     *
+     * <p>Issues it now: priced a last time, numbered, dated, then sent and collected as its
+     * subscription or customer says. Its PDF follows shortly (<code>files.pdf</code>).
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Invoice finalizeInvoice(
+            final String id,
+            final InvoicesFinalizeOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeFinalize(id, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<Invoice> exchangeFinalize(
+            final String id,
+            final InvoicesFinalizeOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(options, "options");
+        HttpUrl url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/invoices")
+                        .addPathSegment(Utils.pathSegment("id", id))
+                        .addPathSegments("finalize")
+                        .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
+        return client.call("POST", url)
+                .headers(headers.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(Invoice.class);
+    }
+
+    /**
+     * Mark an invoice paid
+     *
+     * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
+     * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
+     *
+     * @param id the {@code id} path parameter
+     * @param markPaid the request body
+     * @return the response body
+     */
+    public Invoice markPaid(final String id, final MarkPaid markPaid) {
+        return markPaid(id, markPaid, InvoicesMarkPaidOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Mark an invoice paid
+     *
+     * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
+     * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
+     *
+     * @param id the {@code id} path parameter
+     * @param markPaid the request body
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public Invoice markPaid(
+            final String id, final MarkPaid markPaid, final InvoicesMarkPaidOptions options) {
+        return markPaid(id, markPaid, options, RequestOptions.none());
+    }
+
+    /**
+     * Mark an invoice paid
+     *
+     * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
+     * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
+     *
+     * @param id the {@code id} path parameter
+     * @param markPaid the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Invoice markPaid(
+            final String id, final MarkPaid markPaid, final RequestOptions requestOptions) {
+        return markPaid(id, markPaid, InvoicesMarkPaidOptions.none(), requestOptions);
+    }
+
+    /**
+     * Mark an invoice paid
+     *
+     * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
+     * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
+     *
+     * @param id the {@code id} path parameter
+     * @param markPaid the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Invoice markPaid(
+            final String id,
+            final MarkPaid markPaid,
+            final InvoicesMarkPaidOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeMarkPaid(id, markPaid, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<Invoice> exchangeMarkPaid(
+            final String id,
+            final MarkPaid markPaid,
+            final InvoicesMarkPaidOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(options, "options");
+        Objects.requireNonNull(markPaid, "body");
+        HttpUrl url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/invoices")
+                        .addPathSegment(Utils.pathSegment("id", id))
+                        .addPathSegments("mark-paid")
+                        .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
+        return client.call("POST", url)
+                .headers(headers.build())
+                .json(markPaid)
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(Invoice.class);
+    }
+
+    /**
+     * Mark an invoice uncollectible
+     *
+     * <p>Writes off an issued invoice and stops its reminders. Marking it again changes nothing.
+     *
+     * @param id the {@code id} path parameter
+     * @return the response body
+     */
+    public Invoice markUncollectible(final String id) {
+        return markUncollectible(
+                id, InvoicesMarkUncollectibleOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Mark an invoice uncollectible
+     *
+     * <p>Writes off an issued invoice and stops its reminders. Marking it again changes nothing.
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public Invoice markUncollectible(
+            final String id, final InvoicesMarkUncollectibleOptions options) {
+        return markUncollectible(id, options, RequestOptions.none());
+    }
+
+    /**
+     * Mark an invoice uncollectible
+     *
+     * <p>Writes off an issued invoice and stops its reminders. Marking it again changes nothing.
+     *
+     * @param id the {@code id} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Invoice markUncollectible(final String id, final RequestOptions requestOptions) {
+        return markUncollectible(id, InvoicesMarkUncollectibleOptions.none(), requestOptions);
+    }
+
+    /**
+     * Mark an invoice uncollectible
+     *
+     * <p>Writes off an issued invoice and stops its reminders. Marking it again changes nothing.
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Invoice markUncollectible(
+            final String id,
+            final InvoicesMarkUncollectibleOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeMarkUncollectible(id, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<Invoice> exchangeMarkUncollectible(
+            final String id,
+            final InvoicesMarkUncollectibleOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(options, "options");
+        HttpUrl url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/invoices")
+                        .addPathSegment(Utils.pathSegment("id", id))
+                        .addPathSegments("mark-uncollectible")
+                        .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
+        return client.call("POST", url)
+                .headers(headers.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(Invoice.class);
+    }
+
+    /**
+     * Issue a payment link
+     *
+     * <p>The hosted page where the customer pays an issued, unpaid invoice, as in its email and
+     * PDF. Refused for a draft, void or written-off invoice (<code>invoice_not_finalized</code>),
+     * and for one paid, carried forward or consolidated (<code>conflict</code>). Safe to retry: it
+     * returns the same link while it lasts.
+     *
+     * @param id the {@code id} path parameter
+     * @return the response body
+     */
+    public InvoicePaymentLink createPaymentLink(final String id) {
+        return createPaymentLink(id, RequestOptions.none());
+    }
+
+    /**
+     * Issue a payment link
+     *
+     * <p>The hosted page where the customer pays an issued, unpaid invoice, as in its email and
+     * PDF. Refused for a draft, void or written-off invoice (<code>invoice_not_finalized</code>),
+     * and for one paid, carried forward or consolidated (<code>conflict</code>). Safe to retry: it
+     * returns the same link while it lasts.
+     *
+     * @param id the {@code id} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public InvoicePaymentLink createPaymentLink(
+            final String id, final RequestOptions requestOptions) {
+        return exchangeCreatePaymentLink(id, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<InvoicePaymentLink> exchangeCreatePaymentLink(
+            final String id, final RequestOptions requestOptions) {
+        Objects.requireNonNull(id, "id");
+        HttpUrl url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/invoices")
+                        .addPathSegment(Utils.pathSegment("id", id))
+                        .addPathSegments("payment-link")
+                        .build();
+        return client.call("POST", url)
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(InvoicePaymentLink.class);
+    }
+
+    /**
+     * Download an invoice's PDF <code>404</code> until it is generated, shortly after the invoice
+     * is issued: see <code>files.pdf</code>.
+     *
+     * @param id the {@code id} path parameter
+     * @return the response body, streamed as it arrives: close it
+     */
+    public BinaryResponse downloadPdf(final String id) {
+        return downloadPdf(id, RequestOptions.none());
+    }
+
+    /**
+     * Download an invoice's PDF <code>404</code> until it is generated, shortly after the invoice
+     * is issued: see <code>files.pdf</code>.
+     *
+     * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, streamed as it arrives: close it
      */
-    public BinaryResponse download(final String invoiceId, final RequestOptions requestOptions) {
-        return exchangeDownload(invoiceId, requestOptions).send();
+    public BinaryResponse downloadPdf(final String id, final RequestOptions requestOptions) {
+        return exchangeDownloadPdf(id, requestOptions).send();
     }
 
-    MeteroidHttpClient.Exchange<BinaryResponse> exchangeDownload(
-            final String invoiceId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(invoiceId, "invoice_id");
+    MeteroidHttpClient.Exchange<BinaryResponse> exchangeDownloadPdf(
+            final String id, final RequestOptions requestOptions) {
+        Objects.requireNonNull(id, "id");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/invoices")
-                        .addPathSegment(Utils.pathSegment("invoice_id", invoiceId))
-                        .addPathSegments("download")
+                        .addPathSegments("api/v2/invoices")
+                        .addPathSegment(Utils.pathSegment("id", id))
+                        .addPathSegments("pdf")
                         .build();
         return client.call("GET", url)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
+                        "400",
                         "401",
+                        "403",
                         "404",
                         "429",
                         "500",
-                        "503",
-                        "default")
+                        "503")
                 .options(requestOptions)
                 .returningBinary();
     }
 
     /**
-     * Mark an invoice as paid
+     * Refresh a draft
      *
-     * <p>Record an external payment for the entire remaining balance of a finalized invoice. The
-     * amount must match the remaining balance.
+     * <p>Prices the draft again against the usage, credits, coupons and tax as they are now (drafts
+     * are also refreshed in the background; this forces it, after late events for instance).
+     * Refused while a payment of it is in progress, or once it is merged into a consolidated
+     * invoice.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
-     * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @param recordInvoicePaymentRequest the request body
+     * @param id the {@code id} path parameter
      * @return the response body
      */
-    public Transaction markPaid(
-            final String invoiceId,
-            final String idempotencyKey,
-            final RecordInvoicePaymentRequest recordInvoicePaymentRequest) {
-        return markPaid(
-                invoiceId, idempotencyKey, recordInvoicePaymentRequest, RequestOptions.none());
+    public Invoice refresh(final String id) {
+        return refresh(id, InvoicesRefreshOptions.none(), RequestOptions.none());
     }
 
     /**
-     * Mark an invoice as paid
+     * Refresh a draft
      *
-     * <p>Record an external payment for the entire remaining balance of a finalized invoice. The
-     * amount must match the remaining balance.
+     * <p>Prices the draft again against the usage, credits, coupons and tax as they are now (drafts
+     * are also refreshed in the background; this forces it, after late events for instance).
+     * Refused while a payment of it is in progress, or once it is merged into a consolidated
+     * invoice.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
-     * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @param recordInvoicePaymentRequest the request body
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public Invoice refresh(final String id, final InvoicesRefreshOptions options) {
+        return refresh(id, options, RequestOptions.none());
+    }
+
+    /**
+     * Refresh a draft
+     *
+     * <p>Prices the draft again against the usage, credits, coupons and tax as they are now (drafts
+     * are also refreshed in the background; this forces it, after late events for instance).
+     * Refused while a payment of it is in progress, or once it is merged into a consolidated
+     * invoice.
+     *
+     * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public Transaction markPaid(
-            final String invoiceId,
-            final String idempotencyKey,
-            final RecordInvoicePaymentRequest recordInvoicePaymentRequest,
-            final RequestOptions requestOptions) {
-        return exchangeMarkPaid(
-                        invoiceId, idempotencyKey, recordInvoicePaymentRequest, requestOptions)
-                .send();
-    }
-
-    MeteroidHttpClient.Exchange<Transaction> exchangeMarkPaid(
-            final String invoiceId,
-            final String idempotencyKey,
-            final RecordInvoicePaymentRequest recordInvoicePaymentRequest,
-            final RequestOptions requestOptions) {
-        Objects.requireNonNull(invoiceId, "invoice_id");
-        Objects.requireNonNull(idempotencyKey, "Idempotency-Key");
-        Objects.requireNonNull(recordInvoicePaymentRequest, "body");
-        HttpUrl url =
-                client.newUrlBuilder()
-                        .addPathSegments("api/v1/invoices")
-                        .addPathSegment(Utils.pathSegment("invoice_id", invoiceId))
-                        .addPathSegments("mark-paid")
-                        .build();
-        Headers.Builder headers = new Headers.Builder();
-        headers.set("Idempotency-Key", Utils.serializeQueryParam(idempotencyKey));
-        return client.call("POST", url)
-                .headers(headers.build())
-                .json(recordInvoicePaymentRequest)
-                .errors(
-                        com.meteroid.models.RestErrorResponse.class,
-                        "400",
-                        "401",
-                        "403",
-                        "404",
-                        "409",
-                        "429",
-                        "500",
-                        "503",
-                        "default")
-                .options(requestOptions)
-                .returning(Transaction.class);
+    public Invoice refresh(final String id, final RequestOptions requestOptions) {
+        return refresh(id, InvoicesRefreshOptions.none(), requestOptions);
     }
 
     /**
-     * Mark an invoice as uncollectible
+     * Refresh a draft
      *
-     * <p>Transition a finalized invoice to uncollectible and stop its payment reminders.
+     * <p>Prices the draft again against the usage, credits, coupons and tax as they are now (drafts
+     * are also refreshed in the background; this forces it, after late events for instance).
+     * Refused while a payment of it is in progress, or once it is merged into a consolidated
+     * invoice.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
-     * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     */
-    public void markUncollectible(final String invoiceId, final String idempotencyKey) {
-        markUncollectible(invoiceId, idempotencyKey, RequestOptions.none());
-    }
-
-    /**
-     * Mark an invoice as uncollectible
-     *
-     * <p>Transition a finalized invoice to uncollectible and stop its payment reminders.
-     *
-     * @param invoiceId the {@code invoice_id} path parameter
-     * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @param requestOptions headers, timeout and retries of this call
-     */
-    public void markUncollectible(
-            final String invoiceId,
-            final String idempotencyKey,
-            final RequestOptions requestOptions) {
-        exchangeMarkUncollectible(invoiceId, idempotencyKey, requestOptions).send();
-    }
-
-    MeteroidHttpClient.Exchange<Void> exchangeMarkUncollectible(
-            final String invoiceId,
-            final String idempotencyKey,
-            final RequestOptions requestOptions) {
-        Objects.requireNonNull(invoiceId, "invoice_id");
-        Objects.requireNonNull(idempotencyKey, "Idempotency-Key");
-        HttpUrl url =
-                client.newUrlBuilder()
-                        .addPathSegments("api/v1/invoices")
-                        .addPathSegment(Utils.pathSegment("invoice_id", invoiceId))
-                        .addPathSegments("mark-uncollectible")
-                        .build();
-        Headers.Builder headers = new Headers.Builder();
-        headers.set("Idempotency-Key", Utils.serializeQueryParam(idempotencyKey));
-        return client.call("POST", url)
-                .headers(headers.build())
-                .errors(
-                        com.meteroid.models.RestErrorResponse.class,
-                        "400",
-                        "401",
-                        "403",
-                        "404",
-                        "409",
-                        "429",
-                        "500",
-                        "503",
-                        "default")
-                .options(requestOptions)
-                .returningNothing();
-    }
-
-    /**
-     * Refresh invoice
-     *
-     * <p>Recompute a draft invoice against current usage, credits, coupons and tax, and return it.
-     * Drafts are also refreshed periodically in the background; use this to force it, e.g. after
-     * ingesting late events. Rejected while a payment for the invoice is in progress or when the
-     * invoice was merged into a consolidated parent.
-     *
-     * @param invoiceId the {@code invoice_id} path parameter
-     * @return the response body
-     */
-    public Invoice refresh(final String invoiceId) {
-        return refresh(invoiceId, RequestOptions.none());
-    }
-
-    /**
-     * Refresh invoice
-     *
-     * <p>Recompute a draft invoice against current usage, credits, coupons and tax, and return it.
-     * Drafts are also refreshed periodically in the background; use this to force it, e.g. after
-     * ingesting late events. Rejected while a payment for the invoice is in progress or when the
-     * invoice was merged into a consolidated parent.
-     *
-     * @param invoiceId the {@code invoice_id} path parameter
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public Invoice refresh(final String invoiceId, final RequestOptions requestOptions) {
-        return exchangeRefresh(invoiceId, requestOptions).send();
+    public Invoice refresh(
+            final String id,
+            final InvoicesRefreshOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeRefresh(id, options, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<Invoice> exchangeRefresh(
-            final String invoiceId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(invoiceId, "invoice_id");
+            final String id,
+            final InvoicesRefreshOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(options, "options");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/invoices")
-                        .addPathSegment(Utils.pathSegment("invoice_id", invoiceId))
+                        .addPathSegments("api/v2/invoices")
+                        .addPathSegment(Utils.pathSegment("id", id))
                         .addPathSegments("refresh")
                         .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
         return client.call("POST", url)
+                .headers(headers.build())
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
                         "400",
                         "401",
+                        "403",
                         "404",
+                        "409",
+                        "422",
                         "429",
                         "500",
-                        "503",
-                        "default")
+                        "503")
                 .options(requestOptions)
                 .returning(Invoice.class);
     }
 
     /**
-     * Download invoice e-invoice XML
+     * Void an invoice
      *
-     * <p>Download the structured e-invoice (EN 16931 XML) issued with an invoice. For Factur-X the
-     * same XML is also embedded in the PDF.
+     * <p>Cancels an issued invoice: nothing more is collected on it, and what it billed is given
+     * back as the store voids it (credit it granted lapses).
      *
-     * @param invoiceId the {@code invoice_id} path parameter
-     * @return the response body, streamed as it arrives: close it
+     * @param id the {@code id} path parameter
+     * @return the response body
      */
-    public BinaryResponse downloadXml(final String invoiceId) {
-        return downloadXml(invoiceId, RequestOptions.none());
+    public Invoice voidInvoice(final String id) {
+        return voidInvoice(id, InvoicesVoidOptions.none(), RequestOptions.none());
     }
 
     /**
-     * Download invoice e-invoice XML
+     * Void an invoice
      *
-     * <p>Download the structured e-invoice (EN 16931 XML) issued with an invoice. For Factur-X the
-     * same XML is also embedded in the PDF.
+     * <p>Cancels an issued invoice: nothing more is collected on it, and what it billed is given
+     * back as the store voids it (credit it granted lapses).
      *
-     * @param invoiceId the {@code invoice_id} path parameter
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public Invoice voidInvoice(final String id, final InvoicesVoidOptions options) {
+        return voidInvoice(id, options, RequestOptions.none());
+    }
+
+    /**
+     * Void an invoice
+     *
+     * <p>Cancels an issued invoice: nothing more is collected on it, and what it billed is given
+     * back as the store voids it (credit it granted lapses).
+     *
+     * @param id the {@code id} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Invoice voidInvoice(final String id, final RequestOptions requestOptions) {
+        return voidInvoice(id, InvoicesVoidOptions.none(), requestOptions);
+    }
+
+    /**
+     * Void an invoice
+     *
+     * <p>Cancels an issued invoice: nothing more is collected on it, and what it billed is given
+     * back as the store voids it (credit it granted lapses).
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Invoice voidInvoice(
+            final String id,
+            final InvoicesVoidOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeVoid(id, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<Invoice> exchangeVoid(
+            final String id,
+            final InvoicesVoidOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(options, "options");
+        HttpUrl url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/invoices")
+                        .addPathSegment(Utils.pathSegment("id", id))
+                        .addPathSegments("void")
+                        .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
+        return client.call("POST", url)
+                .headers(headers.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(Invoice.class);
+    }
+
+    /**
+     * Download an invoice's e-invoice
+     *
+     * <p>The structured e-invoice (EN 16931 XML) issued with it; for Factur-X, the same XML is in
+     * the PDF. <code>404</code> when e-invoicing is off or the invoice could not be issued as one:
+     * see <code>einvoicing_status</code>.
+     *
+     * @param id the {@code id} path parameter
+     * @return the response body, streamed as it arrives: close it
+     */
+    public BinaryResponse downloadXml(final String id) {
+        return downloadXml(id, RequestOptions.none());
+    }
+
+    /**
+     * Download an invoice's e-invoice
+     *
+     * <p>The structured e-invoice (EN 16931 XML) issued with it; for Factur-X, the same XML is in
+     * the PDF. <code>404</code> when e-invoicing is off or the invoice could not be issued as one:
+     * see <code>einvoicing_status</code>.
+     *
+     * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, streamed as it arrives: close it
      */
-    public BinaryResponse downloadXml(final String invoiceId, final RequestOptions requestOptions) {
-        return exchangeDownloadXml(invoiceId, requestOptions).send();
+    public BinaryResponse downloadXml(final String id, final RequestOptions requestOptions) {
+        return exchangeDownloadXml(id, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<BinaryResponse> exchangeDownloadXml(
-            final String invoiceId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(invoiceId, "invoice_id");
+            final String id, final RequestOptions requestOptions) {
+        Objects.requireNonNull(id, "id");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/invoices")
-                        .addPathSegment(Utils.pathSegment("invoice_id", invoiceId))
+                        .addPathSegments("api/v2/invoices")
+                        .addPathSegment(Utils.pathSegment("id", id))
                         .addPathSegments("xml")
                         .build();
         return client.call("GET", url)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
+                        "400",
                         "401",
+                        "403",
                         "404",
                         "429",
                         "500",
-                        "503",
-                        "default")
+                        "503")
                 .options(requestOptions)
                 .returningBinary();
     }
@@ -591,7 +1043,11 @@ public final class Invoices {
         }
 
         /**
-         * List invoices with optional filtering by customer, subscription, or status.
+         * List invoices
+         *
+         * <p>The tenant's invoices, newest first unless <code>order=asc</code>, paged by cursor,
+         * without what is read on a single one (lines, payments, credit notes). An invoice merged
+         * into a consolidated one is listed under its subscription only.
          *
          * @return the status, headers and page
          */
@@ -600,7 +1056,11 @@ public final class Invoices {
         }
 
         /**
-         * List invoices with optional filtering by customer, subscription, or status.
+         * List invoices
+         *
+         * <p>The tenant's invoices, newest first unless <code>order=asc</code>, paged by cursor,
+         * without what is read on a single one (lines, payments, credit notes). An invoice merged
+         * into a consolidated one is listed under its subscription only.
          *
          * @param options the optional parameters
          * @return the status, headers and page
@@ -610,7 +1070,11 @@ public final class Invoices {
         }
 
         /**
-         * List invoices with optional filtering by customer, subscription, or status.
+         * List invoices
+         *
+         * <p>The tenant's invoices, newest first unless <code>order=asc</code>, paged by cursor,
+         * without what is read on a single one (lines, payments, credit notes). An invoice merged
+         * into a consolidated one is listed under its subscription only.
          *
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page
@@ -620,7 +1084,11 @@ public final class Invoices {
         }
 
         /**
-         * List invoices with optional filtering by customer, subscription, or status.
+         * List invoices
+         *
+         * <p>The tenant's invoices, newest first unless <code>order=asc</code>, paged by cursor,
+         * without what is read on a single one (lines, payments, credit notes). An invoice merged
+         * into a consolidated one is listed under its subscription only.
          *
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
@@ -628,8 +1096,7 @@ public final class Invoices {
          */
         public ApiResponse<InvoicesListPage> list(
                 final InvoicesListOptions options, final RequestOptions requestOptions) {
-            ApiResponse<InvoiceListResponse> response =
-                    exchangeList(options, requestOptions).sendRaw();
+            ApiResponse<InvoiceList> response = exchangeList(options, requestOptions).sendRaw();
             return new ApiResponse<>(
                     response.statusCode(),
                     response.headers(),
@@ -637,232 +1104,514 @@ public final class Invoices {
         }
 
         /**
-         * Get invoice
+         * Create a one-off invoice
          *
-         * <p>Retrieve a single invoice with its payment transactions.
+         * <p>An invoice written by hand to a customer, beside any subscription: its lines priced as
+         * <code>quantity × unit_price</code>, each taxed at its <code>tax_rate</code>, totalled by
+         * the store as the dashboard's editor prices them. A draft unless <code>status: finalized
+         * </code>, which issues it at once. An <code>Idempotency-Key</code> is required: a retry
+         * never bills twice.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
+         * @param idempotencyKey the {@code Idempotency-Key} required parameter
+         * @param createInvoice the request body
          * @return the status, headers and body
          */
-        public ApiResponse<Invoice> retrieve(final String invoiceId) {
-            return retrieve(invoiceId, RequestOptions.none());
+        public ApiResponse<Invoice> create(
+                final String idempotencyKey, final CreateInvoice createInvoice) {
+            return create(idempotencyKey, createInvoice, RequestOptions.none());
         }
 
         /**
-         * Get invoice
+         * Create a one-off invoice
          *
-         * <p>Retrieve a single invoice with its payment transactions.
+         * <p>An invoice written by hand to a customer, beside any subscription: its lines priced as
+         * <code>quantity × unit_price</code>, each taxed at its <code>tax_rate</code>, totalled by
+         * the store as the dashboard's editor prices them. A draft unless <code>status: finalized
+         * </code>, which issues it at once. An <code>Idempotency-Key</code> is required: a retry
+         * never bills twice.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
+         * @param idempotencyKey the {@code Idempotency-Key} required parameter
+         * @param createInvoice the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Invoice> retrieve(
-                final String invoiceId, final RequestOptions requestOptions) {
-            return Invoices.this.exchangeRetrieve(invoiceId, requestOptions).sendRaw();
-        }
-
-        /**
-         * Update invoice custom properties
-         *
-         * <p>Merge custom property values onto an invoice (send a key with <code>null</code> to
-         * remove it). Values are validated against the tenant's <code>INVOICE</code> property
-         * definitions. Allowed at any status — custom properties are external workflow metadata and
-         * stay editable after the invoice is finalized.
-         *
-         * @param invoiceId the {@code invoice_id} path parameter
-         * @param invoiceCustomPropertiesRequest the request body
-         * @return the status, headers and body
-         */
-        public ApiResponse<Invoice> updateCustomProperties(
-                final String invoiceId,
-                final InvoiceCustomPropertiesRequest invoiceCustomPropertiesRequest) {
-            return updateCustomProperties(
-                    invoiceId, invoiceCustomPropertiesRequest, RequestOptions.none());
-        }
-
-        /**
-         * Update invoice custom properties
-         *
-         * <p>Merge custom property values onto an invoice (send a key with <code>null</code> to
-         * remove it). Values are validated against the tenant's <code>INVOICE</code> property
-         * definitions. Allowed at any status — custom properties are external workflow metadata and
-         * stay editable after the invoice is finalized.
-         *
-         * @param invoiceId the {@code invoice_id} path parameter
-         * @param invoiceCustomPropertiesRequest the request body
-         * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body
-         */
-        public ApiResponse<Invoice> updateCustomProperties(
-                final String invoiceId,
-                final InvoiceCustomPropertiesRequest invoiceCustomPropertiesRequest,
+        public ApiResponse<Invoice> create(
+                final String idempotencyKey,
+                final CreateInvoice createInvoice,
                 final RequestOptions requestOptions) {
             return Invoices.this
-                    .exchangeUpdateCustomProperties(
-                            invoiceId, invoiceCustomPropertiesRequest, requestOptions)
+                    .exchangeCreate(idempotencyKey, createInvoice, requestOptions)
                     .sendRaw();
         }
 
         /**
-         * Download invoice PDF
+         * Get an invoice
          *
-         * <p>Download the PDF document for an invoice.
+         * <p>With its lines as they were billed (tiers, packages, dimension rates and levels as
+         * sublines), its taxes, coupons, payments and credit notes. A draft reads as it would be
+         * issued today.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
+         * @param id the {@code id} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<BinaryResponse> download(final String invoiceId) {
-            return download(invoiceId, RequestOptions.none());
+        public ApiResponse<Invoice> retrieve(final String id) {
+            return retrieve(id, RequestOptions.none());
         }
 
         /**
-         * Download invoice PDF
+         * Get an invoice
          *
-         * <p>Download the PDF document for an invoice.
+         * <p>With its lines as they were billed (tiers, packages, dimension rates and levels as
+         * sublines), its taxes, coupons, payments and credit notes. A draft reads as it would be
+         * issued today.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
+         * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<BinaryResponse> download(
-                final String invoiceId, final RequestOptions requestOptions) {
-            return Invoices.this.exchangeDownload(invoiceId, requestOptions).sendRaw();
+        public ApiResponse<Invoice> retrieve(final String id, final RequestOptions requestOptions) {
+            return Invoices.this.exchangeRetrieve(id, requestOptions).sendRaw();
         }
 
         /**
-         * Mark an invoice as paid
+         * Update an invoice
          *
-         * <p>Record an external payment for the entire remaining balance of a finalized invoice.
-         * The amount must match the remaining balance.
+         * <p>A JSON merge patch. Custom properties change at any status. On a draft, the lines,
+         * memo, purchase order and due date change too: <code>lines</code> is the whole list, kept
+         * lines named by <code>id</code>, each priced as <code>quantity × unit_price</code>. The
+         * draft then finalizes from these lines, no longer from usage. Refused while a payment of
+         * the draft is in progress, and on a draft billing usage in credits.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
-         * @param idempotencyKey the {@code Idempotency-Key} required parameter
-         * @param recordInvoicePaymentRequest the request body
+         * @param id the {@code id} path parameter
+         * @param updateInvoice the request body
          * @return the status, headers and body
          */
-        public ApiResponse<Transaction> markPaid(
-                final String invoiceId,
-                final String idempotencyKey,
-                final RecordInvoicePaymentRequest recordInvoicePaymentRequest) {
-            return markPaid(
-                    invoiceId, idempotencyKey, recordInvoicePaymentRequest, RequestOptions.none());
+        public ApiResponse<Invoice> update(final String id, final UpdateInvoice updateInvoice) {
+            return update(id, updateInvoice, RequestOptions.none());
         }
 
         /**
-         * Mark an invoice as paid
+         * Update an invoice
          *
-         * <p>Record an external payment for the entire remaining balance of a finalized invoice.
-         * The amount must match the remaining balance.
+         * <p>A JSON merge patch. Custom properties change at any status. On a draft, the lines,
+         * memo, purchase order and due date change too: <code>lines</code> is the whole list, kept
+         * lines named by <code>id</code>, each priced as <code>quantity × unit_price</code>. The
+         * draft then finalizes from these lines, no longer from usage. Refused while a payment of
+         * the draft is in progress, and on a draft billing usage in credits.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
-         * @param idempotencyKey the {@code Idempotency-Key} required parameter
-         * @param recordInvoicePaymentRequest the request body
+         * @param id the {@code id} path parameter
+         * @param updateInvoice the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Transaction> markPaid(
-                final String invoiceId,
-                final String idempotencyKey,
-                final RecordInvoicePaymentRequest recordInvoicePaymentRequest,
+        public ApiResponse<Invoice> update(
+                final String id,
+                final UpdateInvoice updateInvoice,
                 final RequestOptions requestOptions) {
-            return Invoices.this
-                    .exchangeMarkPaid(
-                            invoiceId, idempotencyKey, recordInvoicePaymentRequest, requestOptions)
-                    .sendRaw();
+            return Invoices.this.exchangeUpdate(id, updateInvoice, requestOptions).sendRaw();
         }
 
         /**
-         * Mark an invoice as uncollectible
+         * Finalize a draft
          *
-         * <p>Transition a finalized invoice to uncollectible and stop its payment reminders.
+         * <p>Issues it now: priced a last time, numbered, dated, then sent and collected as its
+         * subscription or customer says. Its PDF follows shortly (<code>files.pdf</code>).
          *
-         * @param invoiceId the {@code invoice_id} path parameter
-         * @param idempotencyKey the {@code Idempotency-Key} required parameter
+         * @param id the {@code id} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<Void> markUncollectible(
-                final String invoiceId, final String idempotencyKey) {
-            return markUncollectible(invoiceId, idempotencyKey, RequestOptions.none());
+        public ApiResponse<Invoice> finalizeInvoice(final String id) {
+            return finalizeInvoice(id, InvoicesFinalizeOptions.none(), RequestOptions.none());
         }
 
         /**
-         * Mark an invoice as uncollectible
+         * Finalize a draft
          *
-         * <p>Transition a finalized invoice to uncollectible and stop its payment reminders.
+         * <p>Issues it now: priced a last time, numbered, dated, then sent and collected as its
+         * subscription or customer says. Its PDF follows shortly (<code>files.pdf</code>).
          *
-         * @param invoiceId the {@code invoice_id} path parameter
-         * @param idempotencyKey the {@code Idempotency-Key} required parameter
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<Invoice> finalizeInvoice(
+                final String id, final InvoicesFinalizeOptions options) {
+            return finalizeInvoice(id, options, RequestOptions.none());
+        }
+
+        /**
+         * Finalize a draft
+         *
+         * <p>Issues it now: priced a last time, numbered, dated, then sent and collected as its
+         * subscription or customer says. Its PDF follows shortly (<code>files.pdf</code>).
+         *
+         * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Void> markUncollectible(
-                final String invoiceId,
-                final String idempotencyKey,
-                final RequestOptions requestOptions) {
-            return Invoices.this
-                    .exchangeMarkUncollectible(invoiceId, idempotencyKey, requestOptions)
-                    .sendRaw();
+        public ApiResponse<Invoice> finalizeInvoice(
+                final String id, final RequestOptions requestOptions) {
+            return finalizeInvoice(id, InvoicesFinalizeOptions.none(), requestOptions);
         }
 
         /**
-         * Refresh invoice
+         * Finalize a draft
          *
-         * <p>Recompute a draft invoice against current usage, credits, coupons and tax, and return
-         * it. Drafts are also refreshed periodically in the background; use this to force it, e.g.
-         * after ingesting late events. Rejected while a payment for the invoice is in progress or
-         * when the invoice was merged into a consolidated parent.
+         * <p>Issues it now: priced a last time, numbered, dated, then sent and collected as its
+         * subscription or customer says. Its PDF follows shortly (<code>files.pdf</code>).
          *
-         * @param invoiceId the {@code invoice_id} path parameter
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Invoice> refresh(final String invoiceId) {
-            return refresh(invoiceId, RequestOptions.none());
+        public ApiResponse<Invoice> finalizeInvoice(
+                final String id,
+                final InvoicesFinalizeOptions options,
+                final RequestOptions requestOptions) {
+            return Invoices.this.exchangeFinalize(id, options, requestOptions).sendRaw();
         }
 
         /**
-         * Refresh invoice
+         * Mark an invoice paid
          *
-         * <p>Recompute a draft invoice against current usage, credits, coupons and tax, and return
-         * it. Drafts are also refreshed periodically in the background; use this to force it, e.g.
-         * after ingesting late events. Rejected while a payment for the invoice is in progress or
-         * when the invoice was merged into a consolidated parent.
+         * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
+         * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
+         * @param id the {@code id} path parameter
+         * @param markPaid the request body
+         * @return the status, headers and body
+         */
+        public ApiResponse<Invoice> markPaid(final String id, final MarkPaid markPaid) {
+            return markPaid(id, markPaid, InvoicesMarkPaidOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Mark an invoice paid
+         *
+         * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
+         * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
+         *
+         * @param id the {@code id} path parameter
+         * @param markPaid the request body
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<Invoice> markPaid(
+                final String id, final MarkPaid markPaid, final InvoicesMarkPaidOptions options) {
+            return markPaid(id, markPaid, options, RequestOptions.none());
+        }
+
+        /**
+         * Mark an invoice paid
+         *
+         * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
+         * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
+         *
+         * @param id the {@code id} path parameter
+         * @param markPaid the request body
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Invoice> markPaid(
+                final String id, final MarkPaid markPaid, final RequestOptions requestOptions) {
+            return markPaid(id, markPaid, InvoicesMarkPaidOptions.none(), requestOptions);
+        }
+
+        /**
+         * Mark an invoice paid
+         *
+         * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
+         * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
+         *
+         * @param id the {@code id} path parameter
+         * @param markPaid the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Invoice> markPaid(
+                final String id,
+                final MarkPaid markPaid,
+                final InvoicesMarkPaidOptions options,
+                final RequestOptions requestOptions) {
+            return Invoices.this.exchangeMarkPaid(id, markPaid, options, requestOptions).sendRaw();
+        }
+
+        /**
+         * Mark an invoice uncollectible
+         *
+         * <p>Writes off an issued invoice and stops its reminders. Marking it again changes
+         * nothing.
+         *
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<Invoice> markUncollectible(final String id) {
+            return markUncollectible(
+                    id, InvoicesMarkUncollectibleOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Mark an invoice uncollectible
+         *
+         * <p>Writes off an issued invoice and stops its reminders. Marking it again changes
+         * nothing.
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<Invoice> markUncollectible(
+                final String id, final InvoicesMarkUncollectibleOptions options) {
+            return markUncollectible(id, options, RequestOptions.none());
+        }
+
+        /**
+         * Mark an invoice uncollectible
+         *
+         * <p>Writes off an issued invoice and stops its reminders. Marking it again changes
+         * nothing.
+         *
+         * @param id the {@code id} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Invoice> markUncollectible(
+                final String id, final RequestOptions requestOptions) {
+            return markUncollectible(id, InvoicesMarkUncollectibleOptions.none(), requestOptions);
+        }
+
+        /**
+         * Mark an invoice uncollectible
+         *
+         * <p>Writes off an issued invoice and stops its reminders. Marking it again changes
+         * nothing.
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Invoice> markUncollectible(
+                final String id,
+                final InvoicesMarkUncollectibleOptions options,
+                final RequestOptions requestOptions) {
+            return Invoices.this.exchangeMarkUncollectible(id, options, requestOptions).sendRaw();
+        }
+
+        /**
+         * Issue a payment link
+         *
+         * <p>The hosted page where the customer pays an issued, unpaid invoice, as in its email and
+         * PDF. Refused for a draft, void or written-off invoice (<code>invoice_not_finalized</code>
+         * ), and for one paid, carried forward or consolidated (<code>conflict</code>). Safe to
+         * retry: it returns the same link while it lasts.
+         *
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<InvoicePaymentLink> createPaymentLink(final String id) {
+            return createPaymentLink(id, RequestOptions.none());
+        }
+
+        /**
+         * Issue a payment link
+         *
+         * <p>The hosted page where the customer pays an issued, unpaid invoice, as in its email and
+         * PDF. Refused for a draft, void or written-off invoice (<code>invoice_not_finalized</code>
+         * ), and for one paid, carried forward or consolidated (<code>conflict</code>). Safe to
+         * retry: it returns the same link while it lasts.
+         *
+         * @param id the {@code id} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<InvoicePaymentLink> createPaymentLink(
+                final String id, final RequestOptions requestOptions) {
+            return Invoices.this.exchangeCreatePaymentLink(id, requestOptions).sendRaw();
+        }
+
+        /**
+         * Download an invoice's PDF <code>404</code> until it is generated, shortly after the
+         * invoice is issued: see <code>files.pdf</code>.
+         *
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<BinaryResponse> downloadPdf(final String id) {
+            return downloadPdf(id, RequestOptions.none());
+        }
+
+        /**
+         * Download an invoice's PDF <code>404</code> until it is generated, shortly after the
+         * invoice is issued: see <code>files.pdf</code>.
+         *
+         * @param id the {@code id} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<BinaryResponse> downloadPdf(
+                final String id, final RequestOptions requestOptions) {
+            return Invoices.this.exchangeDownloadPdf(id, requestOptions).sendRaw();
+        }
+
+        /**
+         * Refresh a draft
+         *
+         * <p>Prices the draft again against the usage, credits, coupons and tax as they are now
+         * (drafts are also refreshed in the background; this forces it, after late events for
+         * instance). Refused while a payment of it is in progress, or once it is merged into a
+         * consolidated invoice.
+         *
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<Invoice> refresh(final String id) {
+            return refresh(id, InvoicesRefreshOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Refresh a draft
+         *
+         * <p>Prices the draft again against the usage, credits, coupons and tax as they are now
+         * (drafts are also refreshed in the background; this forces it, after late events for
+         * instance). Refused while a payment of it is in progress, or once it is merged into a
+         * consolidated invoice.
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<Invoice> refresh(final String id, final InvoicesRefreshOptions options) {
+            return refresh(id, options, RequestOptions.none());
+        }
+
+        /**
+         * Refresh a draft
+         *
+         * <p>Prices the draft again against the usage, credits, coupons and tax as they are now
+         * (drafts are also refreshed in the background; this forces it, after late events for
+         * instance). Refused while a payment of it is in progress, or once it is merged into a
+         * consolidated invoice.
+         *
+         * @param id the {@code id} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Invoice> refresh(final String id, final RequestOptions requestOptions) {
+            return refresh(id, InvoicesRefreshOptions.none(), requestOptions);
+        }
+
+        /**
+         * Refresh a draft
+         *
+         * <p>Prices the draft again against the usage, credits, coupons and tax as they are now
+         * (drafts are also refreshed in the background; this forces it, after late events for
+         * instance). Refused while a payment of it is in progress, or once it is merged into a
+         * consolidated invoice.
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<Invoice> refresh(
-                final String invoiceId, final RequestOptions requestOptions) {
-            return Invoices.this.exchangeRefresh(invoiceId, requestOptions).sendRaw();
+                final String id,
+                final InvoicesRefreshOptions options,
+                final RequestOptions requestOptions) {
+            return Invoices.this.exchangeRefresh(id, options, requestOptions).sendRaw();
         }
 
         /**
-         * Download invoice e-invoice XML
+         * Void an invoice
          *
-         * <p>Download the structured e-invoice (EN 16931 XML) issued with an invoice. For Factur-X
-         * the same XML is also embedded in the PDF.
+         * <p>Cancels an issued invoice: nothing more is collected on it, and what it billed is
+         * given back as the store voids it (credit it granted lapses).
          *
-         * @param invoiceId the {@code invoice_id} path parameter
+         * @param id the {@code id} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<BinaryResponse> downloadXml(final String invoiceId) {
-            return downloadXml(invoiceId, RequestOptions.none());
+        public ApiResponse<Invoice> voidInvoice(final String id) {
+            return voidInvoice(id, InvoicesVoidOptions.none(), RequestOptions.none());
         }
 
         /**
-         * Download invoice e-invoice XML
+         * Void an invoice
          *
-         * <p>Download the structured e-invoice (EN 16931 XML) issued with an invoice. For Factur-X
-         * the same XML is also embedded in the PDF.
+         * <p>Cancels an issued invoice: nothing more is collected on it, and what it billed is
+         * given back as the store voids it (credit it granted lapses).
          *
-         * @param invoiceId the {@code invoice_id} path parameter
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<Invoice> voidInvoice(
+                final String id, final InvoicesVoidOptions options) {
+            return voidInvoice(id, options, RequestOptions.none());
+        }
+
+        /**
+         * Void an invoice
+         *
+         * <p>Cancels an issued invoice: nothing more is collected on it, and what it billed is
+         * given back as the store voids it (credit it granted lapses).
+         *
+         * @param id the {@code id} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Invoice> voidInvoice(
+                final String id, final RequestOptions requestOptions) {
+            return voidInvoice(id, InvoicesVoidOptions.none(), requestOptions);
+        }
+
+        /**
+         * Void an invoice
+         *
+         * <p>Cancels an issued invoice: nothing more is collected on it, and what it billed is
+         * given back as the store voids it (credit it granted lapses).
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Invoice> voidInvoice(
+                final String id,
+                final InvoicesVoidOptions options,
+                final RequestOptions requestOptions) {
+            return Invoices.this.exchangeVoid(id, options, requestOptions).sendRaw();
+        }
+
+        /**
+         * Download an invoice's e-invoice
+         *
+         * <p>The structured e-invoice (EN 16931 XML) issued with it; for Factur-X, the same XML is
+         * in the PDF. <code>404</code> when e-invoicing is off or the invoice could not be issued
+         * as one: see <code>einvoicing_status</code>.
+         *
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<BinaryResponse> downloadXml(final String id) {
+            return downloadXml(id, RequestOptions.none());
+        }
+
+        /**
+         * Download an invoice's e-invoice
+         *
+         * <p>The structured e-invoice (EN 16931 XML) issued with it; for Factur-X, the same XML is
+         * in the PDF. <code>404</code> when e-invoicing is off or the invoice could not be issued
+         * as one: see <code>einvoicing_status</code>.
+         *
+         * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<BinaryResponse> downloadXml(
-                final String invoiceId, final RequestOptions requestOptions) {
-            return Invoices.this.exchangeDownloadXml(invoiceId, requestOptions).sendRaw();
+                final String id, final RequestOptions requestOptions) {
+            return Invoices.this.exchangeDownloadXml(id, requestOptions).sendRaw();
         }
     }
 }

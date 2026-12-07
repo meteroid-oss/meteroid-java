@@ -9,26 +9,29 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Values this version of the SDK does not know are kept, and sent back unchanged: {@link #value()}
- * is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on them.
+ * How a portal cancel flow ended.
+ *
+ * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
+ * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
+ * them.
  */
 public final class RetentionOutcome implements ToQueryParam {
-    /** The value {@code "SAVED"}. */
-    public static final RetentionOutcome SAVED = new RetentionOutcome("SAVED", Value.SAVED);
+    /** The value {@code "saved"}. */
+    public static final RetentionOutcome SAVED = new RetentionOutcome("saved", Value.SAVED);
 
-    /** The value {@code "CONTACT_REQUESTED"}. */
+    /** The value {@code "contact_requested"}. */
     public static final RetentionOutcome CONTACT_REQUESTED =
-            new RetentionOutcome("CONTACT_REQUESTED", Value.CONTACT_REQUESTED);
+            new RetentionOutcome("contact_requested", Value.CONTACT_REQUESTED);
 
-    /** The value {@code "CANCELLED"}. */
+    /** The value {@code "cancelled"}. */
     public static final RetentionOutcome CANCELLED =
-            new RetentionOutcome("CANCELLED", Value.CANCELLED);
+            new RetentionOutcome("cancelled", Value.CANCELLED);
 
     private static final Map<String, RetentionOutcome> constants =
             Map.ofEntries(
-                    Map.entry("SAVED", SAVED),
-                    Map.entry("CONTACT_REQUESTED", CONTACT_REQUESTED),
-                    Map.entry("CANCELLED", CANCELLED));
+                    Map.entry("saved", SAVED),
+                    Map.entry("contact_requested", CONTACT_REQUESTED),
+                    Map.entry("cancelled", CANCELLED));
 
     private final String value;
     private final Value variant;

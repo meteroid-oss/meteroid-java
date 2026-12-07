@@ -13,27 +13,27 @@ import java.util.Objects;
  * is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on them.
  */
 public final class RetentionOfferKind implements ToQueryParam {
-    /** The value {@code "COUPON"}. */
-    public static final RetentionOfferKind COUPON = new RetentionOfferKind("COUPON", Value.COUPON);
+    /** The value {@code "coupon"}. */
+    public static final RetentionOfferKind COUPON = new RetentionOfferKind("coupon", Value.COUPON);
 
-    /** The value {@code "PLAN_CHANGE"}. */
+    /** The value {@code "plan_change"}. */
     public static final RetentionOfferKind PLAN_CHANGE =
-            new RetentionOfferKind("PLAN_CHANGE", Value.PLAN_CHANGE);
+            new RetentionOfferKind("plan_change", Value.PLAN_CHANGE);
 
-    /** The value {@code "CONTACT"}. */
+    /** The value {@code "contact"}. */
     public static final RetentionOfferKind CONTACT =
-            new RetentionOfferKind("CONTACT", Value.CONTACT);
+            new RetentionOfferKind("contact", Value.CONTACT);
 
-    /** The value {@code "CATALOG_OFFER"}. */
+    /** The value {@code "catalog_offer"}. */
     public static final RetentionOfferKind CATALOG_OFFER =
-            new RetentionOfferKind("CATALOG_OFFER", Value.CATALOG_OFFER);
+            new RetentionOfferKind("catalog_offer", Value.CATALOG_OFFER);
 
     private static final Map<String, RetentionOfferKind> constants =
             Map.ofEntries(
-                    Map.entry("COUPON", COUPON),
-                    Map.entry("PLAN_CHANGE", PLAN_CHANGE),
-                    Map.entry("CONTACT", CONTACT),
-                    Map.entry("CATALOG_OFFER", CATALOG_OFFER));
+                    Map.entry("coupon", COUPON),
+                    Map.entry("plan_change", PLAN_CHANGE),
+                    Map.entry("contact", CONTACT),
+                    Map.entry("catalog_offer", CATALOG_OFFER));
 
     private final String value;
     private final Value variant;

@@ -9,29 +9,40 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Values this version of the SDK does not know are kept, and sent back unchanged: {@link #value()}
- * is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on them.
+ * Why an invoice was issued: <code>recurring</code>, a period of a subscription; <code>one_off
+ * </code>, by hand or for a purchase; <code>adjustment</code>, what a subscription change billed at
+ * once (prorated seats, a plan or level change…); <code>usage_threshold</code>, usage billed early,
+ * past its threshold; <code>final</code>, what a subscription ended at once consumed after its
+ * period's own invoice.
+ *
+ * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
+ * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
+ * them.
  */
 public final class InvoiceType implements ToQueryParam {
-    /** The value {@code "RECURRING"}. */
-    public static final InvoiceType RECURRING = new InvoiceType("RECURRING", Value.RECURRING);
+    /** The value {@code "recurring"}. */
+    public static final InvoiceType RECURRING = new InvoiceType("recurring", Value.RECURRING);
 
-    /** The value {@code "ONE_OFF"}. */
-    public static final InvoiceType ONE_OFF = new InvoiceType("ONE_OFF", Value.ONE_OFF);
+    /** The value {@code "one_off"}. */
+    public static final InvoiceType ONE_OFF = new InvoiceType("one_off", Value.ONE_OFF);
 
-    /** The value {@code "ADJUSTMENT"}. */
-    public static final InvoiceType ADJUSTMENT = new InvoiceType("ADJUSTMENT", Value.ADJUSTMENT);
+    /** The value {@code "adjustment"}. */
+    public static final InvoiceType ADJUSTMENT = new InvoiceType("adjustment", Value.ADJUSTMENT);
 
-    /** The value {@code "USAGE_THRESHOLD"}. */
+    /** The value {@code "usage_threshold"}. */
     public static final InvoiceType USAGE_THRESHOLD =
-            new InvoiceType("USAGE_THRESHOLD", Value.USAGE_THRESHOLD);
+            new InvoiceType("usage_threshold", Value.USAGE_THRESHOLD);
+
+    /** The value {@code "final"}. */
+    public static final InvoiceType FINAL = new InvoiceType("final", Value.FINAL);
 
     private static final Map<String, InvoiceType> constants =
             Map.ofEntries(
-                    Map.entry("RECURRING", RECURRING),
-                    Map.entry("ONE_OFF", ONE_OFF),
-                    Map.entry("ADJUSTMENT", ADJUSTMENT),
-                    Map.entry("USAGE_THRESHOLD", USAGE_THRESHOLD));
+                    Map.entry("recurring", RECURRING),
+                    Map.entry("one_off", ONE_OFF),
+                    Map.entry("adjustment", ADJUSTMENT),
+                    Map.entry("usage_threshold", USAGE_THRESHOLD),
+                    Map.entry("final", FINAL));
 
     private final String value;
     private final Value variant;
@@ -124,7 +135,9 @@ public final class InvoiceType implements ToQueryParam {
         /** The {@code ADJUSTMENT} constant. */
         ADJUSTMENT,
         /** The {@code USAGE_THRESHOLD} constant. */
-        USAGE_THRESHOLD
+        USAGE_THRESHOLD,
+        /** The {@code FINAL} constant. */
+        FINAL
     }
 
     /** The values this version of the SDK knows, and {@code _UNKNOWN} for the others. */
@@ -137,6 +150,8 @@ public final class InvoiceType implements ToQueryParam {
         ADJUSTMENT,
         /** The {@code USAGE_THRESHOLD} constant. */
         USAGE_THRESHOLD,
+        /** The {@code FINAL} constant. */
+        FINAL,
         /** A value this version of the SDK does not know. */
         _UNKNOWN
     }

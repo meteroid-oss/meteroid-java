@@ -9,46 +9,49 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Values this version of the SDK does not know are kept, and sent back unchanged: {@link #value()}
- * is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on them.
+ * Why a row changed nothing.
+ *
+ * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
+ * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
+ * them.
  */
 public final class DiscardReason implements ToQueryParam {
-    /** The value {@code "REPLACED_BY_HIGHER_TIER"}. */
+    /** The value {@code "replaced_by_higher_tier"}. */
     public static final DiscardReason REPLACED_BY_HIGHER_TIER =
-            new DiscardReason("REPLACED_BY_HIGHER_TIER", Value.REPLACED_BY_HIGHER_TIER);
+            new DiscardReason("replaced_by_higher_tier", Value.REPLACED_BY_HIGHER_TIER);
 
-    /** The value {@code "LOST_WITHIN_TIER"}. */
+    /** The value {@code "lost_within_tier"}. */
     public static final DiscardReason LOST_WITHIN_TIER =
-            new DiscardReason("LOST_WITHIN_TIER", Value.LOST_WITHIN_TIER);
+            new DiscardReason("lost_within_tier", Value.LOST_WITHIN_TIER);
 
-    /** The value {@code "NO_EFFECT"}. */
-    public static final DiscardReason NO_EFFECT = new DiscardReason("NO_EFFECT", Value.NO_EFFECT);
+    /** The value {@code "no_effect"}. */
+    public static final DiscardReason NO_EFFECT = new DiscardReason("no_effect", Value.NO_EFFECT);
 
-    /** The value {@code "NO_BASE_ON_LEVEL"}. */
+    /** The value {@code "no_base_on_level"}. */
     public static final DiscardReason NO_BASE_ON_LEVEL =
-            new DiscardReason("NO_BASE_ON_LEVEL", Value.NO_BASE_ON_LEVEL);
+            new DiscardReason("no_base_on_level", Value.NO_BASE_ON_LEVEL);
 
-    /** The value {@code "EFFECT_NOT_ALLOWED"}. */
+    /** The value {@code "effect_not_allowed"}. */
     public static final DiscardReason EFFECT_NOT_ALLOWED =
-            new DiscardReason("EFFECT_NOT_ALLOWED", Value.EFFECT_NOT_ALLOWED);
+            new DiscardReason("effect_not_allowed", Value.EFFECT_NOT_ALLOWED);
 
-    /** The value {@code "CONDITION_NOT_MET"}. */
+    /** The value {@code "condition_not_met"}. */
     public static final DiscardReason CONDITION_NOT_MET =
-            new DiscardReason("CONDITION_NOT_MET", Value.CONDITION_NOT_MET);
+            new DiscardReason("condition_not_met", Value.CONDITION_NOT_MET);
 
-    /** The value {@code "NOT_IN_EFFECT"}. */
+    /** The value {@code "not_in_effect"}. */
     public static final DiscardReason NOT_IN_EFFECT =
-            new DiscardReason("NOT_IN_EFFECT", Value.NOT_IN_EFFECT);
+            new DiscardReason("not_in_effect", Value.NOT_IN_EFFECT);
 
     private static final Map<String, DiscardReason> constants =
             Map.ofEntries(
-                    Map.entry("REPLACED_BY_HIGHER_TIER", REPLACED_BY_HIGHER_TIER),
-                    Map.entry("LOST_WITHIN_TIER", LOST_WITHIN_TIER),
-                    Map.entry("NO_EFFECT", NO_EFFECT),
-                    Map.entry("NO_BASE_ON_LEVEL", NO_BASE_ON_LEVEL),
-                    Map.entry("EFFECT_NOT_ALLOWED", EFFECT_NOT_ALLOWED),
-                    Map.entry("CONDITION_NOT_MET", CONDITION_NOT_MET),
-                    Map.entry("NOT_IN_EFFECT", NOT_IN_EFFECT));
+                    Map.entry("replaced_by_higher_tier", REPLACED_BY_HIGHER_TIER),
+                    Map.entry("lost_within_tier", LOST_WITHIN_TIER),
+                    Map.entry("no_effect", NO_EFFECT),
+                    Map.entry("no_base_on_level", NO_BASE_ON_LEVEL),
+                    Map.entry("effect_not_allowed", EFFECT_NOT_ALLOWED),
+                    Map.entry("condition_not_met", CONDITION_NOT_MET),
+                    Map.entry("not_in_effect", NOT_IN_EFFECT));
 
     private final String value;
     private final Value variant;

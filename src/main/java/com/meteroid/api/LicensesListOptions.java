@@ -1,19 +1,29 @@
 // this file is @generated
 package com.meteroid.api;
 
+import com.meteroid.models.LicenseStatus;
+import com.meteroid.models.Order;
+
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
 /** Optional parameters of {@code list}, immutable: build them with {@link #builder()}. */
 public final class LicensesListOptions {
-    private final String customerId;
-    private final String subscriptionId;
-    private final Boolean includeRevoked;
+    private final String customer;
+    private final String subscription;
+    private final List<LicenseStatus> status;
+    private final Integer limit;
+    private final String after;
+    private final Order order;
 
     private LicensesListOptions(Builder builder) {
-        this.customerId = builder.customerId;
-        this.subscriptionId = builder.subscriptionId;
-        this.includeRevoked = builder.includeRevoked;
+        this.customer = builder.customer;
+        this.subscription = builder.subscription;
+        this.status = builder.status;
+        this.limit = builder.limit;
+        this.after = builder.after;
+        this.order = builder.order;
     }
 
     /**
@@ -41,37 +51,71 @@ public final class LicensesListOptions {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.customerId = customerId;
-        builder.subscriptionId = subscriptionId;
-        builder.includeRevoked = includeRevoked;
+        builder.customer = customer;
+        builder.subscription = subscription;
+        builder.status = status;
+        builder.limit = limit;
+        builder.after = after;
+        builder.order = order;
         return builder;
     }
 
     /**
-     * Filter by customer ID or alias
+     * Only the customer's, by id or external id.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> customerId() {
-        return Optional.ofNullable(customerId);
+    public Optional<String> customer() {
+        return Optional.ofNullable(customer);
     }
 
     /**
-     * The {@code subscription_id} parameter.
+     * Only those tied to this subscription, by id or external id.
      *
      * @return the value, empty when unset
      */
-    public Optional<String> subscriptionId() {
-        return Optional.ofNullable(subscriptionId);
+    public Optional<String> subscription() {
+        return Optional.ofNullable(subscription);
     }
 
     /**
-     * Include revoked licenses. Default: false.
+     * Only the licenses in one of these statuses (repeat the parameter for several); every license
+     * but the revoked ones when left out.
      *
      * @return the value, empty when unset
      */
-    public Optional<Boolean> includeRevoked() {
-        return Optional.ofNullable(includeRevoked);
+    public Optional<List<LicenseStatus>> status() {
+        return Optional.ofNullable(status);
+    }
+
+    /**
+     * How many items, 1 to 100; 20 by default.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Integer> limit() {
+        return Optional.ofNullable(limit);
+    }
+
+    /**
+     * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it back
+     * as is, with the same filters and <code>order</code>: pages never repeat or skip an item as
+     * the list changes. A cursor from another list is refused (<code>422 validation_failed</code>,
+     * <code>invalid</code> at <code>after</code>).
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<String> after() {
+        return Optional.ofNullable(after);
+    }
+
+    /**
+     * <code>desc</code>, newest first (the default), or <code>asc</code>, oldest first.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Order> order() {
+        return Optional.ofNullable(order);
     }
 
     @Override
@@ -83,66 +127,115 @@ public final class LicensesListOptions {
             return false;
         }
         LicensesListOptions that = (LicensesListOptions) o;
-        return Objects.equals(customerId, that.customerId)
-                && Objects.equals(subscriptionId, that.subscriptionId)
-                && Objects.equals(includeRevoked, that.includeRevoked);
+        return Objects.equals(customer, that.customer)
+                && Objects.equals(subscription, that.subscription)
+                && Objects.equals(status, that.status)
+                && Objects.equals(limit, that.limit)
+                && Objects.equals(after, that.after)
+                && Objects.equals(order, that.order);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(customerId, subscriptionId, includeRevoked);
+        return Objects.hash(customer, subscription, status, limit, after, order);
     }
 
     @Override
     public String toString() {
         return "LicensesListOptions{"
-                + "customerId="
-                + customerId
-                + ", subscriptionId="
-                + subscriptionId
-                + ", includeRevoked="
-                + includeRevoked
+                + "customer="
+                + customer
+                + ", subscription="
+                + subscription
+                + ", status="
+                + status
+                + ", limit="
+                + limit
+                + ", after="
+                + after
+                + ", order="
+                + order
                 + "}";
     }
 
     /** Builds {@link LicensesListOptions}. */
     public static final class Builder {
-        private String customerId;
-        private String subscriptionId;
-        private Boolean includeRevoked;
+        private String customer;
+        private String subscription;
+        private List<LicenseStatus> status;
+        private Integer limit;
+        private String after;
+        private Order order;
 
         private Builder() {}
 
         /**
-         * Filter by customer ID or alias
+         * Only the customer's, by id or external id.
          *
-         * @param customerId the value, null to leave it out
+         * @param customer the value, null to leave it out
          * @return this builder
          */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
+        public Builder customer(String customer) {
+            this.customer = customer;
             return this;
         }
 
         /**
-         * The {@code subscription_id} parameter.
+         * Only those tied to this subscription, by id or external id.
          *
-         * @param subscriptionId the value, null to leave it out
+         * @param subscription the value, null to leave it out
          * @return this builder
          */
-        public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = subscriptionId;
+        public Builder subscription(String subscription) {
+            this.subscription = subscription;
             return this;
         }
 
         /**
-         * Include revoked licenses. Default: false.
+         * Only the licenses in one of these statuses (repeat the parameter for several); every
+         * license but the revoked ones when left out.
          *
-         * @param includeRevoked the value, null to leave it out
+         * @param status the value, null to leave it out
          * @return this builder
          */
-        public Builder includeRevoked(Boolean includeRevoked) {
-            this.includeRevoked = includeRevoked;
+        public Builder status(List<LicenseStatus> status) {
+            this.status = status;
+            return this;
+        }
+
+        /**
+         * How many items, 1 to 100; 20 by default.
+         *
+         * @param limit the value, null to leave it out
+         * @return this builder
+         */
+        public Builder limit(Integer limit) {
+            this.limit = limit;
+            return this;
+        }
+
+        /**
+         * The <code>next_cursor</code> of the previous page; omit it for the first page. Send it
+         * back as is, with the same filters and <code>order</code>: pages never repeat or skip an
+         * item as the list changes. A cursor from another list is refused (<code>
+         * 422 validation_failed</code>, <code>invalid</code> at <code>after</code>).
+         *
+         * @param after the value, null to leave it out
+         * @return this builder
+         */
+        public Builder after(String after) {
+            this.after = after;
+            return this;
+        }
+
+        /**
+         * <code>desc</code>, newest first (the default), or <code>asc</code>, oldest first.
+         *
+         * @param order the value, null to leave it out
+         * @return this builder
+         */
+        public Builder order(Order order) {
+            this.order = order;
             return this;
         }
 

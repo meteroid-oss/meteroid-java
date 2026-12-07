@@ -5,17 +5,17 @@ import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
 import com.meteroid.internal.MeteroidHttpClient;
 import com.meteroid.internal.Utils;
-import com.meteroid.models.CreateEntitlementsRequest;
-import com.meteroid.models.CreatePlanRequest;
-import com.meteroid.models.EntitlementListResponse;
-import com.meteroid.models.PatchPlanRequest;
+import com.meteroid.models.CreatePlan;
+import com.meteroid.models.GetPlanVersion;
+import com.meteroid.models.Order;
 import com.meteroid.models.Plan;
-import com.meteroid.models.PlanListResponse;
-import com.meteroid.models.PlanStatusEnum;
-import com.meteroid.models.PlanTypeEnum;
-import com.meteroid.models.ReplacePlanRequest;
-import com.meteroid.models.ResolvedEntitlementListResponse;
+import com.meteroid.models.PlanList;
+import com.meteroid.models.PlanStatus;
+import com.meteroid.models.PlanVersionList;
+import com.meteroid.models.PlanVersionSummary;
+import com.meteroid.models.UpdatePlan;
 
+import okhttp3.Headers;
 import okhttp3.HttpUrl;
 
 import java.util.List;
@@ -29,7 +29,7 @@ public final class Plans {
     private final MeteroidHttpClient client;
     private final WithRawResponse withRawResponse;
 
-    private final PlansVersions versions;
+    private final PlansDraft draft;
 
     /**
      * The operations, sending through {@code client}.
@@ -40,7 +40,7 @@ public final class Plans {
         this.client = client;
         this.withRawResponse = new WithRawResponse();
 
-        this.versions = new PlansVersions(client);
+        this.draft = new PlansDraft(client);
     }
 
     /**
@@ -53,114 +53,20 @@ public final class Plans {
     }
 
     /**
-     * The {@code versions} operations.
+     * The {@code draft} operations.
      *
      * @return the operations
      */
-    public PlansVersions versions() {
-        return versions;
-    }
-
-    /**
-     * List plan version entitlements
-     *
-     * @param planVersionId the {@code plan_version_id} path parameter
-     * @return the response body
-     */
-    public ResolvedEntitlementListResponse listPlanVersionEntitlements(final String planVersionId) {
-        return listPlanVersionEntitlements(planVersionId, RequestOptions.none());
-    }
-
-    /**
-     * List plan version entitlements
-     *
-     * @param planVersionId the {@code plan_version_id} path parameter
-     * @param requestOptions headers, timeout and retries of this call
-     * @return the response body
-     */
-    public ResolvedEntitlementListResponse listPlanVersionEntitlements(
-            final String planVersionId, final RequestOptions requestOptions) {
-        return exchangeListPlanVersionEntitlements(planVersionId, requestOptions).send();
-    }
-
-    MeteroidHttpClient.Exchange<ResolvedEntitlementListResponse>
-            exchangeListPlanVersionEntitlements(
-                    final String planVersionId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(planVersionId, "plan_version_id");
-        HttpUrl url =
-                client.newUrlBuilder()
-                        .addPathSegments("api/v1/plan-versions")
-                        .addPathSegment(Utils.pathSegment("plan_version_id", planVersionId))
-                        .addPathSegments("entitlements")
-                        .build();
-        return client.call("GET", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
-                .options(requestOptions)
-                .returning(ResolvedEntitlementListResponse.class);
-    }
-
-    /**
-     * Create plan version entitlements
-     *
-     * <p>Entitlements already present on this plan version are skipped.
-     *
-     * @param planVersionId the {@code plan_version_id} path parameter
-     * @param createEntitlementsRequest the request body
-     * @return the response body
-     */
-    public EntitlementListResponse createPlanVersionEntitlement(
-            final String planVersionId, final CreateEntitlementsRequest createEntitlementsRequest) {
-        return createPlanVersionEntitlement(
-                planVersionId, createEntitlementsRequest, RequestOptions.none());
-    }
-
-    /**
-     * Create plan version entitlements
-     *
-     * <p>Entitlements already present on this plan version are skipped.
-     *
-     * @param planVersionId the {@code plan_version_id} path parameter
-     * @param createEntitlementsRequest the request body
-     * @param requestOptions headers, timeout and retries of this call
-     * @return the response body
-     */
-    public EntitlementListResponse createPlanVersionEntitlement(
-            final String planVersionId,
-            final CreateEntitlementsRequest createEntitlementsRequest,
-            final RequestOptions requestOptions) {
-        return exchangeCreatePlanVersionEntitlement(
-                        planVersionId, createEntitlementsRequest, requestOptions)
-                .send();
-    }
-
-    MeteroidHttpClient.Exchange<EntitlementListResponse> exchangeCreatePlanVersionEntitlement(
-            final String planVersionId,
-            final CreateEntitlementsRequest createEntitlementsRequest,
-            final RequestOptions requestOptions) {
-        Objects.requireNonNull(planVersionId, "plan_version_id");
-        Objects.requireNonNull(createEntitlementsRequest, "body");
-        HttpUrl url =
-                client.newUrlBuilder()
-                        .addPathSegments("api/v1/plan-versions")
-                        .addPathSegment(Utils.pathSegment("plan_version_id", planVersionId))
-                        .addPathSegments("entitlements")
-                        .build();
-        return client.call("POST", url)
-                .json(createEntitlementsRequest)
-                .errors(
-                        com.meteroid.models.RestErrorResponse.class,
-                        "400",
-                        "401",
-                        "404",
-                        "409",
-                        "429",
-                        "default")
-                .options(requestOptions)
-                .returning(EntitlementListResponse.class);
+    public PlansDraft draft() {
+        return draft;
     }
 
     /**
      * List plans
+     *
+     * <p>The tenant's plans newest first unless <code>order=asc</code>, paged by cursor, each
+     * without its versions (read one with <code>GET /plans/{id_or_code}</code>). Archived plans are
+     * left out unless <code>status=archived</code>.
      *
      * @return the page: the response body, its items and the way to the next pages
      */
@@ -170,6 +76,10 @@ public final class Plans {
 
     /**
      * List plans
+     *
+     * <p>The tenant's plans newest first unless <code>order=asc</code>, paged by cursor, each
+     * without its versions (read one with <code>GET /plans/{id_or_code}</code>). Archived plans are
+     * left out unless <code>status=archived</code>.
      *
      * @param options the optional parameters
      * @return the page: the response body, its items and the way to the next pages
@@ -181,6 +91,10 @@ public final class Plans {
     /**
      * List plans
      *
+     * <p>The tenant's plans newest first unless <code>order=asc</code>, paged by cursor, each
+     * without its versions (read one with <code>GET /plans/{id_or_code}</code>). Archived plans are
+     * left out unless <code>status=archived</code>.
+     *
      * @param requestOptions headers, timeout and retries of this call
      * @return the page: the response body, its items and the way to the next pages
      */
@@ -191,6 +105,10 @@ public final class Plans {
     /**
      * List plans
      *
+     * <p>The tenant's plans newest first unless <code>order=asc</code>, paged by cursor, each
+     * without its versions (read one with <code>GET /plans/{id_or_code}</code>). Archived plans are
+     * left out unless <code>status=archived</code>.
+     *
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
      * @return the page: the response body, its items and the way to the next pages
@@ -199,399 +117,398 @@ public final class Plans {
         return pageOfList(exchangeList(options, requestOptions).send(), options, requestOptions);
     }
 
-    MeteroidHttpClient.Exchange<PlanListResponse> exchangeList(
+    MeteroidHttpClient.Exchange<PlanList> exchangeList(
             final PlansListOptions options, final RequestOptions requestOptions) {
         Objects.requireNonNull(options, "options");
-        HttpUrl.Builder url = client.newUrlBuilder().addPathSegments("api/v1/plans");
-        String value1 = options.productFamilyId().orElse(null);
+        HttpUrl.Builder url = client.newUrlBuilder().addPathSegments("api/v2/plans");
+        String value1 = options.family().orElse(null);
         if (value1 != null) {
-            url.addQueryParameter("product_family_id", value1);
+            url.addQueryParameter("family", value1);
         }
-        String value2 = options.search().orElse(null);
+        List<PlanStatus> value2 = options.status().orElse(null);
         if (value2 != null) {
-            url.addQueryParameter("search", value2);
+            Utils.addExplodedQueryParameter(url, "status", value2);
         }
-        List<PlanStatusEnum> value3 = options.status().orElse(null);
+        Boolean value3 = options.includeArchived().orElse(null);
         if (value3 != null) {
-            Utils.addExplodedQueryParameter(url, "status", value3);
+            url.addQueryParameter("include_archived", Utils.serializeQueryParam(value3));
         }
-        List<PlanTypeEnum> value4 = options.planType().orElse(null);
+        Integer value4 = options.limit().orElse(null);
         if (value4 != null) {
-            Utils.addExplodedQueryParameter(url, "plan_type", value4);
+            url.addQueryParameter("limit", Utils.serializeQueryParam(value4));
         }
-        String value5 = options.orderBy().orElse(null);
+        String value5 = options.after().orElse(null);
         if (value5 != null) {
-            url.addQueryParameter("order_by", value5);
+            url.addQueryParameter("after", value5);
         }
-        Integer value6 = options.page().orElse(null);
+        Order value6 = options.order().orElse(null);
         if (value6 != null) {
-            url.addQueryParameter("page", Utils.serializeQueryParam(value6));
-        }
-        Integer value7 = options.perPage().orElse(null);
-        if (value7 != null) {
-            url.addQueryParameter("per_page", Utils.serializeQueryParam(value7));
+            url.addQueryParameter("order", Utils.serializeQueryParam(value6));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "429", "default")
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
-                .returning(PlanListResponse.class);
+                .returning(PlanList.class);
     }
 
     private PlansListPage pageOfList(
-            PlanListResponse response,
+            PlanList response,
             final PlansListOptions options,
             final RequestOptions requestOptions) {
         List<Plan> items = itemsOfList(response);
-        Integer next = nextOfList(response, items, options.page().orElse(0));
+        String next = nextOfList(response, items, options.after().orElse(null));
         return new PlansListPage(
                 response,
                 items,
                 next == null
                         ? null
-                        : () -> list(options.toBuilder().page(next).build(), requestOptions));
+                        : () -> list(options.toBuilder().after(next).build(), requestOptions));
     }
 
-    static List<Plan> itemsOfList(PlanListResponse response) {
+    static List<Plan> itemsOfList(PlanList response) {
         return Utils.optional(response.data()).orElse(List.of());
     }
 
     /** The parameter of the page after {@code response}, null after the last one. */
-    static Integer nextOfList(PlanListResponse response, List<Plan> items, Integer current) {
-        if (items.isEmpty()) {
+    static String nextOfList(PlanList response, List<Plan> items, String current) {
+        if (items.isEmpty() || !Utils.optional(response.hasMore()).orElse(true)) {
             return null;
         }
-        long pages =
-                Utils.optional(response.paginationMeta())
-                        .flatMap(v2 -> Utils.optional(v2.totalPages()))
-                        .map(Number::longValue)
-                        .orElse(Long.MAX_VALUE);
-        if (current - 0 + 1 >= pages) {
-            return null;
-        }
-        return current + 1;
+        String next = Utils.optional(response.nextCursor()).map(Object::toString).orElse(null);
+        return next == null || next.isEmpty() || next.equals(current) ? null : next;
     }
 
     /**
      * Create a plan
      *
-     * <p>Create a new plan with components and pricing. Set <code>status</code> to <code>ACTIVE
-     * </code> to publish immediately, or <code>DRAFT</code> to stage for review.
+     * <p>The plan with its first version, a draft, in one transaction. Publish it with <code>
+     * POST /api/v2/plans/{id_or_code}/draft/publish</code>.
      *
-     * @param createPlanRequest the request body
+     * @param createPlan the request body
      * @return the response body
      */
-    public Plan create(final CreatePlanRequest createPlanRequest) {
-        return create(createPlanRequest, RequestOptions.none());
+    public Plan create(final CreatePlan createPlan) {
+        return create(createPlan, PlansCreateOptions.none(), RequestOptions.none());
     }
 
     /**
      * Create a plan
      *
-     * <p>Create a new plan with components and pricing. Set <code>status</code> to <code>ACTIVE
-     * </code> to publish immediately, or <code>DRAFT</code> to stage for review.
+     * <p>The plan with its first version, a draft, in one transaction. Publish it with <code>
+     * POST /api/v2/plans/{id_or_code}/draft/publish</code>.
      *
-     * @param createPlanRequest the request body
+     * @param createPlan the request body
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public Plan create(final CreatePlan createPlan, final PlansCreateOptions options) {
+        return create(createPlan, options, RequestOptions.none());
+    }
+
+    /**
+     * Create a plan
+     *
+     * <p>The plan with its first version, a draft, in one transaction. Publish it with <code>
+     * POST /api/v2/plans/{id_or_code}/draft/publish</code>.
+     *
+     * @param createPlan the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Plan create(final CreatePlan createPlan, final RequestOptions requestOptions) {
+        return create(createPlan, PlansCreateOptions.none(), requestOptions);
+    }
+
+    /**
+     * Create a plan
+     *
+     * <p>The plan with its first version, a draft, in one transaction. Publish it with <code>
+     * POST /api/v2/plans/{id_or_code}/draft/publish</code>.
+     *
+     * @param createPlan the request body
+     * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
     public Plan create(
-            final CreatePlanRequest createPlanRequest, final RequestOptions requestOptions) {
-        return exchangeCreate(createPlanRequest, requestOptions).send();
+            final CreatePlan createPlan,
+            final PlansCreateOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeCreate(createPlan, options, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<Plan> exchangeCreate(
-            final CreatePlanRequest createPlanRequest, final RequestOptions requestOptions) {
-        Objects.requireNonNull(createPlanRequest, "body");
-        HttpUrl url = client.newUrlBuilder().addPathSegments("api/v1/plans").build();
+            final CreatePlan createPlan,
+            final PlansCreateOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(options, "options");
+        Objects.requireNonNull(createPlan, "body");
+        HttpUrl url = client.newUrlBuilder().addPathSegments("api/v2/plans").build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
         return client.call("POST", url)
-                .json(createPlanRequest)
+                .headers(headers.build())
+                .json(createPlan)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
                         "400",
                         "401",
+                        "403",
                         "409",
                         "422",
                         "429",
-                        "default")
+                        "500",
+                        "503")
                 .options(requestOptions)
                 .returning(Plan.class);
     }
 
     /**
-     * Get plan details
+     * Get a plan
      *
-     * <p>Retrieve a specific plan. Use <code>?version=draft</code> for the draft version, <code>
-     * ?version=2</code> for a specific version number, or omit for the active version.
+     * <p>The plan's live fields with one of its versions: the active one by default (the draft of a
+     * plan never published), <code>?version=draft</code>, or <code>?version=&lt;number&gt;</code>.
      *
-     * @param planId the {@code plan_id} path parameter
+     * @param idOrCode the {@code id_or_code} path parameter
      * @return the response body
      */
-    public Plan retrieve(final String planId) {
-        return retrieve(planId, PlansRetrieveOptions.none(), RequestOptions.none());
+    public Plan retrieve(final String idOrCode) {
+        return retrieve(idOrCode, PlansRetrieveOptions.none(), RequestOptions.none());
     }
 
     /**
-     * Get plan details
+     * Get a plan
      *
-     * <p>Retrieve a specific plan. Use <code>?version=draft</code> for the draft version, <code>
-     * ?version=2</code> for a specific version number, or omit for the active version.
+     * <p>The plan's live fields with one of its versions: the active one by default (the draft of a
+     * plan never published), <code>?version=draft</code>, or <code>?version=&lt;number&gt;</code>.
      *
-     * @param planId the {@code plan_id} path parameter
+     * @param idOrCode the {@code id_or_code} path parameter
      * @param options the optional parameters
      * @return the response body
      */
-    public Plan retrieve(final String planId, final PlansRetrieveOptions options) {
-        return retrieve(planId, options, RequestOptions.none());
+    public Plan retrieve(final String idOrCode, final PlansRetrieveOptions options) {
+        return retrieve(idOrCode, options, RequestOptions.none());
     }
 
     /**
-     * Get plan details
+     * Get a plan
      *
-     * <p>Retrieve a specific plan. Use <code>?version=draft</code> for the draft version, <code>
-     * ?version=2</code> for a specific version number, or omit for the active version.
+     * <p>The plan's live fields with one of its versions: the active one by default (the draft of a
+     * plan never published), <code>?version=draft</code>, or <code>?version=&lt;number&gt;</code>.
      *
-     * @param planId the {@code plan_id} path parameter
+     * @param idOrCode the {@code id_or_code} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public Plan retrieve(final String planId, final RequestOptions requestOptions) {
-        return retrieve(planId, PlansRetrieveOptions.none(), requestOptions);
+    public Plan retrieve(final String idOrCode, final RequestOptions requestOptions) {
+        return retrieve(idOrCode, PlansRetrieveOptions.none(), requestOptions);
     }
 
     /**
-     * Get plan details
+     * Get a plan
      *
-     * <p>Retrieve a specific plan. Use <code>?version=draft</code> for the draft version, <code>
-     * ?version=2</code> for a specific version number, or omit for the active version.
+     * <p>The plan's live fields with one of its versions: the active one by default (the draft of a
+     * plan never published), <code>?version=draft</code>, or <code>?version=&lt;number&gt;</code>.
      *
-     * @param planId the {@code plan_id} path parameter
+     * @param idOrCode the {@code id_or_code} path parameter
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
     public Plan retrieve(
-            final String planId,
+            final String idOrCode,
             final PlansRetrieveOptions options,
             final RequestOptions requestOptions) {
-        return exchangeRetrieve(planId, options, requestOptions).send();
+        return exchangeRetrieve(idOrCode, options, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<Plan> exchangeRetrieve(
-            final String planId,
+            final String idOrCode,
             final PlansRetrieveOptions options,
             final RequestOptions requestOptions) {
-        Objects.requireNonNull(planId, "plan_id");
+        Objects.requireNonNull(idOrCode, "id_or_code");
         Objects.requireNonNull(options, "options");
         HttpUrl.Builder url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/plans")
-                        .addPathSegment(Utils.pathSegment("plan_id", planId));
-        String value1 = options.version().orElse(null);
+                        .addPathSegments("api/v2/plans")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode));
+        GetPlanVersion value1 = options.version().orElse(null);
         if (value1 != null) {
-            url.addQueryParameter("version", value1);
+            url.addQueryParameter("version", Utils.serializeQueryParam(value1));
         }
         return client.call("GET", url.build())
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
-                .options(requestOptions)
-                .returning(Plan.class);
-    }
-
-    /**
-     * Replace a plan
-     *
-     * <p>Full replacement of a plan's version. On a draft plan, updates in-place. On a published
-     * plan, creates a new version. Set <code>status</code> to <code>DRAFT</code> to stage as a new
-     * draft without publishing. A usage or capacity component priced in a credit unit must be sent
-     * with its <code>credit_unit</code>, or the request is refused: omitting it would bill its
-     * credits as money.
-     *
-     * @param planId the {@code plan_id} path parameter
-     * @param replacePlanRequest the request body
-     * @return the response body
-     */
-    public Plan replace(final String planId, final ReplacePlanRequest replacePlanRequest) {
-        return replace(planId, replacePlanRequest, RequestOptions.none());
-    }
-
-    /**
-     * Replace a plan
-     *
-     * <p>Full replacement of a plan's version. On a draft plan, updates in-place. On a published
-     * plan, creates a new version. Set <code>status</code> to <code>DRAFT</code> to stage as a new
-     * draft without publishing. A usage or capacity component priced in a credit unit must be sent
-     * with its <code>credit_unit</code>, or the request is refused: omitting it would bill its
-     * credits as money.
-     *
-     * @param planId the {@code plan_id} path parameter
-     * @param replacePlanRequest the request body
-     * @param requestOptions headers, timeout and retries of this call
-     * @return the response body
-     */
-    public Plan replace(
-            final String planId,
-            final ReplacePlanRequest replacePlanRequest,
-            final RequestOptions requestOptions) {
-        return exchangeReplace(planId, replacePlanRequest, requestOptions).send();
-    }
-
-    MeteroidHttpClient.Exchange<Plan> exchangeReplace(
-            final String planId,
-            final ReplacePlanRequest replacePlanRequest,
-            final RequestOptions requestOptions) {
-        Objects.requireNonNull(planId, "plan_id");
-        Objects.requireNonNull(replacePlanRequest, "body");
-        HttpUrl url =
-                client.newUrlBuilder()
-                        .addPathSegments("api/v1/plans")
-                        .addPathSegment(Utils.pathSegment("plan_id", planId))
-                        .build();
-        return client.call("PUT", url)
-                .json(replacePlanRequest)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
                         "400",
                         "401",
                         "403",
                         "404",
                         "422",
                         "429",
-                        "default")
+                        "500",
+                        "503")
                 .options(requestOptions)
                 .returning(Plan.class);
     }
 
     /**
-     * Update plan metadata
+     * Update a plan
      *
-     * <p>Partially update plan-level fields (name, description, self_service_rank, sold for). Does
-     * not modify version-level configuration or components.
+     * <p>A JSON merge patch of its live fields: name, description, what it is sold for, listing and
+     * start offer, written together or not at all. Versions are written through the draft, the
+     * status by <code>…/archive</code> and <code>…/unarchive</code>.
      *
-     * @param planId the {@code plan_id} path parameter
-     * @param patchPlanRequest the request body
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param updatePlan the request body
      * @return the response body
      */
-    public Plan update(final String planId, final PatchPlanRequest patchPlanRequest) {
-        return update(planId, patchPlanRequest, RequestOptions.none());
+    public Plan update(final String idOrCode, final UpdatePlan updatePlan) {
+        return update(idOrCode, updatePlan, RequestOptions.none());
     }
 
     /**
-     * Update plan metadata
+     * Update a plan
      *
-     * <p>Partially update plan-level fields (name, description, self_service_rank, sold for). Does
-     * not modify version-level configuration or components.
+     * <p>A JSON merge patch of its live fields: name, description, what it is sold for, listing and
+     * start offer, written together or not at all. Versions are written through the draft, the
+     * status by <code>…/archive</code> and <code>…/unarchive</code>.
      *
-     * @param planId the {@code plan_id} path parameter
-     * @param patchPlanRequest the request body
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param updatePlan the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
     public Plan update(
-            final String planId,
-            final PatchPlanRequest patchPlanRequest,
+            final String idOrCode,
+            final UpdatePlan updatePlan,
             final RequestOptions requestOptions) {
-        return exchangeUpdate(planId, patchPlanRequest, requestOptions).send();
+        return exchangeUpdate(idOrCode, updatePlan, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<Plan> exchangeUpdate(
-            final String planId,
-            final PatchPlanRequest patchPlanRequest,
+            final String idOrCode,
+            final UpdatePlan updatePlan,
             final RequestOptions requestOptions) {
-        Objects.requireNonNull(planId, "plan_id");
-        Objects.requireNonNull(patchPlanRequest, "body");
+        Objects.requireNonNull(idOrCode, "id_or_code");
+        Objects.requireNonNull(updatePlan, "body");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/plans")
-                        .addPathSegment(Utils.pathSegment("plan_id", planId))
+                        .addPathSegments("api/v2/plans")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
                         .build();
         return client.call("PATCH", url)
-                .json(patchPlanRequest)
+                .json(updatePlan)
                 .errors(
-                        com.meteroid.models.RestErrorResponse.class,
+                        com.meteroid.models.Problem.class,
                         "400",
                         "401",
-                        "404",
-                        "429",
-                        "default")
-                .options(requestOptions)
-                .returning(Plan.class);
-    }
-
-    /**
-     * Archive a plan
-     *
-     * @param planId the {@code plan_id} path parameter
-     */
-    public void archive(final String planId) {
-        archive(planId, RequestOptions.none());
-    }
-
-    /**
-     * Archive a plan
-     *
-     * @param planId the {@code plan_id} path parameter
-     * @param requestOptions headers, timeout and retries of this call
-     */
-    public void archive(final String planId, final RequestOptions requestOptions) {
-        exchangeArchive(planId, requestOptions).send();
-    }
-
-    MeteroidHttpClient.Exchange<Void> exchangeArchive(
-            final String planId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(planId, "plan_id");
-        HttpUrl url =
-                client.newUrlBuilder()
-                        .addPathSegments("api/v1/plans")
-                        .addPathSegment(Utils.pathSegment("plan_id", planId))
-                        .addPathSegments("archive")
-                        .build();
-        return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
-                .options(requestOptions)
-                .returningNothing();
-    }
-
-    /**
-     * Publish a draft plan version
-     *
-     * <p>Publishes the current draft version, making it the active version.
-     *
-     * @param planId the {@code plan_id} path parameter
-     * @return the response body
-     */
-    public Plan publish(final String planId) {
-        return publish(planId, RequestOptions.none());
-    }
-
-    /**
-     * Publish a draft plan version
-     *
-     * <p>Publishes the current draft version, making it the active version.
-     *
-     * @param planId the {@code plan_id} path parameter
-     * @param requestOptions headers, timeout and retries of this call
-     * @return the response body
-     */
-    public Plan publish(final String planId, final RequestOptions requestOptions) {
-        return exchangePublish(planId, requestOptions).send();
-    }
-
-    MeteroidHttpClient.Exchange<Plan> exchangePublish(
-            final String planId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(planId, "plan_id");
-        HttpUrl url =
-                client.newUrlBuilder()
-                        .addPathSegments("api/v1/plans")
-                        .addPathSegment(Utils.pathSegment("plan_id", planId))
-                        .addPathSegments("publish")
-                        .build();
-        return client.call("POST", url)
-                .errors(
-                        com.meteroid.models.RestErrorResponse.class,
-                        "401",
+                        "403",
                         "404",
                         "409",
+                        "422",
                         "429",
-                        "default")
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(Plan.class);
+    }
+
+    /**
+     * Archive a plan
+     *
+     * <p>No longer sold, and off the self-serve ladder; its subscriptions keep it.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @return the response body
+     */
+    public Plan archive(final String idOrCode) {
+        return archive(idOrCode, PlansArchiveOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Archive a plan
+     *
+     * <p>No longer sold, and off the self-serve ladder; its subscriptions keep it.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public Plan archive(final String idOrCode, final PlansArchiveOptions options) {
+        return archive(idOrCode, options, RequestOptions.none());
+    }
+
+    /**
+     * Archive a plan
+     *
+     * <p>No longer sold, and off the self-serve ladder; its subscriptions keep it.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Plan archive(final String idOrCode, final RequestOptions requestOptions) {
+        return archive(idOrCode, PlansArchiveOptions.none(), requestOptions);
+    }
+
+    /**
+     * Archive a plan
+     *
+     * <p>No longer sold, and off the self-serve ladder; its subscriptions keep it.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Plan archive(
+            final String idOrCode,
+            final PlansArchiveOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeArchive(idOrCode, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<Plan> exchangeArchive(
+            final String idOrCode,
+            final PlansArchiveOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrCode, "id_or_code");
+        Objects.requireNonNull(options, "options");
+        HttpUrl url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/plans")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
+                        .addPathSegments("archive")
+                        .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
+        return client.call("POST", url)
+                .headers(headers.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
                 .returning(Plan.class);
     }
@@ -599,35 +516,226 @@ public final class Plans {
     /**
      * Unarchive a plan
      *
-     * @param planId the {@code plan_id} path parameter
+     * <p>Sold again; it does not return to the self-serve ladder by itself.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @return the response body
      */
-    public void unarchive(final String planId) {
-        unarchive(planId, RequestOptions.none());
+    public Plan unarchive(final String idOrCode) {
+        return unarchive(idOrCode, PlansUnarchiveOptions.none(), RequestOptions.none());
     }
 
     /**
      * Unarchive a plan
      *
-     * @param planId the {@code plan_id} path parameter
-     * @param requestOptions headers, timeout and retries of this call
+     * <p>Sold again; it does not return to the self-serve ladder by itself.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the response body
      */
-    public void unarchive(final String planId, final RequestOptions requestOptions) {
-        exchangeUnarchive(planId, requestOptions).send();
+    public Plan unarchive(final String idOrCode, final PlansUnarchiveOptions options) {
+        return unarchive(idOrCode, options, RequestOptions.none());
     }
 
-    MeteroidHttpClient.Exchange<Void> exchangeUnarchive(
-            final String planId, final RequestOptions requestOptions) {
-        Objects.requireNonNull(planId, "plan_id");
+    /**
+     * Unarchive a plan
+     *
+     * <p>Sold again; it does not return to the self-serve ladder by itself.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Plan unarchive(final String idOrCode, final RequestOptions requestOptions) {
+        return unarchive(idOrCode, PlansUnarchiveOptions.none(), requestOptions);
+    }
+
+    /**
+     * Unarchive a plan
+     *
+     * <p>Sold again; it does not return to the self-serve ladder by itself.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public Plan unarchive(
+            final String idOrCode,
+            final PlansUnarchiveOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeUnarchive(idOrCode, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<Plan> exchangeUnarchive(
+            final String idOrCode,
+            final PlansUnarchiveOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrCode, "id_or_code");
+        Objects.requireNonNull(options, "options");
         HttpUrl url =
                 client.newUrlBuilder()
-                        .addPathSegments("api/v1/plans")
-                        .addPathSegment(Utils.pathSegment("plan_id", planId))
+                        .addPathSegments("api/v2/plans")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
                         .addPathSegments("unarchive")
                         .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
         return client.call("POST", url)
-                .errors(com.meteroid.models.RestErrorResponse.class, "401", "404", "429", "default")
+                .headers(headers.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
                 .options(requestOptions)
-                .returningNothing();
+                .returning(Plan.class);
+    }
+
+    /**
+     * List a plan's versions
+     *
+     * <p>Every version of the plan, newest first unless <code>order=asc</code>, paged by cursor:
+     * the published ones and the draft, each without its charges.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @return the page: the response body, its items and the way to the next pages
+     */
+    public PlansListVersionsPage listVersions(final String idOrCode) {
+        return listVersions(idOrCode, PlansListVersionsOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * List a plan's versions
+     *
+     * <p>Every version of the plan, newest first unless <code>order=asc</code>, paged by cursor:
+     * the published ones and the draft, each without its charges.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @return the page: the response body, its items and the way to the next pages
+     */
+    public PlansListVersionsPage listVersions(
+            final String idOrCode, final PlansListVersionsOptions options) {
+        return listVersions(idOrCode, options, RequestOptions.none());
+    }
+
+    /**
+     * List a plan's versions
+     *
+     * <p>Every version of the plan, newest first unless <code>order=asc</code>, paged by cursor:
+     * the published ones and the draft, each without its charges.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the page: the response body, its items and the way to the next pages
+     */
+    public PlansListVersionsPage listVersions(
+            final String idOrCode, final RequestOptions requestOptions) {
+        return listVersions(idOrCode, PlansListVersionsOptions.none(), requestOptions);
+    }
+
+    /**
+     * List a plan's versions
+     *
+     * <p>Every version of the plan, newest first unless <code>order=asc</code>, paged by cursor:
+     * the published ones and the draft, each without its charges.
+     *
+     * @param idOrCode the {@code id_or_code} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the page: the response body, its items and the way to the next pages
+     */
+    public PlansListVersionsPage listVersions(
+            final String idOrCode,
+            final PlansListVersionsOptions options,
+            final RequestOptions requestOptions) {
+        return pageOfListVersions(
+                exchangeListVersions(idOrCode, options, requestOptions).send(),
+                idOrCode,
+                options,
+                requestOptions);
+    }
+
+    MeteroidHttpClient.Exchange<PlanVersionList> exchangeListVersions(
+            final String idOrCode,
+            final PlansListVersionsOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrCode, "id_or_code");
+        Objects.requireNonNull(options, "options");
+        HttpUrl.Builder url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/plans")
+                        .addPathSegment(Utils.pathSegment("id_or_code", idOrCode))
+                        .addPathSegments("versions");
+        Integer value1 = options.limit().orElse(null);
+        if (value1 != null) {
+            url.addQueryParameter("limit", Utils.serializeQueryParam(value1));
+        }
+        String value2 = options.after().orElse(null);
+        if (value2 != null) {
+            url.addQueryParameter("after", value2);
+        }
+        Order value3 = options.order().orElse(null);
+        if (value3 != null) {
+            url.addQueryParameter("order", Utils.serializeQueryParam(value3));
+        }
+        return client.call("GET", url.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(PlanVersionList.class);
+    }
+
+    private PlansListVersionsPage pageOfListVersions(
+            PlanVersionList response,
+            final String idOrCode,
+            final PlansListVersionsOptions options,
+            final RequestOptions requestOptions) {
+        List<PlanVersionSummary> items = itemsOfListVersions(response);
+        String next = nextOfListVersions(response, items, options.after().orElse(null));
+        return new PlansListVersionsPage(
+                response,
+                items,
+                next == null
+                        ? null
+                        : () ->
+                                listVersions(
+                                        idOrCode,
+                                        options.toBuilder().after(next).build(),
+                                        requestOptions));
+    }
+
+    static List<PlanVersionSummary> itemsOfListVersions(PlanVersionList response) {
+        return Utils.optional(response.data()).orElse(List.of());
+    }
+
+    /** The parameter of the page after {@code response}, null after the last one. */
+    static String nextOfListVersions(
+            PlanVersionList response, List<PlanVersionSummary> items, String current) {
+        if (items.isEmpty() || !Utils.optional(response.hasMore()).orElse(true)) {
+            return null;
+        }
+        String next = Utils.optional(response.nextCursor()).map(Object::toString).orElse(null);
+        return next == null || next.isEmpty() || next.equals(current) ? null : next;
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -635,77 +743,20 @@ public final class Plans {
         private WithRawResponse() {}
 
         /**
-         * The {@code versions} operations.
+         * The {@code draft} operations.
          *
          * @return the operations
          */
-        public PlansVersions.WithRawResponse versions() {
-            return Plans.this.versions.withRawResponse();
-        }
-
-        /**
-         * List plan version entitlements
-         *
-         * @param planVersionId the {@code plan_version_id} path parameter
-         * @return the status, headers and body
-         */
-        public ApiResponse<ResolvedEntitlementListResponse> listPlanVersionEntitlements(
-                final String planVersionId) {
-            return listPlanVersionEntitlements(planVersionId, RequestOptions.none());
-        }
-
-        /**
-         * List plan version entitlements
-         *
-         * @param planVersionId the {@code plan_version_id} path parameter
-         * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body
-         */
-        public ApiResponse<ResolvedEntitlementListResponse> listPlanVersionEntitlements(
-                final String planVersionId, final RequestOptions requestOptions) {
-            return Plans.this
-                    .exchangeListPlanVersionEntitlements(planVersionId, requestOptions)
-                    .sendRaw();
-        }
-
-        /**
-         * Create plan version entitlements
-         *
-         * <p>Entitlements already present on this plan version are skipped.
-         *
-         * @param planVersionId the {@code plan_version_id} path parameter
-         * @param createEntitlementsRequest the request body
-         * @return the status, headers and body
-         */
-        public ApiResponse<EntitlementListResponse> createPlanVersionEntitlement(
-                final String planVersionId,
-                final CreateEntitlementsRequest createEntitlementsRequest) {
-            return createPlanVersionEntitlement(
-                    planVersionId, createEntitlementsRequest, RequestOptions.none());
-        }
-
-        /**
-         * Create plan version entitlements
-         *
-         * <p>Entitlements already present on this plan version are skipped.
-         *
-         * @param planVersionId the {@code plan_version_id} path parameter
-         * @param createEntitlementsRequest the request body
-         * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body
-         */
-        public ApiResponse<EntitlementListResponse> createPlanVersionEntitlement(
-                final String planVersionId,
-                final CreateEntitlementsRequest createEntitlementsRequest,
-                final RequestOptions requestOptions) {
-            return Plans.this
-                    .exchangeCreatePlanVersionEntitlement(
-                            planVersionId, createEntitlementsRequest, requestOptions)
-                    .sendRaw();
+        public PlansDraft.WithRawResponse draft() {
+            return Plans.this.draft.withRawResponse();
         }
 
         /**
          * List plans
+         *
+         * <p>The tenant's plans newest first unless <code>order=asc</code>, paged by cursor, each
+         * without its versions (read one with <code>GET /plans/{id_or_code}</code>). Archived plans
+         * are left out unless <code>status=archived</code>.
          *
          * @return the status, headers and page
          */
@@ -715,6 +766,10 @@ public final class Plans {
 
         /**
          * List plans
+         *
+         * <p>The tenant's plans newest first unless <code>order=asc</code>, paged by cursor, each
+         * without its versions (read one with <code>GET /plans/{id_or_code}</code>). Archived plans
+         * are left out unless <code>status=archived</code>.
          *
          * @param options the optional parameters
          * @return the status, headers and page
@@ -726,6 +781,10 @@ public final class Plans {
         /**
          * List plans
          *
+         * <p>The tenant's plans newest first unless <code>order=asc</code>, paged by cursor, each
+         * without its versions (read one with <code>GET /plans/{id_or_code}</code>). Archived plans
+         * are left out unless <code>status=archived</code>.
+         *
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page
          */
@@ -736,14 +795,17 @@ public final class Plans {
         /**
          * List plans
          *
+         * <p>The tenant's plans newest first unless <code>order=asc</code>, paged by cursor, each
+         * without its versions (read one with <code>GET /plans/{id_or_code}</code>). Archived plans
+         * are left out unless <code>status=archived</code>.
+         *
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page
          */
         public ApiResponse<PlansListPage> list(
                 final PlansListOptions options, final RequestOptions requestOptions) {
-            ApiResponse<PlanListResponse> response =
-                    exchangeList(options, requestOptions).sendRaw();
+            ApiResponse<PlanList> response = exchangeList(options, requestOptions).sendRaw();
             return new ApiResponse<>(
                     response.statusCode(),
                     response.headers(),
@@ -753,229 +815,340 @@ public final class Plans {
         /**
          * Create a plan
          *
-         * <p>Create a new plan with components and pricing. Set <code>status</code> to <code>ACTIVE
-         * </code> to publish immediately, or <code>DRAFT</code> to stage for review.
+         * <p>The plan with its first version, a draft, in one transaction. Publish it with <code>
+         * POST /api/v2/plans/{id_or_code}/draft/publish</code>.
          *
-         * @param createPlanRequest the request body
+         * @param createPlan the request body
          * @return the status, headers and body
          */
-        public ApiResponse<Plan> create(final CreatePlanRequest createPlanRequest) {
-            return create(createPlanRequest, RequestOptions.none());
+        public ApiResponse<Plan> create(final CreatePlan createPlan) {
+            return create(createPlan, PlansCreateOptions.none(), RequestOptions.none());
         }
 
         /**
          * Create a plan
          *
-         * <p>Create a new plan with components and pricing. Set <code>status</code> to <code>ACTIVE
-         * </code> to publish immediately, or <code>DRAFT</code> to stage for review.
+         * <p>The plan with its first version, a draft, in one transaction. Publish it with <code>
+         * POST /api/v2/plans/{id_or_code}/draft/publish</code>.
          *
-         * @param createPlanRequest the request body
+         * @param createPlan the request body
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<Plan> create(
+                final CreatePlan createPlan, final PlansCreateOptions options) {
+            return create(createPlan, options, RequestOptions.none());
+        }
+
+        /**
+         * Create a plan
+         *
+         * <p>The plan with its first version, a draft, in one transaction. Publish it with <code>
+         * POST /api/v2/plans/{id_or_code}/draft/publish</code>.
+         *
+         * @param createPlan the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<Plan> create(
-                final CreatePlanRequest createPlanRequest, final RequestOptions requestOptions) {
-            return Plans.this.exchangeCreate(createPlanRequest, requestOptions).sendRaw();
+                final CreatePlan createPlan, final RequestOptions requestOptions) {
+            return create(createPlan, PlansCreateOptions.none(), requestOptions);
         }
 
         /**
-         * Get plan details
+         * Create a plan
          *
-         * <p>Retrieve a specific plan. Use <code>?version=draft</code> for the draft version,
-         * <code>?version=2</code> for a specific version number, or omit for the active version.
+         * <p>The plan with its first version, a draft, in one transaction. Publish it with <code>
+         * POST /api/v2/plans/{id_or_code}/draft/publish</code>.
          *
-         * @param planId the {@code plan_id} path parameter
-         * @return the status, headers and body
-         */
-        public ApiResponse<Plan> retrieve(final String planId) {
-            return retrieve(planId, PlansRetrieveOptions.none(), RequestOptions.none());
-        }
-
-        /**
-         * Get plan details
-         *
-         * <p>Retrieve a specific plan. Use <code>?version=draft</code> for the draft version,
-         * <code>?version=2</code> for a specific version number, or omit for the active version.
-         *
-         * @param planId the {@code plan_id} path parameter
-         * @param options the optional parameters
-         * @return the status, headers and body
-         */
-        public ApiResponse<Plan> retrieve(final String planId, final PlansRetrieveOptions options) {
-            return retrieve(planId, options, RequestOptions.none());
-        }
-
-        /**
-         * Get plan details
-         *
-         * <p>Retrieve a specific plan. Use <code>?version=draft</code> for the draft version,
-         * <code>?version=2</code> for a specific version number, or omit for the active version.
-         *
-         * @param planId the {@code plan_id} path parameter
-         * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body
-         */
-        public ApiResponse<Plan> retrieve(
-                final String planId, final RequestOptions requestOptions) {
-            return retrieve(planId, PlansRetrieveOptions.none(), requestOptions);
-        }
-
-        /**
-         * Get plan details
-         *
-         * <p>Retrieve a specific plan. Use <code>?version=draft</code> for the draft version,
-         * <code>?version=2</code> for a specific version number, or omit for the active version.
-         *
-         * @param planId the {@code plan_id} path parameter
+         * @param createPlan the request body
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
+        public ApiResponse<Plan> create(
+                final CreatePlan createPlan,
+                final PlansCreateOptions options,
+                final RequestOptions requestOptions) {
+            return Plans.this.exchangeCreate(createPlan, options, requestOptions).sendRaw();
+        }
+
+        /**
+         * Get a plan
+         *
+         * <p>The plan's live fields with one of its versions: the active one by default (the draft
+         * of a plan never published), <code>?version=draft</code>, or <code>?version=&lt;number&gt;
+         * </code>.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<Plan> retrieve(final String idOrCode) {
+            return retrieve(idOrCode, PlansRetrieveOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Get a plan
+         *
+         * <p>The plan's live fields with one of its versions: the active one by default (the draft
+         * of a plan never published), <code>?version=draft</code>, or <code>?version=&lt;number&gt;
+         * </code>.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
         public ApiResponse<Plan> retrieve(
-                final String planId,
+                final String idOrCode, final PlansRetrieveOptions options) {
+            return retrieve(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Get a plan
+         *
+         * <p>The plan's live fields with one of its versions: the active one by default (the draft
+         * of a plan never published), <code>?version=draft</code>, or <code>?version=&lt;number&gt;
+         * </code>.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Plan> retrieve(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return retrieve(idOrCode, PlansRetrieveOptions.none(), requestOptions);
+        }
+
+        /**
+         * Get a plan
+         *
+         * <p>The plan's live fields with one of its versions: the active one by default (the draft
+         * of a plan never published), <code>?version=draft</code>, or <code>?version=&lt;number&gt;
+         * </code>.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Plan> retrieve(
+                final String idOrCode,
                 final PlansRetrieveOptions options,
                 final RequestOptions requestOptions) {
-            return Plans.this.exchangeRetrieve(planId, options, requestOptions).sendRaw();
+            return Plans.this.exchangeRetrieve(idOrCode, options, requestOptions).sendRaw();
         }
 
         /**
-         * Replace a plan
+         * Update a plan
          *
-         * <p>Full replacement of a plan's version. On a draft plan, updates in-place. On a
-         * published plan, creates a new version. Set <code>status</code> to <code>DRAFT</code> to
-         * stage as a new draft without publishing. A usage or capacity component priced in a credit
-         * unit must be sent with its <code>credit_unit</code>, or the request is refused: omitting
-         * it would bill its credits as money.
+         * <p>A JSON merge patch of its live fields: name, description, what it is sold for, listing
+         * and start offer, written together or not at all. Versions are written through the draft,
+         * the status by <code>…/archive</code> and <code>…/unarchive</code>.
          *
-         * @param planId the {@code plan_id} path parameter
-         * @param replacePlanRequest the request body
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param updatePlan the request body
          * @return the status, headers and body
          */
-        public ApiResponse<Plan> replace(
-                final String planId, final ReplacePlanRequest replacePlanRequest) {
-            return replace(planId, replacePlanRequest, RequestOptions.none());
+        public ApiResponse<Plan> update(final String idOrCode, final UpdatePlan updatePlan) {
+            return update(idOrCode, updatePlan, RequestOptions.none());
         }
 
         /**
-         * Replace a plan
+         * Update a plan
          *
-         * <p>Full replacement of a plan's version. On a draft plan, updates in-place. On a
-         * published plan, creates a new version. Set <code>status</code> to <code>DRAFT</code> to
-         * stage as a new draft without publishing. A usage or capacity component priced in a credit
-         * unit must be sent with its <code>credit_unit</code>, or the request is refused: omitting
-         * it would bill its credits as money.
+         * <p>A JSON merge patch of its live fields: name, description, what it is sold for, listing
+         * and start offer, written together or not at all. Versions are written through the draft,
+         * the status by <code>…/archive</code> and <code>…/unarchive</code>.
          *
-         * @param planId the {@code plan_id} path parameter
-         * @param replacePlanRequest the request body
-         * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body
-         */
-        public ApiResponse<Plan> replace(
-                final String planId,
-                final ReplacePlanRequest replacePlanRequest,
-                final RequestOptions requestOptions) {
-            return Plans.this.exchangeReplace(planId, replacePlanRequest, requestOptions).sendRaw();
-        }
-
-        /**
-         * Update plan metadata
-         *
-         * <p>Partially update plan-level fields (name, description, self_service_rank, sold for).
-         * Does not modify version-level configuration or components.
-         *
-         * @param planId the {@code plan_id} path parameter
-         * @param patchPlanRequest the request body
-         * @return the status, headers and body
-         */
-        public ApiResponse<Plan> update(
-                final String planId, final PatchPlanRequest patchPlanRequest) {
-            return update(planId, patchPlanRequest, RequestOptions.none());
-        }
-
-        /**
-         * Update plan metadata
-         *
-         * <p>Partially update plan-level fields (name, description, self_service_rank, sold for).
-         * Does not modify version-level configuration or components.
-         *
-         * @param planId the {@code plan_id} path parameter
-         * @param patchPlanRequest the request body
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param updatePlan the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
         public ApiResponse<Plan> update(
-                final String planId,
-                final PatchPlanRequest patchPlanRequest,
+                final String idOrCode,
+                final UpdatePlan updatePlan,
                 final RequestOptions requestOptions) {
-            return Plans.this.exchangeUpdate(planId, patchPlanRequest, requestOptions).sendRaw();
+            return Plans.this.exchangeUpdate(idOrCode, updatePlan, requestOptions).sendRaw();
         }
 
         /**
          * Archive a plan
          *
-         * @param planId the {@code plan_id} path parameter
+         * <p>No longer sold, and off the self-serve ladder; its subscriptions keep it.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<Void> archive(final String planId) {
-            return archive(planId, RequestOptions.none());
+        public ApiResponse<Plan> archive(final String idOrCode) {
+            return archive(idOrCode, PlansArchiveOptions.none(), RequestOptions.none());
         }
 
         /**
          * Archive a plan
          *
-         * @param planId the {@code plan_id} path parameter
-         * @param requestOptions headers, timeout and retries of this call
+         * <p>No longer sold, and off the self-serve ladder; its subscriptions keep it.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
          * @return the status, headers and body
          */
-        public ApiResponse<Void> archive(final String planId, final RequestOptions requestOptions) {
-            return Plans.this.exchangeArchive(planId, requestOptions).sendRaw();
+        public ApiResponse<Plan> archive(final String idOrCode, final PlansArchiveOptions options) {
+            return archive(idOrCode, options, RequestOptions.none());
         }
 
         /**
-         * Publish a draft plan version
+         * Archive a plan
          *
-         * <p>Publishes the current draft version, making it the active version.
+         * <p>No longer sold, and off the self-serve ladder; its subscriptions keep it.
          *
-         * @param planId the {@code plan_id} path parameter
-         * @return the status, headers and body
-         */
-        public ApiResponse<Plan> publish(final String planId) {
-            return publish(planId, RequestOptions.none());
-        }
-
-        /**
-         * Publish a draft plan version
-         *
-         * <p>Publishes the current draft version, making it the active version.
-         *
-         * @param planId the {@code plan_id} path parameter
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Plan> publish(final String planId, final RequestOptions requestOptions) {
-            return Plans.this.exchangePublish(planId, requestOptions).sendRaw();
+        public ApiResponse<Plan> archive(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return archive(idOrCode, PlansArchiveOptions.none(), requestOptions);
+        }
+
+        /**
+         * Archive a plan
+         *
+         * <p>No longer sold, and off the self-serve ladder; its subscriptions keep it.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Plan> archive(
+                final String idOrCode,
+                final PlansArchiveOptions options,
+                final RequestOptions requestOptions) {
+            return Plans.this.exchangeArchive(idOrCode, options, requestOptions).sendRaw();
         }
 
         /**
          * Unarchive a plan
          *
-         * @param planId the {@code plan_id} path parameter
+         * <p>Sold again; it does not return to the self-serve ladder by itself.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<Void> unarchive(final String planId) {
-            return unarchive(planId, RequestOptions.none());
+        public ApiResponse<Plan> unarchive(final String idOrCode) {
+            return unarchive(idOrCode, PlansUnarchiveOptions.none(), RequestOptions.none());
         }
 
         /**
          * Unarchive a plan
          *
-         * @param planId the {@code plan_id} path parameter
+         * <p>Sold again; it does not return to the self-serve ladder by itself.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<Plan> unarchive(
+                final String idOrCode, final PlansUnarchiveOptions options) {
+            return unarchive(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * Unarchive a plan
+         *
+         * <p>Sold again; it does not return to the self-serve ladder by itself.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Void> unarchive(
-                final String planId, final RequestOptions requestOptions) {
-            return Plans.this.exchangeUnarchive(planId, requestOptions).sendRaw();
+        public ApiResponse<Plan> unarchive(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return unarchive(idOrCode, PlansUnarchiveOptions.none(), requestOptions);
+        }
+
+        /**
+         * Unarchive a plan
+         *
+         * <p>Sold again; it does not return to the self-serve ladder by itself.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Plan> unarchive(
+                final String idOrCode,
+                final PlansUnarchiveOptions options,
+                final RequestOptions requestOptions) {
+            return Plans.this.exchangeUnarchive(idOrCode, options, requestOptions).sendRaw();
+        }
+
+        /**
+         * List a plan's versions
+         *
+         * <p>Every version of the plan, newest first unless <code>order=asc</code>, paged by
+         * cursor: the published ones and the draft, each without its charges.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @return the status, headers and page
+         */
+        public ApiResponse<PlansListVersionsPage> listVersions(final String idOrCode) {
+            return listVersions(idOrCode, PlansListVersionsOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * List a plan's versions
+         *
+         * <p>Every version of the plan, newest first unless <code>order=asc</code>, paged by
+         * cursor: the published ones and the draft, each without its charges.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and page
+         */
+        public ApiResponse<PlansListVersionsPage> listVersions(
+                final String idOrCode, final PlansListVersionsOptions options) {
+            return listVersions(idOrCode, options, RequestOptions.none());
+        }
+
+        /**
+         * List a plan's versions
+         *
+         * <p>Every version of the plan, newest first unless <code>order=asc</code>, paged by
+         * cursor: the published ones and the draft, each without its charges.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and page
+         */
+        public ApiResponse<PlansListVersionsPage> listVersions(
+                final String idOrCode, final RequestOptions requestOptions) {
+            return listVersions(idOrCode, PlansListVersionsOptions.none(), requestOptions);
+        }
+
+        /**
+         * List a plan's versions
+         *
+         * <p>Every version of the plan, newest first unless <code>order=asc</code>, paged by
+         * cursor: the published ones and the draft, each without its charges.
+         *
+         * @param idOrCode the {@code id_or_code} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and page
+         */
+        public ApiResponse<PlansListVersionsPage> listVersions(
+                final String idOrCode,
+                final PlansListVersionsOptions options,
+                final RequestOptions requestOptions) {
+            ApiResponse<PlanVersionList> response =
+                    exchangeListVersions(idOrCode, options, requestOptions).sendRaw();
+            return new ApiResponse<>(
+                    response.statusCode(),
+                    response.headers(),
+                    pageOfListVersions(response.body(), idOrCode, options, requestOptions));
         }
     }
 }

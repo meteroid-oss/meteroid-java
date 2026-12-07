@@ -3,19 +3,19 @@ package com.meteroid.api;
 
 import com.meteroid.AsyncPage;
 import com.meteroid.models.AddOn;
-import com.meteroid.models.AddOnListResponse;
-import com.meteroid.models.PaginationResponse;
+import com.meteroid.models.AddOnList;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
 
 /**
  * A page of {@link AddOnsAsync#list}: the {@link AddOn} items of one response, and the properties
- * of its body, {@link AddOnListResponse}.
+ * of its body, {@link AddOnList}.
  */
 public final class AddOnsListAsyncPage extends AsyncPage<AddOnsListAsyncPage, AddOn> {
-    private final AddOnListResponse body;
+    private final AddOnList body;
 
     /**
      * A page, built by the SDK.
@@ -25,7 +25,7 @@ public final class AddOnsListAsyncPage extends AsyncPage<AddOnsListAsyncPage, Ad
      * @param next fetches the next page, or null on the last page
      */
     public AddOnsListAsyncPage(
-            AddOnListResponse body,
+            AddOnList body,
             List<AddOn> items,
             Supplier<CompletableFuture<AddOnsListAsyncPage>> next) {
         super(items, next);
@@ -37,12 +37,12 @@ public final class AddOnsListAsyncPage extends AsyncPage<AddOnsListAsyncPage, Ad
      *
      * @return the body
      */
-    public AddOnListResponse body() {
+    public AddOnList body() {
         return body;
     }
 
     /**
-     * The {@code data} property.
+     * The items of the page, in the list's order.
      *
      * @return the value, never null
      */
@@ -51,12 +51,21 @@ public final class AddOnsListAsyncPage extends AsyncPage<AddOnsListAsyncPage, Ad
     }
 
     /**
-     * The {@code pagination_meta} property.
+     * Whether another page follows: <code>next_cursor</code> is set when it does.
      *
      * @return the value, never null
      */
-    public PaginationResponse paginationMeta() {
-        return body.paginationMeta();
+    public Boolean hasMore() {
+        return body.hasMore();
+    }
+
+    /**
+     * Pass it as <code>after</code> for the next page; null on the last.
+     *
+     * @return the value, empty when null
+     */
+    public Optional<String> nextCursor() {
+        return body.nextCursor();
     }
 
     @Override

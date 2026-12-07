@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
@@ -31,6 +30,9 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class WalletCheck {
+    @JsonProperty("allowed")
+    private Boolean allowed;
+
     @JsonProperty("as_of")
     private OffsetDateTime asOf;
 
@@ -38,51 +40,40 @@ public final class WalletCheck {
     private Long balance;
 
     @JsonProperty("credit_unit")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> creditUnit = JsonField.missing();
+    private CreditUnitRef creditUnit;
 
     @JsonProperty("credit_unit_precision")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> creditUnitPrecision = JsonField.missing();
+    private Integer creditUnitPrecision;
 
     @JsonProperty("currency")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Currency> currency = JsonField.missing();
+    private String currency;
 
-    @JsonProperty("exact")
-    private Boolean exact;
+    @JsonProperty("denies_at_zero")
+    private Boolean deniesAtZero;
 
     @JsonProperty("exhausted")
     private Boolean exhausted;
 
-    @JsonProperty("has_access")
-    private Boolean hasAccess;
-
     @JsonProperty("lag_ms")
     private Long lagMs;
 
-    @JsonProperty("pauses_at_zero")
-    private Boolean pausesAtZero;
-
     @JsonProperty("shared_balance")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Long> sharedBalance = JsonField.missing();
+    private Long sharedBalance;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private WalletCheck() {}
 
     private WalletCheck(Builder builder) {
+        this.allowed = builder.allowed;
         this.asOf = builder.asOf;
         this.balance = builder.balance;
         this.creditUnit = builder.creditUnit;
         this.creditUnitPrecision = builder.creditUnitPrecision;
         this.currency = builder.currency;
-        this.exact = builder.exact;
+        this.deniesAtZero = builder.deniesAtZero;
         this.exhausted = builder.exhausted;
-        this.hasAccess = builder.hasAccess;
         this.lagMs = builder.lagMs;
-        this.pausesAtZero = builder.pausesAtZero;
         this.sharedBalance = builder.sharedBalance;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
@@ -103,19 +94,29 @@ public final class WalletCheck {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
+        builder.allowed = allowed;
         builder.asOf = asOf;
         builder.balance = balance;
         builder.creditUnit = creditUnit;
         builder.creditUnitPrecision = creditUnitPrecision;
         builder.currency = currency;
-        builder.exact = exact;
+        builder.deniesAtZero = deniesAtZero;
         builder.exhausted = exhausted;
-        builder.hasAccess = hasAccess;
         builder.lagMs = lagMs;
-        builder.pausesAtZero = pausesAtZero;
         builder.sharedBalance = sharedBalance;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
+    }
+
+    /**
+     * False only once the credit is used up and usage stops at zero, as <code>allowed</code>
+     * answers an entitlement check. A customer without a wallet does not prepay and is always
+     * allowed.
+     *
+     * @return the value, never null
+     */
+    public Boolean allowed() {
+        return Utils.required(allowed, "allowed");
     }
 
     /**
@@ -128,14 +129,9 @@ public final class WalletCheck {
     }
 
     /**
-     * The balance: credit on account net of the usage not invoiced yet that it will pay, in minor
-     * units of <code>currency</code> or <code>credit_unit</code>; never negative for the customer
-     * as a whole, as <code>balance</code> of <code>GET /wallets</code>. With <code>product_id
-     * </code>, only the credit that can pay for that product, net of its usage no credit covers.
-     * With <code>subscription_id</code>, only the credit that subscription can spend (credit
-     * restricted to products it is not charged for left out), net of its usage no credit covers;
-     * credit that belongs to no subscription counts in every subscription's balance (see <code>
-     * shared_balance</code>).
+     * Credit on account net of the usage not invoiced yet that it will pay, in minor units of
+     * <code>currency</code> or <code>credit_unit</code>; with <code>product</code> or <code>
+     * subscription</code>, only the credit that can pay it.
      *
      * @return the value, never null
      */
@@ -144,66 +140,49 @@ public final class WalletCheck {
     }
 
     /**
-     * The credit unit (its code) checked; absent for a currency.
+     * The credit unit checked; absent for a currency.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<String> creditUnit() {
-        return creditUnit.asOptional();
+    public Optional<CreditUnitRef> creditUnit() {
+        return Optional.ofNullable(creditUnit);
     }
 
     /**
      * Decimal places of <code>credit_unit</code>: <code>balance</code> is in integers of
      * 10^-precision credit.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<Integer> creditUnitPrecision() {
-        return creditUnitPrecision.asOptional();
+        return Optional.ofNullable(creditUnitPrecision);
     }
 
     /**
      * Absent when a credit unit was checked.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<Currency> currency() {
-        return currency.asOptional();
+    public Optional<String> currency() {
+        return Optional.ofNullable(currency);
     }
 
     /**
-     * Always false: <code>balance</code> may lag usage by a few seconds (see <code>as_of</code>),
-     * and the answer is cached for one second.
+     * Usage is refused as soon as the credit is used up.
      *
      * @return the value, never null
      */
-    public Boolean exact() {
-        return Utils.required(exact, "exact");
+    public Boolean deniesAtZero() {
+        return Utils.required(deniesAtZero, "denies_at_zero");
     }
 
     /**
-     * True once <code>balance</code> is at or below zero, or, with <code>subscription_id</code>,
-     * once no credit is left for some of its usage. Independent of <code>has_access</code>: a
-     * wallet that allows overage still reports this, so the caller can warn without refusing.
+     * The credit is used up, whether or not usage stops: warn without refusing.
      *
      * @return the value, never null
      */
     public Boolean exhausted() {
         return Utils.required(exhausted, "exhausted");
-    }
-
-    /**
-     * False only once <code>balance</code> is at or below zero and <code>blocks_when_exhausted
-     * </code> is true. Customers without a wallet in <code>currency</code> do not prepay, and
-     * always have access. With <code>subscription_id</code>: false when <code>blocks_when_exhausted
-     * </code> is true and no credit that subscription can spend is left for some of its usage (of
-     * <code>product_id</code> when given), as the access gate refuses it; a subscription charged no
-     * usage in the wallet keeps access.
-     *
-     * @return the value, never null
-     */
-    public Boolean hasAccess() {
-        return Utils.required(hasAccess, "has_access");
     }
 
     /**
@@ -216,25 +195,13 @@ public final class WalletCheck {
     }
 
     /**
-     * Whether usage is refused as soon as the credit is used up: the wallet's <code>usage_at_zero
-     * </code>, else the plan of the subscription checked (of any active subscription without one).
-     * A plan that invoices usage up to a cap refuses it past the cap only, as <code>has_access
-     * </code> reports.
-     *
-     * @return the value, never null
-     */
-    public Boolean pausesAtZero() {
-        return Utils.required(pausesAtZero, "pauses_at_zero");
-    }
-
-    /**
-     * With <code>subscription_id</code> only: the part of <code>balance</code> that belongs to no
+     * With <code>subscription</code> only: the part of <code>balance</code> that belongs to no
      * subscription, which the customer's other subscriptions can spend too.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<Long> sharedBalance() {
-        return sharedBalance.asOptional();
+        return Optional.ofNullable(sharedBalance);
     }
 
     /**
@@ -265,16 +232,15 @@ public final class WalletCheck {
             return false;
         }
         WalletCheck that = (WalletCheck) o;
-        return Objects.equals(asOf, that.asOf)
+        return Objects.equals(allowed, that.allowed)
+                && Objects.equals(asOf, that.asOf)
                 && Objects.equals(balance, that.balance)
                 && Objects.equals(creditUnit, that.creditUnit)
                 && Objects.equals(creditUnitPrecision, that.creditUnitPrecision)
                 && Objects.equals(currency, that.currency)
-                && Objects.equals(exact, that.exact)
+                && Objects.equals(deniesAtZero, that.deniesAtZero)
                 && Objects.equals(exhausted, that.exhausted)
-                && Objects.equals(hasAccess, that.hasAccess)
                 && Objects.equals(lagMs, that.lagMs)
-                && Objects.equals(pausesAtZero, that.pausesAtZero)
                 && Objects.equals(sharedBalance, that.sharedBalance)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
@@ -282,16 +248,15 @@ public final class WalletCheck {
     @Override
     public int hashCode() {
         return Objects.hash(
+                allowed,
                 asOf,
                 balance,
                 creditUnit,
                 creditUnitPrecision,
                 currency,
-                exact,
+                deniesAtZero,
                 exhausted,
-                hasAccess,
                 lagMs,
-                pausesAtZero,
                 sharedBalance,
                 additionalProperties);
     }
@@ -299,7 +264,9 @@ public final class WalletCheck {
     @Override
     public String toString() {
         return "WalletCheck{"
-                + "asOf="
+                + "allowed="
+                + allowed
+                + ", asOf="
                 + asOf
                 + ", balance="
                 + balance
@@ -309,16 +276,12 @@ public final class WalletCheck {
                 + creditUnitPrecision
                 + ", currency="
                 + currency
-                + ", exact="
-                + exact
+                + ", deniesAtZero="
+                + deniesAtZero
                 + ", exhausted="
                 + exhausted
-                + ", hasAccess="
-                + hasAccess
                 + ", lagMs="
                 + lagMs
-                + ", pausesAtZero="
-                + pausesAtZero
                 + ", sharedBalance="
                 + sharedBalance
                 + ", additionalProperties="
@@ -328,20 +291,32 @@ public final class WalletCheck {
 
     /** Builds {@link WalletCheck}. */
     public static final class Builder {
+        private Boolean allowed;
         private OffsetDateTime asOf;
         private Long balance;
-        private JsonField<String> creditUnit = JsonField.missing();
-        private JsonField<Integer> creditUnitPrecision = JsonField.missing();
-        private JsonField<Currency> currency = JsonField.missing();
-        private Boolean exact;
+        private CreditUnitRef creditUnit;
+        private Integer creditUnitPrecision;
+        private String currency;
+        private Boolean deniesAtZero;
         private Boolean exhausted;
-        private Boolean hasAccess;
         private Long lagMs;
-        private Boolean pausesAtZero;
-        private JsonField<Long> sharedBalance = JsonField.missing();
+        private Long sharedBalance;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
+
+        /**
+         * False only once the credit is used up and usage stops at zero, as <code>allowed</code>
+         * answers an entitlement check. A customer without a wallet does not prepay and is always
+         * allowed.
+         *
+         * @param allowed the value
+         * @return this builder
+         */
+        public Builder allowed(Boolean allowed) {
+            this.allowed = allowed;
+            return this;
+        }
 
         /**
          * When <code>balance</code> was computed.
@@ -355,14 +330,9 @@ public final class WalletCheck {
         }
 
         /**
-         * The balance: credit on account net of the usage not invoiced yet that it will pay, in
-         * minor units of <code>currency</code> or <code>credit_unit</code>; never negative for the
-         * customer as a whole, as <code>balance</code> of <code>GET /wallets</code>. With <code>
-         * product_id</code>, only the credit that can pay for that product, net of its usage no
-         * credit covers. With <code>subscription_id</code>, only the credit that subscription can
-         * spend (credit restricted to products it is not charged for left out), net of its usage no
-         * credit covers; credit that belongs to no subscription counts in every subscription's
-         * balance (see <code>shared_balance</code>).
+         * Credit on account net of the usage not invoiced yet that it will pay, in minor units of
+         * <code>currency</code> or <code>credit_unit</code>; with <code>product</code> or <code>
+         * subscription</code>, only the credit that can pay it.
          *
          * @param balance the value
          * @return this builder
@@ -373,13 +343,13 @@ public final class WalletCheck {
         }
 
         /**
-         * The credit unit (its code) checked; absent for a currency.
+         * The credit unit checked; absent for a currency.
          *
-         * @param creditUnit the value, null to send an explicit {@code null}
+         * @param creditUnit the value
          * @return this builder
          */
-        public Builder creditUnit(String creditUnit) {
-            this.creditUnit = JsonField.ofNullable(creditUnit);
+        public Builder creditUnit(CreditUnitRef creditUnit) {
+            this.creditUnit = creditUnit;
             return this;
         }
 
@@ -387,63 +357,44 @@ public final class WalletCheck {
          * Decimal places of <code>credit_unit</code>: <code>balance</code> is in integers of
          * 10^-precision credit.
          *
-         * @param creditUnitPrecision the value, null to send an explicit {@code null}
+         * @param creditUnitPrecision the value
          * @return this builder
          */
         public Builder creditUnitPrecision(Integer creditUnitPrecision) {
-            this.creditUnitPrecision = JsonField.ofNullable(creditUnitPrecision);
+            this.creditUnitPrecision = creditUnitPrecision;
             return this;
         }
 
         /**
          * Absent when a credit unit was checked.
          *
-         * @param currency the value, null to send an explicit {@code null}
+         * @param currency the value
          * @return this builder
          */
-        public Builder currency(Currency currency) {
-            this.currency = JsonField.ofNullable(currency);
+        public Builder currency(String currency) {
+            this.currency = currency;
             return this;
         }
 
         /**
-         * Always false: <code>balance</code> may lag usage by a few seconds (see <code>as_of</code>
-         * ), and the answer is cached for one second.
+         * Usage is refused as soon as the credit is used up.
          *
-         * @param exact the value
+         * @param deniesAtZero the value
          * @return this builder
          */
-        public Builder exact(Boolean exact) {
-            this.exact = exact;
+        public Builder deniesAtZero(Boolean deniesAtZero) {
+            this.deniesAtZero = deniesAtZero;
             return this;
         }
 
         /**
-         * True once <code>balance</code> is at or below zero, or, with <code>subscription_id</code>
-         * , once no credit is left for some of its usage. Independent of <code>has_access</code>: a
-         * wallet that allows overage still reports this, so the caller can warn without refusing.
+         * The credit is used up, whether or not usage stops: warn without refusing.
          *
          * @param exhausted the value
          * @return this builder
          */
         public Builder exhausted(Boolean exhausted) {
             this.exhausted = exhausted;
-            return this;
-        }
-
-        /**
-         * False only once <code>balance</code> is at or below zero and <code>blocks_when_exhausted
-         * </code> is true. Customers without a wallet in <code>currency</code> do not prepay, and
-         * always have access. With <code>subscription_id</code>: false when <code>
-         * blocks_when_exhausted</code> is true and no credit that subscription can spend is left
-         * for some of its usage (of <code>product_id</code> when given), as the access gate refuses
-         * it; a subscription charged no usage in the wallet keeps access.
-         *
-         * @param hasAccess the value
-         * @return this builder
-         */
-        public Builder hasAccess(Boolean hasAccess) {
-            this.hasAccess = hasAccess;
             return this;
         }
 
@@ -459,28 +410,14 @@ public final class WalletCheck {
         }
 
         /**
-         * Whether usage is refused as soon as the credit is used up: the wallet's <code>
-         * usage_at_zero</code>, else the plan of the subscription checked (of any active
-         * subscription without one). A plan that invoices usage up to a cap refuses it past the cap
-         * only, as <code>has_access</code> reports.
+         * With <code>subscription</code> only: the part of <code>balance</code> that belongs to no
+         * subscription, which the customer's other subscriptions can spend too.
          *
-         * @param pausesAtZero the value
-         * @return this builder
-         */
-        public Builder pausesAtZero(Boolean pausesAtZero) {
-            this.pausesAtZero = pausesAtZero;
-            return this;
-        }
-
-        /**
-         * With <code>subscription_id</code> only: the part of <code>balance</code> that belongs to
-         * no subscription, which the customer's other subscriptions can spend too.
-         *
-         * @param sharedBalance the value, null to send an explicit {@code null}
+         * @param sharedBalance the value
          * @return this builder
          */
         public Builder sharedBalance(Long sharedBalance) {
-            this.sharedBalance = JsonField.ofNullable(sharedBalance);
+            this.sharedBalance = sharedBalance;
             return this;
         }
 
@@ -525,13 +462,12 @@ public final class WalletCheck {
          * @throws IllegalStateException when a required property is not set
          */
         public WalletCheck build() {
+            Utils.checkRequired(allowed, "allowed");
             Utils.checkRequired(asOf, "as_of");
             Utils.checkRequired(balance, "balance");
-            Utils.checkRequired(exact, "exact");
+            Utils.checkRequired(deniesAtZero, "denies_at_zero");
             Utils.checkRequired(exhausted, "exhausted");
-            Utils.checkRequired(hasAccess, "has_access");
             Utils.checkRequired(lagMs, "lag_ms");
-            Utils.checkRequired(pausesAtZero, "pauses_at_zero");
             return new WalletCheck(this);
         }
     }

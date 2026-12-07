@@ -11,12 +11,18 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.meteroid.internal.Utils;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * An amount off each invoice it discounts, in the subscription's currency.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -24,21 +30,25 @@ import java.util.Objects;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class FixedDiscount {
-    @JsonProperty("amount")
-    private String amount;
+    @JsonProperty("amount_decimal")
+    private BigDecimal amountDecimal;
+
+    @JsonProperty("amounts_decimal")
+    private Map<String, BigDecimal> amountsDecimal;
 
     @JsonProperty("currency")
     private String currency;
 
     @JsonProperty("type")
-    private String type = "FIXED";
+    private String type = "fixed";
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private FixedDiscount() {}
 
     private FixedDiscount(Builder builder) {
-        this.amount = builder.amount;
+        this.amountDecimal = builder.amountDecimal;
+        this.amountsDecimal = Utils.copyMap(builder.amountsDecimal);
         this.currency = builder.currency;
         this.type = builder.type;
         this.additionalProperties.putAll(builder.additionalProperties);
@@ -60,7 +70,8 @@ public final class FixedDiscount {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.amount = amount;
+        builder.amountDecimal = amountDecimal;
+        builder.amountsDecimal = Utils.mutableMap(amountsDecimal);
         builder.currency = currency;
         builder.type = type;
         builder.additionalProperties.putAll(additionalProperties);
@@ -68,16 +79,26 @@ public final class FixedDiscount {
     }
 
     /**
-     * The {@code amount} property.
+     * Positive, in the major unit of <code>currency</code>.
      *
      * @return the value, never null
      */
-    public String amount() {
-        return Utils.required(amount, "amount");
+    public BigDecimal amountDecimal() {
+        return Utils.required(amountDecimal, "amount_decimal");
     }
 
     /**
-     * The {@code currency} property.
+     * The amount in other currencies, by ISO 4217 code: a subscription in a currency with no amount
+     * is not given it.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Map<String, BigDecimal>> amountsDecimal() {
+        return Optional.ofNullable(amountsDecimal);
+    }
+
+    /**
+     * ISO 4217.
      *
      * @return the value, never null
      */
@@ -86,7 +107,7 @@ public final class FixedDiscount {
     }
 
     /**
-     * The {@code type} property.
+     * <code>fixed</code>: names this variant of <code>CouponDiscount</code>.
      *
      * @return the value, never null
      */
@@ -122,7 +143,8 @@ public final class FixedDiscount {
             return false;
         }
         FixedDiscount that = (FixedDiscount) o;
-        return Objects.equals(amount, that.amount)
+        return Objects.equals(amountDecimal, that.amountDecimal)
+                && Objects.equals(amountsDecimal, that.amountsDecimal)
                 && Objects.equals(currency, that.currency)
                 && Objects.equals(type, that.type)
                 && Objects.equals(additionalProperties, that.additionalProperties);
@@ -130,14 +152,16 @@ public final class FixedDiscount {
 
     @Override
     public int hashCode() {
-        return Objects.hash(amount, currency, type, additionalProperties);
+        return Objects.hash(amountDecimal, amountsDecimal, currency, type, additionalProperties);
     }
 
     @Override
     public String toString() {
         return "FixedDiscount{"
-                + "amount="
-                + amount
+                + "amountDecimal="
+                + amountDecimal
+                + ", amountsDecimal="
+                + amountsDecimal
                 + ", currency="
                 + currency
                 + ", type="
@@ -149,26 +173,54 @@ public final class FixedDiscount {
 
     /** Builds {@link FixedDiscount}. */
     public static final class Builder {
-        private String amount;
+        private BigDecimal amountDecimal;
+        private Map<String, BigDecimal> amountsDecimal;
         private String currency;
-        private String type = "FIXED";
+        private String type = "fixed";
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The {@code amount} property.
+         * Positive, in the major unit of <code>currency</code>.
          *
-         * @param amount the value
+         * @param amountDecimal the value
          * @return this builder
          */
-        public Builder amount(String amount) {
-            this.amount = amount;
+        public Builder amountDecimal(BigDecimal amountDecimal) {
+            this.amountDecimal = amountDecimal;
             return this;
         }
 
         /**
-         * The {@code currency} property.
+         * The amount in other currencies, by ISO 4217 code: a subscription in a currency with no
+         * amount is not given it.
+         *
+         * @param amountsDecimal the value
+         * @return this builder
+         */
+        public Builder amountsDecimal(Map<String, BigDecimal> amountsDecimal) {
+            this.amountsDecimal = Utils.mutableMap(amountsDecimal);
+            return this;
+        }
+
+        /**
+         * Puts an entry in {@code amounts_decimal}.
+         *
+         * @param key the key
+         * @param item the item
+         * @return this builder
+         */
+        public Builder putAmountsDecimalItem(String key, BigDecimal item) {
+            if (this.amountsDecimal == null) {
+                this.amountsDecimal = new LinkedHashMap<>();
+            }
+            this.amountsDecimal.put(key, item);
+            return this;
+        }
+
+        /**
+         * ISO 4217.
          *
          * @param currency the value
          * @return this builder
@@ -179,7 +231,7 @@ public final class FixedDiscount {
         }
 
         /**
-         * The {@code type} property.
+         * <code>fixed</code>: names this variant of <code>CouponDiscount</code>.
          *
          * @param type the value
          * @return this builder
@@ -230,7 +282,7 @@ public final class FixedDiscount {
          * @throws IllegalStateException when a required property is not set
          */
         public FixedDiscount build() {
-            Utils.checkRequired(amount, "amount");
+            Utils.checkRequired(amountDecimal, "amount_decimal");
             Utils.checkRequired(currency, "currency");
             Utils.checkRequired(type, "type");
             return new FixedDiscount(this);

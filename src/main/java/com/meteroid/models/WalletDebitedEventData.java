@@ -9,19 +9,16 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Credit left a customer's wallet.
+ * Credit leaving a wallet: applied to an invoice, taken back by a credit note, or removed by hand.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -33,53 +30,22 @@ import java.util.Optional;
         setterVisibility = Visibility.NONE)
 public final class WalletDebitedEventData {
     @JsonProperty("actor")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Actor> actor = JsonField.missing();
+    private EventActor actor;
 
-    @JsonProperty("amount")
-    private Long amount;
+    @JsonProperty("credit_grant")
+    private CustomerCreditGrant creditGrant;
 
-    @JsonProperty("applicable_product_ids")
-    private List<String> applicableProductIds;
+    @JsonProperty("customer")
+    private CustomerRef customer;
 
-    @JsonProperty("applies_to")
-    private CreditAppliesTo appliesTo;
-
-    @JsonProperty("credit_grant_id")
-    private String creditGrantId;
-
-    @JsonProperty("credit_note_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> creditNoteId = JsonField.missing();
-
-    @JsonProperty("credit_unit")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> creditUnit = JsonField.missing();
-
-    @JsonProperty("credit_unit_precision")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> creditUnitPrecision = JsonField.missing();
-
-    @JsonProperty("currency")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> currency = JsonField.missing();
-
-    @JsonProperty("customer_id")
-    private String customerId;
-
-    @JsonProperty("invoice_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> invoiceId = JsonField.missing();
-
-    @JsonProperty("ledger_entry_id")
-    private String ledgerEntryId;
+    @JsonProperty("ledger_entry")
+    private LedgerEntry ledgerEntry;
 
     @JsonProperty("reason")
     private String reason;
 
-    @JsonProperty("subscription_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> subscriptionId = JsonField.missing();
+    @JsonProperty("wallet")
+    private Wallet wallet;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -87,19 +53,11 @@ public final class WalletDebitedEventData {
 
     private WalletDebitedEventData(Builder builder) {
         this.actor = builder.actor;
-        this.amount = builder.amount;
-        this.applicableProductIds = Utils.copyList(builder.applicableProductIds);
-        this.appliesTo = builder.appliesTo;
-        this.creditGrantId = builder.creditGrantId;
-        this.creditNoteId = builder.creditNoteId;
-        this.creditUnit = builder.creditUnit;
-        this.creditUnitPrecision = builder.creditUnitPrecision;
-        this.currency = builder.currency;
-        this.customerId = builder.customerId;
-        this.invoiceId = builder.invoiceId;
-        this.ledgerEntryId = builder.ledgerEntryId;
+        this.creditGrant = builder.creditGrant;
+        this.customer = builder.customer;
+        this.ledgerEntry = builder.ledgerEntry;
         this.reason = builder.reason;
-        this.subscriptionId = builder.subscriptionId;
+        this.wallet = builder.wallet;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -120,134 +78,54 @@ public final class WalletDebitedEventData {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.actor = actor;
-        builder.amount = amount;
-        builder.applicableProductIds = Utils.mutableList(applicableProductIds);
-        builder.appliesTo = appliesTo;
-        builder.creditGrantId = creditGrantId;
-        builder.creditNoteId = creditNoteId;
-        builder.creditUnit = creditUnit;
-        builder.creditUnitPrecision = creditUnitPrecision;
-        builder.currency = currency;
-        builder.customerId = customerId;
-        builder.invoiceId = invoiceId;
-        builder.ledgerEntryId = ledgerEntryId;
+        builder.creditGrant = creditGrant;
+        builder.customer = customer;
+        builder.ledgerEntry = ledgerEntry;
         builder.reason = reason;
-        builder.subscriptionId = subscriptionId;
+        builder.wallet = wallet;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * Who removed the credit by hand. Absent when an invoice, a credit note or a reversed payment
-     * moved it.
+     * Who removed it by hand.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
-    public Optional<Actor> actor() {
-        return actor.asOptional();
+    public Optional<EventActor> actor() {
+        return Optional.ofNullable(actor);
     }
 
     /**
-     * In minor units of <code>currency</code> or <code>credit_unit</code>.
-     *
-     * @return the value, never null
-     */
-    public Long amount() {
-        return Utils.required(amount, "amount");
-    }
-
-    /**
-     * The products whose charges the grant pays; empty when it pays every product.
+     * The grant the credit left, as <code>GET /customers/{id_or_external_id}/credit-grants/{id}
+     * </code> reads it.
      *
      * @return the value, never null
      */
-    public List<String> applicableProductIds() {
-        return Utils.required(applicableProductIds, "applicable_product_ids");
+    public CustomerCreditGrant creditGrant() {
+        return Utils.required(creditGrant, "credit_grant");
     }
 
     /**
-     * What the grant pays: ALL any charge, USAGE only usage charges.
+     * The {@code customer} property.
      *
      * @return the value, never null
      */
-    public CreditAppliesTo appliesTo() {
-        return Utils.required(appliesTo, "applies_to");
+    public CustomerRef customer() {
+        return Utils.required(customer, "customer");
     }
 
     /**
-     * The grant the credit left.
+     * The movement, as <code>GET /customers/{id}/credit-ledger</code> lists it.
      *
      * @return the value, never null
      */
-    public String creditGrantId() {
-        return Utils.required(creditGrantId, "credit_grant_id");
+    public LedgerEntry ledgerEntry() {
+        return Utils.required(ledgerEntry, "ledger_entry");
     }
 
     /**
-     * The credit note that took the credit back.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> creditNoteId() {
-        return creditNoteId.asOptional();
-    }
-
-    /**
-     * The credit unit (its code) the amounts are in; absent for a currency.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> creditUnit() {
-        return creditUnit.asOptional();
-    }
-
-    /**
-     * Decimal places of <code>credit_unit</code>: amounts are integers of 10^-precision credit.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<Integer> creditUnitPrecision() {
-        return creditUnitPrecision.asOptional();
-    }
-
-    /**
-     * Absent when the amounts are in a credit unit.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> currency() {
-        return currency.asOptional();
-    }
-
-    /**
-     * The {@code customer_id} property.
-     *
-     * @return the value, never null
-     */
-    public String customerId() {
-        return Utils.required(customerId, "customer_id");
-    }
-
-    /**
-     * The invoice the credit was applied to.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> invoiceId() {
-        return invoiceId.asOptional();
-    }
-
-    /**
-     * The credit ledger entry recording the movement.
-     *
-     * @return the value, never null
-     */
-    public String ledgerEntryId() {
-        return Utils.required(ledgerEntryId, "ledger_entry_id");
-    }
-
-    /**
-     * Why the credit moved, as shown on the ledger.
+     * Why the credit left, as it was recorded.
      *
      * @return the value, never null
      */
@@ -256,13 +134,12 @@ public final class WalletDebitedEventData {
     }
 
     /**
-     * The subscription the grant belongs to: it pays only that subscription's charges. Null when it
-     * pays any of the customer's subscriptions.
+     * The wallet after the movement, as <code>GET /customers/{id}/wallets/{wallet}</code> reads it.
      *
-     * @return the value, empty when unset or null
+     * @return the value, never null
      */
-    public Optional<String> subscriptionId() {
-        return subscriptionId.asOptional();
+    public Wallet wallet() {
+        return Utils.required(wallet, "wallet");
     }
 
     /**
@@ -294,40 +171,18 @@ public final class WalletDebitedEventData {
         }
         WalletDebitedEventData that = (WalletDebitedEventData) o;
         return Objects.equals(actor, that.actor)
-                && Objects.equals(amount, that.amount)
-                && Objects.equals(applicableProductIds, that.applicableProductIds)
-                && Objects.equals(appliesTo, that.appliesTo)
-                && Objects.equals(creditGrantId, that.creditGrantId)
-                && Objects.equals(creditNoteId, that.creditNoteId)
-                && Objects.equals(creditUnit, that.creditUnit)
-                && Objects.equals(creditUnitPrecision, that.creditUnitPrecision)
-                && Objects.equals(currency, that.currency)
-                && Objects.equals(customerId, that.customerId)
-                && Objects.equals(invoiceId, that.invoiceId)
-                && Objects.equals(ledgerEntryId, that.ledgerEntryId)
+                && Objects.equals(creditGrant, that.creditGrant)
+                && Objects.equals(customer, that.customer)
+                && Objects.equals(ledgerEntry, that.ledgerEntry)
                 && Objects.equals(reason, that.reason)
-                && Objects.equals(subscriptionId, that.subscriptionId)
+                && Objects.equals(wallet, that.wallet)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
-                actor,
-                amount,
-                applicableProductIds,
-                appliesTo,
-                creditGrantId,
-                creditNoteId,
-                creditUnit,
-                creditUnitPrecision,
-                currency,
-                customerId,
-                invoiceId,
-                ledgerEntryId,
-                reason,
-                subscriptionId,
-                additionalProperties);
+                actor, creditGrant, customer, ledgerEntry, reason, wallet, additionalProperties);
     }
 
     @Override
@@ -335,32 +190,16 @@ public final class WalletDebitedEventData {
         return "WalletDebitedEventData{"
                 + "actor="
                 + actor
-                + ", amount="
-                + amount
-                + ", applicableProductIds="
-                + applicableProductIds
-                + ", appliesTo="
-                + appliesTo
-                + ", creditGrantId="
-                + creditGrantId
-                + ", creditNoteId="
-                + creditNoteId
-                + ", creditUnit="
-                + creditUnit
-                + ", creditUnitPrecision="
-                + creditUnitPrecision
-                + ", currency="
-                + currency
-                + ", customerId="
-                + customerId
-                + ", invoiceId="
-                + invoiceId
-                + ", ledgerEntryId="
-                + ledgerEntryId
+                + ", creditGrant="
+                + creditGrant
+                + ", customer="
+                + customer
+                + ", ledgerEntry="
+                + ledgerEntry
                 + ", reason="
                 + reason
-                + ", subscriptionId="
-                + subscriptionId
+                + ", wallet="
+                + wallet
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -368,173 +207,63 @@ public final class WalletDebitedEventData {
 
     /** Builds {@link WalletDebitedEventData}. */
     public static final class Builder {
-        private JsonField<Actor> actor = JsonField.missing();
-        private Long amount;
-        private List<String> applicableProductIds;
-        private CreditAppliesTo appliesTo;
-        private String creditGrantId;
-        private JsonField<String> creditNoteId = JsonField.missing();
-        private JsonField<String> creditUnit = JsonField.missing();
-        private JsonField<Integer> creditUnitPrecision = JsonField.missing();
-        private JsonField<String> currency = JsonField.missing();
-        private String customerId;
-        private JsonField<String> invoiceId = JsonField.missing();
-        private String ledgerEntryId;
+        private EventActor actor;
+        private CustomerCreditGrant creditGrant;
+        private CustomerRef customer;
+        private LedgerEntry ledgerEntry;
         private String reason;
-        private JsonField<String> subscriptionId = JsonField.missing();
+        private Wallet wallet;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * Who removed the credit by hand. Absent when an invoice, a credit note or a reversed
-         * payment moved it.
+         * Who removed it by hand.
          *
-         * @param actor the value, null to send an explicit {@code null}
+         * @param actor the value
          * @return this builder
          */
-        public Builder actor(Actor actor) {
-            this.actor = JsonField.ofNullable(actor);
+        public Builder actor(EventActor actor) {
+            this.actor = actor;
             return this;
         }
 
         /**
-         * In minor units of <code>currency</code> or <code>credit_unit</code>.
+         * The grant the credit left, as <code>GET /customers/{id_or_external_id}/credit-grants/{id}
+         * </code> reads it.
          *
-         * @param amount the value
+         * @param creditGrant the value
          * @return this builder
          */
-        public Builder amount(Long amount) {
-            this.amount = amount;
+        public Builder creditGrant(CustomerCreditGrant creditGrant) {
+            this.creditGrant = creditGrant;
             return this;
         }
 
         /**
-         * The products whose charges the grant pays; empty when it pays every product.
+         * The {@code customer} property.
          *
-         * @param applicableProductIds the value
+         * @param customer the value
          * @return this builder
          */
-        public Builder applicableProductIds(List<String> applicableProductIds) {
-            this.applicableProductIds = Utils.mutableList(applicableProductIds);
+        public Builder customer(CustomerRef customer) {
+            this.customer = customer;
             return this;
         }
 
         /**
-         * Adds an item to {@code applicable_product_ids}.
+         * The movement, as <code>GET /customers/{id}/credit-ledger</code> lists it.
          *
-         * @param item the item
+         * @param ledgerEntry the value
          * @return this builder
          */
-        public Builder addApplicableProductIdsItem(String item) {
-            if (this.applicableProductIds == null) {
-                this.applicableProductIds = new ArrayList<>();
-            }
-            this.applicableProductIds.add(item);
+        public Builder ledgerEntry(LedgerEntry ledgerEntry) {
+            this.ledgerEntry = ledgerEntry;
             return this;
         }
 
         /**
-         * What the grant pays: ALL any charge, USAGE only usage charges.
-         *
-         * @param appliesTo the value
-         * @return this builder
-         */
-        public Builder appliesTo(CreditAppliesTo appliesTo) {
-            this.appliesTo = appliesTo;
-            return this;
-        }
-
-        /**
-         * The grant the credit left.
-         *
-         * @param creditGrantId the value
-         * @return this builder
-         */
-        public Builder creditGrantId(String creditGrantId) {
-            this.creditGrantId = creditGrantId;
-            return this;
-        }
-
-        /**
-         * The credit note that took the credit back.
-         *
-         * @param creditNoteId the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder creditNoteId(String creditNoteId) {
-            this.creditNoteId = JsonField.ofNullable(creditNoteId);
-            return this;
-        }
-
-        /**
-         * The credit unit (its code) the amounts are in; absent for a currency.
-         *
-         * @param creditUnit the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder creditUnit(String creditUnit) {
-            this.creditUnit = JsonField.ofNullable(creditUnit);
-            return this;
-        }
-
-        /**
-         * Decimal places of <code>credit_unit</code>: amounts are integers of 10^-precision credit.
-         *
-         * @param creditUnitPrecision the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder creditUnitPrecision(Integer creditUnitPrecision) {
-            this.creditUnitPrecision = JsonField.ofNullable(creditUnitPrecision);
-            return this;
-        }
-
-        /**
-         * Absent when the amounts are in a credit unit.
-         *
-         * @param currency the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder currency(String currency) {
-            this.currency = JsonField.ofNullable(currency);
-            return this;
-        }
-
-        /**
-         * The {@code customer_id} property.
-         *
-         * @param customerId the value
-         * @return this builder
-         */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
-            return this;
-        }
-
-        /**
-         * The invoice the credit was applied to.
-         *
-         * @param invoiceId the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder invoiceId(String invoiceId) {
-            this.invoiceId = JsonField.ofNullable(invoiceId);
-            return this;
-        }
-
-        /**
-         * The credit ledger entry recording the movement.
-         *
-         * @param ledgerEntryId the value
-         * @return this builder
-         */
-        public Builder ledgerEntryId(String ledgerEntryId) {
-            this.ledgerEntryId = ledgerEntryId;
-            return this;
-        }
-
-        /**
-         * Why the credit moved, as shown on the ledger.
+         * Why the credit left, as it was recorded.
          *
          * @param reason the value
          * @return this builder
@@ -545,14 +274,14 @@ public final class WalletDebitedEventData {
         }
 
         /**
-         * The subscription the grant belongs to: it pays only that subscription's charges. Null
-         * when it pays any of the customer's subscriptions.
+         * The wallet after the movement, as <code>GET /customers/{id}/wallets/{wallet}</code> reads
+         * it.
          *
-         * @param subscriptionId the value, null to send an explicit {@code null}
+         * @param wallet the value
          * @return this builder
          */
-        public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = JsonField.ofNullable(subscriptionId);
+        public Builder wallet(Wallet wallet) {
+            this.wallet = wallet;
             return this;
         }
 
@@ -597,13 +326,11 @@ public final class WalletDebitedEventData {
          * @throws IllegalStateException when a required property is not set
          */
         public WalletDebitedEventData build() {
-            Utils.checkRequired(amount, "amount");
-            Utils.checkRequired(applicableProductIds, "applicable_product_ids");
-            Utils.checkRequired(appliesTo, "applies_to");
-            Utils.checkRequired(creditGrantId, "credit_grant_id");
-            Utils.checkRequired(customerId, "customer_id");
-            Utils.checkRequired(ledgerEntryId, "ledger_entry_id");
+            Utils.checkRequired(creditGrant, "credit_grant");
+            Utils.checkRequired(customer, "customer");
+            Utils.checkRequired(ledgerEntry, "ledger_entry");
             Utils.checkRequired(reason, "reason");
+            Utils.checkRequired(wallet, "wallet");
             return new WalletDebitedEventData(this);
         }
     }

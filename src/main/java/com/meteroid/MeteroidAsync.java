@@ -2,31 +2,41 @@
 package com.meteroid;
 
 import com.meteroid.api.AddOnsAsync;
-import com.meteroid.api.BatchJobsAsync;
+import com.meteroid.api.AdoptionAsync;
+import com.meteroid.api.CancellationFlowAsync;
 import com.meteroid.api.CheckoutSessionsAsync;
-import com.meteroid.api.ChecksAsync;
-import com.meteroid.api.ConnectAsync;
+import com.meteroid.api.ConnectedAccountsAsync;
 import com.meteroid.api.CouponsAsync;
 import com.meteroid.api.CreditNotesAsync;
 import com.meteroid.api.CreditUnitsAsync;
 import com.meteroid.api.CreditsAsync;
-import com.meteroid.api.CustomPropertiesAsync;
+import com.meteroid.api.CustomPropertyDefinitionsAsync;
 import com.meteroid.api.CustomersAsync;
 import com.meteroid.api.EntitlementsAsync;
 import com.meteroid.api.EventsAsync;
+import com.meteroid.api.FeatureRequestsAsync;
 import com.meteroid.api.FeaturesAsync;
 import com.meteroid.api.InvoicesAsync;
+import com.meteroid.api.InvoicingEntitiesAsync;
 import com.meteroid.api.LicensesAsync;
+import com.meteroid.api.ManagedQuantitiesAsync;
+import com.meteroid.api.MeAsync;
 import com.meteroid.api.MetricsAsync;
 import com.meteroid.api.OauthAppsAsync;
-import com.meteroid.api.OauthAsync;
+import com.meteroid.api.OffersAsync;
 import com.meteroid.api.PlansAsync;
+import com.meteroid.api.PricingPagesAsync;
 import com.meteroid.api.ProductFamiliesAsync;
 import com.meteroid.api.ProductsAsync;
+import com.meteroid.api.QuotesAsync;
+import com.meteroid.api.RateCardsAsync;
+import com.meteroid.api.ResourceTypesAsync;
+import com.meteroid.api.ResourcesAsync;
+import com.meteroid.api.RolloutsAsync;
+import com.meteroid.api.SpendLimitsAsync;
 import com.meteroid.api.SubscriptionsAsync;
 import com.meteroid.api.UsageAsync;
-import com.meteroid.api.UsageCostsAsync;
-import com.meteroid.api.WebhookEndpointsAsync;
+import com.meteroid.api.WebhooksAsync;
 
 /**
  * The Meteroid client without blocking: every method returns a {@link
@@ -37,60 +47,81 @@ public final class MeteroidAsync implements AutoCloseable {
     private final Meteroid sync;
     private final WithRawResponse withRawResponse;
     private final AddOnsAsync addOns;
-    private final BatchJobsAsync batchJobs;
+    private final AdoptionAsync adoption;
+    private final CancellationFlowAsync cancellationFlow;
     private final CheckoutSessionsAsync checkoutSessions;
-    private final ChecksAsync checks;
-    private final ConnectAsync connect;
+    private final ConnectedAccountsAsync connectedAccounts;
     private final CouponsAsync coupons;
     private final CreditNotesAsync creditNotes;
     private final CreditUnitsAsync creditUnits;
     private final CreditsAsync credits;
-    private final CustomPropertiesAsync customProperties;
+    private final CustomPropertyDefinitionsAsync customPropertyDefinitions;
     private final CustomersAsync customers;
     private final EntitlementsAsync entitlements;
     private final EventsAsync events;
+    private final FeatureRequestsAsync featureRequests;
     private final FeaturesAsync features;
     private final InvoicesAsync invoices;
+    private final InvoicingEntitiesAsync invoicingEntities;
     private final LicensesAsync licenses;
+    private final ManagedQuantitiesAsync managedQuantities;
+    private final MeAsync me;
     private final MetricsAsync metrics;
-    private final OauthAsync oauth;
     private final OauthAppsAsync oauthApps;
+    private final OffersAsync offers;
     private final PlansAsync plans;
+    private final PricingPagesAsync pricingPages;
     private final ProductFamiliesAsync productFamilies;
     private final ProductsAsync products;
+    private final QuotesAsync quotes;
+    private final RateCardsAsync rateCards;
+    private final ResourceTypesAsync resourceTypes;
+    private final ResourcesAsync resources;
+    private final RolloutsAsync rollouts;
+    private final SpendLimitsAsync spendLimits;
     private final SubscriptionsAsync subscriptions;
     private final UsageAsync usage;
-    private final UsageCostsAsync usageCosts;
-    private final WebhookEndpointsAsync webhookEndpoints;
+    private final WebhooksAsync webhooks;
 
     MeteroidAsync(Meteroid sync) {
         this.sync = sync;
         this.addOns = new AddOnsAsync(sync.addOns());
-        this.batchJobs = new BatchJobsAsync(sync.batchJobs());
+        this.adoption = new AdoptionAsync(sync.adoption());
+        this.cancellationFlow = new CancellationFlowAsync(sync.cancellationFlow());
         this.checkoutSessions = new CheckoutSessionsAsync(sync.checkoutSessions());
-        this.checks = new ChecksAsync(sync.checks());
-        this.connect = new ConnectAsync(sync.connect());
+        this.connectedAccounts = new ConnectedAccountsAsync(sync.connectedAccounts());
         this.coupons = new CouponsAsync(sync.coupons());
         this.creditNotes = new CreditNotesAsync(sync.creditNotes());
         this.creditUnits = new CreditUnitsAsync(sync.creditUnits());
         this.credits = new CreditsAsync(sync.credits());
-        this.customProperties = new CustomPropertiesAsync(sync.customProperties());
+        this.customPropertyDefinitions =
+                new CustomPropertyDefinitionsAsync(sync.customPropertyDefinitions());
         this.customers = new CustomersAsync(sync.customers());
         this.entitlements = new EntitlementsAsync(sync.entitlements());
         this.events = new EventsAsync(sync.events());
+        this.featureRequests = new FeatureRequestsAsync(sync.featureRequests());
         this.features = new FeaturesAsync(sync.features());
         this.invoices = new InvoicesAsync(sync.invoices());
+        this.invoicingEntities = new InvoicingEntitiesAsync(sync.invoicingEntities());
         this.licenses = new LicensesAsync(sync.licenses());
+        this.managedQuantities = new ManagedQuantitiesAsync(sync.managedQuantities());
+        this.me = new MeAsync(sync.me());
         this.metrics = new MetricsAsync(sync.metrics());
-        this.oauth = new OauthAsync(sync.oauth());
         this.oauthApps = new OauthAppsAsync(sync.oauthApps());
+        this.offers = new OffersAsync(sync.offers());
         this.plans = new PlansAsync(sync.plans());
+        this.pricingPages = new PricingPagesAsync(sync.pricingPages());
         this.productFamilies = new ProductFamiliesAsync(sync.productFamilies());
         this.products = new ProductsAsync(sync.products());
+        this.quotes = new QuotesAsync(sync.quotes());
+        this.rateCards = new RateCardsAsync(sync.rateCards());
+        this.resourceTypes = new ResourceTypesAsync(sync.resourceTypes());
+        this.resources = new ResourcesAsync(sync.resources());
+        this.rollouts = new RolloutsAsync(sync.rollouts());
+        this.spendLimits = new SpendLimitsAsync(sync.spendLimits());
         this.subscriptions = new SubscriptionsAsync(sync.subscriptions());
         this.usage = new UsageAsync(sync.usage());
-        this.usageCosts = new UsageCostsAsync(sync.usageCosts());
-        this.webhookEndpoints = new WebhookEndpointsAsync(sync.webhookEndpoints());
+        this.webhooks = new WebhooksAsync(sync.webhooks());
         this.withRawResponse = new WithRawResponse();
     }
 
@@ -122,12 +153,21 @@ public final class MeteroidAsync implements AutoCloseable {
     }
 
     /**
-     * The {@code batch_jobs} operations.
+     * The {@code adoption} operations.
      *
      * @return the operations
      */
-    public BatchJobsAsync batchJobs() {
-        return batchJobs;
+    public AdoptionAsync adoption() {
+        return adoption;
+    }
+
+    /**
+     * The {@code cancellation_flow} operations.
+     *
+     * @return the operations
+     */
+    public CancellationFlowAsync cancellationFlow() {
+        return cancellationFlow;
     }
 
     /**
@@ -140,21 +180,12 @@ public final class MeteroidAsync implements AutoCloseable {
     }
 
     /**
-     * The {@code checks} operations.
+     * The {@code connected_accounts} operations.
      *
      * @return the operations
      */
-    public ChecksAsync checks() {
-        return checks;
-    }
-
-    /**
-     * The {@code connect} operations.
-     *
-     * @return the operations
-     */
-    public ConnectAsync connect() {
-        return connect;
+    public ConnectedAccountsAsync connectedAccounts() {
+        return connectedAccounts;
     }
 
     /**
@@ -194,12 +225,12 @@ public final class MeteroidAsync implements AutoCloseable {
     }
 
     /**
-     * The {@code custom_properties} operations.
+     * The {@code custom_property_definitions} operations.
      *
      * @return the operations
      */
-    public CustomPropertiesAsync customProperties() {
-        return customProperties;
+    public CustomPropertyDefinitionsAsync customPropertyDefinitions() {
+        return customPropertyDefinitions;
     }
 
     /**
@@ -230,6 +261,15 @@ public final class MeteroidAsync implements AutoCloseable {
     }
 
     /**
+     * The {@code feature_requests} operations.
+     *
+     * @return the operations
+     */
+    public FeatureRequestsAsync featureRequests() {
+        return featureRequests;
+    }
+
+    /**
      * The {@code features} operations.
      *
      * @return the operations
@@ -248,12 +288,39 @@ public final class MeteroidAsync implements AutoCloseable {
     }
 
     /**
+     * The {@code invoicing_entities} operations.
+     *
+     * @return the operations
+     */
+    public InvoicingEntitiesAsync invoicingEntities() {
+        return invoicingEntities;
+    }
+
+    /**
      * The {@code licenses} operations.
      *
      * @return the operations
      */
     public LicensesAsync licenses() {
         return licenses;
+    }
+
+    /**
+     * The {@code managed_quantities} operations.
+     *
+     * @return the operations
+     */
+    public ManagedQuantitiesAsync managedQuantities() {
+        return managedQuantities;
+    }
+
+    /**
+     * The {@code me} operations.
+     *
+     * @return the operations
+     */
+    public MeAsync me() {
+        return me;
     }
 
     /**
@@ -266,15 +333,6 @@ public final class MeteroidAsync implements AutoCloseable {
     }
 
     /**
-     * The {@code oauth} operations.
-     *
-     * @return the operations
-     */
-    public OauthAsync oauth() {
-        return oauth;
-    }
-
-    /**
      * The {@code oauth_apps} operations.
      *
      * @return the operations
@@ -284,12 +342,30 @@ public final class MeteroidAsync implements AutoCloseable {
     }
 
     /**
+     * The {@code offers} operations.
+     *
+     * @return the operations
+     */
+    public OffersAsync offers() {
+        return offers;
+    }
+
+    /**
      * The {@code plans} operations.
      *
      * @return the operations
      */
     public PlansAsync plans() {
         return plans;
+    }
+
+    /**
+     * The {@code pricing_pages} operations.
+     *
+     * @return the operations
+     */
+    public PricingPagesAsync pricingPages() {
+        return pricingPages;
     }
 
     /**
@@ -311,6 +387,60 @@ public final class MeteroidAsync implements AutoCloseable {
     }
 
     /**
+     * The {@code quotes} operations.
+     *
+     * @return the operations
+     */
+    public QuotesAsync quotes() {
+        return quotes;
+    }
+
+    /**
+     * The {@code rate_cards} operations.
+     *
+     * @return the operations
+     */
+    public RateCardsAsync rateCards() {
+        return rateCards;
+    }
+
+    /**
+     * The {@code resource_types} operations.
+     *
+     * @return the operations
+     */
+    public ResourceTypesAsync resourceTypes() {
+        return resourceTypes;
+    }
+
+    /**
+     * The {@code resources} operations.
+     *
+     * @return the operations
+     */
+    public ResourcesAsync resources() {
+        return resources;
+    }
+
+    /**
+     * The {@code rollouts} operations.
+     *
+     * @return the operations
+     */
+    public RolloutsAsync rollouts() {
+        return rollouts;
+    }
+
+    /**
+     * The {@code spend_limits} operations.
+     *
+     * @return the operations
+     */
+    public SpendLimitsAsync spendLimits() {
+        return spendLimits;
+    }
+
+    /**
      * The {@code subscriptions} operations.
      *
      * @return the operations
@@ -329,21 +459,12 @@ public final class MeteroidAsync implements AutoCloseable {
     }
 
     /**
-     * The {@code usage_costs} operations.
+     * The {@code webhooks} operations.
      *
      * @return the operations
      */
-    public UsageCostsAsync usageCosts() {
-        return usageCosts;
-    }
-
-    /**
-     * The {@code webhook_endpoints} operations.
-     *
-     * @return the operations
-     */
-    public WebhookEndpointsAsync webhookEndpoints() {
-        return webhookEndpoints;
+    public WebhooksAsync webhooks() {
+        return webhooks;
     }
 
     /** Closes the client shared with {@link #sync()}. */
@@ -366,12 +487,21 @@ public final class MeteroidAsync implements AutoCloseable {
         }
 
         /**
-         * The {@code batch_jobs} operations.
+         * The {@code adoption} operations.
          *
          * @return the operations
          */
-        public BatchJobsAsync.WithRawResponse batchJobs() {
-            return batchJobs.withRawResponse();
+        public AdoptionAsync.WithRawResponse adoption() {
+            return adoption.withRawResponse();
+        }
+
+        /**
+         * The {@code cancellation_flow} operations.
+         *
+         * @return the operations
+         */
+        public CancellationFlowAsync.WithRawResponse cancellationFlow() {
+            return cancellationFlow.withRawResponse();
         }
 
         /**
@@ -384,21 +514,12 @@ public final class MeteroidAsync implements AutoCloseable {
         }
 
         /**
-         * The {@code checks} operations.
+         * The {@code connected_accounts} operations.
          *
          * @return the operations
          */
-        public ChecksAsync.WithRawResponse checks() {
-            return checks.withRawResponse();
-        }
-
-        /**
-         * The {@code connect} operations.
-         *
-         * @return the operations
-         */
-        public ConnectAsync.WithRawResponse connect() {
-            return connect.withRawResponse();
+        public ConnectedAccountsAsync.WithRawResponse connectedAccounts() {
+            return connectedAccounts.withRawResponse();
         }
 
         /**
@@ -438,12 +559,12 @@ public final class MeteroidAsync implements AutoCloseable {
         }
 
         /**
-         * The {@code custom_properties} operations.
+         * The {@code custom_property_definitions} operations.
          *
          * @return the operations
          */
-        public CustomPropertiesAsync.WithRawResponse customProperties() {
-            return customProperties.withRawResponse();
+        public CustomPropertyDefinitionsAsync.WithRawResponse customPropertyDefinitions() {
+            return customPropertyDefinitions.withRawResponse();
         }
 
         /**
@@ -474,6 +595,15 @@ public final class MeteroidAsync implements AutoCloseable {
         }
 
         /**
+         * The {@code feature_requests} operations.
+         *
+         * @return the operations
+         */
+        public FeatureRequestsAsync.WithRawResponse featureRequests() {
+            return featureRequests.withRawResponse();
+        }
+
+        /**
          * The {@code features} operations.
          *
          * @return the operations
@@ -492,12 +622,39 @@ public final class MeteroidAsync implements AutoCloseable {
         }
 
         /**
+         * The {@code invoicing_entities} operations.
+         *
+         * @return the operations
+         */
+        public InvoicingEntitiesAsync.WithRawResponse invoicingEntities() {
+            return invoicingEntities.withRawResponse();
+        }
+
+        /**
          * The {@code licenses} operations.
          *
          * @return the operations
          */
         public LicensesAsync.WithRawResponse licenses() {
             return licenses.withRawResponse();
+        }
+
+        /**
+         * The {@code managed_quantities} operations.
+         *
+         * @return the operations
+         */
+        public ManagedQuantitiesAsync.WithRawResponse managedQuantities() {
+            return managedQuantities.withRawResponse();
+        }
+
+        /**
+         * The {@code me} operations.
+         *
+         * @return the operations
+         */
+        public MeAsync.WithRawResponse me() {
+            return me.withRawResponse();
         }
 
         /**
@@ -510,15 +667,6 @@ public final class MeteroidAsync implements AutoCloseable {
         }
 
         /**
-         * The {@code oauth} operations.
-         *
-         * @return the operations
-         */
-        public OauthAsync.WithRawResponse oauth() {
-            return oauth.withRawResponse();
-        }
-
-        /**
          * The {@code oauth_apps} operations.
          *
          * @return the operations
@@ -528,12 +676,30 @@ public final class MeteroidAsync implements AutoCloseable {
         }
 
         /**
+         * The {@code offers} operations.
+         *
+         * @return the operations
+         */
+        public OffersAsync.WithRawResponse offers() {
+            return offers.withRawResponse();
+        }
+
+        /**
          * The {@code plans} operations.
          *
          * @return the operations
          */
         public PlansAsync.WithRawResponse plans() {
             return plans.withRawResponse();
+        }
+
+        /**
+         * The {@code pricing_pages} operations.
+         *
+         * @return the operations
+         */
+        public PricingPagesAsync.WithRawResponse pricingPages() {
+            return pricingPages.withRawResponse();
         }
 
         /**
@@ -555,6 +721,60 @@ public final class MeteroidAsync implements AutoCloseable {
         }
 
         /**
+         * The {@code quotes} operations.
+         *
+         * @return the operations
+         */
+        public QuotesAsync.WithRawResponse quotes() {
+            return quotes.withRawResponse();
+        }
+
+        /**
+         * The {@code rate_cards} operations.
+         *
+         * @return the operations
+         */
+        public RateCardsAsync.WithRawResponse rateCards() {
+            return rateCards.withRawResponse();
+        }
+
+        /**
+         * The {@code resource_types} operations.
+         *
+         * @return the operations
+         */
+        public ResourceTypesAsync.WithRawResponse resourceTypes() {
+            return resourceTypes.withRawResponse();
+        }
+
+        /**
+         * The {@code resources} operations.
+         *
+         * @return the operations
+         */
+        public ResourcesAsync.WithRawResponse resources() {
+            return resources.withRawResponse();
+        }
+
+        /**
+         * The {@code rollouts} operations.
+         *
+         * @return the operations
+         */
+        public RolloutsAsync.WithRawResponse rollouts() {
+            return rollouts.withRawResponse();
+        }
+
+        /**
+         * The {@code spend_limits} operations.
+         *
+         * @return the operations
+         */
+        public SpendLimitsAsync.WithRawResponse spendLimits() {
+            return spendLimits.withRawResponse();
+        }
+
+        /**
          * The {@code subscriptions} operations.
          *
          * @return the operations
@@ -573,21 +793,12 @@ public final class MeteroidAsync implements AutoCloseable {
         }
 
         /**
-         * The {@code usage_costs} operations.
+         * The {@code webhooks} operations.
          *
          * @return the operations
          */
-        public UsageCostsAsync.WithRawResponse usageCosts() {
-            return usageCosts.withRawResponse();
-        }
-
-        /**
-         * The {@code webhook_endpoints} operations.
-         *
-         * @return the operations
-         */
-        public WebhookEndpointsAsync.WithRawResponse webhookEndpoints() {
-            return webhookEndpoints.withRawResponse();
+        public WebhooksAsync.WithRawResponse webhooks() {
+            return webhooks.withRawResponse();
         }
     }
 }

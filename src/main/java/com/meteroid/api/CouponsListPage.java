@@ -3,21 +3,21 @@ package com.meteroid.api;
 
 import com.meteroid.Page;
 import com.meteroid.models.Coupon;
-import com.meteroid.models.CouponListResponse;
-import com.meteroid.models.PaginationResponse;
+import com.meteroid.models.CouponList;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 /**
  * A page of {@link Coupons#list}: the {@link Coupon} items of one response, and the properties of
- * its body, {@link CouponListResponse}.
+ * its body, {@link CouponList}.
  *
  * <p>Iterating it yields every item from this page on, fetching the next pages as the iteration
  * goes.
  */
 public final class CouponsListPage extends Page<CouponsListPage, Coupon> {
-    private final CouponListResponse body;
+    private final CouponList body;
 
     /**
      * A page, built by the SDK.
@@ -26,8 +26,7 @@ public final class CouponsListPage extends Page<CouponsListPage, Coupon> {
      * @param items the items of the page
      * @param next fetches the next page, or null on the last page
      */
-    public CouponsListPage(
-            CouponListResponse body, List<Coupon> items, Supplier<CouponsListPage> next) {
+    public CouponsListPage(CouponList body, List<Coupon> items, Supplier<CouponsListPage> next) {
         super(items, next);
         this.body = body;
     }
@@ -37,12 +36,12 @@ public final class CouponsListPage extends Page<CouponsListPage, Coupon> {
      *
      * @return the body
      */
-    public CouponListResponse body() {
+    public CouponList body() {
         return body;
     }
 
     /**
-     * The {@code data} property.
+     * The items of the page, in the list's order.
      *
      * @return the value, never null
      */
@@ -51,12 +50,21 @@ public final class CouponsListPage extends Page<CouponsListPage, Coupon> {
     }
 
     /**
-     * The {@code pagination_meta} property.
+     * Whether another page follows: <code>next_cursor</code> is set when it does.
      *
      * @return the value, never null
      */
-    public PaginationResponse paginationMeta() {
-        return body.paginationMeta();
+    public Boolean hasMore() {
+        return body.hasMore();
+    }
+
+    /**
+     * Pass it as <code>after</code> for the next page; null on the last.
+     *
+     * @return the value, empty when null
+     */
+    public Optional<String> nextCursor() {
+        return body.nextCursor();
     }
 
     @Override

@@ -9,21 +9,18 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A credit grant not in effect yet was dated again (the trial its offer counts from moved): its
- * dates now. No credit moved.
+ * A grant not in effect yet was dated again, as the trial its offer counts from moved; no credit
+ * moved.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -34,56 +31,31 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class CreditGrantUpdatedEventData {
-    @JsonProperty("applicable_product_ids")
-    private List<String> applicableProductIds;
+    @JsonProperty("credit_grant")
+    private CustomerCreditGrant creditGrant;
 
-    @JsonProperty("applies_to")
-    private CreditAppliesTo appliesTo;
-
-    @JsonProperty("credit_grant_id")
-    private String creditGrantId;
-
-    @JsonProperty("credit_unit")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> creditUnit = JsonField.missing();
-
-    @JsonProperty("credit_unit_precision")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Integer> creditUnitPrecision = JsonField.missing();
-
-    @JsonProperty("currency")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> currency = JsonField.missing();
-
-    @JsonProperty("customer_id")
-    private String customerId;
+    @JsonProperty("customer")
+    private CustomerRef customer;
 
     @JsonProperty("effective_at")
     private OffsetDateTime effectiveAt;
 
     @JsonProperty("expires_at")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<OffsetDateTime> expiresAt = JsonField.missing();
+    private OffsetDateTime expiresAt;
 
-    @JsonProperty("subscription_id")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<String> subscriptionId = JsonField.missing();
+    @JsonProperty("wallet")
+    private Wallet wallet;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private CreditGrantUpdatedEventData() {}
 
     private CreditGrantUpdatedEventData(Builder builder) {
-        this.applicableProductIds = Utils.copyList(builder.applicableProductIds);
-        this.appliesTo = builder.appliesTo;
-        this.creditGrantId = builder.creditGrantId;
-        this.creditUnit = builder.creditUnit;
-        this.creditUnitPrecision = builder.creditUnitPrecision;
-        this.currency = builder.currency;
-        this.customerId = builder.customerId;
+        this.creditGrant = builder.creditGrant;
+        this.customer = builder.customer;
         this.effectiveAt = builder.effectiveAt;
         this.expiresAt = builder.expiresAt;
-        this.subscriptionId = builder.subscriptionId;
+        this.wallet = builder.wallet;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -103,85 +75,35 @@ public final class CreditGrantUpdatedEventData {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.applicableProductIds = Utils.mutableList(applicableProductIds);
-        builder.appliesTo = appliesTo;
-        builder.creditGrantId = creditGrantId;
-        builder.creditUnit = creditUnit;
-        builder.creditUnitPrecision = creditUnitPrecision;
-        builder.currency = currency;
-        builder.customerId = customerId;
+        builder.creditGrant = creditGrant;
+        builder.customer = customer;
         builder.effectiveAt = effectiveAt;
         builder.expiresAt = expiresAt;
-        builder.subscriptionId = subscriptionId;
+        builder.wallet = wallet;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * The products whose charges the grant pays; empty when it pays every product.
+     * The grant, as <code>GET /customers/{id_or_external_id}/credit-grants/{id}</code> reads it.
      *
      * @return the value, never null
      */
-    public List<String> applicableProductIds() {
-        return Utils.required(applicableProductIds, "applicable_product_ids");
+    public CustomerCreditGrant creditGrant() {
+        return Utils.required(creditGrant, "credit_grant");
     }
 
     /**
-     * What the grant pays: ALL any charge, USAGE only usage charges.
+     * The {@code customer} property.
      *
      * @return the value, never null
      */
-    public CreditAppliesTo appliesTo() {
-        return Utils.required(appliesTo, "applies_to");
+    public CustomerRef customer() {
+        return Utils.required(customer, "customer");
     }
 
     /**
-     * The {@code credit_grant_id} property.
-     *
-     * @return the value, never null
-     */
-    public String creditGrantId() {
-        return Utils.required(creditGrantId, "credit_grant_id");
-    }
-
-    /**
-     * The credit unit (its code) the grant is in; absent for a currency.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> creditUnit() {
-        return creditUnit.asOptional();
-    }
-
-    /**
-     * Decimal places of <code>credit_unit</code>.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<Integer> creditUnitPrecision() {
-        return creditUnitPrecision.asOptional();
-    }
-
-    /**
-     * Absent when the grant is in a credit unit.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<String> currency() {
-        return currency.asOptional();
-    }
-
-    /**
-     * The {@code customer_id} property.
-     *
-     * @return the value, never null
-     */
-    public String customerId() {
-        return Utils.required(customerId, "customer_id");
-    }
-
-    /**
-     * When the grant's credit becomes usable.
+     * When its credit becomes usable, as dated again.
      *
      * @return the value, never null
      */
@@ -190,22 +112,21 @@ public final class CreditGrantUpdatedEventData {
     }
 
     /**
-     * When its credit expires; null when it never does.
+     * When its credit expires, as dated again; absent when it never does.
      *
-     * @return the value, empty when unset or null
+     * @return the value, empty when unset
      */
     public Optional<OffsetDateTime> expiresAt() {
-        return expiresAt.asOptional();
+        return Optional.ofNullable(expiresAt);
     }
 
     /**
-     * The subscription the grant belongs to: it pays only that subscription's charges. Null when it
-     * pays any of the customer's subscriptions.
+     * The wallet, as <code>GET /customers/{id}/wallets/{wallet}</code> reads it.
      *
-     * @return the value, empty when unset or null
+     * @return the value, never null
      */
-    public Optional<String> subscriptionId() {
-        return subscriptionId.asOptional();
+    public Wallet wallet() {
+        return Utils.required(wallet, "wallet");
     }
 
     /**
@@ -236,58 +157,33 @@ public final class CreditGrantUpdatedEventData {
             return false;
         }
         CreditGrantUpdatedEventData that = (CreditGrantUpdatedEventData) o;
-        return Objects.equals(applicableProductIds, that.applicableProductIds)
-                && Objects.equals(appliesTo, that.appliesTo)
-                && Objects.equals(creditGrantId, that.creditGrantId)
-                && Objects.equals(creditUnit, that.creditUnit)
-                && Objects.equals(creditUnitPrecision, that.creditUnitPrecision)
-                && Objects.equals(currency, that.currency)
-                && Objects.equals(customerId, that.customerId)
+        return Objects.equals(creditGrant, that.creditGrant)
+                && Objects.equals(customer, that.customer)
                 && Objects.equals(effectiveAt, that.effectiveAt)
                 && Objects.equals(expiresAt, that.expiresAt)
-                && Objects.equals(subscriptionId, that.subscriptionId)
+                && Objects.equals(wallet, that.wallet)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
         return Objects.hash(
-                applicableProductIds,
-                appliesTo,
-                creditGrantId,
-                creditUnit,
-                creditUnitPrecision,
-                currency,
-                customerId,
-                effectiveAt,
-                expiresAt,
-                subscriptionId,
-                additionalProperties);
+                creditGrant, customer, effectiveAt, expiresAt, wallet, additionalProperties);
     }
 
     @Override
     public String toString() {
         return "CreditGrantUpdatedEventData{"
-                + "applicableProductIds="
-                + applicableProductIds
-                + ", appliesTo="
-                + appliesTo
-                + ", creditGrantId="
-                + creditGrantId
-                + ", creditUnit="
-                + creditUnit
-                + ", creditUnitPrecision="
-                + creditUnitPrecision
-                + ", currency="
-                + currency
-                + ", customerId="
-                + customerId
+                + "creditGrant="
+                + creditGrant
+                + ", customer="
+                + customer
                 + ", effectiveAt="
                 + effectiveAt
                 + ", expiresAt="
                 + expiresAt
-                + ", subscriptionId="
-                + subscriptionId
+                + ", wallet="
+                + wallet
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -295,113 +191,40 @@ public final class CreditGrantUpdatedEventData {
 
     /** Builds {@link CreditGrantUpdatedEventData}. */
     public static final class Builder {
-        private List<String> applicableProductIds;
-        private CreditAppliesTo appliesTo;
-        private String creditGrantId;
-        private JsonField<String> creditUnit = JsonField.missing();
-        private JsonField<Integer> creditUnitPrecision = JsonField.missing();
-        private JsonField<String> currency = JsonField.missing();
-        private String customerId;
+        private CustomerCreditGrant creditGrant;
+        private CustomerRef customer;
         private OffsetDateTime effectiveAt;
-        private JsonField<OffsetDateTime> expiresAt = JsonField.missing();
-        private JsonField<String> subscriptionId = JsonField.missing();
+        private OffsetDateTime expiresAt;
+        private Wallet wallet;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * The products whose charges the grant pays; empty when it pays every product.
+         * The grant, as <code>GET /customers/{id_or_external_id}/credit-grants/{id}</code> reads
+         * it.
          *
-         * @param applicableProductIds the value
+         * @param creditGrant the value
          * @return this builder
          */
-        public Builder applicableProductIds(List<String> applicableProductIds) {
-            this.applicableProductIds = Utils.mutableList(applicableProductIds);
+        public Builder creditGrant(CustomerCreditGrant creditGrant) {
+            this.creditGrant = creditGrant;
             return this;
         }
 
         /**
-         * Adds an item to {@code applicable_product_ids}.
+         * The {@code customer} property.
          *
-         * @param item the item
+         * @param customer the value
          * @return this builder
          */
-        public Builder addApplicableProductIdsItem(String item) {
-            if (this.applicableProductIds == null) {
-                this.applicableProductIds = new ArrayList<>();
-            }
-            this.applicableProductIds.add(item);
+        public Builder customer(CustomerRef customer) {
+            this.customer = customer;
             return this;
         }
 
         /**
-         * What the grant pays: ALL any charge, USAGE only usage charges.
-         *
-         * @param appliesTo the value
-         * @return this builder
-         */
-        public Builder appliesTo(CreditAppliesTo appliesTo) {
-            this.appliesTo = appliesTo;
-            return this;
-        }
-
-        /**
-         * The {@code credit_grant_id} property.
-         *
-         * @param creditGrantId the value
-         * @return this builder
-         */
-        public Builder creditGrantId(String creditGrantId) {
-            this.creditGrantId = creditGrantId;
-            return this;
-        }
-
-        /**
-         * The credit unit (its code) the grant is in; absent for a currency.
-         *
-         * @param creditUnit the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder creditUnit(String creditUnit) {
-            this.creditUnit = JsonField.ofNullable(creditUnit);
-            return this;
-        }
-
-        /**
-         * Decimal places of <code>credit_unit</code>.
-         *
-         * @param creditUnitPrecision the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder creditUnitPrecision(Integer creditUnitPrecision) {
-            this.creditUnitPrecision = JsonField.ofNullable(creditUnitPrecision);
-            return this;
-        }
-
-        /**
-         * Absent when the grant is in a credit unit.
-         *
-         * @param currency the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder currency(String currency) {
-            this.currency = JsonField.ofNullable(currency);
-            return this;
-        }
-
-        /**
-         * The {@code customer_id} property.
-         *
-         * @param customerId the value
-         * @return this builder
-         */
-        public Builder customerId(String customerId) {
-            this.customerId = customerId;
-            return this;
-        }
-
-        /**
-         * When the grant's credit becomes usable.
+         * When its credit becomes usable, as dated again.
          *
          * @param effectiveAt the value
          * @return this builder
@@ -412,25 +235,24 @@ public final class CreditGrantUpdatedEventData {
         }
 
         /**
-         * When its credit expires; null when it never does.
+         * When its credit expires, as dated again; absent when it never does.
          *
-         * @param expiresAt the value, null to send an explicit {@code null}
+         * @param expiresAt the value
          * @return this builder
          */
         public Builder expiresAt(OffsetDateTime expiresAt) {
-            this.expiresAt = JsonField.ofNullable(expiresAt);
+            this.expiresAt = expiresAt;
             return this;
         }
 
         /**
-         * The subscription the grant belongs to: it pays only that subscription's charges. Null
-         * when it pays any of the customer's subscriptions.
+         * The wallet, as <code>GET /customers/{id}/wallets/{wallet}</code> reads it.
          *
-         * @param subscriptionId the value, null to send an explicit {@code null}
+         * @param wallet the value
          * @return this builder
          */
-        public Builder subscriptionId(String subscriptionId) {
-            this.subscriptionId = JsonField.ofNullable(subscriptionId);
+        public Builder wallet(Wallet wallet) {
+            this.wallet = wallet;
             return this;
         }
 
@@ -475,11 +297,10 @@ public final class CreditGrantUpdatedEventData {
          * @throws IllegalStateException when a required property is not set
          */
         public CreditGrantUpdatedEventData build() {
-            Utils.checkRequired(applicableProductIds, "applicable_product_ids");
-            Utils.checkRequired(appliesTo, "applies_to");
-            Utils.checkRequired(creditGrantId, "credit_grant_id");
-            Utils.checkRequired(customerId, "customer_id");
+            Utils.checkRequired(creditGrant, "credit_grant");
+            Utils.checkRequired(customer, "customer");
             Utils.checkRequired(effectiveAt, "effective_at");
+            Utils.checkRequired(wallet, "wallet");
             return new CreditGrantUpdatedEventData(this);
         }
     }

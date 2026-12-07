@@ -11,12 +11,18 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.meteroid.internal.Utils;
 
+import java.time.OffsetDateTime;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/** Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}. */
+/**
+ * A product line the catalog is sorted in, with its pricing page. Products, plans and metrics are
+ * each in one family.
+ *
+ * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
+ */
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @JsonIgnoreProperties(ignoreUnknown = true)
 @JsonAutoDetect(
@@ -24,6 +30,15 @@ import java.util.Objects;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class ProductFamily {
+    @JsonProperty("archived")
+    private Boolean archived;
+
+    @JsonProperty("code")
+    private String code;
+
+    @JsonProperty("created_at")
+    private OffsetDateTime createdAt;
+
     @JsonProperty("id")
     private String id;
 
@@ -35,6 +50,9 @@ public final class ProductFamily {
     private ProductFamily() {}
 
     private ProductFamily(Builder builder) {
+        this.archived = builder.archived;
+        this.code = builder.code;
+        this.createdAt = builder.createdAt;
         this.id = builder.id;
         this.name = builder.name;
         this.additionalProperties.putAll(builder.additionalProperties);
@@ -56,6 +74,9 @@ public final class ProductFamily {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
+        builder.archived = archived;
+        builder.code = code;
+        builder.createdAt = createdAt;
         builder.id = id;
         builder.name = name;
         builder.additionalProperties.putAll(additionalProperties);
@@ -63,7 +84,34 @@ public final class ProductFamily {
     }
 
     /**
-     * The {@code id} property.
+     * Takes no new product, plan or metric; what is in it keeps selling.
+     *
+     * @return the value, never null
+     */
+    public Boolean archived() {
+        return Utils.required(archived, "archived");
+    }
+
+    /**
+     * Unique per tenant, immutable; paths take it in place of the id.
+     *
+     * @return the value, never null
+     */
+    public String code() {
+        return Utils.required(code, "code");
+    }
+
+    /**
+     * When the family was created.
+     *
+     * @return the value, never null
+     */
+    public OffsetDateTime createdAt() {
+        return Utils.required(createdAt, "created_at");
+    }
+
+    /**
+     * The family's id.
      *
      * @return the value, never null
      */
@@ -72,7 +120,7 @@ public final class ProductFamily {
     }
 
     /**
-     * The {@code name} property.
+     * 1 to 255 characters.
      *
      * @return the value, never null
      */
@@ -108,20 +156,29 @@ public final class ProductFamily {
             return false;
         }
         ProductFamily that = (ProductFamily) o;
-        return Objects.equals(id, that.id)
+        return Objects.equals(archived, that.archived)
+                && Objects.equals(code, that.code)
+                && Objects.equals(createdAt, that.createdAt)
+                && Objects.equals(id, that.id)
                 && Objects.equals(name, that.name)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, name, additionalProperties);
+        return Objects.hash(archived, code, createdAt, id, name, additionalProperties);
     }
 
     @Override
     public String toString() {
         return "ProductFamily{"
-                + "id="
+                + "archived="
+                + archived
+                + ", code="
+                + code
+                + ", createdAt="
+                + createdAt
+                + ", id="
                 + id
                 + ", name="
                 + name
@@ -132,6 +189,9 @@ public final class ProductFamily {
 
     /** Builds {@link ProductFamily}. */
     public static final class Builder {
+        private Boolean archived;
+        private String code;
+        private OffsetDateTime createdAt;
         private String id;
         private String name;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
@@ -139,7 +199,40 @@ public final class ProductFamily {
         private Builder() {}
 
         /**
-         * The {@code id} property.
+         * Takes no new product, plan or metric; what is in it keeps selling.
+         *
+         * @param archived the value
+         * @return this builder
+         */
+        public Builder archived(Boolean archived) {
+            this.archived = archived;
+            return this;
+        }
+
+        /**
+         * Unique per tenant, immutable; paths take it in place of the id.
+         *
+         * @param code the value
+         * @return this builder
+         */
+        public Builder code(String code) {
+            this.code = code;
+            return this;
+        }
+
+        /**
+         * When the family was created.
+         *
+         * @param createdAt the value
+         * @return this builder
+         */
+        public Builder createdAt(OffsetDateTime createdAt) {
+            this.createdAt = createdAt;
+            return this;
+        }
+
+        /**
+         * The family's id.
          *
          * @param id the value
          * @return this builder
@@ -150,7 +243,7 @@ public final class ProductFamily {
         }
 
         /**
-         * The {@code name} property.
+         * 1 to 255 characters.
          *
          * @param name the value
          * @return this builder
@@ -201,6 +294,9 @@ public final class ProductFamily {
          * @throws IllegalStateException when a required property is not set
          */
         public ProductFamily build() {
+            Utils.checkRequired(archived, "archived");
+            Utils.checkRequired(code, "code");
+            Utils.checkRequired(createdAt, "created_at");
             Utils.checkRequired(id, "id");
             Utils.checkRequired(name, "name");
             return new ProductFamily(this);

@@ -9,23 +9,23 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * How a top-up is paid: CHARGE a saved payment method now, or SEND_INVOICE and grant the credit
- * once the invoice is paid.
+ * How a top-up is paid: <code>charge</code> a saved payment method now, or <code>send_invoice
+ * </code> and grant the credit once it is paid.
  *
  * <p>Values this version of the SDK does not know are kept, and sent back unchanged: {@link
  * #value()} is an enum to switch on, {@code _UNKNOWN} for them, and {@link #known()} throws on
  * them.
  */
 public final class TopUpCollection implements ToQueryParam {
-    /** The value {@code "CHARGE"}. */
-    public static final TopUpCollection CHARGE = new TopUpCollection("CHARGE", Value.CHARGE);
+    /** The value {@code "charge"}. */
+    public static final TopUpCollection CHARGE = new TopUpCollection("charge", Value.CHARGE);
 
-    /** The value {@code "SEND_INVOICE"}. */
+    /** The value {@code "send_invoice"}. */
     public static final TopUpCollection SEND_INVOICE =
-            new TopUpCollection("SEND_INVOICE", Value.SEND_INVOICE);
+            new TopUpCollection("send_invoice", Value.SEND_INVOICE);
 
     private static final Map<String, TopUpCollection> constants =
-            Map.ofEntries(Map.entry("CHARGE", CHARGE), Map.entry("SEND_INVOICE", SEND_INVOICE));
+            Map.ofEntries(Map.entry("charge", CHARGE), Map.entry("send_invoice", SEND_INVOICE));
 
     private final String value;
     private final Value variant;

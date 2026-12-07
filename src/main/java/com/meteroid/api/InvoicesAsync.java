@@ -3,11 +3,12 @@ package com.meteroid.api;
 
 import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
+import com.meteroid.models.CreateInvoice;
 import com.meteroid.models.Invoice;
-import com.meteroid.models.InvoiceCustomPropertiesRequest;
-import com.meteroid.models.InvoiceListResponse;
-import com.meteroid.models.RecordInvoicePaymentRequest;
-import com.meteroid.models.Transaction;
+import com.meteroid.models.InvoiceList;
+import com.meteroid.models.InvoicePaymentLink;
+import com.meteroid.models.MarkPaid;
+import com.meteroid.models.UpdateInvoice;
 import com.meteroid.streaming.BinaryResponse;
 
 import java.util.List;
@@ -54,7 +55,11 @@ public final class InvoicesAsync {
     }
 
     /**
-     * List invoices with optional filtering by customer, subscription, or status.
+     * List invoices
+     *
+     * <p>The tenant's invoices, newest first unless <code>order=asc</code>, paged by cursor,
+     * without what is read on a single one (lines, payments, credit notes). An invoice merged into
+     * a consolidated one is listed under its subscription only.
      *
      * @return the page, once received
      */
@@ -63,7 +68,11 @@ public final class InvoicesAsync {
     }
 
     /**
-     * List invoices with optional filtering by customer, subscription, or status.
+     * List invoices
+     *
+     * <p>The tenant's invoices, newest first unless <code>order=asc</code>, paged by cursor,
+     * without what is read on a single one (lines, payments, credit notes). An invoice merged into
+     * a consolidated one is listed under its subscription only.
      *
      * @param options the optional parameters
      * @return the page, once received
@@ -73,7 +82,11 @@ public final class InvoicesAsync {
     }
 
     /**
-     * List invoices with optional filtering by customer, subscription, or status.
+     * List invoices
+     *
+     * <p>The tenant's invoices, newest first unless <code>order=asc</code>, paged by cursor,
+     * without what is read on a single one (lines, payments, credit notes). An invoice merged into
+     * a consolidated one is listed under its subscription only.
      *
      * @param requestOptions headers, timeout and retries of this call
      * @return the page, once received
@@ -83,7 +96,11 @@ public final class InvoicesAsync {
     }
 
     /**
-     * List invoices with optional filtering by customer, subscription, or status.
+     * List invoices
+     *
+     * <p>The tenant's invoices, newest first unless <code>order=asc</code>, paged by cursor,
+     * without what is read on a single one (lines, payments, credit notes). An invoice merged into
+     * a consolidated one is listed under its subscription only.
      *
      * @param options the optional parameters
      * @param requestOptions headers, timeout and retries of this call
@@ -97,243 +114,525 @@ public final class InvoicesAsync {
     }
 
     private InvoicesListAsyncPage pageOfList(
-            InvoiceListResponse response,
+            InvoiceList response,
             final InvoicesListOptions options,
             final RequestOptions requestOptions) {
         List<Invoice> items = Invoices.itemsOfList(response);
-        Integer next = Invoices.nextOfList(response, items, options.page().orElse(0));
+        String next = Invoices.nextOfList(response, items, options.after().orElse(null));
         return new InvoicesListAsyncPage(
                 response,
                 items,
                 next == null
                         ? null
-                        : () -> list(options.toBuilder().page(next).build(), requestOptions));
+                        : () -> list(options.toBuilder().after(next).build(), requestOptions));
     }
 
     /**
-     * Get invoice
+     * Create a one-off invoice
      *
-     * <p>Retrieve a single invoice with its payment transactions.
+     * <p>An invoice written by hand to a customer, beside any subscription: its lines priced as
+     * <code>quantity × unit_price</code>, each taxed at its <code>tax_rate</code>, totalled by the
+     * store as the dashboard's editor prices them. A draft unless <code>status: finalized</code>,
+     * which issues it at once. An <code>Idempotency-Key</code> is required: a retry never bills
+     * twice.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
+     * @param idempotencyKey the {@code Idempotency-Key} required parameter
+     * @param createInvoice the request body
      * @return the response body, once received
      */
-    public CompletableFuture<Invoice> retrieve(final String invoiceId) {
-        return retrieve(invoiceId, RequestOptions.none());
+    public CompletableFuture<Invoice> create(
+            final String idempotencyKey, final CreateInvoice createInvoice) {
+        return create(idempotencyKey, createInvoice, RequestOptions.none());
     }
 
     /**
-     * Get invoice
+     * Create a one-off invoice
      *
-     * <p>Retrieve a single invoice with its payment transactions.
+     * <p>An invoice written by hand to a customer, beside any subscription: its lines priced as
+     * <code>quantity × unit_price</code>, each taxed at its <code>tax_rate</code>, totalled by the
+     * store as the dashboard's editor prices them. A draft unless <code>status: finalized</code>,
+     * which issues it at once. An <code>Idempotency-Key</code> is required: a retry never bills
+     * twice.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
+     * @param idempotencyKey the {@code Idempotency-Key} required parameter
+     * @param createInvoice the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Invoice> create(
+            final String idempotencyKey,
+            final CreateInvoice createInvoice,
+            final RequestOptions requestOptions) {
+        return sync.exchangeCreate(idempotencyKey, createInvoice, requestOptions).sendAsync();
+    }
+
+    /**
+     * Get an invoice
+     *
+     * <p>With its lines as they were billed (tiers, packages, dimension rates and levels as
+     * sublines), its taxes, coupons, payments and credit notes. A draft reads as it would be issued
+     * today.
+     *
+     * @param id the {@code id} path parameter
+     * @return the response body, once received
+     */
+    public CompletableFuture<Invoice> retrieve(final String id) {
+        return retrieve(id, RequestOptions.none());
+    }
+
+    /**
+     * Get an invoice
+     *
+     * <p>With its lines as they were billed (tiers, packages, dimension rates and levels as
+     * sublines), its taxes, coupons, payments and credit notes. A draft reads as it would be issued
+     * today.
+     *
+     * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
     public CompletableFuture<Invoice> retrieve(
-            final String invoiceId, final RequestOptions requestOptions) {
-        return sync.exchangeRetrieve(invoiceId, requestOptions).sendAsync();
+            final String id, final RequestOptions requestOptions) {
+        return sync.exchangeRetrieve(id, requestOptions).sendAsync();
     }
 
     /**
-     * Update invoice custom properties
+     * Update an invoice
      *
-     * <p>Merge custom property values onto an invoice (send a key with <code>null</code> to remove
-     * it). Values are validated against the tenant's <code>INVOICE</code> property definitions.
-     * Allowed at any status — custom properties are external workflow metadata and stay editable
-     * after the invoice is finalized.
+     * <p>A JSON merge patch. Custom properties change at any status. On a draft, the lines, memo,
+     * purchase order and due date change too: <code>lines</code> is the whole list, kept lines
+     * named by <code>id</code>, each priced as <code>quantity × unit_price</code>. The draft then
+     * finalizes from these lines, no longer from usage. Refused while a payment of the draft is in
+     * progress, and on a draft billing usage in credits.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
-     * @param invoiceCustomPropertiesRequest the request body
+     * @param id the {@code id} path parameter
+     * @param updateInvoice the request body
      * @return the response body, once received
      */
-    public CompletableFuture<Invoice> updateCustomProperties(
-            final String invoiceId,
-            final InvoiceCustomPropertiesRequest invoiceCustomPropertiesRequest) {
-        return updateCustomProperties(
-                invoiceId, invoiceCustomPropertiesRequest, RequestOptions.none());
+    public CompletableFuture<Invoice> update(final String id, final UpdateInvoice updateInvoice) {
+        return update(id, updateInvoice, RequestOptions.none());
     }
 
     /**
-     * Update invoice custom properties
+     * Update an invoice
      *
-     * <p>Merge custom property values onto an invoice (send a key with <code>null</code> to remove
-     * it). Values are validated against the tenant's <code>INVOICE</code> property definitions.
-     * Allowed at any status — custom properties are external workflow metadata and stay editable
-     * after the invoice is finalized.
+     * <p>A JSON merge patch. Custom properties change at any status. On a draft, the lines, memo,
+     * purchase order and due date change too: <code>lines</code> is the whole list, kept lines
+     * named by <code>id</code>, each priced as <code>quantity × unit_price</code>. The draft then
+     * finalizes from these lines, no longer from usage. Refused while a payment of the draft is in
+     * progress, and on a draft billing usage in credits.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
-     * @param invoiceCustomPropertiesRequest the request body
+     * @param id the {@code id} path parameter
+     * @param updateInvoice the request body
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
-    public CompletableFuture<Invoice> updateCustomProperties(
-            final String invoiceId,
-            final InvoiceCustomPropertiesRequest invoiceCustomPropertiesRequest,
+    public CompletableFuture<Invoice> update(
+            final String id,
+            final UpdateInvoice updateInvoice,
             final RequestOptions requestOptions) {
-        return sync.exchangeUpdateCustomProperties(
-                        invoiceId, invoiceCustomPropertiesRequest, requestOptions)
-                .sendAsync();
+        return sync.exchangeUpdate(id, updateInvoice, requestOptions).sendAsync();
     }
 
     /**
-     * Download invoice PDF
+     * Finalize a draft
      *
-     * <p>Download the PDF document for an invoice.
+     * <p>Issues it now: priced a last time, numbered, dated, then sent and collected as its
+     * subscription or customer says. Its PDF follows shortly (<code>files.pdf</code>).
      *
-     * @param invoiceId the {@code invoice_id} path parameter
+     * @param id the {@code id} path parameter
+     * @return the response body, once received
+     */
+    public CompletableFuture<Invoice> finalizeInvoice(final String id) {
+        return finalizeInvoice(id, InvoicesFinalizeOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Finalize a draft
+     *
+     * <p>Issues it now: priced a last time, numbered, dated, then sent and collected as its
+     * subscription or customer says. Its PDF follows shortly (<code>files.pdf</code>).
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<Invoice> finalizeInvoice(
+            final String id, final InvoicesFinalizeOptions options) {
+        return finalizeInvoice(id, options, RequestOptions.none());
+    }
+
+    /**
+     * Finalize a draft
+     *
+     * <p>Issues it now: priced a last time, numbered, dated, then sent and collected as its
+     * subscription or customer says. Its PDF follows shortly (<code>files.pdf</code>).
+     *
+     * @param id the {@code id} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Invoice> finalizeInvoice(
+            final String id, final RequestOptions requestOptions) {
+        return finalizeInvoice(id, InvoicesFinalizeOptions.none(), requestOptions);
+    }
+
+    /**
+     * Finalize a draft
+     *
+     * <p>Issues it now: priced a last time, numbered, dated, then sent and collected as its
+     * subscription or customer says. Its PDF follows shortly (<code>files.pdf</code>).
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Invoice> finalizeInvoice(
+            final String id,
+            final InvoicesFinalizeOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeFinalize(id, options, requestOptions).sendAsync();
+    }
+
+    /**
+     * Mark an invoice paid
+     *
+     * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
+     * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
+     *
+     * @param id the {@code id} path parameter
+     * @param markPaid the request body
+     * @return the response body, once received
+     */
+    public CompletableFuture<Invoice> markPaid(final String id, final MarkPaid markPaid) {
+        return markPaid(id, markPaid, InvoicesMarkPaidOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Mark an invoice paid
+     *
+     * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
+     * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
+     *
+     * @param id the {@code id} path parameter
+     * @param markPaid the request body
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<Invoice> markPaid(
+            final String id, final MarkPaid markPaid, final InvoicesMarkPaidOptions options) {
+        return markPaid(id, markPaid, options, RequestOptions.none());
+    }
+
+    /**
+     * Mark an invoice paid
+     *
+     * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
+     * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
+     *
+     * @param id the {@code id} path parameter
+     * @param markPaid the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Invoice> markPaid(
+            final String id, final MarkPaid markPaid, final RequestOptions requestOptions) {
+        return markPaid(id, markPaid, InvoicesMarkPaidOptions.none(), requestOptions);
+    }
+
+    /**
+     * Mark an invoice paid
+     *
+     * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
+     * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
+     *
+     * @param id the {@code id} path parameter
+     * @param markPaid the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Invoice> markPaid(
+            final String id,
+            final MarkPaid markPaid,
+            final InvoicesMarkPaidOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeMarkPaid(id, markPaid, options, requestOptions).sendAsync();
+    }
+
+    /**
+     * Mark an invoice uncollectible
+     *
+     * <p>Writes off an issued invoice and stops its reminders. Marking it again changes nothing.
+     *
+     * @param id the {@code id} path parameter
+     * @return the response body, once received
+     */
+    public CompletableFuture<Invoice> markUncollectible(final String id) {
+        return markUncollectible(
+                id, InvoicesMarkUncollectibleOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Mark an invoice uncollectible
+     *
+     * <p>Writes off an issued invoice and stops its reminders. Marking it again changes nothing.
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<Invoice> markUncollectible(
+            final String id, final InvoicesMarkUncollectibleOptions options) {
+        return markUncollectible(id, options, RequestOptions.none());
+    }
+
+    /**
+     * Mark an invoice uncollectible
+     *
+     * <p>Writes off an issued invoice and stops its reminders. Marking it again changes nothing.
+     *
+     * @param id the {@code id} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Invoice> markUncollectible(
+            final String id, final RequestOptions requestOptions) {
+        return markUncollectible(id, InvoicesMarkUncollectibleOptions.none(), requestOptions);
+    }
+
+    /**
+     * Mark an invoice uncollectible
+     *
+     * <p>Writes off an issued invoice and stops its reminders. Marking it again changes nothing.
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Invoice> markUncollectible(
+            final String id,
+            final InvoicesMarkUncollectibleOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeMarkUncollectible(id, options, requestOptions).sendAsync();
+    }
+
+    /**
+     * Issue a payment link
+     *
+     * <p>The hosted page where the customer pays an issued, unpaid invoice, as in its email and
+     * PDF. Refused for a draft, void or written-off invoice (<code>invoice_not_finalized</code>),
+     * and for one paid, carried forward or consolidated (<code>conflict</code>). Safe to retry: it
+     * returns the same link while it lasts.
+     *
+     * @param id the {@code id} path parameter
+     * @return the response body, once received
+     */
+    public CompletableFuture<InvoicePaymentLink> createPaymentLink(final String id) {
+        return createPaymentLink(id, RequestOptions.none());
+    }
+
+    /**
+     * Issue a payment link
+     *
+     * <p>The hosted page where the customer pays an issued, unpaid invoice, as in its email and
+     * PDF. Refused for a draft, void or written-off invoice (<code>invoice_not_finalized</code>),
+     * and for one paid, carried forward or consolidated (<code>conflict</code>). Safe to retry: it
+     * returns the same link while it lasts.
+     *
+     * @param id the {@code id} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<InvoicePaymentLink> createPaymentLink(
+            final String id, final RequestOptions requestOptions) {
+        return sync.exchangeCreatePaymentLink(id, requestOptions).sendAsync();
+    }
+
+    /**
+     * Download an invoice's PDF <code>404</code> until it is generated, shortly after the invoice
+     * is issued: see <code>files.pdf</code>.
+     *
+     * @param id the {@code id} path parameter
      * @return the response body, streamed as it arrives: close it, once received
      */
-    public CompletableFuture<BinaryResponse> download(final String invoiceId) {
-        return download(invoiceId, RequestOptions.none());
+    public CompletableFuture<BinaryResponse> downloadPdf(final String id) {
+        return downloadPdf(id, RequestOptions.none());
     }
 
     /**
-     * Download invoice PDF
+     * Download an invoice's PDF <code>404</code> until it is generated, shortly after the invoice
+     * is issued: see <code>files.pdf</code>.
      *
-     * <p>Download the PDF document for an invoice.
-     *
-     * @param invoiceId the {@code invoice_id} path parameter
+     * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, streamed as it arrives: close it, once received
      */
-    public CompletableFuture<BinaryResponse> download(
-            final String invoiceId, final RequestOptions requestOptions) {
-        return sync.exchangeDownload(invoiceId, requestOptions).sendAsync();
+    public CompletableFuture<BinaryResponse> downloadPdf(
+            final String id, final RequestOptions requestOptions) {
+        return sync.exchangeDownloadPdf(id, requestOptions).sendAsync();
     }
 
     /**
-     * Mark an invoice as paid
+     * Refresh a draft
      *
-     * <p>Record an external payment for the entire remaining balance of a finalized invoice. The
-     * amount must match the remaining balance.
+     * <p>Prices the draft again against the usage, credits, coupons and tax as they are now (drafts
+     * are also refreshed in the background; this forces it, after late events for instance).
+     * Refused while a payment of it is in progress, or once it is merged into a consolidated
+     * invoice.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
-     * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @param recordInvoicePaymentRequest the request body
+     * @param id the {@code id} path parameter
      * @return the response body, once received
      */
-    public CompletableFuture<Transaction> markPaid(
-            final String invoiceId,
-            final String idempotencyKey,
-            final RecordInvoicePaymentRequest recordInvoicePaymentRequest) {
-        return markPaid(
-                invoiceId, idempotencyKey, recordInvoicePaymentRequest, RequestOptions.none());
+    public CompletableFuture<Invoice> refresh(final String id) {
+        return refresh(id, InvoicesRefreshOptions.none(), RequestOptions.none());
     }
 
     /**
-     * Mark an invoice as paid
+     * Refresh a draft
      *
-     * <p>Record an external payment for the entire remaining balance of a finalized invoice. The
-     * amount must match the remaining balance.
+     * <p>Prices the draft again against the usage, credits, coupons and tax as they are now (drafts
+     * are also refreshed in the background; this forces it, after late events for instance).
+     * Refused while a payment of it is in progress, or once it is merged into a consolidated
+     * invoice.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
-     * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @param recordInvoicePaymentRequest the request body
-     * @param requestOptions headers, timeout and retries of this call
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
      * @return the response body, once received
      */
-    public CompletableFuture<Transaction> markPaid(
-            final String invoiceId,
-            final String idempotencyKey,
-            final RecordInvoicePaymentRequest recordInvoicePaymentRequest,
-            final RequestOptions requestOptions) {
-        return sync.exchangeMarkPaid(
-                        invoiceId, idempotencyKey, recordInvoicePaymentRequest, requestOptions)
-                .sendAsync();
+    public CompletableFuture<Invoice> refresh(
+            final String id, final InvoicesRefreshOptions options) {
+        return refresh(id, options, RequestOptions.none());
     }
 
     /**
-     * Mark an invoice as uncollectible
+     * Refresh a draft
      *
-     * <p>Transition a finalized invoice to uncollectible and stop its payment reminders.
+     * <p>Prices the draft again against the usage, credits, coupons and tax as they are now (drafts
+     * are also refreshed in the background; this forces it, after late events for instance).
+     * Refused while a payment of it is in progress, or once it is merged into a consolidated
+     * invoice.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
-     * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @return the response body, once received
-     */
-    public CompletableFuture<Void> markUncollectible(
-            final String invoiceId, final String idempotencyKey) {
-        return markUncollectible(invoiceId, idempotencyKey, RequestOptions.none());
-    }
-
-    /**
-     * Mark an invoice as uncollectible
-     *
-     * <p>Transition a finalized invoice to uncollectible and stop its payment reminders.
-     *
-     * @param invoiceId the {@code invoice_id} path parameter
-     * @param idempotencyKey the {@code Idempotency-Key} required parameter
-     * @param requestOptions headers, timeout and retries of this call
-     * @return the response body, once received
-     */
-    public CompletableFuture<Void> markUncollectible(
-            final String invoiceId,
-            final String idempotencyKey,
-            final RequestOptions requestOptions) {
-        return sync.exchangeMarkUncollectible(invoiceId, idempotencyKey, requestOptions)
-                .sendAsync();
-    }
-
-    /**
-     * Refresh invoice
-     *
-     * <p>Recompute a draft invoice against current usage, credits, coupons and tax, and return it.
-     * Drafts are also refreshed periodically in the background; use this to force it, e.g. after
-     * ingesting late events. Rejected while a payment for the invoice is in progress or when the
-     * invoice was merged into a consolidated parent.
-     *
-     * @param invoiceId the {@code invoice_id} path parameter
-     * @return the response body, once received
-     */
-    public CompletableFuture<Invoice> refresh(final String invoiceId) {
-        return refresh(invoiceId, RequestOptions.none());
-    }
-
-    /**
-     * Refresh invoice
-     *
-     * <p>Recompute a draft invoice against current usage, credits, coupons and tax, and return it.
-     * Drafts are also refreshed periodically in the background; use this to force it, e.g. after
-     * ingesting late events. Rejected while a payment for the invoice is in progress or when the
-     * invoice was merged into a consolidated parent.
-     *
-     * @param invoiceId the {@code invoice_id} path parameter
+     * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, once received
      */
     public CompletableFuture<Invoice> refresh(
-            final String invoiceId, final RequestOptions requestOptions) {
-        return sync.exchangeRefresh(invoiceId, requestOptions).sendAsync();
+            final String id, final RequestOptions requestOptions) {
+        return refresh(id, InvoicesRefreshOptions.none(), requestOptions);
     }
 
     /**
-     * Download invoice e-invoice XML
+     * Refresh a draft
      *
-     * <p>Download the structured e-invoice (EN 16931 XML) issued with an invoice. For Factur-X the
-     * same XML is also embedded in the PDF.
+     * <p>Prices the draft again against the usage, credits, coupons and tax as they are now (drafts
+     * are also refreshed in the background; this forces it, after late events for instance).
+     * Refused while a payment of it is in progress, or once it is merged into a consolidated
+     * invoice.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Invoice> refresh(
+            final String id,
+            final InvoicesRefreshOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeRefresh(id, options, requestOptions).sendAsync();
+    }
+
+    /**
+     * Void an invoice
+     *
+     * <p>Cancels an issued invoice: nothing more is collected on it, and what it billed is given
+     * back as the store voids it (credit it granted lapses).
+     *
+     * @param id the {@code id} path parameter
+     * @return the response body, once received
+     */
+    public CompletableFuture<Invoice> voidInvoice(final String id) {
+        return voidInvoice(id, InvoicesVoidOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Void an invoice
+     *
+     * <p>Cancels an issued invoice: nothing more is collected on it, and what it billed is given
+     * back as the store voids it (credit it granted lapses).
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<Invoice> voidInvoice(
+            final String id, final InvoicesVoidOptions options) {
+        return voidInvoice(id, options, RequestOptions.none());
+    }
+
+    /**
+     * Void an invoice
+     *
+     * <p>Cancels an issued invoice: nothing more is collected on it, and what it billed is given
+     * back as the store voids it (credit it granted lapses).
+     *
+     * @param id the {@code id} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Invoice> voidInvoice(
+            final String id, final RequestOptions requestOptions) {
+        return voidInvoice(id, InvoicesVoidOptions.none(), requestOptions);
+    }
+
+    /**
+     * Void an invoice
+     *
+     * <p>Cancels an issued invoice: nothing more is collected on it, and what it billed is given
+     * back as the store voids it (credit it granted lapses).
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Invoice> voidInvoice(
+            final String id,
+            final InvoicesVoidOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeVoid(id, options, requestOptions).sendAsync();
+    }
+
+    /**
+     * Download an invoice's e-invoice
+     *
+     * <p>The structured e-invoice (EN 16931 XML) issued with it; for Factur-X, the same XML is in
+     * the PDF. <code>404</code> when e-invoicing is off or the invoice could not be issued as one:
+     * see <code>einvoicing_status</code>.
+     *
+     * @param id the {@code id} path parameter
      * @return the response body, streamed as it arrives: close it, once received
      */
-    public CompletableFuture<BinaryResponse> downloadXml(final String invoiceId) {
-        return downloadXml(invoiceId, RequestOptions.none());
+    public CompletableFuture<BinaryResponse> downloadXml(final String id) {
+        return downloadXml(id, RequestOptions.none());
     }
 
     /**
-     * Download invoice e-invoice XML
+     * Download an invoice's e-invoice
      *
-     * <p>Download the structured e-invoice (EN 16931 XML) issued with an invoice. For Factur-X the
-     * same XML is also embedded in the PDF.
+     * <p>The structured e-invoice (EN 16931 XML) issued with it; for Factur-X, the same XML is in
+     * the PDF. <code>404</code> when e-invoicing is off or the invoice could not be issued as one:
+     * see <code>einvoicing_status</code>.
      *
-     * @param invoiceId the {@code invoice_id} path parameter
+     * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body, streamed as it arrives: close it, once received
      */
     public CompletableFuture<BinaryResponse> downloadXml(
-            final String invoiceId, final RequestOptions requestOptions) {
-        return sync.exchangeDownloadXml(invoiceId, requestOptions).sendAsync();
+            final String id, final RequestOptions requestOptions) {
+        return sync.exchangeDownloadXml(id, requestOptions).sendAsync();
     }
 
     /** The operations, returning the status and headers along with the body. */
@@ -350,7 +649,11 @@ public final class InvoicesAsync {
         }
 
         /**
-         * List invoices with optional filtering by customer, subscription, or status.
+         * List invoices
+         *
+         * <p>The tenant's invoices, newest first unless <code>order=asc</code>, paged by cursor,
+         * without what is read on a single one (lines, payments, credit notes). An invoice merged
+         * into a consolidated one is listed under its subscription only.
          *
          * @return the status, headers and page, once received
          */
@@ -359,7 +662,11 @@ public final class InvoicesAsync {
         }
 
         /**
-         * List invoices with optional filtering by customer, subscription, or status.
+         * List invoices
+         *
+         * <p>The tenant's invoices, newest first unless <code>order=asc</code>, paged by cursor,
+         * without what is read on a single one (lines, payments, credit notes). An invoice merged
+         * into a consolidated one is listed under its subscription only.
          *
          * @param options the optional parameters
          * @return the status, headers and page, once received
@@ -370,7 +677,11 @@ public final class InvoicesAsync {
         }
 
         /**
-         * List invoices with optional filtering by customer, subscription, or status.
+         * List invoices
+         *
+         * <p>The tenant's invoices, newest first unless <code>order=asc</code>, paged by cursor,
+         * without what is read on a single one (lines, payments, credit notes). An invoice merged
+         * into a consolidated one is listed under its subscription only.
          *
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and page, once received
@@ -381,7 +692,11 @@ public final class InvoicesAsync {
         }
 
         /**
-         * List invoices with optional filtering by customer, subscription, or status.
+         * List invoices
+         *
+         * <p>The tenant's invoices, newest first unless <code>order=asc</code>, paged by cursor,
+         * without what is read on a single one (lines, payments, credit notes). An invoice merged
+         * into a consolidated one is listed under its subscription only.
          *
          * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
@@ -400,229 +715,519 @@ public final class InvoicesAsync {
         }
 
         /**
-         * Get invoice
+         * Create a one-off invoice
          *
-         * <p>Retrieve a single invoice with its payment transactions.
+         * <p>An invoice written by hand to a customer, beside any subscription: its lines priced as
+         * <code>quantity × unit_price</code>, each taxed at its <code>tax_rate</code>, totalled by
+         * the store as the dashboard's editor prices them. A draft unless <code>status: finalized
+         * </code>, which issues it at once. An <code>Idempotency-Key</code> is required: a retry
+         * never bills twice.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
+         * @param idempotencyKey the {@code Idempotency-Key} required parameter
+         * @param createInvoice the request body
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Invoice>> retrieve(final String invoiceId) {
-            return retrieve(invoiceId, RequestOptions.none());
+        public CompletableFuture<ApiResponse<Invoice>> create(
+                final String idempotencyKey, final CreateInvoice createInvoice) {
+            return create(idempotencyKey, createInvoice, RequestOptions.none());
         }
 
         /**
-         * Get invoice
+         * Create a one-off invoice
          *
-         * <p>Retrieve a single invoice with its payment transactions.
+         * <p>An invoice written by hand to a customer, beside any subscription: its lines priced as
+         * <code>quantity × unit_price</code>, each taxed at its <code>tax_rate</code>, totalled by
+         * the store as the dashboard's editor prices them. A draft unless <code>status: finalized
+         * </code>, which issues it at once. An <code>Idempotency-Key</code> is required: a retry
+         * never bills twice.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
+         * @param idempotencyKey the {@code Idempotency-Key} required parameter
+         * @param createInvoice the request body
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Invoice>> create(
+                final String idempotencyKey,
+                final CreateInvoice createInvoice,
+                final RequestOptions requestOptions) {
+            return sync.exchangeCreate(idempotencyKey, createInvoice, requestOptions)
+                    .sendRawAsync();
+        }
+
+        /**
+         * Get an invoice
+         *
+         * <p>With its lines as they were billed (tiers, packages, dimension rates and levels as
+         * sublines), its taxes, coupons, payments and credit notes. A draft reads as it would be
+         * issued today.
+         *
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Invoice>> retrieve(final String id) {
+            return retrieve(id, RequestOptions.none());
+        }
+
+        /**
+         * Get an invoice
+         *
+         * <p>With its lines as they were billed (tiers, packages, dimension rates and levels as
+         * sublines), its taxes, coupons, payments and credit notes. A draft reads as it would be
+         * issued today.
+         *
+         * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<Invoice>> retrieve(
-                final String invoiceId, final RequestOptions requestOptions) {
-            return sync.exchangeRetrieve(invoiceId, requestOptions).sendRawAsync();
+                final String id, final RequestOptions requestOptions) {
+            return sync.exchangeRetrieve(id, requestOptions).sendRawAsync();
         }
 
         /**
-         * Update invoice custom properties
+         * Update an invoice
          *
-         * <p>Merge custom property values onto an invoice (send a key with <code>null</code> to
-         * remove it). Values are validated against the tenant's <code>INVOICE</code> property
-         * definitions. Allowed at any status — custom properties are external workflow metadata and
-         * stay editable after the invoice is finalized.
+         * <p>A JSON merge patch. Custom properties change at any status. On a draft, the lines,
+         * memo, purchase order and due date change too: <code>lines</code> is the whole list, kept
+         * lines named by <code>id</code>, each priced as <code>quantity × unit_price</code>. The
+         * draft then finalizes from these lines, no longer from usage. Refused while a payment of
+         * the draft is in progress, and on a draft billing usage in credits.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
-         * @param invoiceCustomPropertiesRequest the request body
+         * @param id the {@code id} path parameter
+         * @param updateInvoice the request body
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Invoice>> updateCustomProperties(
-                final String invoiceId,
-                final InvoiceCustomPropertiesRequest invoiceCustomPropertiesRequest) {
-            return updateCustomProperties(
-                    invoiceId, invoiceCustomPropertiesRequest, RequestOptions.none());
+        public CompletableFuture<ApiResponse<Invoice>> update(
+                final String id, final UpdateInvoice updateInvoice) {
+            return update(id, updateInvoice, RequestOptions.none());
         }
 
         /**
-         * Update invoice custom properties
+         * Update an invoice
          *
-         * <p>Merge custom property values onto an invoice (send a key with <code>null</code> to
-         * remove it). Values are validated against the tenant's <code>INVOICE</code> property
-         * definitions. Allowed at any status — custom properties are external workflow metadata and
-         * stay editable after the invoice is finalized.
+         * <p>A JSON merge patch. Custom properties change at any status. On a draft, the lines,
+         * memo, purchase order and due date change too: <code>lines</code> is the whole list, kept
+         * lines named by <code>id</code>, each priced as <code>quantity × unit_price</code>. The
+         * draft then finalizes from these lines, no longer from usage. Refused while a payment of
+         * the draft is in progress, and on a draft billing usage in credits.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
-         * @param invoiceCustomPropertiesRequest the request body
+         * @param id the {@code id} path parameter
+         * @param updateInvoice the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Invoice>> updateCustomProperties(
-                final String invoiceId,
-                final InvoiceCustomPropertiesRequest invoiceCustomPropertiesRequest,
+        public CompletableFuture<ApiResponse<Invoice>> update(
+                final String id,
+                final UpdateInvoice updateInvoice,
                 final RequestOptions requestOptions) {
-            return sync.exchangeUpdateCustomProperties(
-                            invoiceId, invoiceCustomPropertiesRequest, requestOptions)
-                    .sendRawAsync();
+            return sync.exchangeUpdate(id, updateInvoice, requestOptions).sendRawAsync();
         }
 
         /**
-         * Download invoice PDF
+         * Finalize a draft
          *
-         * <p>Download the PDF document for an invoice.
+         * <p>Issues it now: priced a last time, numbered, dated, then sent and collected as its
+         * subscription or customer says. Its PDF follows shortly (<code>files.pdf</code>).
          *
-         * @param invoiceId the {@code invoice_id} path parameter
+         * @param id the {@code id} path parameter
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<BinaryResponse>> download(final String invoiceId) {
-            return download(invoiceId, RequestOptions.none());
+        public CompletableFuture<ApiResponse<Invoice>> finalizeInvoice(final String id) {
+            return finalizeInvoice(id, InvoicesFinalizeOptions.none(), RequestOptions.none());
         }
 
         /**
-         * Download invoice PDF
+         * Finalize a draft
          *
-         * <p>Download the PDF document for an invoice.
+         * <p>Issues it now: priced a last time, numbered, dated, then sent and collected as its
+         * subscription or customer says. Its PDF follows shortly (<code>files.pdf</code>).
          *
-         * @param invoiceId the {@code invoice_id} path parameter
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Invoice>> finalizeInvoice(
+                final String id, final InvoicesFinalizeOptions options) {
+            return finalizeInvoice(id, options, RequestOptions.none());
+        }
+
+        /**
+         * Finalize a draft
+         *
+         * <p>Issues it now: priced a last time, numbered, dated, then sent and collected as its
+         * subscription or customer says. Its PDF follows shortly (<code>files.pdf</code>).
+         *
+         * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<BinaryResponse>> download(
-                final String invoiceId, final RequestOptions requestOptions) {
-            return sync.exchangeDownload(invoiceId, requestOptions).sendRawAsync();
+        public CompletableFuture<ApiResponse<Invoice>> finalizeInvoice(
+                final String id, final RequestOptions requestOptions) {
+            return finalizeInvoice(id, InvoicesFinalizeOptions.none(), requestOptions);
         }
 
         /**
-         * Mark an invoice as paid
+         * Finalize a draft
          *
-         * <p>Record an external payment for the entire remaining balance of a finalized invoice.
-         * The amount must match the remaining balance.
+         * <p>Issues it now: priced a last time, numbered, dated, then sent and collected as its
+         * subscription or customer says. Its PDF follows shortly (<code>files.pdf</code>).
          *
-         * @param invoiceId the {@code invoice_id} path parameter
-         * @param idempotencyKey the {@code Idempotency-Key} required parameter
-         * @param recordInvoicePaymentRequest the request body
-         * @return the status, headers and body, once received
-         */
-        public CompletableFuture<ApiResponse<Transaction>> markPaid(
-                final String invoiceId,
-                final String idempotencyKey,
-                final RecordInvoicePaymentRequest recordInvoicePaymentRequest) {
-            return markPaid(
-                    invoiceId, idempotencyKey, recordInvoicePaymentRequest, RequestOptions.none());
-        }
-
-        /**
-         * Mark an invoice as paid
-         *
-         * <p>Record an external payment for the entire remaining balance of a finalized invoice.
-         * The amount must match the remaining balance.
-         *
-         * @param invoiceId the {@code invoice_id} path parameter
-         * @param idempotencyKey the {@code Idempotency-Key} required parameter
-         * @param recordInvoicePaymentRequest the request body
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Transaction>> markPaid(
-                final String invoiceId,
-                final String idempotencyKey,
-                final RecordInvoicePaymentRequest recordInvoicePaymentRequest,
+        public CompletableFuture<ApiResponse<Invoice>> finalizeInvoice(
+                final String id,
+                final InvoicesFinalizeOptions options,
                 final RequestOptions requestOptions) {
-            return sync.exchangeMarkPaid(
-                            invoiceId, idempotencyKey, recordInvoicePaymentRequest, requestOptions)
-                    .sendRawAsync();
+            return sync.exchangeFinalize(id, options, requestOptions).sendRawAsync();
         }
 
         /**
-         * Mark an invoice as uncollectible
+         * Mark an invoice paid
          *
-         * <p>Transition a finalized invoice to uncollectible and stop its payment reminders.
+         * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
+         * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
-         * @param idempotencyKey the {@code Idempotency-Key} required parameter
+         * @param id the {@code id} path parameter
+         * @param markPaid the request body
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Void>> markUncollectible(
-                final String invoiceId, final String idempotencyKey) {
-            return markUncollectible(invoiceId, idempotencyKey, RequestOptions.none());
+        public CompletableFuture<ApiResponse<Invoice>> markPaid(
+                final String id, final MarkPaid markPaid) {
+            return markPaid(id, markPaid, InvoicesMarkPaidOptions.none(), RequestOptions.none());
         }
 
         /**
-         * Mark an invoice as uncollectible
+         * Mark an invoice paid
          *
-         * <p>Transition a finalized invoice to uncollectible and stop its payment reminders.
+         * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
+         * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
-         * @param idempotencyKey the {@code Idempotency-Key} required parameter
+         * @param id the {@code id} path parameter
+         * @param markPaid the request body
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Invoice>> markPaid(
+                final String id, final MarkPaid markPaid, final InvoicesMarkPaidOptions options) {
+            return markPaid(id, markPaid, options, RequestOptions.none());
+        }
+
+        /**
+         * Mark an invoice paid
+         *
+         * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
+         * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
+         *
+         * @param id the {@code id} path parameter
+         * @param markPaid the request body
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Void>> markUncollectible(
-                final String invoiceId,
-                final String idempotencyKey,
-                final RequestOptions requestOptions) {
-            return sync.exchangeMarkUncollectible(invoiceId, idempotencyKey, requestOptions)
-                    .sendRawAsync();
+        public CompletableFuture<ApiResponse<Invoice>> markPaid(
+                final String id, final MarkPaid markPaid, final RequestOptions requestOptions) {
+            return markPaid(id, markPaid, InvoicesMarkPaidOptions.none(), requestOptions);
         }
 
         /**
-         * Refresh invoice
+         * Mark an invoice paid
          *
-         * <p>Recompute a draft invoice against current usage, credits, coupons and tax, and return
-         * it. Drafts are also refreshed periodically in the background; use this to force it, e.g.
-         * after ingesting late events. Rejected while a payment for the invoice is in progress or
-         * when the invoice was merged into a consolidated parent.
+         * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
+         * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
+         * @param id the {@code id} path parameter
+         * @param markPaid the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<Invoice>> refresh(final String invoiceId) {
-            return refresh(invoiceId, RequestOptions.none());
+        public CompletableFuture<ApiResponse<Invoice>> markPaid(
+                final String id,
+                final MarkPaid markPaid,
+                final InvoicesMarkPaidOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeMarkPaid(id, markPaid, options, requestOptions).sendRawAsync();
         }
 
         /**
-         * Refresh invoice
+         * Mark an invoice uncollectible
          *
-         * <p>Recompute a draft invoice against current usage, credits, coupons and tax, and return
-         * it. Drafts are also refreshed periodically in the background; use this to force it, e.g.
-         * after ingesting late events. Rejected while a payment for the invoice is in progress or
-         * when the invoice was merged into a consolidated parent.
+         * <p>Writes off an issued invoice and stops its reminders. Marking it again changes
+         * nothing.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Invoice>> markUncollectible(final String id) {
+            return markUncollectible(
+                    id, InvoicesMarkUncollectibleOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Mark an invoice uncollectible
+         *
+         * <p>Writes off an issued invoice and stops its reminders. Marking it again changes
+         * nothing.
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Invoice>> markUncollectible(
+                final String id, final InvoicesMarkUncollectibleOptions options) {
+            return markUncollectible(id, options, RequestOptions.none());
+        }
+
+        /**
+         * Mark an invoice uncollectible
+         *
+         * <p>Writes off an issued invoice and stops its reminders. Marking it again changes
+         * nothing.
+         *
+         * @param id the {@code id} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Invoice>> markUncollectible(
+                final String id, final RequestOptions requestOptions) {
+            return markUncollectible(id, InvoicesMarkUncollectibleOptions.none(), requestOptions);
+        }
+
+        /**
+         * Mark an invoice uncollectible
+         *
+         * <p>Writes off an issued invoice and stops its reminders. Marking it again changes
+         * nothing.
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Invoice>> markUncollectible(
+                final String id,
+                final InvoicesMarkUncollectibleOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeMarkUncollectible(id, options, requestOptions).sendRawAsync();
+        }
+
+        /**
+         * Issue a payment link
+         *
+         * <p>The hosted page where the customer pays an issued, unpaid invoice, as in its email and
+         * PDF. Refused for a draft, void or written-off invoice (<code>invoice_not_finalized</code>
+         * ), and for one paid, carried forward or consolidated (<code>conflict</code>). Safe to
+         * retry: it returns the same link while it lasts.
+         *
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<InvoicePaymentLink>> createPaymentLink(
+                final String id) {
+            return createPaymentLink(id, RequestOptions.none());
+        }
+
+        /**
+         * Issue a payment link
+         *
+         * <p>The hosted page where the customer pays an issued, unpaid invoice, as in its email and
+         * PDF. Refused for a draft, void or written-off invoice (<code>invoice_not_finalized</code>
+         * ), and for one paid, carried forward or consolidated (<code>conflict</code>). Safe to
+         * retry: it returns the same link while it lasts.
+         *
+         * @param id the {@code id} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<InvoicePaymentLink>> createPaymentLink(
+                final String id, final RequestOptions requestOptions) {
+            return sync.exchangeCreatePaymentLink(id, requestOptions).sendRawAsync();
+        }
+
+        /**
+         * Download an invoice's PDF <code>404</code> until it is generated, shortly after the
+         * invoice is issued: see <code>files.pdf</code>.
+         *
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<BinaryResponse>> downloadPdf(final String id) {
+            return downloadPdf(id, RequestOptions.none());
+        }
+
+        /**
+         * Download an invoice's PDF <code>404</code> until it is generated, shortly after the
+         * invoice is issued: see <code>files.pdf</code>.
+         *
+         * @param id the {@code id} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<BinaryResponse>> downloadPdf(
+                final String id, final RequestOptions requestOptions) {
+            return sync.exchangeDownloadPdf(id, requestOptions).sendRawAsync();
+        }
+
+        /**
+         * Refresh a draft
+         *
+         * <p>Prices the draft again against the usage, credits, coupons and tax as they are now
+         * (drafts are also refreshed in the background; this forces it, after late events for
+         * instance). Refused while a payment of it is in progress, or once it is merged into a
+         * consolidated invoice.
+         *
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Invoice>> refresh(final String id) {
+            return refresh(id, InvoicesRefreshOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Refresh a draft
+         *
+         * <p>Prices the draft again against the usage, credits, coupons and tax as they are now
+         * (drafts are also refreshed in the background; this forces it, after late events for
+         * instance). Refused while a payment of it is in progress, or once it is merged into a
+         * consolidated invoice.
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Invoice>> refresh(
+                final String id, final InvoicesRefreshOptions options) {
+            return refresh(id, options, RequestOptions.none());
+        }
+
+        /**
+         * Refresh a draft
+         *
+         * <p>Prices the draft again against the usage, credits, coupons and tax as they are now
+         * (drafts are also refreshed in the background; this forces it, after late events for
+         * instance). Refused while a payment of it is in progress, or once it is merged into a
+         * consolidated invoice.
+         *
+         * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<Invoice>> refresh(
-                final String invoiceId, final RequestOptions requestOptions) {
-            return sync.exchangeRefresh(invoiceId, requestOptions).sendRawAsync();
+                final String id, final RequestOptions requestOptions) {
+            return refresh(id, InvoicesRefreshOptions.none(), requestOptions);
         }
 
         /**
-         * Download invoice e-invoice XML
+         * Refresh a draft
          *
-         * <p>Download the structured e-invoice (EN 16931 XML) issued with an invoice. For Factur-X
-         * the same XML is also embedded in the PDF.
+         * <p>Prices the draft again against the usage, credits, coupons and tax as they are now
+         * (drafts are also refreshed in the background; this forces it, after late events for
+         * instance). Refused while a payment of it is in progress, or once it is merged into a
+         * consolidated invoice.
          *
-         * @param invoiceId the {@code invoice_id} path parameter
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
-        public CompletableFuture<ApiResponse<BinaryResponse>> downloadXml(final String invoiceId) {
-            return downloadXml(invoiceId, RequestOptions.none());
+        public CompletableFuture<ApiResponse<Invoice>> refresh(
+                final String id,
+                final InvoicesRefreshOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeRefresh(id, options, requestOptions).sendRawAsync();
         }
 
         /**
-         * Download invoice e-invoice XML
+         * Void an invoice
          *
-         * <p>Download the structured e-invoice (EN 16931 XML) issued with an invoice. For Factur-X
-         * the same XML is also embedded in the PDF.
+         * <p>Cancels an issued invoice: nothing more is collected on it, and what it billed is
+         * given back as the store voids it (credit it granted lapses).
          *
-         * @param invoiceId the {@code invoice_id} path parameter
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Invoice>> voidInvoice(final String id) {
+            return voidInvoice(id, InvoicesVoidOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Void an invoice
+         *
+         * <p>Cancels an issued invoice: nothing more is collected on it, and what it billed is
+         * given back as the store voids it (credit it granted lapses).
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Invoice>> voidInvoice(
+                final String id, final InvoicesVoidOptions options) {
+            return voidInvoice(id, options, RequestOptions.none());
+        }
+
+        /**
+         * Void an invoice
+         *
+         * <p>Cancels an issued invoice: nothing more is collected on it, and what it billed is
+         * given back as the store voids it (credit it granted lapses).
+         *
+         * @param id the {@code id} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Invoice>> voidInvoice(
+                final String id, final RequestOptions requestOptions) {
+            return voidInvoice(id, InvoicesVoidOptions.none(), requestOptions);
+        }
+
+        /**
+         * Void an invoice
+         *
+         * <p>Cancels an issued invoice: nothing more is collected on it, and what it billed is
+         * given back as the store voids it (credit it granted lapses).
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Invoice>> voidInvoice(
+                final String id,
+                final InvoicesVoidOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeVoid(id, options, requestOptions).sendRawAsync();
+        }
+
+        /**
+         * Download an invoice's e-invoice
+         *
+         * <p>The structured e-invoice (EN 16931 XML) issued with it; for Factur-X, the same XML is
+         * in the PDF. <code>404</code> when e-invoicing is off or the invoice could not be issued
+         * as one: see <code>einvoicing_status</code>.
+         *
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<BinaryResponse>> downloadXml(final String id) {
+            return downloadXml(id, RequestOptions.none());
+        }
+
+        /**
+         * Download an invoice's e-invoice
+         *
+         * <p>The structured e-invoice (EN 16931 XML) issued with it; for Factur-X, the same XML is
+         * in the PDF. <code>404</code> when e-invoicing is off or the invoice could not be issued
+         * as one: see <code>einvoicing_status</code>.
+         *
+         * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<BinaryResponse>> downloadXml(
-                final String invoiceId, final RequestOptions requestOptions) {
-            return sync.exchangeDownloadXml(invoiceId, requestOptions).sendRawAsync();
+                final String id, final RequestOptions requestOptions) {
+            return sync.exchangeDownloadXml(id, requestOptions).sendRawAsync();
         }
     }
 }

@@ -12,6 +12,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
+import java.math.BigDecimal;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -19,10 +20,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Promotional credit added to the customer's credit balance when the subscription the coupon is
- * redeemed on starts. It never discounts an invoice and applies before tax. A customer redeems it
- * at most once, so the coupon cannot be <code>reusable</code>. Its code is case-insensitive: it is
- * stored upper-case and redeemed whatever the case.
+ * Credit added to the customer's balance when the subscription it is redeemed on starts; never an
+ * invoice discount. Redeemed once per customer, its code matched whatever the case.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -33,8 +32,8 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class CreditDiscount {
-    @JsonProperty("amount")
-    private String amount;
+    @JsonProperty("amount_decimal")
+    private BigDecimal amountDecimal;
 
     @JsonProperty("currency")
     private String currency;
@@ -44,17 +43,17 @@ public final class CreditDiscount {
     private JsonField<Integer> expiresInDays = JsonField.missing();
 
     @JsonProperty("scope")
-    private CouponCreditScope scope;
+    private CreditScope scope;
 
     @JsonProperty("type")
-    private String type = "CREDIT";
+    private String type = "credit";
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private CreditDiscount() {}
 
     private CreditDiscount(Builder builder) {
-        this.amount = builder.amount;
+        this.amountDecimal = builder.amountDecimal;
         this.currency = builder.currency;
         this.expiresInDays = builder.expiresInDays;
         this.scope = builder.scope;
@@ -78,7 +77,7 @@ public final class CreditDiscount {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.amount = amount;
+        builder.amountDecimal = amountDecimal;
         builder.currency = currency;
         builder.expiresInDays = expiresInDays;
         builder.scope = scope;
@@ -88,16 +87,16 @@ public final class CreditDiscount {
     }
 
     /**
-     * Credit added per redemption, in major units (e.g. "25.00").
+     * Positive, in the major unit of <code>currency</code>.
      *
      * @return the value, never null
      */
-    public String amount() {
-        return Utils.required(amount, "amount");
+    public BigDecimal amountDecimal() {
+        return Utils.required(amountDecimal, "amount_decimal");
     }
 
     /**
-     * ISO 4217 code; it must match the currency of the subscription the coupon is redeemed on.
+     * The currency of the subscriptions that may redeem it.
      *
      * @return the value, never null
      */
@@ -106,7 +105,7 @@ public final class CreditDiscount {
     }
 
     /**
-     * Days the credit stays spendable after redemption, 1 to 3660. Absent: it never expires.
+     * Days the credit stays spendable, 1 to 3660; none: it never expires.
      *
      * @return the value, empty when unset or null
      */
@@ -115,17 +114,16 @@ public final class CreditDiscount {
     }
 
     /**
-     * CUSTOMER (default): the credit pays any of the customer's subscriptions. SUBSCRIPTION: the
-     * credit pays only the subscription the code is redeemed on, and ends with it.
+     * <code>customer</code> when left out.
      *
      * @return the value, empty when unset
      */
-    public Optional<CouponCreditScope> scope() {
+    public Optional<CreditScope> scope() {
         return Optional.ofNullable(scope);
     }
 
     /**
-     * The {@code type} property.
+     * <code>credit</code>: names this variant of <code>CouponDiscount</code>.
      *
      * @return the value, never null
      */
@@ -161,7 +159,7 @@ public final class CreditDiscount {
             return false;
         }
         CreditDiscount that = (CreditDiscount) o;
-        return Objects.equals(amount, that.amount)
+        return Objects.equals(amountDecimal, that.amountDecimal)
                 && Objects.equals(currency, that.currency)
                 && Objects.equals(expiresInDays, that.expiresInDays)
                 && Objects.equals(scope, that.scope)
@@ -171,14 +169,15 @@ public final class CreditDiscount {
 
     @Override
     public int hashCode() {
-        return Objects.hash(amount, currency, expiresInDays, scope, type, additionalProperties);
+        return Objects.hash(
+                amountDecimal, currency, expiresInDays, scope, type, additionalProperties);
     }
 
     @Override
     public String toString() {
         return "CreditDiscount{"
-                + "amount="
-                + amount
+                + "amountDecimal="
+                + amountDecimal
                 + ", currency="
                 + currency
                 + ", expiresInDays="
@@ -194,28 +193,28 @@ public final class CreditDiscount {
 
     /** Builds {@link CreditDiscount}. */
     public static final class Builder {
-        private String amount;
+        private BigDecimal amountDecimal;
         private String currency;
         private JsonField<Integer> expiresInDays = JsonField.missing();
-        private CouponCreditScope scope;
-        private String type = "CREDIT";
+        private CreditScope scope;
+        private String type = "credit";
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * Credit added per redemption, in major units (e.g. "25.00").
+         * Positive, in the major unit of <code>currency</code>.
          *
-         * @param amount the value
+         * @param amountDecimal the value
          * @return this builder
          */
-        public Builder amount(String amount) {
-            this.amount = amount;
+        public Builder amountDecimal(BigDecimal amountDecimal) {
+            this.amountDecimal = amountDecimal;
             return this;
         }
 
         /**
-         * ISO 4217 code; it must match the currency of the subscription the coupon is redeemed on.
+         * The currency of the subscriptions that may redeem it.
          *
          * @param currency the value
          * @return this builder
@@ -226,7 +225,7 @@ public final class CreditDiscount {
         }
 
         /**
-         * Days the credit stays spendable after redemption, 1 to 3660. Absent: it never expires.
+         * Days the credit stays spendable, 1 to 3660; none: it never expires.
          *
          * @param expiresInDays the value, null to send an explicit {@code null}
          * @return this builder
@@ -237,19 +236,28 @@ public final class CreditDiscount {
         }
 
         /**
-         * CUSTOMER (default): the credit pays any of the customer's subscriptions. SUBSCRIPTION:
-         * the credit pays only the subscription the code is redeemed on, and ends with it.
+         * <code>customer</code> when left out.
          *
          * @param scope the value
          * @return this builder
          */
-        public Builder scope(CouponCreditScope scope) {
+        public Builder scope(CreditScope scope) {
             this.scope = scope;
             return this;
         }
 
         /**
-         * The {@code type} property.
+         * <code>customer</code> when left out.
+         *
+         * @param scope the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder scope(String scope) {
+            return scope(CreditScope.of(scope));
+        }
+
+        /**
+         * <code>credit</code>: names this variant of <code>CouponDiscount</code>.
          *
          * @param type the value
          * @return this builder
@@ -300,7 +308,7 @@ public final class CreditDiscount {
          * @throws IllegalStateException when a required property is not set
          */
         public CreditDiscount build() {
-            Utils.checkRequired(amount, "amount");
+            Utils.checkRequired(amountDecimal, "amount_decimal");
             Utils.checkRequired(currency, "currency");
             Utils.checkRequired(type, "type");
             return new CreditDiscount(this);
