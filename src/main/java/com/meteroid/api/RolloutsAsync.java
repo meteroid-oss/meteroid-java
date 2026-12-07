@@ -221,7 +221,7 @@ public final class RolloutsAsync {
      *
      * <p>A draft is dropped. A scheduled rollout withdraws every change not live yet, its
      * subscriptions staying on their current prices; a customer already told is told it will not
-     * happen. Changes already live stay.
+     * happen. Changes already live stay. A source plan the rollout archived is unarchived.
      *
      * @param id the {@code id} path parameter
      * @param cancelRollout the request body
@@ -238,7 +238,7 @@ public final class RolloutsAsync {
      *
      * <p>A draft is dropped. A scheduled rollout withdraws every change not live yet, its
      * subscriptions staying on their current prices; a customer already told is told it will not
-     * happen. Changes already live stay.
+     * happen. Changes already live stay. A source plan the rollout archived is unarchived.
      *
      * @param id the {@code id} path parameter
      * @param cancelRollout the request body
@@ -259,7 +259,7 @@ public final class RolloutsAsync {
      *
      * <p>A draft is dropped. A scheduled rollout withdraws every change not live yet, its
      * subscriptions staying on their current prices; a customer already told is told it will not
-     * happen. Changes already live stay.
+     * happen. Changes already live stay. A source plan the rollout archived is unarchived.
      *
      * @param id the {@code id} path parameter
      * @param cancelRollout the request body
@@ -280,7 +280,7 @@ public final class RolloutsAsync {
      *
      * <p>A draft is dropped. A scheduled rollout withdraws every change not live yet, its
      * subscriptions staying on their current prices; a customer already told is told it will not
-     * happen. Changes already live stay.
+     * happen. Changes already live stay. A source plan the rollout archived is unarchived.
      *
      * @param id the {@code id} path parameter
      * @param cancelRollout the request body
@@ -683,7 +683,7 @@ public final class RolloutsAsync {
          *
          * <p>A draft is dropped. A scheduled rollout withdraws every change not live yet, its
          * subscriptions staying on their current prices; a customer already told is told it will
-         * not happen. Changes already live stay.
+         * not happen. Changes already live stay. A source plan the rollout archived is unarchived.
          *
          * @param id the {@code id} path parameter
          * @param cancelRollout the request body
@@ -701,7 +701,7 @@ public final class RolloutsAsync {
          *
          * <p>A draft is dropped. A scheduled rollout withdraws every change not live yet, its
          * subscriptions staying on their current prices; a customer already told is told it will
-         * not happen. Changes already live stay.
+         * not happen. Changes already live stay. A source plan the rollout archived is unarchived.
          *
          * @param id the {@code id} path parameter
          * @param cancelRollout the request body
@@ -722,7 +722,7 @@ public final class RolloutsAsync {
          *
          * <p>A draft is dropped. A scheduled rollout withdraws every change not live yet, its
          * subscriptions staying on their current prices; a customer already told is told it will
-         * not happen. Changes already live stay.
+         * not happen. Changes already live stay. A source plan the rollout archived is unarchived.
          *
          * @param id the {@code id} path parameter
          * @param cancelRollout the request body
@@ -743,7 +743,7 @@ public final class RolloutsAsync {
          *
          * <p>A draft is dropped. A scheduled rollout withdraws every change not live yet, its
          * subscriptions staying on their current prices; a customer already told is told it will
-         * not happen. Changes already live stay.
+         * not happen. Changes already live stay. A source plan the rollout archived is unarchived.
          *
          * @param id the {@code id} path parameter
          * @param cancelRollout the request body

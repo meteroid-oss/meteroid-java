@@ -20,8 +20,9 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * What a coupon may be redeemed with. Neither plans nor add-ons: anything. Scoped to add-ons only,
- * it discounts their lines alone. A coupon giving an offer is scoped to plans only.
+ * What a coupon may be redeemed with, and the charges it discounts. Neither plans nor add-ons:
+ * anything. Scoped to add-ons only, it discounts their lines alone. A coupon giving an offer is
+ * scoped to plans only.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -35,8 +36,14 @@ public final class CouponAppliesTo {
     @JsonProperty("add_ons")
     private List<String> addOns;
 
+    @JsonProperty("charge_kinds")
+    private List<CouponChargeKind> chargeKinds;
+
     @JsonProperty("plans")
     private List<String> plans;
+
+    @JsonProperty("products")
+    private List<String> products;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -44,7 +51,9 @@ public final class CouponAppliesTo {
 
     private CouponAppliesTo(Builder builder) {
         this.addOns = Utils.copyList(builder.addOns);
+        this.chargeKinds = Utils.copyList(builder.chargeKinds);
         this.plans = Utils.copyList(builder.plans);
+        this.products = Utils.copyList(builder.products);
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -65,7 +74,9 @@ public final class CouponAppliesTo {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.addOns = Utils.mutableList(addOns);
+        builder.chargeKinds = Utils.mutableList(chargeKinds);
         builder.plans = Utils.mutableList(plans);
+        builder.products = Utils.mutableList(products);
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
@@ -80,12 +91,32 @@ public final class CouponAppliesTo {
     }
 
     /**
+     * The kinds of charge alone its discount takes off ("fixed fees only"); neither these nor
+     * <code>products</code>: every charge. Not with <code>products</code>.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<List<CouponChargeKind>> chargeKinds() {
+        return Optional.ofNullable(chargeKinds);
+    }
+
+    /**
      * By code (id or code on input).
      *
      * @return the value, empty when unset
      */
     public Optional<List<String>> plans() {
         return Optional.ofNullable(plans);
+    }
+
+    /**
+     * The products whose charges alone its discount takes off, by code (id or code on input). Not
+     * with <code>charge_kinds</code>.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<List<String>> products() {
+        return Optional.ofNullable(products);
     }
 
     /**
@@ -117,13 +148,15 @@ public final class CouponAppliesTo {
         }
         CouponAppliesTo that = (CouponAppliesTo) o;
         return Objects.equals(addOns, that.addOns)
+                && Objects.equals(chargeKinds, that.chargeKinds)
                 && Objects.equals(plans, that.plans)
+                && Objects.equals(products, that.products)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(addOns, plans, additionalProperties);
+        return Objects.hash(addOns, chargeKinds, plans, products, additionalProperties);
     }
 
     @Override
@@ -131,8 +164,12 @@ public final class CouponAppliesTo {
         return "CouponAppliesTo{"
                 + "addOns="
                 + addOns
+                + ", chargeKinds="
+                + chargeKinds
                 + ", plans="
                 + plans
+                + ", products="
+                + products
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -141,7 +178,9 @@ public final class CouponAppliesTo {
     /** Builds {@link CouponAppliesTo}. */
     public static final class Builder {
         private List<String> addOns;
+        private List<CouponChargeKind> chargeKinds;
         private List<String> plans;
+        private List<String> products;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
@@ -172,6 +211,32 @@ public final class CouponAppliesTo {
         }
 
         /**
+         * The kinds of charge alone its discount takes off ("fixed fees only"); neither these nor
+         * <code>products</code>: every charge. Not with <code>products</code>.
+         *
+         * @param chargeKinds the value
+         * @return this builder
+         */
+        public Builder chargeKinds(List<CouponChargeKind> chargeKinds) {
+            this.chargeKinds = Utils.mutableList(chargeKinds);
+            return this;
+        }
+
+        /**
+         * Adds an item to {@code charge_kinds}.
+         *
+         * @param item the item
+         * @return this builder
+         */
+        public Builder addChargeKindsItem(CouponChargeKind item) {
+            if (this.chargeKinds == null) {
+                this.chargeKinds = new ArrayList<>();
+            }
+            this.chargeKinds.add(item);
+            return this;
+        }
+
+        /**
          * By code (id or code on input).
          *
          * @param plans the value
@@ -193,6 +258,32 @@ public final class CouponAppliesTo {
                 this.plans = new ArrayList<>();
             }
             this.plans.add(item);
+            return this;
+        }
+
+        /**
+         * The products whose charges alone its discount takes off, by code (id or code on input).
+         * Not with <code>charge_kinds</code>.
+         *
+         * @param products the value
+         * @return this builder
+         */
+        public Builder products(List<String> products) {
+            this.products = Utils.mutableList(products);
+            return this;
+        }
+
+        /**
+         * Adds an item to {@code products}.
+         *
+         * @param item the item
+         * @return this builder
+         */
+        public Builder addProductsItem(String item) {
+            if (this.products == null) {
+                this.products = new ArrayList<>();
+            }
+            this.products.add(item);
             return this;
         }
 

@@ -156,7 +156,7 @@ public final class CreateEntitlementOverride {
 
     /**
      * Left out, the feature's level: per resource of its <code>applies_per</code>, else the
-     * customer.
+     * customer. An on/off feature takes none: the override applies to each resource.
      *
      * @return the value, empty when unset or null
      */
@@ -387,7 +387,7 @@ public final class CreateEntitlementOverride {
 
         /**
          * Left out, the feature's level: per resource of its <code>applies_per</code>, else the
-         * customer.
+         * customer. An on/off feature takes none: the override applies to each resource.
          *
          * @param level the value, null to send an explicit {@code null}
          * @return this builder

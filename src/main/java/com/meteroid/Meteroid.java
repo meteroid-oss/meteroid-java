@@ -3,6 +3,7 @@ package com.meteroid;
 
 import com.meteroid.api.AddOns;
 import com.meteroid.api.Adoption;
+import com.meteroid.api.Ai;
 import com.meteroid.api.CancellationFlow;
 import com.meteroid.api.CheckoutSessions;
 import com.meteroid.api.ConnectedAccounts;
@@ -73,6 +74,7 @@ public final class Meteroid implements AutoCloseable {
     private final MeteroidAsync async;
     private final AddOns addOns;
     private final Adoption adoption;
+    private final Ai ai;
     private final CancellationFlow cancellationFlow;
     private final CheckoutSessions checkoutSessions;
     private final ConnectedAccounts connectedAccounts;
@@ -161,6 +163,7 @@ public final class Meteroid implements AutoCloseable {
         this.httpClient = new MeteroidHttpClient(parsedUrl, defaultHeaders, options, auth);
         this.addOns = new AddOns(httpClient);
         this.adoption = new Adoption(httpClient);
+        this.ai = new Ai(httpClient);
         this.cancellationFlow = new CancellationFlow(httpClient);
         this.checkoutSessions = new CheckoutSessions(httpClient);
         this.connectedAccounts = new ConnectedAccounts(httpClient);
@@ -256,6 +259,15 @@ public final class Meteroid implements AutoCloseable {
      */
     public Adoption adoption() {
         return adoption;
+    }
+
+    /**
+     * The {@code ai} operations.
+     *
+     * @return the operations
+     */
+    public Ai ai() {
+        return ai;
     }
 
     /**
@@ -584,6 +596,15 @@ public final class Meteroid implements AutoCloseable {
          */
         public Adoption.WithRawResponse adoption() {
             return adoption.withRawResponse();
+        }
+
+        /**
+         * The {@code ai} operations.
+         *
+         * @return the operations
+         */
+        public Ai.WithRawResponse ai() {
+            return ai.withRawResponse();
         }
 
         /**

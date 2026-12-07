@@ -241,7 +241,7 @@ public final class EntitlementInput {
     /**
      * Left out, the feature's level: per resource of its <code>applies_per</code> type, else the
      * customer. Set it for a value at another level, e.g. a cap across all sites on a feature per
-     * site.
+     * site; an on/off feature takes none.
      *
      * @return the value, empty when unset or null
      */
@@ -594,7 +594,7 @@ public final class EntitlementInput {
         /**
          * Left out, the feature's level: per resource of its <code>applies_per</code> type, else
          * the customer. Set it for a value at another level, e.g. a cap across all sites on a
-         * feature per site.
+         * feature per site; an on/off feature takes none.
          *
          * @param level the value, null to send an explicit {@code null}
          * @return this builder

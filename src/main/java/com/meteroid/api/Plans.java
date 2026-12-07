@@ -31,6 +31,8 @@ public final class Plans {
 
     private final PlansDraft draft;
 
+    private final PlansEntitlements entitlements;
+
     /**
      * The operations, sending through {@code client}.
      *
@@ -41,6 +43,8 @@ public final class Plans {
         this.withRawResponse = new WithRawResponse();
 
         this.draft = new PlansDraft(client);
+
+        this.entitlements = new PlansEntitlements(client);
     }
 
     /**
@@ -59,6 +63,15 @@ public final class Plans {
      */
     public PlansDraft draft() {
         return draft;
+    }
+
+    /**
+     * The {@code entitlements} operations.
+     *
+     * @return the operations
+     */
+    public PlansEntitlements entitlements() {
+        return entitlements;
     }
 
     /**
@@ -749,6 +762,15 @@ public final class Plans {
          */
         public PlansDraft.WithRawResponse draft() {
             return Plans.this.draft.withRawResponse();
+        }
+
+        /**
+         * The {@code entitlements} operations.
+         *
+         * @return the operations
+         */
+        public PlansEntitlements.WithRawResponse entitlements() {
+            return Plans.this.entitlements.withRawResponse();
         }
 
         /**
