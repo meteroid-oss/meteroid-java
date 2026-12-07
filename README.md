@@ -4,6 +4,8 @@ The official Java SDK for [Meteroid](https://meteroid.com), the open-source bill
 
 [Website](https://meteroid.com) · [Documentation](https://docs.meteroid.com) · [API reference](https://docs.meteroid.com/api-reference) · [Meteroid on GitHub](https://github.com/meteroid-oss/meteroid)
 
+This is the SDK of Meteroid's API v2 (`/api/v2`), from 1.0.0. The API v1 SDK is maintained on the [`v1` branch](https://github.com/meteroid-oss/meteroid-java/tree/v1), released as 0.x.
+
 <!-- x-release-please-start-version -->
 ```kotlin
 implementation("com.meteroid:meteroid:0.32.0")
@@ -26,7 +28,7 @@ Requires Java 11 or later. Every method of the API is listed in [api.md](api.md)
 import com.meteroid.Meteroid;
 
 try (Meteroid client = Meteroid.fromEnv()) {
-    var addOn = client.addOns().retrieve("addon_id");
+    var addOn = client.addOns().retrieve("id_or_code");
     System.out.println(addOn);
 }
 ```
@@ -39,15 +41,16 @@ import com.meteroid.MeteroidOptions;
 Meteroid client = new Meteroid(
         MeteroidOptions.builder()
                 .apiKey("your-api-key")
-                .baseUrl("https://api.meteroid.com")
+                .baseUrl("https://api.example.com")
                 .timeout(Duration.ofSeconds(20))
                 .maxRetries(3)
                 .build());
 ```
 
 Without an API key, the client reads `METEROID_API_KEY`, and `METEROID_BASE_URL`
-overrides the server of the API, `Meteroid.DEFAULT_BASE_URL`; explicit settings win. It defaults to
-`https://api.meteroid.com`. The client is `AutoCloseable`: closing it
+overrides the server of the API, `Meteroid.DEFAULT_BASE_URL`; explicit settings win. An API
+without a server has no default: the client then throws an `IllegalStateException` until one of
+them sets the base URL. The client is `AutoCloseable`: closing it
 releases its threads and connections. `httpClient(OkHttpClient)` shares your own OkHttp client
 (left open on close), and `addInterceptor` wraps every attempt for logging, caching or signing.
 Requests are logged through `System.Logger` (`com.meteroid`) at `DEBUG`, or at `INFO` with
@@ -58,7 +61,7 @@ immutable `...Options` built with `builder()`. Every method has overloads taking
 `RequestOptions` last, for the headers, timeout, retries or idempotency key of one call:
 
 ```java
-var addOn = client.addOns().retrieve("addon_id", RequestOptions.builder().timeout(Duration.ofSeconds(5)).maxRetries(0).build());
+var addOn = client.addOns().retrieve("id_or_code", RequestOptions.builder().timeout(Duration.ofSeconds(5)).maxRetries(0).build());
 ```
 
 ## Models
@@ -67,9 +70,9 @@ Models are immutable: `Model.builder()...build()` checks required properties, an
 `model.toBuilder()...build()` changes a copy:
 
 ```java
-import com.meteroid.models.CreateOnboardingLinkRequest;
+import com.meteroid.models.CancellationReasonInput;
 
-var onboardingLinkResponse = client.connect().createOnboardingLink("id", CreateOnboardingLinkRequest.builder().redirectUrl("redirect_url").build());
+var cancellationReasonRecorded = client.cancellationFlow().submitReason("id", CancellationReasonInput.builder().reason("reason").build());
 ```
 
 Required properties are read directly (`model.id()`), others as an `Optional`. For an optional
@@ -103,7 +106,7 @@ connections and retries. `withRawResponse()`, on either client, returns `ApiResp
 status code and headers along with the body:
 
 ```java
-var response = client.withRawResponse().addOns().retrieve("addon_id");
+var response = client.withRawResponse().addOns().retrieve("id_or_code");
 response.statusCode();
 response.requestId();
 response.body();
@@ -117,7 +120,7 @@ the next pages on demand:
 
 ```java
 var page = client.addOns().list();
-page.paginationMeta();
+page.nextCursor();
 page.items();
 if (page.hasNextPage()) {
     page = page.nextPage();
@@ -137,6 +140,21 @@ client.async().addOns().list().thenCompose(first -> first.forEach(System.out::pr
 `page.body()` is the response body as received, with the properties named like a member of the
 page (`items()`, `nextPage()`...).
 
+## Downloads
+
+Binary responses come as a `BinaryResponse`, returned once the headers arrive. Read the body
+whole, to a file, or as it streams in, closing it after use:
+
+```java
+byte[] data = client.creditNotes().downloadPdf("id").bytes();
+client.creditNotes().downloadPdf("id").writeTo(Path.of("download.bin"));
+try (BinaryResponse file = client.creditNotes().downloadPdf("id")) {
+    file.inputStream().transferTo(System.out); // file.headers(), contentType()
+}
+```
+
+The timeout covers the wait for the headers, then each read, not the whole download.
+
 ## Errors
 
 Every exception the SDK throws is a `MeteroidException`:
@@ -154,7 +172,7 @@ Every exception the SDK throws is a `MeteroidException`:
 import com.meteroid.exceptions.NotFoundException;
 
 try {
-    client.addOns().retrieve("addon_id");
+    client.addOns().retrieve("id_or_code");
 } catch (NotFoundException e) {
     System.out.println(e.statusCode() + " " + e.requestId());
 }
@@ -162,7 +180,7 @@ try {
 
 Connection errors, timeouts, 408, 429 and 5xx responses are retried with jittered backoff,
 honoring `Retry-After` and `retry-after-ms` up to a minute (the backoff otherwise), when the method
-is idempotent or the request carries an `Idempotency-Key`.
+is idempotent or the request carries an `Idempotency-Key`, and 429 responses of every request.
 
 - Source: https://github.com/meteroid-oss/meteroid-java
 - License: Apache-2.0
