@@ -14,7 +14,7 @@ item from that page on, and `pages()` every page, fetching the next ones on dema
 the response body as received. The async client's pages have `nextPage()`, `forEach(...)`,
 `forEachPage(...)` and `toList()`, returning `CompletableFuture`s.
 
-[Add ons](#add-ons) · [Adoption](#adoption) · [Cancellation flow](#cancellation-flow) · [Cancellation flow retention offers](#cancellation-flow-retention-offers) · [Cancellation flow retention reasons](#cancellation-flow-retention-reasons) · [Checkout sessions](#checkout-sessions) · [Connected accounts](#connected-accounts) · [Coupons](#coupons) · [Credit notes](#credit-notes) · [Credit units](#credit-units) · [Credits](#credits) · [Credits grants](#credits-grants) · [Credits wallets](#credits-wallets) · [Custom property definitions](#custom-property-definitions) · [Customers](#customers) · [Customers payment methods](#customers-payment-methods) · [Entitlements](#entitlements) · [Entitlements overrides](#entitlements-overrides) · [Events](#events) · [Feature requests](#feature-requests) · [Features](#features) · [Invoices](#invoices) · [Invoices payments](#invoices-payments) · [Invoicing entities](#invoicing-entities) · [Licenses](#licenses) · [Managed quantities](#managed-quantities) · [Me](#me) · [Metrics](#metrics) · [Oauth apps](#oauth-apps) · [Offers](#offers) · [Plans](#plans) · [Plans draft](#plans-draft) · [Pricing pages](#pricing-pages) · [Product families](#product-families) · [Products](#products) · [Quotes](#quotes) · [Rate cards](#rate-cards) · [Resource types](#resource-types) · [Resources](#resources) · [Rollouts](#rollouts) · [Spend limits](#spend-limits) · [Subscriptions](#subscriptions) · [Subscriptions amendments](#subscriptions-amendments) · [Subscriptions coupons](#subscriptions-coupons) · [Subscriptions levels](#subscriptions-levels) · [Subscriptions phases](#subscriptions-phases) · [Subscriptions plan change](#subscriptions-plan-change) · [Subscriptions quantities](#subscriptions-quantities) · [Subscriptions schedule](#subscriptions-schedule) · [Subscriptions trial](#subscriptions-trial) · [Usage](#usage) · [Usage costs api](#usage-costs-api) · [Usage events](#usage-events) · [Webhooks](#webhooks) · [Webhooks deliveries](#webhooks-deliveries) · [Webhooks endpoints](#webhooks-endpoints) · [Webhooks events](#webhooks-events)
+[Add ons](#add-ons) · [Adoption](#adoption) · [Ai](#ai) · [Cancellation flow](#cancellation-flow) · [Cancellation flow retention offers](#cancellation-flow-retention-offers) · [Cancellation flow retention reasons](#cancellation-flow-retention-reasons) · [Checkout sessions](#checkout-sessions) · [Connected accounts](#connected-accounts) · [Coupons](#coupons) · [Credit notes](#credit-notes) · [Credit units](#credit-units) · [Credits](#credits) · [Credits grants](#credits-grants) · [Credits wallets](#credits-wallets) · [Custom property definitions](#custom-property-definitions) · [Customers](#customers) · [Customers payment methods](#customers-payment-methods) · [Entitlements](#entitlements) · [Entitlements overrides](#entitlements-overrides) · [Events](#events) · [Feature requests](#feature-requests) · [Features](#features) · [Invoices](#invoices) · [Invoices payments](#invoices-payments) · [Invoicing entities](#invoicing-entities) · [Licenses](#licenses) · [Managed quantities](#managed-quantities) · [Me](#me) · [Metrics](#metrics) · [Oauth apps](#oauth-apps) · [Offers](#offers) · [Plans](#plans) · [Plans draft](#plans-draft) · [Plans entitlements](#plans-entitlements) · [Pricing pages](#pricing-pages) · [Product families](#product-families) · [Products](#products) · [Quotes](#quotes) · [Rate cards](#rate-cards) · [Resource types](#resource-types) · [Resources](#resources) · [Rollouts](#rollouts) · [Spend limits](#spend-limits) · [Subscriptions](#subscriptions) · [Subscriptions amendments](#subscriptions-amendments) · [Subscriptions coupons](#subscriptions-coupons) · [Subscriptions levels](#subscriptions-levels) · [Subscriptions phases](#subscriptions-phases) · [Subscriptions plan change](#subscriptions-plan-change) · [Subscriptions quantities](#subscriptions-quantities) · [Subscriptions schedule](#subscriptions-schedule) · [Subscriptions trial](#subscriptions-trial) · [Usage](#usage) · [Usage costs api](#usage-costs-api) · [Usage events](#usage-events) · [Webhooks](#webhooks) · [Webhooks deliveries](#webhooks-deliveries) · [Webhooks endpoints](#webhooks-endpoints) · [Webhooks events](#webhooks-events)
 
 ## Add ons
 
@@ -39,6 +39,15 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 | `CustomerAdoption client.adoption().retrieve(String idOrExternalId)` | `GET /api/v2/customers/{id_or_external_id}/adoption` | [`CustomerAdoption`](src/main/java/com/meteroid/models/CustomerAdoption.java) |
 | `ReportedMilestone client.adoption().reportMilestone(String idOrExternalId, ReportMilestone reportMilestone, [AdoptionReportMilestoneOptions options])` | `POST /api/v2/customers/{id_or_external_id}/milestones` | [`ReportedMilestone`](src/main/java/com/meteroid/models/ReportedMilestone.java) |
 | `void client.adoption().deleteMilestone(String idOrExternalId, String code)` | `DELETE /api/v2/customers/{id_or_external_id}/milestones/{code}` | nothing |
+
+## Ai
+
+[`client.ai()`](src/main/java/com/meteroid/api/Ai.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `LitellmIngestResult client.ai().ingestLitellmLogs(List<Map<String,Object>> body, [AiIngestLitellmLogsOptions options])` | `POST /api/v2/events/litellm` | [`LitellmIngestResult`](src/main/java/com/meteroid/models/LitellmIngestResult.java) |
+| `String client.ai().exportTraces(String body, [AiExportTracesOptions options])` | `POST /api/v2/events/otlp/v1/traces` | `String` |
 
 ## Cancellation flow
 
@@ -413,6 +422,18 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 | `Plan client.plans().draft().publish(String idOrCode, [PlansDraftPublishOptions options])` | `POST /api/v2/plans/{id_or_code}/draft/publish` | [`Plan`](src/main/java/com/meteroid/models/Plan.java) |
 | `Plan client.plans().draft().updateTerm(String idOrCode, QuoteTerm quoteTerm)` | `PUT /api/v2/plans/{id_or_code}/draft/term` | [`Plan`](src/main/java/com/meteroid/models/Plan.java) |
 | `Plan client.plans().draft().deleteTerm(String idOrCode)` | `DELETE /api/v2/plans/{id_or_code}/draft/term` | [`Plan`](src/main/java/com/meteroid/models/Plan.java) |
+
+### Plans entitlements
+
+[`client.plans().entitlements()`](src/main/java/com/meteroid/api/PlansEntitlements.java)
+
+| Method | Request | Returns |
+| --- | --- | --- |
+| `PlansEntitlementsListPage client.plans().entitlements().list(String idOrCode, [PlansEntitlementsListOptions options])` | `GET /api/v2/plans/{id_or_code}/entitlements` | [page](src/main/java/com/meteroid/api/PlansEntitlementsListPage.java) of [`Entitlement`](src/main/java/com/meteroid/models/Entitlement.java), with the properties of [`PlanEntitlementList`](src/main/java/com/meteroid/models/PlanEntitlementList.java) |
+| `Entitlement client.plans().entitlements().create(String idOrCode, CreatePlanEntitlement createPlanEntitlement, [PlansEntitlementsCreateOptions options])` | `POST /api/v2/plans/{id_or_code}/entitlements` | [`Entitlement`](src/main/java/com/meteroid/models/Entitlement.java) |
+| `Entitlement client.plans().entitlements().retrieve(String idOrCode, String id)` | `GET /api/v2/plans/{id_or_code}/entitlements/{id}` | [`Entitlement`](src/main/java/com/meteroid/models/Entitlement.java) |
+| `void client.plans().entitlements().delete(String idOrCode, String id)` | `DELETE /api/v2/plans/{id_or_code}/entitlements/{id}` | nothing |
+| `Entitlement client.plans().entitlements().update(String idOrCode, String id, UpdatePlanEntitlement updatePlanEntitlement)` | `PATCH /api/v2/plans/{id_or_code}/entitlements/{id}` | [`Entitlement`](src/main/java/com/meteroid/models/Entitlement.java) |
 
 ## Pricing pages
 

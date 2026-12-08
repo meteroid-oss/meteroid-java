@@ -36,9 +36,17 @@ public final class CouponAppliesToPatch {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<List<String>> addOns = JsonField.missing();
 
+    @JsonProperty("charge_kinds")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<List<CouponChargeKind>> chargeKinds = JsonField.missing();
+
     @JsonProperty("plans")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<List<String>> plans = JsonField.missing();
+
+    @JsonProperty("products")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<List<String>> products = JsonField.missing();
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -46,7 +54,9 @@ public final class CouponAppliesToPatch {
 
     private CouponAppliesToPatch(Builder builder) {
         this.addOns = builder.addOns.map(Utils::copyList);
+        this.chargeKinds = builder.chargeKinds.map(Utils::copyList);
         this.plans = builder.plans.map(Utils::copyList);
+        this.products = builder.products.map(Utils::copyList);
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -67,7 +77,9 @@ public final class CouponAppliesToPatch {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.addOns = addOns.map(Utils::mutableList);
+        builder.chargeKinds = chargeKinds.map(Utils::mutableList);
         builder.plans = plans.map(Utils::mutableList);
+        builder.products = products.map(Utils::mutableList);
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
@@ -82,12 +94,31 @@ public final class CouponAppliesToPatch {
     }
 
     /**
+     * Sent alone or with <code>products</code>, the charges it discounts are what was sent; past
+     * redemptions keep theirs.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<List<CouponChargeKind>> chargeKinds() {
+        return chargeKinds.asOptional();
+    }
+
+    /**
      * The plans, by id or code; replaces the list.
      *
      * @return the value, empty when unset or null
      */
     public Optional<List<String>> plans() {
         return plans.asOptional();
+    }
+
+    /**
+     * The products, by id or code; see <code>charge_kinds</code>.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<List<String>> products() {
+        return products.asOptional();
     }
 
     /**
@@ -119,13 +150,15 @@ public final class CouponAppliesToPatch {
         }
         CouponAppliesToPatch that = (CouponAppliesToPatch) o;
         return Objects.equals(addOns, that.addOns)
+                && Objects.equals(chargeKinds, that.chargeKinds)
                 && Objects.equals(plans, that.plans)
+                && Objects.equals(products, that.products)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(addOns, plans, additionalProperties);
+        return Objects.hash(addOns, chargeKinds, plans, products, additionalProperties);
     }
 
     @Override
@@ -133,8 +166,12 @@ public final class CouponAppliesToPatch {
         return "CouponAppliesToPatch{"
                 + "addOns="
                 + addOns
+                + ", chargeKinds="
+                + chargeKinds
                 + ", plans="
                 + plans
+                + ", products="
+                + products
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -143,7 +180,9 @@ public final class CouponAppliesToPatch {
     /** Builds {@link CouponAppliesToPatch}. */
     public static final class Builder {
         private JsonField<List<String>> addOns = JsonField.missing();
+        private JsonField<List<CouponChargeKind>> chargeKinds = JsonField.missing();
         private JsonField<List<String>> plans = JsonField.missing();
+        private JsonField<List<String>> products = JsonField.missing();
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
@@ -176,6 +215,34 @@ public final class CouponAppliesToPatch {
         }
 
         /**
+         * Sent alone or with <code>products</code>, the charges it discounts are what was sent;
+         * past redemptions keep theirs.
+         *
+         * @param chargeKinds the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder chargeKinds(List<CouponChargeKind> chargeKinds) {
+            this.chargeKinds = JsonField.ofNullable(Utils.mutableList(chargeKinds));
+            return this;
+        }
+
+        /**
+         * Adds an item to {@code charge_kinds}.
+         *
+         * @param item the item
+         * @return this builder
+         */
+        public Builder addChargeKindsItem(CouponChargeKind item) {
+            List<CouponChargeKind> items = this.chargeKinds.orNull();
+            if (items == null) {
+                items = new ArrayList<>();
+                this.chargeKinds = JsonField.ofNullable(items);
+            }
+            items.add(item);
+            return this;
+        }
+
+        /**
          * The plans, by id or code; replaces the list.
          *
          * @param plans the value, null to send an explicit {@code null}
@@ -197,6 +264,33 @@ public final class CouponAppliesToPatch {
             if (items == null) {
                 items = new ArrayList<>();
                 this.plans = JsonField.ofNullable(items);
+            }
+            items.add(item);
+            return this;
+        }
+
+        /**
+         * The products, by id or code; see <code>charge_kinds</code>.
+         *
+         * @param products the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder products(List<String> products) {
+            this.products = JsonField.ofNullable(Utils.mutableList(products));
+            return this;
+        }
+
+        /**
+         * Adds an item to {@code products}.
+         *
+         * @param item the item
+         * @return this builder
+         */
+        public Builder addProductsItem(String item) {
+            List<String> items = this.products.orNull();
+            if (items == null) {
+                items = new ArrayList<>();
+                this.products = JsonField.ofNullable(items);
             }
             items.add(item);
             return this;

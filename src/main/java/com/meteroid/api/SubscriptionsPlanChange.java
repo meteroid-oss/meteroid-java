@@ -50,10 +50,11 @@ public final class SubscriptionsPlanChange {
      *
      * <p>- <code>upgrade</code> or <code>lateral</code>: <code>immediate</code> (prorated) or
      * <code>period_end</code>. - <code>downgrade</code> (any fixed fee, credit pack or billing
-     * period lower or dropped): <code>period_end</code> only; <code>immediate</code> answers 422
-     * <code>when_refused</code>. - Under a minimum commitment, any direction: <code>period_end
-     * </code> only. - On a given date: a phase from that date (<code>POST …/phases</code>,
-     * Enterprise), not a <code>when</code>.
+     * period lower or dropped, or a plan billing nothing): <code>period_end</code> only; <code>
+     * immediate</code> answers 422 <code>when_refused</code>. From a plan billing nothing to one
+     * that bills is always an <code>upgrade</code>. - Under a minimum commitment, any direction:
+     * <code>period_end</code> only. - On a given date: a phase from that date (<code>POST …/phases
+     * </code>, Enterprise), not a <code>when</code>.
      *
      * <p>The preview answers the <code>direction</code> before the change is sent.
      *
@@ -80,10 +81,11 @@ public final class SubscriptionsPlanChange {
      *
      * <p>- <code>upgrade</code> or <code>lateral</code>: <code>immediate</code> (prorated) or
      * <code>period_end</code>. - <code>downgrade</code> (any fixed fee, credit pack or billing
-     * period lower or dropped): <code>period_end</code> only; <code>immediate</code> answers 422
-     * <code>when_refused</code>. - Under a minimum commitment, any direction: <code>period_end
-     * </code> only. - On a given date: a phase from that date (<code>POST …/phases</code>,
-     * Enterprise), not a <code>when</code>.
+     * period lower or dropped, or a plan billing nothing): <code>period_end</code> only; <code>
+     * immediate</code> answers 422 <code>when_refused</code>. From a plan billing nothing to one
+     * that bills is always an <code>upgrade</code>. - Under a minimum commitment, any direction:
+     * <code>period_end</code> only. - On a given date: a phase from that date (<code>POST …/phases
+     * </code>, Enterprise), not a <code>when</code>.
      *
      * <p>The preview answers the <code>direction</code> before the change is sent.
      *
@@ -215,10 +217,11 @@ public final class SubscriptionsPlanChange {
          *
          * <p>- <code>upgrade</code> or <code>lateral</code>: <code>immediate</code> (prorated) or
          * <code>period_end</code>. - <code>downgrade</code> (any fixed fee, credit pack or billing
-         * period lower or dropped): <code>period_end</code> only; <code>immediate</code> answers
-         * 422 <code>when_refused</code>. - Under a minimum commitment, any direction: <code>
-         * period_end</code> only. - On a given date: a phase from that date (<code>POST …/phases
-         * </code>, Enterprise), not a <code>when</code>.
+         * period lower or dropped, or a plan billing nothing): <code>period_end</code> only; <code>
+         * immediate</code> answers 422 <code>when_refused</code>. From a plan billing nothing to
+         * one that bills is always an <code>upgrade</code>. - Under a minimum commitment, any
+         * direction: <code>period_end</code> only. - On a given date: a phase from that date (
+         * <code>POST …/phases</code>, Enterprise), not a <code>when</code>.
          *
          * <p>The preview answers the <code>direction</code> before the change is sent.
          *
@@ -247,10 +250,11 @@ public final class SubscriptionsPlanChange {
          *
          * <p>- <code>upgrade</code> or <code>lateral</code>: <code>immediate</code> (prorated) or
          * <code>period_end</code>. - <code>downgrade</code> (any fixed fee, credit pack or billing
-         * period lower or dropped): <code>period_end</code> only; <code>immediate</code> answers
-         * 422 <code>when_refused</code>. - Under a minimum commitment, any direction: <code>
-         * period_end</code> only. - On a given date: a phase from that date (<code>POST …/phases
-         * </code>, Enterprise), not a <code>when</code>.
+         * period lower or dropped, or a plan billing nothing): <code>period_end</code> only; <code>
+         * immediate</code> answers 422 <code>when_refused</code>. From a plan billing nothing to
+         * one that bills is always an <code>upgrade</code>. - Under a minimum commitment, any
+         * direction: <code>period_end</code> only. - On a given date: a phase from that date (
+         * <code>POST …/phases</code>, Enterprise), not a <code>when</code>.
          *
          * <p>The preview answers the <code>direction</code> before the change is sent.
          *

@@ -51,6 +51,9 @@ public final class CardExtra {
     @JsonProperty("name")
     private String name;
 
+    @JsonProperty("percent")
+    private BigDecimal percent;
+
     @JsonProperty("price")
     private BigDecimal price;
 
@@ -69,6 +72,7 @@ public final class CardExtra {
         this.kind = builder.kind;
         this.lead = builder.lead;
         this.name = builder.name;
+        this.percent = builder.percent;
         this.price = builder.price;
         this.unit = builder.unit;
         this.additionalProperties.putAll(builder.additionalProperties);
@@ -97,6 +101,7 @@ public final class CardExtra {
         builder.kind = kind;
         builder.lead = lead;
         builder.name = name;
+        builder.percent = percent;
         builder.price = price;
         builder.unit = unit;
         builder.additionalProperties.putAll(additionalProperties);
@@ -167,6 +172,16 @@ public final class CardExtra {
     }
 
     /**
+     * A share of the amount the usage sums, a decimal string: <code>"0.7"</code> for 0.7% of it.
+     * <code>price</code> is then absent.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<BigDecimal> percent() {
+        return Optional.ofNullable(percent);
+    }
+
+    /**
      * A decimal string in the page's currency: the base price; per seat or unit; once; a pack's.
      * Absent for usage at a rate card's or by-dimension rates, and levels whose overage varies.
      *
@@ -220,6 +235,7 @@ public final class CardExtra {
                 && Objects.equals(kind, that.kind)
                 && Objects.equals(lead, that.lead)
                 && Objects.equals(name, that.name)
+                && Objects.equals(percent, that.percent)
                 && Objects.equals(price, that.price)
                 && Objects.equals(unit, that.unit)
                 && Objects.equals(additionalProperties, that.additionalProperties);
@@ -235,6 +251,7 @@ public final class CardExtra {
                 kind,
                 lead,
                 name,
+                percent,
                 price,
                 unit,
                 additionalProperties);
@@ -257,6 +274,8 @@ public final class CardExtra {
                 + lead
                 + ", name="
                 + name
+                + ", percent="
+                + percent
                 + ", price="
                 + price
                 + ", unit="
@@ -275,6 +294,7 @@ public final class CardExtra {
         private ExtraKind kind;
         private Boolean lead;
         private String name;
+        private BigDecimal percent;
         private BigDecimal price;
         private String unit;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
@@ -376,6 +396,18 @@ public final class CardExtra {
          */
         public Builder name(String name) {
             this.name = name;
+            return this;
+        }
+
+        /**
+         * A share of the amount the usage sums, a decimal string: <code>"0.7"</code> for 0.7% of
+         * it. <code>price</code> is then absent.
+         *
+         * @param percent the value
+         * @return this builder
+         */
+        public Builder percent(BigDecimal percent) {
+            this.percent = percent;
             return this;
         }
 

@@ -23,6 +23,8 @@ public final class PlansAsync {
 
     private final PlansDraftAsync draft;
 
+    private final PlansEntitlementsAsync entitlements;
+
     /**
      * The operations, sending through {@code sync}.
      *
@@ -33,6 +35,8 @@ public final class PlansAsync {
         this.withRawResponse = new WithRawResponse();
 
         this.draft = new PlansDraftAsync(sync.draft());
+
+        this.entitlements = new PlansEntitlementsAsync(sync.entitlements());
     }
 
     /**
@@ -51,6 +55,15 @@ public final class PlansAsync {
      */
     public PlansDraftAsync draft() {
         return draft;
+    }
+
+    /**
+     * The {@code entitlements} operations.
+     *
+     * @return the operations
+     */
+    public PlansEntitlementsAsync entitlements() {
+        return entitlements;
     }
 
     /**
@@ -491,6 +504,15 @@ public final class PlansAsync {
          */
         public PlansDraftAsync.WithRawResponse draft() {
             return PlansAsync.this.draft.withRawResponse();
+        }
+
+        /**
+         * The {@code entitlements} operations.
+         *
+         * @return the operations
+         */
+        public PlansEntitlementsAsync.WithRawResponse entitlements() {
+            return PlansAsync.this.entitlements.withRawResponse();
         }
 
         /**
