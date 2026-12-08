@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.0](https://github.com/meteroid-oss/meteroid-java/compare/v1.0.0...v1.1.0) (2026-12-08)
+
+
+### Features
+
+* **api:** add `DELETE /api/v2/plans/{id_or_code}/entitlements/{id}`, `GET /api/v2/plans/{id_or_code}/entitlements`, `GET /api/v2/plans/{id_or_code}/entitlements/{id}`, `PATCH /api/v2/plans/{id_or_code}/entitlements/{id}`, `POST /api/v2/events/litellm` and 2 more ([9e84739](https://github.com/meteroid-oss/meteroid-java/commit/9e84739aa349baf3d6fb0e3f18b88bdde390f75d))
+* **api:** update `GET /api/v2/coupons`, `GET /api/v2/coupons/{id_or_code}`, `GET /api/v2/pricing-pages/{family}`, `GET /api/v2/test_clock`, `GET /api/v2/webhooks/events` and 12 more ([9e84739](https://github.com/meteroid-oss/meteroid-java/commit/9e84739aa349baf3d6fb0e3f18b88bdde390f75d))
+* **api:** update SDKs to Meteroid API v2 2026-12-04 ([#41](https://github.com/meteroid-oss/meteroid-java/issues/41)) ([9e84739](https://github.com/meteroid-oss/meteroid-java/commit/9e84739aa349baf3d6fb0e3f18b88bdde390f75d))
+
 ## [1.0.0](https://github.com/meteroid-oss/meteroid-java/compare/v0.32.0...v1.0.0) (2026-12-07)
 
 
