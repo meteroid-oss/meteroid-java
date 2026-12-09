@@ -43,6 +43,9 @@ public final class PricingCard {
     @JsonProperty("cta_url")
     private String ctaUrl;
 
+    @JsonProperty("custom_price")
+    private CustomCardPrice customPrice;
+
     @JsonProperty("free")
     private Boolean free;
 
@@ -91,6 +94,7 @@ public final class PricingCard {
         this.contactUrl = builder.contactUrl;
         this.ctaLabel = builder.ctaLabel;
         this.ctaUrl = builder.ctaUrl;
+        this.customPrice = builder.customPrice;
         this.free = builder.free;
         this.hidePrice = builder.hidePrice;
         this.highlights = Utils.copyList(builder.highlights);
@@ -127,6 +131,7 @@ public final class PricingCard {
         builder.contactUrl = contactUrl;
         builder.ctaLabel = ctaLabel;
         builder.ctaUrl = ctaUrl;
+        builder.customPrice = customPrice;
         builder.free = free;
         builder.hidePrice = hidePrice;
         builder.highlights = Utils.mutableList(highlights);
@@ -185,6 +190,16 @@ public final class PricingCard {
      */
     public Optional<String> ctaUrl() {
         return Optional.ofNullable(ctaUrl);
+    }
+
+    /**
+     * The price as the operator wrote it, to show in place of <code>price</code> (and of "Custom
+     * pricing" when the price is hidden).
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<CustomCardPrice> customPrice() {
+        return Optional.ofNullable(customPrice);
     }
 
     /**
@@ -336,6 +351,7 @@ public final class PricingCard {
                 && Objects.equals(contactUrl, that.contactUrl)
                 && Objects.equals(ctaLabel, that.ctaLabel)
                 && Objects.equals(ctaUrl, that.ctaUrl)
+                && Objects.equals(customPrice, that.customPrice)
                 && Objects.equals(free, that.free)
                 && Objects.equals(hidePrice, that.hidePrice)
                 && Objects.equals(highlights, that.highlights)
@@ -359,6 +375,7 @@ public final class PricingCard {
                 contactUrl,
                 ctaLabel,
                 ctaUrl,
+                customPrice,
                 free,
                 hidePrice,
                 highlights,
@@ -386,6 +403,8 @@ public final class PricingCard {
                 + ctaLabel
                 + ", ctaUrl="
                 + ctaUrl
+                + ", customPrice="
+                + customPrice
                 + ", free="
                 + free
                 + ", hidePrice="
@@ -423,6 +442,7 @@ public final class PricingCard {
         private String contactUrl;
         private String ctaLabel;
         private String ctaUrl;
+        private CustomCardPrice customPrice;
         private Boolean free;
         private Boolean hidePrice;
         private List<String> highlights;
@@ -488,6 +508,18 @@ public final class PricingCard {
          */
         public Builder ctaUrl(String ctaUrl) {
             this.ctaUrl = ctaUrl;
+            return this;
+        }
+
+        /**
+         * The price as the operator wrote it, to show in place of <code>price</code> (and of
+         * "Custom pricing" when the price is hidden).
+         *
+         * @param customPrice the value
+         * @return this builder
+         */
+        public Builder customPrice(CustomCardPrice customPrice) {
+            this.customPrice = customPrice;
             return this;
         }
 

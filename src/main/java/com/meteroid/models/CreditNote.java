@@ -84,6 +84,9 @@ public final class CreditNote {
     @JsonProperty("reason")
     private String reason;
 
+    @JsonProperty("refund_status")
+    private RefundStatus refundStatus;
+
     @JsonProperty("refunded")
     private Long refunded;
 
@@ -136,6 +139,7 @@ public final class CreditNote {
         this.number = builder.number;
         this.origin = builder.origin;
         this.reason = builder.reason;
+        this.refundStatus = builder.refundStatus;
         this.refunded = builder.refunded;
         this.status = builder.status;
         this.subscription = builder.subscription;
@@ -182,6 +186,7 @@ public final class CreditNote {
         builder.number = number;
         builder.origin = origin;
         builder.reason = reason;
+        builder.refundStatus = refundStatus;
         builder.refunded = refunded;
         builder.status = status;
         builder.subscription = subscription;
@@ -350,7 +355,18 @@ public final class CreditNote {
     }
 
     /**
-     * Of the total, what was refunded in money (positive).
+     * Where the money of a refund note stands; read on a single note, absent from lists and on
+     * other notes.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<RefundStatus> refundStatus() {
+        return Optional.ofNullable(refundStatus);
+    }
+
+    /**
+     * Of the total, what is to be refunded in money (positive): <code>refund_status</code> says
+     * whether the money moved.
      *
      * @return the value, never null
      */
@@ -484,6 +500,7 @@ public final class CreditNote {
                 && Objects.equals(number, that.number)
                 && Objects.equals(origin, that.origin)
                 && Objects.equals(reason, that.reason)
+                && Objects.equals(refundStatus, that.refundStatus)
                 && Objects.equals(refunded, that.refunded)
                 && Objects.equals(status, that.status)
                 && Objects.equals(subscription, that.subscription)
@@ -517,6 +534,7 @@ public final class CreditNote {
                 number,
                 origin,
                 reason,
+                refundStatus,
                 refunded,
                 status,
                 subscription,
@@ -567,6 +585,8 @@ public final class CreditNote {
                 + origin
                 + ", reason="
                 + reason
+                + ", refundStatus="
+                + refundStatus
                 + ", refunded="
                 + refunded
                 + ", status="
@@ -611,6 +631,7 @@ public final class CreditNote {
         private String number;
         private CreditNoteOrigin origin;
         private String reason;
+        private RefundStatus refundStatus;
         private Long refunded;
         private CreditNoteStatus status;
         private SubscriptionRef subscription;
@@ -862,7 +883,31 @@ public final class CreditNote {
         }
 
         /**
-         * Of the total, what was refunded in money (positive).
+         * Where the money of a refund note stands; read on a single note, absent from lists and on
+         * other notes.
+         *
+         * @param refundStatus the value
+         * @return this builder
+         */
+        public Builder refundStatus(RefundStatus refundStatus) {
+            this.refundStatus = refundStatus;
+            return this;
+        }
+
+        /**
+         * Where the money of a refund note stands; read on a single note, absent from lists and on
+         * other notes.
+         *
+         * @param refundStatus the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder refundStatus(String refundStatus) {
+            return refundStatus(RefundStatus.of(refundStatus));
+        }
+
+        /**
+         * Of the total, what is to be refunded in money (positive): <code>refund_status</code> says
+         * whether the money moved.
          *
          * @param refunded the value
          * @return this builder

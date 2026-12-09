@@ -36,6 +36,7 @@ import com.meteroid.api.Resources;
 import com.meteroid.api.Rollouts;
 import com.meteroid.api.SpendLimits;
 import com.meteroid.api.Subscriptions;
+import com.meteroid.api.TenantApi;
 import com.meteroid.api.Usage;
 import com.meteroid.api.Webhooks;
 import com.meteroid.internal.MeteroidAuth;
@@ -107,6 +108,7 @@ public final class Meteroid implements AutoCloseable {
     private final Rollouts rollouts;
     private final SpendLimits spendLimits;
     private final Subscriptions subscriptions;
+    private final TenantApi tenantApi;
     private final Usage usage;
     private final Webhooks webhooks;
 
@@ -196,6 +198,7 @@ public final class Meteroid implements AutoCloseable {
         this.rollouts = new Rollouts(httpClient);
         this.spendLimits = new SpendLimits(httpClient);
         this.subscriptions = new Subscriptions(httpClient);
+        this.tenantApi = new TenantApi(httpClient);
         this.usage = new Usage(httpClient);
         this.webhooks = new Webhooks(httpClient);
         this.withRawResponse = new WithRawResponse();
@@ -559,6 +562,15 @@ public final class Meteroid implements AutoCloseable {
     }
 
     /**
+     * The {@code tenant_api} operations.
+     *
+     * @return the operations
+     */
+    public TenantApi tenantApi() {
+        return tenantApi;
+    }
+
+    /**
      * The {@code usage} operations.
      *
      * @return the operations
@@ -893,6 +905,15 @@ public final class Meteroid implements AutoCloseable {
          */
         public Subscriptions.WithRawResponse subscriptions() {
             return subscriptions.withRawResponse();
+        }
+
+        /**
+         * The {@code tenant_api} operations.
+         *
+         * @return the operations
+         */
+        public TenantApi.WithRawResponse tenantApi() {
+            return tenantApi.withRawResponse();
         }
 
         /**

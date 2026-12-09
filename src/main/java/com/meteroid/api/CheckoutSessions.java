@@ -408,9 +408,10 @@ public final class CheckoutSessions {
      * Complete a checkout on the test gateway
      *
      * <p>Pays a checkout as its hosted page would, with a new test card that succeeds, for the
-     * amount the page shows: its subscription is created (<code>on_checkout</code>: activated) as
-     * the customer's payment creates it. For tests and server-side integrations on a test instance:
-     * only a checkout whose customer pays by card on the test gateway is completed this way.
+     * amount the page shows: what the customer's payment does follows, its subscription created (
+     * <code>on_checkout</code>: activated), its plan changed or its add-ons bought. For tests and
+     * server-side integrations on a test instance: only a checkout whose customer pays by card on
+     * the test gateway is completed this way.
      *
      * @param id the {@code id} path parameter
      * @return the response body
@@ -423,9 +424,10 @@ public final class CheckoutSessions {
      * Complete a checkout on the test gateway
      *
      * <p>Pays a checkout as its hosted page would, with a new test card that succeeds, for the
-     * amount the page shows: its subscription is created (<code>on_checkout</code>: activated) as
-     * the customer's payment creates it. For tests and server-side integrations on a test instance:
-     * only a checkout whose customer pays by card on the test gateway is completed this way.
+     * amount the page shows: what the customer's payment does follows, its subscription created (
+     * <code>on_checkout</code>: activated), its plan changed or its add-ons bought. For tests and
+     * server-side integrations on a test instance: only a checkout whose customer pays by card on
+     * the test gateway is completed this way.
      *
      * @param id the {@code id} path parameter
      * @param options the optional parameters
@@ -440,9 +442,10 @@ public final class CheckoutSessions {
      * Complete a checkout on the test gateway
      *
      * <p>Pays a checkout as its hosted page would, with a new test card that succeeds, for the
-     * amount the page shows: its subscription is created (<code>on_checkout</code>: activated) as
-     * the customer's payment creates it. For tests and server-side integrations on a test instance:
-     * only a checkout whose customer pays by card on the test gateway is completed this way.
+     * amount the page shows: what the customer's payment does follows, its subscription created (
+     * <code>on_checkout</code>: activated), its plan changed or its add-ons bought. For tests and
+     * server-side integrations on a test instance: only a checkout whose customer pays by card on
+     * the test gateway is completed this way.
      *
      * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
@@ -456,9 +459,10 @@ public final class CheckoutSessions {
      * Complete a checkout on the test gateway
      *
      * <p>Pays a checkout as its hosted page would, with a new test card that succeeds, for the
-     * amount the page shows: its subscription is created (<code>on_checkout</code>: activated) as
-     * the customer's payment creates it. For tests and server-side integrations on a test instance:
-     * only a checkout whose customer pays by card on the test gateway is completed this way.
+     * amount the page shows: what the customer's payment does follows, its subscription created (
+     * <code>on_checkout</code>: activated), its plan changed or its add-ons bought. For tests and
+     * server-side integrations on a test instance: only a checkout whose customer pays by card on
+     * the test gateway is completed this way.
      *
      * @param id the {@code id} path parameter
      * @param options the optional parameters
@@ -738,10 +742,10 @@ public final class CheckoutSessions {
          * Complete a checkout on the test gateway
          *
          * <p>Pays a checkout as its hosted page would, with a new test card that succeeds, for the
-         * amount the page shows: its subscription is created (<code>on_checkout</code>: activated)
-         * as the customer's payment creates it. For tests and server-side integrations on a test
-         * instance: only a checkout whose customer pays by card on the test gateway is completed
-         * this way.
+         * amount the page shows: what the customer's payment does follows, its subscription created
+         * (<code>on_checkout</code>: activated), its plan changed or its add-ons bought. For tests
+         * and server-side integrations on a test instance: only a checkout whose customer pays by
+         * card on the test gateway is completed this way.
          *
          * @param id the {@code id} path parameter
          * @return the status, headers and body
@@ -754,10 +758,10 @@ public final class CheckoutSessions {
          * Complete a checkout on the test gateway
          *
          * <p>Pays a checkout as its hosted page would, with a new test card that succeeds, for the
-         * amount the page shows: its subscription is created (<code>on_checkout</code>: activated)
-         * as the customer's payment creates it. For tests and server-side integrations on a test
-         * instance: only a checkout whose customer pays by card on the test gateway is completed
-         * this way.
+         * amount the page shows: what the customer's payment does follows, its subscription created
+         * (<code>on_checkout</code>: activated), its plan changed or its add-ons bought. For tests
+         * and server-side integrations on a test instance: only a checkout whose customer pays by
+         * card on the test gateway is completed this way.
          *
          * @param id the {@code id} path parameter
          * @param options the optional parameters
@@ -772,10 +776,10 @@ public final class CheckoutSessions {
          * Complete a checkout on the test gateway
          *
          * <p>Pays a checkout as its hosted page would, with a new test card that succeeds, for the
-         * amount the page shows: its subscription is created (<code>on_checkout</code>: activated)
-         * as the customer's payment creates it. For tests and server-side integrations on a test
-         * instance: only a checkout whose customer pays by card on the test gateway is completed
-         * this way.
+         * amount the page shows: what the customer's payment does follows, its subscription created
+         * (<code>on_checkout</code>: activated), its plan changed or its add-ons bought. For tests
+         * and server-side integrations on a test instance: only a checkout whose customer pays by
+         * card on the test gateway is completed this way.
          *
          * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
@@ -790,10 +794,10 @@ public final class CheckoutSessions {
          * Complete a checkout on the test gateway
          *
          * <p>Pays a checkout as its hosted page would, with a new test card that succeeds, for the
-         * amount the page shows: its subscription is created (<code>on_checkout</code>: activated)
-         * as the customer's payment creates it. For tests and server-side integrations on a test
-         * instance: only a checkout whose customer pays by card on the test gateway is completed
-         * this way.
+         * amount the page shows: what the customer's payment does follows, its subscription created
+         * (<code>on_checkout</code>: activated), its plan changed or its add-ons bought. For tests
+         * and server-side integrations on a test instance: only a checkout whose customer pays by
+         * card on the test gateway is completed this way.
          *
          * @param id the {@code id} path parameter
          * @param options the optional parameters

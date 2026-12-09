@@ -187,8 +187,10 @@ public final class CreditNotes {
      * <p>Credits a finalized invoice, by line (<code>lines</code>, each by its id on the invoice)
      * or in full, as the dashboard does: the credit goes back as <code>type</code> says (to the
      * customer's balance, refunded, or the invoice's debt cancelled), its tax reversed as it was
-     * charged. Finalized at once unless <code>status: draft</code>. An <code>Idempotency-Key</code>
-     * is required: a retry never credits twice.
+     * charged. Finalized at once unless <code>status: draft</code>. A refund note gives its money
+     * back as it is issued when <code>refund</code> says how: through the payment provider, or
+     * recorded as refunded outside Meteroid; its <code>refund_status</code> follows. An <code>
+     * Idempotency-Key</code> is required: a retry never credits twice.
      *
      * @param idempotencyKey the {@code Idempotency-Key} required parameter
      * @param issueCreditNote the request body
@@ -204,8 +206,10 @@ public final class CreditNotes {
      * <p>Credits a finalized invoice, by line (<code>lines</code>, each by its id on the invoice)
      * or in full, as the dashboard does: the credit goes back as <code>type</code> says (to the
      * customer's balance, refunded, or the invoice's debt cancelled), its tax reversed as it was
-     * charged. Finalized at once unless <code>status: draft</code>. An <code>Idempotency-Key</code>
-     * is required: a retry never credits twice.
+     * charged. Finalized at once unless <code>status: draft</code>. A refund note gives its money
+     * back as it is issued when <code>refund</code> says how: through the payment provider, or
+     * recorded as refunded outside Meteroid; its <code>refund_status</code> follows. An <code>
+     * Idempotency-Key</code> is required: a retry never credits twice.
      *
      * @param idempotencyKey the {@code Idempotency-Key} required parameter
      * @param issueCreditNote the request body
@@ -351,6 +355,104 @@ public final class CreditNotes {
     }
 
     /**
+     * Finalize a draft credit note
+     *
+     * <p>Issues it now: numbered and dated, its credit applied as its <code>type</code> says (to
+     * the customer's balance, refunded, or the invoice's debt cancelled), as the dashboard issues a
+     * draft.
+     *
+     * @param id the {@code id} path parameter
+     * @return the response body
+     */
+    public CreditNote finalizeCreditNote(final String id) {
+        return finalizeCreditNote(id, CreditNotesFinalizeOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Finalize a draft credit note
+     *
+     * <p>Issues it now: numbered and dated, its credit applied as its <code>type</code> says (to
+     * the customer's balance, refunded, or the invoice's debt cancelled), as the dashboard issues a
+     * draft.
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public CreditNote finalizeCreditNote(
+            final String id, final CreditNotesFinalizeOptions options) {
+        return finalizeCreditNote(id, options, RequestOptions.none());
+    }
+
+    /**
+     * Finalize a draft credit note
+     *
+     * <p>Issues it now: numbered and dated, its credit applied as its <code>type</code> says (to
+     * the customer's balance, refunded, or the invoice's debt cancelled), as the dashboard issues a
+     * draft.
+     *
+     * @param id the {@code id} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public CreditNote finalizeCreditNote(final String id, final RequestOptions requestOptions) {
+        return finalizeCreditNote(id, CreditNotesFinalizeOptions.none(), requestOptions);
+    }
+
+    /**
+     * Finalize a draft credit note
+     *
+     * <p>Issues it now: numbered and dated, its credit applied as its <code>type</code> says (to
+     * the customer's balance, refunded, or the invoice's debt cancelled), as the dashboard issues a
+     * draft.
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public CreditNote finalizeCreditNote(
+            final String id,
+            final CreditNotesFinalizeOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeFinalize(id, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<CreditNote> exchangeFinalize(
+            final String id,
+            final CreditNotesFinalizeOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(options, "options");
+        HttpUrl url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/credit-notes")
+                        .addPathSegment(Utils.pathSegment("id", id))
+                        .addPathSegments("finalize")
+                        .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
+        return client.call("POST", url)
+                .headers(headers.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(CreditNote.class);
+    }
+
+    /**
      * Download a credit note's PDF <code>404</code> until it is generated, shortly after the note
      * is finalized: see <code>files.pdf</code>.
      *
@@ -394,6 +496,107 @@ public final class CreditNotes {
                         "503")
                 .options(requestOptions)
                 .returningBinary();
+    }
+
+    /**
+     * Void a credit note
+     *
+     * <p>Cancels a finalized credit note: the credit it returned to the customer's balance is taken
+     * back and its invoice owes again what the note credited. A <code>credit_note.voided</code>
+     * webhook follows. Refused for the note of a voided invoice, and for one whose money was
+     * refunded or whose cancelled debt was carried to a later invoice.
+     *
+     * @param id the {@code id} path parameter
+     * @return the response body
+     */
+    public CreditNote voidCreditNote(final String id) {
+        return voidCreditNote(id, CreditNotesVoidOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Void a credit note
+     *
+     * <p>Cancels a finalized credit note: the credit it returned to the customer's balance is taken
+     * back and its invoice owes again what the note credited. A <code>credit_note.voided</code>
+     * webhook follows. Refused for the note of a voided invoice, and for one whose money was
+     * refunded or whose cancelled debt was carried to a later invoice.
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public CreditNote voidCreditNote(final String id, final CreditNotesVoidOptions options) {
+        return voidCreditNote(id, options, RequestOptions.none());
+    }
+
+    /**
+     * Void a credit note
+     *
+     * <p>Cancels a finalized credit note: the credit it returned to the customer's balance is taken
+     * back and its invoice owes again what the note credited. A <code>credit_note.voided</code>
+     * webhook follows. Refused for the note of a voided invoice, and for one whose money was
+     * refunded or whose cancelled debt was carried to a later invoice.
+     *
+     * @param id the {@code id} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public CreditNote voidCreditNote(final String id, final RequestOptions requestOptions) {
+        return voidCreditNote(id, CreditNotesVoidOptions.none(), requestOptions);
+    }
+
+    /**
+     * Void a credit note
+     *
+     * <p>Cancels a finalized credit note: the credit it returned to the customer's balance is taken
+     * back and its invoice owes again what the note credited. A <code>credit_note.voided</code>
+     * webhook follows. Refused for the note of a voided invoice, and for one whose money was
+     * refunded or whose cancelled debt was carried to a later invoice.
+     *
+     * @param id the {@code id} path parameter
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public CreditNote voidCreditNote(
+            final String id,
+            final CreditNotesVoidOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeVoid(id, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<CreditNote> exchangeVoid(
+            final String id,
+            final CreditNotesVoidOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(options, "options");
+        HttpUrl url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/credit-notes")
+                        .addPathSegment(Utils.pathSegment("id", id))
+                        .addPathSegments("void")
+                        .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
+        return client.call("POST", url)
+                .headers(headers.build())
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(CreditNote.class);
     }
 
     /**
@@ -513,8 +716,11 @@ public final class CreditNotes {
          * <p>Credits a finalized invoice, by line (<code>lines</code>, each by its id on the
          * invoice) or in full, as the dashboard does: the credit goes back as <code>type</code>
          * says (to the customer's balance, refunded, or the invoice's debt cancelled), its tax
-         * reversed as it was charged. Finalized at once unless <code>status: draft</code>. An
-         * <code>Idempotency-Key</code> is required: a retry never credits twice.
+         * reversed as it was charged. Finalized at once unless <code>status: draft</code>. A refund
+         * note gives its money back as it is issued when <code>refund</code> says how: through the
+         * payment provider, or recorded as refunded outside Meteroid; its <code>refund_status
+         * </code> follows. An <code>Idempotency-Key</code> is required: a retry never credits
+         * twice.
          *
          * @param idempotencyKey the {@code Idempotency-Key} required parameter
          * @param issueCreditNote the request body
@@ -531,8 +737,11 @@ public final class CreditNotes {
          * <p>Credits a finalized invoice, by line (<code>lines</code>, each by its id on the
          * invoice) or in full, as the dashboard does: the credit goes back as <code>type</code>
          * says (to the customer's balance, refunded, or the invoice's debt cancelled), its tax
-         * reversed as it was charged. Finalized at once unless <code>status: draft</code>. An
-         * <code>Idempotency-Key</code> is required: a retry never credits twice.
+         * reversed as it was charged. Finalized at once unless <code>status: draft</code>. A refund
+         * note gives its money back as it is issued when <code>refund</code> says how: through the
+         * payment provider, or recorded as refunded outside Meteroid; its <code>refund_status
+         * </code> follows. An <code>Idempotency-Key</code> is required: a retry never credits
+         * twice.
          *
          * @param idempotencyKey the {@code Idempotency-Key} required parameter
          * @param issueCreditNote the request body
@@ -606,6 +815,71 @@ public final class CreditNotes {
         }
 
         /**
+         * Finalize a draft credit note
+         *
+         * <p>Issues it now: numbered and dated, its credit applied as its <code>type</code> says
+         * (to the customer's balance, refunded, or the invoice's debt cancelled), as the dashboard
+         * issues a draft.
+         *
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<CreditNote> finalizeCreditNote(final String id) {
+            return finalizeCreditNote(id, CreditNotesFinalizeOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Finalize a draft credit note
+         *
+         * <p>Issues it now: numbered and dated, its credit applied as its <code>type</code> says
+         * (to the customer's balance, refunded, or the invoice's debt cancelled), as the dashboard
+         * issues a draft.
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<CreditNote> finalizeCreditNote(
+                final String id, final CreditNotesFinalizeOptions options) {
+            return finalizeCreditNote(id, options, RequestOptions.none());
+        }
+
+        /**
+         * Finalize a draft credit note
+         *
+         * <p>Issues it now: numbered and dated, its credit applied as its <code>type</code> says
+         * (to the customer's balance, refunded, or the invoice's debt cancelled), as the dashboard
+         * issues a draft.
+         *
+         * @param id the {@code id} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<CreditNote> finalizeCreditNote(
+                final String id, final RequestOptions requestOptions) {
+            return finalizeCreditNote(id, CreditNotesFinalizeOptions.none(), requestOptions);
+        }
+
+        /**
+         * Finalize a draft credit note
+         *
+         * <p>Issues it now: numbered and dated, its credit applied as its <code>type</code> says
+         * (to the customer's balance, refunded, or the invoice's debt cancelled), as the dashboard
+         * issues a draft.
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<CreditNote> finalizeCreditNote(
+                final String id,
+                final CreditNotesFinalizeOptions options,
+                final RequestOptions requestOptions) {
+            return CreditNotes.this.exchangeFinalize(id, options, requestOptions).sendRaw();
+        }
+
+        /**
          * Download a credit note's PDF <code>404</code> until it is generated, shortly after the
          * note is finalized: see <code>files.pdf</code>.
          *
@@ -627,6 +901,75 @@ public final class CreditNotes {
         public ApiResponse<BinaryResponse> downloadPdf(
                 final String id, final RequestOptions requestOptions) {
             return CreditNotes.this.exchangeDownloadPdf(id, requestOptions).sendRaw();
+        }
+
+        /**
+         * Void a credit note
+         *
+         * <p>Cancels a finalized credit note: the credit it returned to the customer's balance is
+         * taken back and its invoice owes again what the note credited. A <code>credit_note.voided
+         * </code> webhook follows. Refused for the note of a voided invoice, and for one whose
+         * money was refunded or whose cancelled debt was carried to a later invoice.
+         *
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<CreditNote> voidCreditNote(final String id) {
+            return voidCreditNote(id, CreditNotesVoidOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Void a credit note
+         *
+         * <p>Cancels a finalized credit note: the credit it returned to the customer's balance is
+         * taken back and its invoice owes again what the note credited. A <code>credit_note.voided
+         * </code> webhook follows. Refused for the note of a voided invoice, and for one whose
+         * money was refunded or whose cancelled debt was carried to a later invoice.
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<CreditNote> voidCreditNote(
+                final String id, final CreditNotesVoidOptions options) {
+            return voidCreditNote(id, options, RequestOptions.none());
+        }
+
+        /**
+         * Void a credit note
+         *
+         * <p>Cancels a finalized credit note: the credit it returned to the customer's balance is
+         * taken back and its invoice owes again what the note credited. A <code>credit_note.voided
+         * </code> webhook follows. Refused for the note of a voided invoice, and for one whose
+         * money was refunded or whose cancelled debt was carried to a later invoice.
+         *
+         * @param id the {@code id} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<CreditNote> voidCreditNote(
+                final String id, final RequestOptions requestOptions) {
+            return voidCreditNote(id, CreditNotesVoidOptions.none(), requestOptions);
+        }
+
+        /**
+         * Void a credit note
+         *
+         * <p>Cancels a finalized credit note: the credit it returned to the customer's balance is
+         * taken back and its invoice owes again what the note credited. A <code>credit_note.voided
+         * </code> webhook follows. Refused for the note of a voided invoice, and for one whose
+         * money was refunded or whose cancelled debt was carried to a later invoice.
+         *
+         * @param id the {@code id} path parameter
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<CreditNote> voidCreditNote(
+                final String id,
+                final CreditNotesVoidOptions options,
+                final RequestOptions requestOptions) {
+            return CreditNotes.this.exchangeVoid(id, options, requestOptions).sendRaw();
         }
 
         /**
