@@ -331,11 +331,12 @@ public final class Invoices {
     /**
      * Update an invoice
      *
-     * <p>A JSON merge patch. Custom properties change at any status. On a draft, the lines, memo,
-     * purchase order and due date change too: <code>lines</code> is the whole list, kept lines
-     * named by <code>id</code>, each priced as <code>quantity × unit_price</code>. The draft then
-     * finalizes from these lines, no longer from usage. Refused while a payment of the draft is in
-     * progress, and on a draft billing usage in credits.
+     * <p>A JSON merge patch. Custom properties change at any status, <code>auto_collection</code>
+     * on a draft or an unpaid issued invoice. On a draft, the lines, memo, purchase order and due
+     * date change too: <code>lines</code> is the whole list, kept lines named by <code>id</code>,
+     * each priced as <code>quantity × unit_price</code>. The draft then finalizes from these lines,
+     * no longer from usage. Refused while a payment of the draft is in progress, and on a draft
+     * billing usage in credits.
      *
      * @param id the {@code id} path parameter
      * @param updateInvoice the request body
@@ -348,11 +349,12 @@ public final class Invoices {
     /**
      * Update an invoice
      *
-     * <p>A JSON merge patch. Custom properties change at any status. On a draft, the lines, memo,
-     * purchase order and due date change too: <code>lines</code> is the whole list, kept lines
-     * named by <code>id</code>, each priced as <code>quantity × unit_price</code>. The draft then
-     * finalizes from these lines, no longer from usage. Refused while a payment of the draft is in
-     * progress, and on a draft billing usage in credits.
+     * <p>A JSON merge patch. Custom properties change at any status, <code>auto_collection</code>
+     * on a draft or an unpaid issued invoice. On a draft, the lines, memo, purchase order and due
+     * date change too: <code>lines</code> is the whole list, kept lines named by <code>id</code>,
+     * each priced as <code>quantity × unit_price</code>. The draft then finalizes from these lines,
+     * no longer from usage. Refused while a payment of the draft is in progress, and on a draft
+     * billing usage in credits.
      *
      * @param id the {@code id} path parameter
      * @param updateInvoice the request body
@@ -491,7 +493,8 @@ public final class Invoices {
      * Mark an invoice paid
      *
      * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
-     * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
+     * invoice is paid, a written-off one <code>finalized</code> again. A part of it is recorded
+     * with <code>POST …/payments</code>.
      *
      * @param id the {@code id} path parameter
      * @param markPaid the request body
@@ -505,7 +508,8 @@ public final class Invoices {
      * Mark an invoice paid
      *
      * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
-     * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
+     * invoice is paid, a written-off one <code>finalized</code> again. A part of it is recorded
+     * with <code>POST …/payments</code>.
      *
      * @param id the {@code id} path parameter
      * @param markPaid the request body
@@ -521,7 +525,8 @@ public final class Invoices {
      * Mark an invoice paid
      *
      * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
-     * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
+     * invoice is paid, a written-off one <code>finalized</code> again. A part of it is recorded
+     * with <code>POST …/payments</code>.
      *
      * @param id the {@code id} path parameter
      * @param markPaid the request body
@@ -537,7 +542,8 @@ public final class Invoices {
      * Mark an invoice paid
      *
      * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
-     * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
+     * invoice is paid, a written-off one <code>finalized</code> again. A part of it is recorded
+     * with <code>POST …/payments</code>.
      *
      * @param id the {@code id} path parameter
      * @param markPaid the request body
@@ -787,9 +793,10 @@ public final class Invoices {
      * Refresh a draft
      *
      * <p>Prices the draft again against the usage, credits, coupons and tax as they are now (drafts
-     * are also refreshed in the background; this forces it, after late events for instance).
-     * Refused while a payment of it is in progress, or once it is merged into a consolidated
-     * invoice.
+     * are also refreshed in the background; this forces it, after late events for instance). A
+     * one-off draft keeps its lines as written: its customer details (unless overridden), its tax
+     * (by the customer's tax status) and its totals are computed again. Refused while a payment of
+     * it is in progress, or once it is merged into a consolidated invoice.
      *
      * @param id the {@code id} path parameter
      * @return the response body
@@ -802,9 +809,10 @@ public final class Invoices {
      * Refresh a draft
      *
      * <p>Prices the draft again against the usage, credits, coupons and tax as they are now (drafts
-     * are also refreshed in the background; this forces it, after late events for instance).
-     * Refused while a payment of it is in progress, or once it is merged into a consolidated
-     * invoice.
+     * are also refreshed in the background; this forces it, after late events for instance). A
+     * one-off draft keeps its lines as written: its customer details (unless overridden), its tax
+     * (by the customer's tax status) and its totals are computed again. Refused while a payment of
+     * it is in progress, or once it is merged into a consolidated invoice.
      *
      * @param id the {@code id} path parameter
      * @param options the optional parameters
@@ -818,9 +826,10 @@ public final class Invoices {
      * Refresh a draft
      *
      * <p>Prices the draft again against the usage, credits, coupons and tax as they are now (drafts
-     * are also refreshed in the background; this forces it, after late events for instance).
-     * Refused while a payment of it is in progress, or once it is merged into a consolidated
-     * invoice.
+     * are also refreshed in the background; this forces it, after late events for instance). A
+     * one-off draft keeps its lines as written: its customer details (unless overridden), its tax
+     * (by the customer's tax status) and its totals are computed again. Refused while a payment of
+     * it is in progress, or once it is merged into a consolidated invoice.
      *
      * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
@@ -834,9 +843,10 @@ public final class Invoices {
      * Refresh a draft
      *
      * <p>Prices the draft again against the usage, credits, coupons and tax as they are now (drafts
-     * are also refreshed in the background; this forces it, after late events for instance).
-     * Refused while a payment of it is in progress, or once it is merged into a consolidated
-     * invoice.
+     * are also refreshed in the background; this forces it, after late events for instance). A
+     * one-off draft keeps its lines as written: its customer details (unless overridden), its tax
+     * (by the customer's tax status) and its totals are computed again. Refused while a payment of
+     * it is in progress, or once it is merged into a consolidated invoice.
      *
      * @param id the {@code id} path parameter
      * @param options the optional parameters
@@ -1176,11 +1186,12 @@ public final class Invoices {
         /**
          * Update an invoice
          *
-         * <p>A JSON merge patch. Custom properties change at any status. On a draft, the lines,
-         * memo, purchase order and due date change too: <code>lines</code> is the whole list, kept
-         * lines named by <code>id</code>, each priced as <code>quantity × unit_price</code>. The
-         * draft then finalizes from these lines, no longer from usage. Refused while a payment of
-         * the draft is in progress, and on a draft billing usage in credits.
+         * <p>A JSON merge patch. Custom properties change at any status, <code>auto_collection
+         * </code> on a draft or an unpaid issued invoice. On a draft, the lines, memo, purchase
+         * order and due date change too: <code>lines</code> is the whole list, kept lines named by
+         * <code>id</code>, each priced as <code>quantity × unit_price</code>. The draft then
+         * finalizes from these lines, no longer from usage. Refused while a payment of the draft is
+         * in progress, and on a draft billing usage in credits.
          *
          * @param id the {@code id} path parameter
          * @param updateInvoice the request body
@@ -1193,11 +1204,12 @@ public final class Invoices {
         /**
          * Update an invoice
          *
-         * <p>A JSON merge patch. Custom properties change at any status. On a draft, the lines,
-         * memo, purchase order and due date change too: <code>lines</code> is the whole list, kept
-         * lines named by <code>id</code>, each priced as <code>quantity × unit_price</code>. The
-         * draft then finalizes from these lines, no longer from usage. Refused while a payment of
-         * the draft is in progress, and on a draft billing usage in credits.
+         * <p>A JSON merge patch. Custom properties change at any status, <code>auto_collection
+         * </code> on a draft or an unpaid issued invoice. On a draft, the lines, memo, purchase
+         * order and due date change too: <code>lines</code> is the whole list, kept lines named by
+         * <code>id</code>, each priced as <code>quantity × unit_price</code>. The draft then
+         * finalizes from these lines, no longer from usage. Refused while a payment of the draft is
+         * in progress, and on a draft billing usage in credits.
          *
          * @param id the {@code id} path parameter
          * @param updateInvoice the request body
@@ -1276,7 +1288,8 @@ public final class Invoices {
          * Mark an invoice paid
          *
          * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
-         * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
+         * invoice is paid, a written-off one <code>finalized</code> again. A part of it is recorded
+         * with <code>POST …/payments</code>.
          *
          * @param id the {@code id} path parameter
          * @param markPaid the request body
@@ -1290,7 +1303,8 @@ public final class Invoices {
          * Mark an invoice paid
          *
          * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
-         * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
+         * invoice is paid, a written-off one <code>finalized</code> again. A part of it is recorded
+         * with <code>POST …/payments</code>.
          *
          * @param id the {@code id} path parameter
          * @param markPaid the request body
@@ -1306,7 +1320,8 @@ public final class Invoices {
          * Mark an invoice paid
          *
          * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
-         * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
+         * invoice is paid, a written-off one <code>finalized</code> again. A part of it is recorded
+         * with <code>POST …/payments</code>.
          *
          * @param id the {@code id} path parameter
          * @param markPaid the request body
@@ -1322,7 +1337,8 @@ public final class Invoices {
          * Mark an invoice paid
          *
          * <p>Records the whole amount due as received outside Meteroid (a transfer, a check): the
-         * invoice is paid. A part of it is recorded with <code>POST …/payments</code>.
+         * invoice is paid, a written-off one <code>finalized</code> again. A part of it is recorded
+         * with <code>POST …/payments</code>.
          *
          * @param id the {@code id} path parameter
          * @param markPaid the request body
@@ -1461,8 +1477,10 @@ public final class Invoices {
          *
          * <p>Prices the draft again against the usage, credits, coupons and tax as they are now
          * (drafts are also refreshed in the background; this forces it, after late events for
-         * instance). Refused while a payment of it is in progress, or once it is merged into a
-         * consolidated invoice.
+         * instance). A one-off draft keeps its lines as written: its customer details (unless
+         * overridden), its tax (by the customer's tax status) and its totals are computed again.
+         * Refused while a payment of it is in progress, or once it is merged into a consolidated
+         * invoice.
          *
          * @param id the {@code id} path parameter
          * @return the status, headers and body
@@ -1476,8 +1494,10 @@ public final class Invoices {
          *
          * <p>Prices the draft again against the usage, credits, coupons and tax as they are now
          * (drafts are also refreshed in the background; this forces it, after late events for
-         * instance). Refused while a payment of it is in progress, or once it is merged into a
-         * consolidated invoice.
+         * instance). A one-off draft keeps its lines as written: its customer details (unless
+         * overridden), its tax (by the customer's tax status) and its totals are computed again.
+         * Refused while a payment of it is in progress, or once it is merged into a consolidated
+         * invoice.
          *
          * @param id the {@code id} path parameter
          * @param options the optional parameters
@@ -1492,8 +1512,10 @@ public final class Invoices {
          *
          * <p>Prices the draft again against the usage, credits, coupons and tax as they are now
          * (drafts are also refreshed in the background; this forces it, after late events for
-         * instance). Refused while a payment of it is in progress, or once it is merged into a
-         * consolidated invoice.
+         * instance). A one-off draft keeps its lines as written: its customer details (unless
+         * overridden), its tax (by the customer's tax status) and its totals are computed again.
+         * Refused while a payment of it is in progress, or once it is merged into a consolidated
+         * invoice.
          *
          * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
@@ -1508,8 +1530,10 @@ public final class Invoices {
          *
          * <p>Prices the draft again against the usage, credits, coupons and tax as they are now
          * (drafts are also refreshed in the background; this forces it, after late events for
-         * instance). Refused while a payment of it is in progress, or once it is merged into a
-         * consolidated invoice.
+         * instance). A one-off draft keeps its lines as written: its customer details (unless
+         * overridden), its tax (by the customer's tax status) and its totals are computed again.
+         * Refused while a payment of it is in progress, or once it is merged into a consolidated
+         * invoice.
          *
          * @param id the {@code id} path parameter
          * @param options the optional parameters

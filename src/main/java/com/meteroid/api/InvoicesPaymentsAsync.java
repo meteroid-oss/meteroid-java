@@ -40,8 +40,9 @@ public final class InvoicesPaymentsAsync {
      * Record a payment
      *
      * <p>Records a payment received outside Meteroid, in part or in whole: paying what is due makes
-     * the invoice paid. An <code>Idempotency-Key</code> is required: a retry never records it
-     * twice.
+     * the invoice paid. A written-off invoice takes it too: it is <code>finalized</code> again,
+     * collected as before it was written off. An <code>Idempotency-Key</code> is required: a retry
+     * never records it twice.
      *
      * @param id the {@code id} path parameter
      * @param idempotencyKey the {@code Idempotency-Key} required parameter
@@ -57,8 +58,9 @@ public final class InvoicesPaymentsAsync {
      * Record a payment
      *
      * <p>Records a payment received outside Meteroid, in part or in whole: paying what is due makes
-     * the invoice paid. An <code>Idempotency-Key</code> is required: a retry never records it
-     * twice.
+     * the invoice paid. A written-off invoice takes it too: it is <code>finalized</code> again,
+     * collected as before it was written off. An <code>Idempotency-Key</code> is required: a retry
+     * never records it twice.
      *
      * @param id the {@code id} path parameter
      * @param idempotencyKey the {@code Idempotency-Key} required parameter
@@ -125,8 +127,9 @@ public final class InvoicesPaymentsAsync {
          * Record a payment
          *
          * <p>Records a payment received outside Meteroid, in part or in whole: paying what is due
-         * makes the invoice paid. An <code>Idempotency-Key</code> is required: a retry never
-         * records it twice.
+         * makes the invoice paid. A written-off invoice takes it too: it is <code>finalized</code>
+         * again, collected as before it was written off. An <code>Idempotency-Key</code> is
+         * required: a retry never records it twice.
          *
          * @param id the {@code id} path parameter
          * @param idempotencyKey the {@code Idempotency-Key} required parameter
@@ -142,8 +145,9 @@ public final class InvoicesPaymentsAsync {
          * Record a payment
          *
          * <p>Records a payment received outside Meteroid, in part or in whole: paying what is due
-         * makes the invoice paid. An <code>Idempotency-Key</code> is required: a retry never
-         * records it twice.
+         * makes the invoice paid. A written-off invoice takes it too: it is <code>finalized</code>
+         * again, collected as before it was written off. An <code>Idempotency-Key</code> is
+         * required: a retry never records it twice.
          *
          * @param id the {@code id} path parameter
          * @param idempotencyKey the {@code Idempotency-Key} required parameter

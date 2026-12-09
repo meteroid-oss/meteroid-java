@@ -44,6 +44,9 @@ public final class Invoice {
     @JsonProperty("applied_credits")
     private Long appliedCredits;
 
+    @JsonProperty("auto_collection")
+    private Boolean autoCollection;
+
     @JsonProperty("carried_balance")
     private Long carriedBalance;
 
@@ -83,6 +86,9 @@ public final class Invoice {
     @JsonProperty("due_date")
     private LocalDate dueDate;
 
+    @JsonProperty("dunning_status")
+    private DunningStatus dunningStatus;
+
     @JsonProperty("einvoicing_status")
     private EInvoicingStatus einvoicingStatus;
 
@@ -110,11 +116,17 @@ public final class Invoice {
     @JsonProperty("net_terms")
     private Integer netTerms;
 
+    @JsonProperty("next_payment_attempt_at")
+    private OffsetDateTime nextPaymentAttemptAt;
+
     @JsonProperty("number")
     private String number;
 
     @JsonProperty("paid_at")
     private OffsetDateTime paidAt;
+
+    @JsonProperty("payment_attempt_count")
+    private Integer paymentAttemptCount;
 
     @JsonProperty("payment_status")
     private PaymentStatus paymentStatus;
@@ -175,6 +187,7 @@ public final class Invoice {
         this.amountDue = builder.amountDue;
         this.amountPaid = builder.amountPaid;
         this.appliedCredits = builder.appliedCredits;
+        this.autoCollection = builder.autoCollection;
         this.carriedBalance = builder.carriedBalance;
         this.consolidatedInto = builder.consolidatedInto;
         this.correctedBy = builder.correctedBy;
@@ -188,6 +201,7 @@ public final class Invoice {
         this.customerDetails = builder.customerDetails;
         this.discount = builder.discount;
         this.dueDate = builder.dueDate;
+        this.dunningStatus = builder.dunningStatus;
         this.einvoicingStatus = builder.einvoicingStatus;
         this.files = builder.files;
         this.finalizedAt = builder.finalizedAt;
@@ -197,8 +211,10 @@ public final class Invoice {
         this.markedUncollectibleAt = builder.markedUncollectibleAt;
         this.memo = builder.memo;
         this.netTerms = builder.netTerms;
+        this.nextPaymentAttemptAt = builder.nextPaymentAttemptAt;
         this.number = builder.number;
         this.paidAt = builder.paidAt;
+        this.paymentAttemptCount = builder.paymentAttemptCount;
         this.paymentStatus = builder.paymentStatus;
         this.payments = Utils.copyList(builder.payments);
         this.periodEnd = builder.periodEnd;
@@ -238,6 +254,7 @@ public final class Invoice {
         builder.amountDue = amountDue;
         builder.amountPaid = amountPaid;
         builder.appliedCredits = appliedCredits;
+        builder.autoCollection = autoCollection;
         builder.carriedBalance = carriedBalance;
         builder.consolidatedInto = consolidatedInto;
         builder.correctedBy = correctedBy;
@@ -251,6 +268,7 @@ public final class Invoice {
         builder.customerDetails = customerDetails;
         builder.discount = discount;
         builder.dueDate = dueDate;
+        builder.dunningStatus = dunningStatus;
         builder.einvoicingStatus = einvoicingStatus;
         builder.files = files;
         builder.finalizedAt = finalizedAt;
@@ -260,8 +278,10 @@ public final class Invoice {
         builder.markedUncollectibleAt = markedUncollectibleAt;
         builder.memo = memo;
         builder.netTerms = netTerms;
+        builder.nextPaymentAttemptAt = nextPaymentAttemptAt;
         builder.number = number;
         builder.paidAt = paidAt;
+        builder.paymentAttemptCount = paymentAttemptCount;
         builder.paymentStatus = paymentStatus;
         builder.payments = Utils.mutableList(payments);
         builder.periodEnd = periodEnd;
@@ -308,6 +328,17 @@ public final class Invoice {
      */
     public Long appliedCredits() {
         return Utils.required(appliedCredits, "applied_credits");
+    }
+
+    /**
+     * Whether it is charged automatically to its subscription's payment method, first and on each
+     * retry; <code>false</code>: never, until set back (<code>dunning_status: paused</code> while
+     * it is due).
+     *
+     * @return the value, never null
+     */
+    public Boolean autoCollection() {
+        return Utils.required(autoCollection, "auto_collection");
     }
 
     /**
@@ -429,6 +460,16 @@ public final class Invoice {
     }
 
     /**
+     * Where the automatic charge's retries stand; read on a single invoice, absent from lists and
+     * outside dunning (no automatic charge failed and none is paused, or nothing is due).
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<DunningStatus> dunningStatus() {
+        return Optional.ofNullable(dunningStatus);
+    }
+
+    /**
      * Whether the structured e-invoice was produced; none when e-invoicing was off.
      *
      * @return the value, empty when unset
@@ -510,6 +551,16 @@ public final class Invoice {
     }
 
     /**
+     * When the automatic charge is retried next, as the dunning policy plans it; absent once none
+     * is planned.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<OffsetDateTime> nextPaymentAttemptAt() {
+        return Optional.ofNullable(nextPaymentAttemptAt);
+    }
+
+    /**
      * Its number as printed, from the invoicing entity's sequence when it is finalized; absent
      * until then, and on an invoice closed or voided without being finalized.
      *
@@ -526,6 +577,16 @@ public final class Invoice {
      */
     public Optional<OffsetDateTime> paidAt() {
         return Optional.ofNullable(paidAt);
+    }
+
+    /**
+     * The automatic charges that failed so far (the customer's own attempts are not counted); read
+     * on a single invoice, absent from lists.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Integer> paymentAttemptCount() {
+        return Optional.ofNullable(paymentAttemptCount);
     }
 
     /**
@@ -716,6 +777,7 @@ public final class Invoice {
         return Objects.equals(amountDue, that.amountDue)
                 && Objects.equals(amountPaid, that.amountPaid)
                 && Objects.equals(appliedCredits, that.appliedCredits)
+                && Objects.equals(autoCollection, that.autoCollection)
                 && Objects.equals(carriedBalance, that.carriedBalance)
                 && Objects.equals(consolidatedInto, that.consolidatedInto)
                 && Objects.equals(correctedBy, that.correctedBy)
@@ -729,6 +791,7 @@ public final class Invoice {
                 && Objects.equals(customerDetails, that.customerDetails)
                 && Objects.equals(discount, that.discount)
                 && Objects.equals(dueDate, that.dueDate)
+                && Objects.equals(dunningStatus, that.dunningStatus)
                 && Objects.equals(einvoicingStatus, that.einvoicingStatus)
                 && Objects.equals(files, that.files)
                 && Objects.equals(finalizedAt, that.finalizedAt)
@@ -738,8 +801,10 @@ public final class Invoice {
                 && Objects.equals(markedUncollectibleAt, that.markedUncollectibleAt)
                 && Objects.equals(memo, that.memo)
                 && Objects.equals(netTerms, that.netTerms)
+                && Objects.equals(nextPaymentAttemptAt, that.nextPaymentAttemptAt)
                 && Objects.equals(number, that.number)
                 && Objects.equals(paidAt, that.paidAt)
+                && Objects.equals(paymentAttemptCount, that.paymentAttemptCount)
                 && Objects.equals(paymentStatus, that.paymentStatus)
                 && Objects.equals(payments, that.payments)
                 && Objects.equals(periodEnd, that.periodEnd)
@@ -766,6 +831,7 @@ public final class Invoice {
                 amountDue,
                 amountPaid,
                 appliedCredits,
+                autoCollection,
                 carriedBalance,
                 consolidatedInto,
                 correctedBy,
@@ -779,6 +845,7 @@ public final class Invoice {
                 customerDetails,
                 discount,
                 dueDate,
+                dunningStatus,
                 einvoicingStatus,
                 files,
                 finalizedAt,
@@ -788,8 +855,10 @@ public final class Invoice {
                 markedUncollectibleAt,
                 memo,
                 netTerms,
+                nextPaymentAttemptAt,
                 number,
                 paidAt,
+                paymentAttemptCount,
                 paymentStatus,
                 payments,
                 periodEnd,
@@ -819,6 +888,8 @@ public final class Invoice {
                 + amountPaid
                 + ", appliedCredits="
                 + appliedCredits
+                + ", autoCollection="
+                + autoCollection
                 + ", carriedBalance="
                 + carriedBalance
                 + ", consolidatedInto="
@@ -845,6 +916,8 @@ public final class Invoice {
                 + discount
                 + ", dueDate="
                 + dueDate
+                + ", dunningStatus="
+                + dunningStatus
                 + ", einvoicingStatus="
                 + einvoicingStatus
                 + ", files="
@@ -863,10 +936,14 @@ public final class Invoice {
                 + memo
                 + ", netTerms="
                 + netTerms
+                + ", nextPaymentAttemptAt="
+                + nextPaymentAttemptAt
                 + ", number="
                 + number
                 + ", paidAt="
                 + paidAt
+                + ", paymentAttemptCount="
+                + paymentAttemptCount
                 + ", paymentStatus="
                 + paymentStatus
                 + ", payments="
@@ -911,6 +988,7 @@ public final class Invoice {
         private Long amountDue;
         private Long amountPaid;
         private Long appliedCredits;
+        private Boolean autoCollection;
         private Long carriedBalance;
         private InvoiceRef consolidatedInto;
         private InvoiceRef correctedBy;
@@ -924,6 +1002,7 @@ public final class Invoice {
         private DocumentCustomer customerDetails;
         private Long discount;
         private LocalDate dueDate;
+        private DunningStatus dunningStatus;
         private EInvoicingStatus einvoicingStatus;
         private DocumentFiles files;
         private OffsetDateTime finalizedAt;
@@ -933,8 +1012,10 @@ public final class Invoice {
         private OffsetDateTime markedUncollectibleAt;
         private String memo;
         private Integer netTerms;
+        private OffsetDateTime nextPaymentAttemptAt;
         private String number;
         private OffsetDateTime paidAt;
+        private Integer paymentAttemptCount;
         private PaymentStatus paymentStatus;
         private List<InvoicePayment> payments;
         private LocalDate periodEnd;
@@ -986,6 +1067,19 @@ public final class Invoice {
          */
         public Builder appliedCredits(Long appliedCredits) {
             this.appliedCredits = appliedCredits;
+            return this;
+        }
+
+        /**
+         * Whether it is charged automatically to its subscription's payment method, first and on
+         * each retry; <code>false</code>: never, until set back (<code>dunning_status: paused
+         * </code> while it is due).
+         *
+         * @param autoCollection the value
+         * @return this builder
+         */
+        public Builder autoCollection(Boolean autoCollection) {
+            this.autoCollection = autoCollection;
             return this;
         }
 
@@ -1177,6 +1271,29 @@ public final class Invoice {
         }
 
         /**
+         * Where the automatic charge's retries stand; read on a single invoice, absent from lists
+         * and outside dunning (no automatic charge failed and none is paused, or nothing is due).
+         *
+         * @param dunningStatus the value
+         * @return this builder
+         */
+        public Builder dunningStatus(DunningStatus dunningStatus) {
+            this.dunningStatus = dunningStatus;
+            return this;
+        }
+
+        /**
+         * Where the automatic charge's retries stand; read on a single invoice, absent from lists
+         * and outside dunning (no automatic charge failed and none is paused, or nothing is due).
+         *
+         * @param dunningStatus the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder dunningStatus(String dunningStatus) {
+            return dunningStatus(DunningStatus.of(dunningStatus));
+        }
+
+        /**
          * Whether the structured e-invoice was produced; none when e-invoicing was off.
          *
          * @param einvoicingStatus the value
@@ -1300,6 +1417,18 @@ public final class Invoice {
         }
 
         /**
+         * When the automatic charge is retried next, as the dunning policy plans it; absent once
+         * none is planned.
+         *
+         * @param nextPaymentAttemptAt the value
+         * @return this builder
+         */
+        public Builder nextPaymentAttemptAt(OffsetDateTime nextPaymentAttemptAt) {
+            this.nextPaymentAttemptAt = nextPaymentAttemptAt;
+            return this;
+        }
+
+        /**
          * Its number as printed, from the invoicing entity's sequence when it is finalized; absent
          * until then, and on an invoice closed or voided without being finalized.
          *
@@ -1319,6 +1448,18 @@ public final class Invoice {
          */
         public Builder paidAt(OffsetDateTime paidAt) {
             this.paidAt = paidAt;
+            return this;
+        }
+
+        /**
+         * The automatic charges that failed so far (the customer's own attempts are not counted);
+         * read on a single invoice, absent from lists.
+         *
+         * @param paymentAttemptCount the value
+         * @return this builder
+         */
+        public Builder paymentAttemptCount(Integer paymentAttemptCount) {
+            this.paymentAttemptCount = paymentAttemptCount;
             return this;
         }
 
@@ -1617,6 +1758,7 @@ public final class Invoice {
             Utils.checkRequired(amountDue, "amount_due");
             Utils.checkRequired(amountPaid, "amount_paid");
             Utils.checkRequired(appliedCredits, "applied_credits");
+            Utils.checkRequired(autoCollection, "auto_collection");
             Utils.checkRequired(carriedBalance, "carried_balance");
             Utils.checkRequired(coupons, "coupons");
             Utils.checkRequired(createdAt, "created_at");

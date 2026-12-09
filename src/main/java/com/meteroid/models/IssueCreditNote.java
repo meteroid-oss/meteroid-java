@@ -53,6 +53,10 @@ public final class IssueCreditNote {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> reason = JsonField.missing();
 
+    @JsonProperty("refund")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<RefundInput> refund = JsonField.missing();
+
     @JsonProperty("status")
     private IssuedStatus status;
 
@@ -70,6 +74,7 @@ public final class IssueCreditNote {
         this.lines = Utils.copyList(builder.lines);
         this.memo = builder.memo;
         this.reason = builder.reason;
+        this.refund = builder.refund;
         this.status = builder.status;
         this.type = builder.type;
         this.additionalProperties.putAll(builder.additionalProperties);
@@ -97,6 +102,7 @@ public final class IssueCreditNote {
         builder.lines = Utils.mutableList(lines);
         builder.memo = memo;
         builder.reason = reason;
+        builder.refund = refund;
         builder.status = status;
         builder.type = type;
         builder.additionalProperties.putAll(additionalProperties);
@@ -161,6 +167,17 @@ public final class IssueCreditNote {
     }
 
     /**
+     * With <code>type: refund</code> and <code>status: finalized</code>: the note's <code>refunded
+     * </code> amount given back as it is issued. Without it, no money moves (<code>
+     * refund_status: not_started</code>) until it is refunded from the dashboard.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<RefundInput> refund() {
+        return refund.asOptional();
+    }
+
+    /**
      * <code>finalized</code> by default.
      *
      * @return the value, empty when unset
@@ -213,6 +230,7 @@ public final class IssueCreditNote {
                 && Objects.equals(lines, that.lines)
                 && Objects.equals(memo, that.memo)
                 && Objects.equals(reason, that.reason)
+                && Objects.equals(refund, that.refund)
                 && Objects.equals(status, that.status)
                 && Objects.equals(type, that.type)
                 && Objects.equals(additionalProperties, that.additionalProperties);
@@ -227,6 +245,7 @@ public final class IssueCreditNote {
                 lines,
                 memo,
                 reason,
+                refund,
                 status,
                 type,
                 additionalProperties);
@@ -247,6 +266,8 @@ public final class IssueCreditNote {
                 + memo
                 + ", reason="
                 + reason
+                + ", refund="
+                + refund
                 + ", status="
                 + status
                 + ", type="
@@ -264,6 +285,7 @@ public final class IssueCreditNote {
         private List<CreditedLine> lines;
         private JsonField<String> memo = JsonField.missing();
         private JsonField<String> reason = JsonField.missing();
+        private JsonField<RefundInput> refund = JsonField.missing();
         private IssuedStatus status;
         private CreditNoteType type;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
@@ -367,6 +389,19 @@ public final class IssueCreditNote {
          */
         public Builder reason(String reason) {
             this.reason = JsonField.ofNullable(reason);
+            return this;
+        }
+
+        /**
+         * With <code>type: refund</code> and <code>status: finalized</code>: the note's <code>
+         * refunded</code> amount given back as it is issued. Without it, no money moves (<code>
+         * refund_status: not_started</code>) until it is refunded from the dashboard.
+         *
+         * @param refund the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder refund(RefundInput refund) {
+            this.refund = JsonField.ofNullable(refund);
             return this;
         }
 

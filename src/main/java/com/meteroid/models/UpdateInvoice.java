@@ -34,6 +34,10 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class UpdateInvoice {
+    @JsonProperty("auto_collection")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<Boolean> autoCollection = JsonField.missing();
+
     @JsonProperty("custom_properties")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<Map<String, Object>> customProperties = JsonField.missing();
@@ -59,6 +63,7 @@ public final class UpdateInvoice {
     private UpdateInvoice() {}
 
     private UpdateInvoice(Builder builder) {
+        this.autoCollection = builder.autoCollection;
         this.customProperties = builder.customProperties.map(Utils::copyMap);
         this.dueDate = builder.dueDate;
         this.lines = builder.lines.map(Utils::copyList);
@@ -83,6 +88,7 @@ public final class UpdateInvoice {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
+        builder.autoCollection = autoCollection;
         builder.customProperties = customProperties.map(Utils::mutableMap);
         builder.dueDate = dueDate;
         builder.lines = lines.map(Utils::mutableList);
@@ -90,6 +96,17 @@ public final class UpdateInvoice {
         builder.purchaseOrder = purchaseOrder;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
+    }
+
+    /**
+     * A draft's or an unpaid issued invoice's. <code>false</code>: no automatic charge is made,
+     * neither its first nor a retry; set back to <code>true</code>, its next attempt is planned as
+     * the dunning policy would have.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<Boolean> autoCollection() {
+        return autoCollection.asOptional();
     }
 
     /**
@@ -168,7 +185,8 @@ public final class UpdateInvoice {
             return false;
         }
         UpdateInvoice that = (UpdateInvoice) o;
-        return Objects.equals(customProperties, that.customProperties)
+        return Objects.equals(autoCollection, that.autoCollection)
+                && Objects.equals(customProperties, that.customProperties)
                 && Objects.equals(dueDate, that.dueDate)
                 && Objects.equals(lines, that.lines)
                 && Objects.equals(memo, that.memo)
@@ -179,13 +197,21 @@ public final class UpdateInvoice {
     @Override
     public int hashCode() {
         return Objects.hash(
-                customProperties, dueDate, lines, memo, purchaseOrder, additionalProperties);
+                autoCollection,
+                customProperties,
+                dueDate,
+                lines,
+                memo,
+                purchaseOrder,
+                additionalProperties);
     }
 
     @Override
     public String toString() {
         return "UpdateInvoice{"
-                + "customProperties="
+                + "autoCollection="
+                + autoCollection
+                + ", customProperties="
                 + customProperties
                 + ", dueDate="
                 + dueDate
@@ -202,6 +228,7 @@ public final class UpdateInvoice {
 
     /** Builds {@link UpdateInvoice}. */
     public static final class Builder {
+        private JsonField<Boolean> autoCollection = JsonField.missing();
         private JsonField<Map<String, Object>> customProperties = JsonField.missing();
         private JsonField<LocalDate> dueDate = JsonField.missing();
         private JsonField<List<InvoiceLineInput>> lines = JsonField.missing();
@@ -210,6 +237,19 @@ public final class UpdateInvoice {
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
+
+        /**
+         * A draft's or an unpaid issued invoice's. <code>false</code>: no automatic charge is made,
+         * neither its first nor a retry; set back to <code>true</code>, its next attempt is planned
+         * as the dunning policy would have.
+         *
+         * @param autoCollection the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder autoCollection(Boolean autoCollection) {
+            this.autoCollection = JsonField.ofNullable(autoCollection);
+            return this;
+        }
 
         /**
          * Merged into the invoice's: a key sent <code>null</code> is removed. Validated against the
