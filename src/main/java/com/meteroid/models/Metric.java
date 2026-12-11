@@ -51,6 +51,9 @@ public final class Metric {
     @JsonProperty("code")
     private String code;
 
+    @JsonProperty("counts_money")
+    private Boolean countsMoney;
+
     @JsonProperty("created_at")
     private OffsetDateTime createdAt;
 
@@ -98,6 +101,7 @@ public final class Metric {
         this.attributedTo = builder.attributedTo;
         this.breakdownBy = builder.breakdownBy;
         this.code = builder.code;
+        this.countsMoney = builder.countsMoney;
         this.createdAt = builder.createdAt;
         this.description = builder.description;
         this.eventCode = builder.eventCode;
@@ -135,6 +139,7 @@ public final class Metric {
         builder.attributedTo = attributedTo;
         builder.breakdownBy = breakdownBy;
         builder.code = code;
+        builder.countsMoney = countsMoney;
         builder.createdAt = createdAt;
         builder.description = description;
         builder.eventCode = eventCode;
@@ -203,6 +208,16 @@ public final class Metric {
      */
     public String code() {
         return Utils.required(code, "code");
+    }
+
+    /**
+     * Its usage is an amount of money in the subscription's currency: in whole units, or in cents
+     * with a unit conversion factor of 100. Required to bill it as a percentage.
+     *
+     * @return the value, never null
+     */
+    public Boolean countsMoney() {
+        return Utils.required(countsMoney, "counts_money");
     }
 
     /**
@@ -347,6 +362,7 @@ public final class Metric {
                 && Objects.equals(attributedTo, that.attributedTo)
                 && Objects.equals(breakdownBy, that.breakdownBy)
                 && Objects.equals(code, that.code)
+                && Objects.equals(countsMoney, that.countsMoney)
                 && Objects.equals(createdAt, that.createdAt)
                 && Objects.equals(description, that.description)
                 && Objects.equals(eventCode, that.eventCode)
@@ -371,6 +387,7 @@ public final class Metric {
                 attributedTo,
                 breakdownBy,
                 code,
+                countsMoney,
                 createdAt,
                 description,
                 eventCode,
@@ -401,6 +418,8 @@ public final class Metric {
                 + breakdownBy
                 + ", code="
                 + code
+                + ", countsMoney="
+                + countsMoney
                 + ", createdAt="
                 + createdAt
                 + ", description="
@@ -438,6 +457,7 @@ public final class Metric {
         private AttributedTo attributedTo;
         private String breakdownBy;
         private String code;
+        private Boolean countsMoney;
         private OffsetDateTime createdAt;
         private String description;
         private String eventCode;
@@ -527,6 +547,18 @@ public final class Metric {
          */
         public Builder code(String code) {
             this.code = code;
+            return this;
+        }
+
+        /**
+         * Its usage is an amount of money in the subscription's currency: in whole units, or in
+         * cents with a unit conversion factor of 100. Required to bill it as a percentage.
+         *
+         * @param countsMoney the value
+         * @return this builder
+         */
+        public Builder countsMoney(Boolean countsMoney) {
+            this.countsMoney = countsMoney;
             return this;
         }
 
@@ -721,6 +753,7 @@ public final class Metric {
             Utils.checkRequired(archived, "archived");
             Utils.checkRequired(attributedTo, "attributed_to");
             Utils.checkRequired(code, "code");
+            Utils.checkRequired(countsMoney, "counts_money");
             Utils.checkRequired(createdAt, "created_at");
             Utils.checkRequired(eventCode, "event_code");
             Utils.checkRequired(family, "family");

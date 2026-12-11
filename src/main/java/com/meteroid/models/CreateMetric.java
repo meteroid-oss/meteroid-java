@@ -51,6 +51,9 @@ public final class CreateMetric {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> code = JsonField.missing();
 
+    @JsonProperty("counts_money")
+    private Boolean countsMoney;
+
     @JsonProperty("description")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> description = JsonField.missing();
@@ -99,6 +102,7 @@ public final class CreateMetric {
         this.attributedTo = builder.attributedTo;
         this.breakdownBy = builder.breakdownBy;
         this.code = builder.code;
+        this.countsMoney = builder.countsMoney;
         this.description = builder.description;
         this.eventCode = builder.eventCode;
         this.family = builder.family;
@@ -133,6 +137,7 @@ public final class CreateMetric {
         builder.attributedTo = attributedTo;
         builder.breakdownBy = breakdownBy;
         builder.code = code;
+        builder.countsMoney = countsMoney;
         builder.description = description;
         builder.eventCode = eventCode;
         builder.family = family;
@@ -192,6 +197,16 @@ public final class CreateMetric {
      */
     public Optional<String> code() {
         return code.asOptional();
+    }
+
+    /**
+     * Its usage is an amount of money in the subscription's currency: in whole units, or in cents
+     * with a unit conversion factor of 100. Required to bill it as a percentage.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Boolean> countsMoney() {
+        return Optional.ofNullable(countsMoney);
     }
 
     /**
@@ -319,6 +334,7 @@ public final class CreateMetric {
                 && Objects.equals(attributedTo, that.attributedTo)
                 && Objects.equals(breakdownBy, that.breakdownBy)
                 && Objects.equals(code, that.code)
+                && Objects.equals(countsMoney, that.countsMoney)
                 && Objects.equals(description, that.description)
                 && Objects.equals(eventCode, that.eventCode)
                 && Objects.equals(family, that.family)
@@ -340,6 +356,7 @@ public final class CreateMetric {
                 attributedTo,
                 breakdownBy,
                 code,
+                countsMoney,
                 description,
                 eventCode,
                 family,
@@ -366,6 +383,8 @@ public final class CreateMetric {
                 + breakdownBy
                 + ", code="
                 + code
+                + ", countsMoney="
+                + countsMoney
                 + ", description="
                 + description
                 + ", eventCode="
@@ -398,6 +417,7 @@ public final class CreateMetric {
         private JsonField<AttributedTo> attributedTo = JsonField.missing();
         private JsonField<String> breakdownBy = JsonField.missing();
         private JsonField<String> code = JsonField.missing();
+        private Boolean countsMoney;
         private JsonField<String> description = JsonField.missing();
         private JsonField<String> eventCode = JsonField.missing();
         private JsonField<String> family = JsonField.missing();
@@ -476,6 +496,18 @@ public final class CreateMetric {
          */
         public Builder code(String code) {
             this.code = JsonField.ofNullable(code);
+            return this;
+        }
+
+        /**
+         * Its usage is an amount of money in the subscription's currency: in whole units, or in
+         * cents with a unit conversion factor of 100. Required to bill it as a percentage.
+         *
+         * @param countsMoney the value
+         * @return this builder
+         */
+        public Builder countsMoney(Boolean countsMoney) {
+            this.countsMoney = countsMoney;
             return this;
         }
 

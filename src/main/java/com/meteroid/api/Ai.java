@@ -47,14 +47,10 @@ public final class Ai {
      *
      * <p>Plan feature.
      *
-     * <p>For LiteLLM's generic API logger (<code>callbacks: ["generic_api"]</code>): a JSON array (
-     * <code>json_array</code>), one payload (<code>single</code>) or NDJSON. Each successful call
-     * becomes one <code>llm_tokens</code> event per token class, <code>event_id</code> <code>
-     * &lt;litellm_call_id&gt;:&lt;class&gt;</code>, so a resent batch bills once. <code>
-     * Meteroid-Customer-From</code> names where the customer's external id is (default <code>
-     * customer_org_alias,end_user,team_alias</code>; also <code>customer_member_id</code>, <code>
-     * team_id</code>, <code>user_id</code>, <code>key_alias</code>); <code>Meteroid-Event-Code
-     * </code> sets the event code. Payloads with no known customer are in <code>rejected</code>.
+     * <p>Bills the calls LiteLLM's generic API logger sends, one <code>llm_tokens</code> event per
+     * token class, keyed by call id and start time so a resent batch bills once. <code>
+     * Meteroid-Customer-From</code> picks the customer's identity, <code>customer_org_alias,team_id
+     * </code> by default.
      *
      * @param body the request body
      * @return the response body
@@ -68,14 +64,10 @@ public final class Ai {
      *
      * <p>Plan feature.
      *
-     * <p>For LiteLLM's generic API logger (<code>callbacks: ["generic_api"]</code>): a JSON array (
-     * <code>json_array</code>), one payload (<code>single</code>) or NDJSON. Each successful call
-     * becomes one <code>llm_tokens</code> event per token class, <code>event_id</code> <code>
-     * &lt;litellm_call_id&gt;:&lt;class&gt;</code>, so a resent batch bills once. <code>
-     * Meteroid-Customer-From</code> names where the customer's external id is (default <code>
-     * customer_org_alias,end_user,team_alias</code>; also <code>customer_member_id</code>, <code>
-     * team_id</code>, <code>user_id</code>, <code>key_alias</code>); <code>Meteroid-Event-Code
-     * </code> sets the event code. Payloads with no known customer are in <code>rejected</code>.
+     * <p>Bills the calls LiteLLM's generic API logger sends, one <code>llm_tokens</code> event per
+     * token class, keyed by call id and start time so a resent batch bills once. <code>
+     * Meteroid-Customer-From</code> picks the customer's identity, <code>customer_org_alias,team_id
+     * </code> by default.
      *
      * @param body the request body
      * @param options the optional parameters
@@ -91,14 +83,10 @@ public final class Ai {
      *
      * <p>Plan feature.
      *
-     * <p>For LiteLLM's generic API logger (<code>callbacks: ["generic_api"]</code>): a JSON array (
-     * <code>json_array</code>), one payload (<code>single</code>) or NDJSON. Each successful call
-     * becomes one <code>llm_tokens</code> event per token class, <code>event_id</code> <code>
-     * &lt;litellm_call_id&gt;:&lt;class&gt;</code>, so a resent batch bills once. <code>
-     * Meteroid-Customer-From</code> names where the customer's external id is (default <code>
-     * customer_org_alias,end_user,team_alias</code>; also <code>customer_member_id</code>, <code>
-     * team_id</code>, <code>user_id</code>, <code>key_alias</code>); <code>Meteroid-Event-Code
-     * </code> sets the event code. Payloads with no known customer are in <code>rejected</code>.
+     * <p>Bills the calls LiteLLM's generic API logger sends, one <code>llm_tokens</code> event per
+     * token class, keyed by call id and start time so a resent batch bills once. <code>
+     * Meteroid-Customer-From</code> picks the customer's identity, <code>customer_org_alias,team_id
+     * </code> by default.
      *
      * @param body the request body
      * @param requestOptions headers, timeout and retries of this call
@@ -114,14 +102,10 @@ public final class Ai {
      *
      * <p>Plan feature.
      *
-     * <p>For LiteLLM's generic API logger (<code>callbacks: ["generic_api"]</code>): a JSON array (
-     * <code>json_array</code>), one payload (<code>single</code>) or NDJSON. Each successful call
-     * becomes one <code>llm_tokens</code> event per token class, <code>event_id</code> <code>
-     * &lt;litellm_call_id&gt;:&lt;class&gt;</code>, so a resent batch bills once. <code>
-     * Meteroid-Customer-From</code> names where the customer's external id is (default <code>
-     * customer_org_alias,end_user,team_alias</code>; also <code>customer_member_id</code>, <code>
-     * team_id</code>, <code>user_id</code>, <code>key_alias</code>); <code>Meteroid-Event-Code
-     * </code> sets the event code. Payloads with no known customer are in <code>rejected</code>.
+     * <p>Bills the calls LiteLLM's generic API logger sends, one <code>llm_tokens</code> event per
+     * token class, keyed by call id and start time so a resent batch bills once. <code>
+     * Meteroid-Customer-From</code> picks the customer's identity, <code>customer_org_alias,team_id
+     * </code> by default.
      *
      * @param body the request body
      * @param options the optional parameters
@@ -170,20 +154,10 @@ public final class Ai {
      *
      * <p>Plan feature.
      *
-     * <p>Bills the LLM calls in an AI gateway's OTLP/HTTP trace export (endpoint <code>
-     * /api/v2/events/otlp</code>): protobuf or JSON, gzipped or not, answered in kind. Each span
-     * with <code>gen_ai.usage.*</code> token attributes becomes one <code>llm_tokens</code> event
-     * per token class, <code>event_id</code> <code>&lt;request id&gt;:&lt;class&gt;</code>, so a
-     * resent batch bills once. Other spans are ignored.
-     *
-     * <p>- <code>Meteroid-Customer-From</code>: attributes holding the customer's external id
-     * (default <code>meteroid.customer</code>, then LiteLLM's organization alias, end user and team
-     * alias). - <code>Meteroid-Request-Id-From</code>: default <code>litellm.call_id</code>, <code>
-     * gen_ai.request.id</code>, else <code>&lt;trace id&gt;-</code>. - <code>Meteroid-Event-Code
-     * </code>: another event code. - <code>Meteroid-Input-Excludes-Cache</code>: providers (<code>
-     * gen_ai.provider.name</code>, <code>*</code> for all) whose input tokens exclude the cache.
-     *
-     * <p>Spans with no known customer are counted in <code>partialSuccess.rejectedSpans</code>.
+     * <p>Bills the LLM spans of an OTLP/HTTP trace export, one <code>llm_tokens</code> event per
+     * token class, keyed by request id and span start so a resent batch bills once. The <code>
+     * Meteroid-*</code> headers choose where the customer and request id are read, by default
+     * <code>meteroid.customer</code>, then LiteLLM's organization alias and team id.
      *
      * @param body the request body
      * @return the response body
@@ -197,20 +171,10 @@ public final class Ai {
      *
      * <p>Plan feature.
      *
-     * <p>Bills the LLM calls in an AI gateway's OTLP/HTTP trace export (endpoint <code>
-     * /api/v2/events/otlp</code>): protobuf or JSON, gzipped or not, answered in kind. Each span
-     * with <code>gen_ai.usage.*</code> token attributes becomes one <code>llm_tokens</code> event
-     * per token class, <code>event_id</code> <code>&lt;request id&gt;:&lt;class&gt;</code>, so a
-     * resent batch bills once. Other spans are ignored.
-     *
-     * <p>- <code>Meteroid-Customer-From</code>: attributes holding the customer's external id
-     * (default <code>meteroid.customer</code>, then LiteLLM's organization alias, end user and team
-     * alias). - <code>Meteroid-Request-Id-From</code>: default <code>litellm.call_id</code>, <code>
-     * gen_ai.request.id</code>, else <code>&lt;trace id&gt;-</code>. - <code>Meteroid-Event-Code
-     * </code>: another event code. - <code>Meteroid-Input-Excludes-Cache</code>: providers (<code>
-     * gen_ai.provider.name</code>, <code>*</code> for all) whose input tokens exclude the cache.
-     *
-     * <p>Spans with no known customer are counted in <code>partialSuccess.rejectedSpans</code>.
+     * <p>Bills the LLM spans of an OTLP/HTTP trace export, one <code>llm_tokens</code> event per
+     * token class, keyed by request id and span start so a resent batch bills once. The <code>
+     * Meteroid-*</code> headers choose where the customer and request id are read, by default
+     * <code>meteroid.customer</code>, then LiteLLM's organization alias and team id.
      *
      * @param body the request body
      * @param options the optional parameters
@@ -225,20 +189,10 @@ public final class Ai {
      *
      * <p>Plan feature.
      *
-     * <p>Bills the LLM calls in an AI gateway's OTLP/HTTP trace export (endpoint <code>
-     * /api/v2/events/otlp</code>): protobuf or JSON, gzipped or not, answered in kind. Each span
-     * with <code>gen_ai.usage.*</code> token attributes becomes one <code>llm_tokens</code> event
-     * per token class, <code>event_id</code> <code>&lt;request id&gt;:&lt;class&gt;</code>, so a
-     * resent batch bills once. Other spans are ignored.
-     *
-     * <p>- <code>Meteroid-Customer-From</code>: attributes holding the customer's external id
-     * (default <code>meteroid.customer</code>, then LiteLLM's organization alias, end user and team
-     * alias). - <code>Meteroid-Request-Id-From</code>: default <code>litellm.call_id</code>, <code>
-     * gen_ai.request.id</code>, else <code>&lt;trace id&gt;-</code>. - <code>Meteroid-Event-Code
-     * </code>: another event code. - <code>Meteroid-Input-Excludes-Cache</code>: providers (<code>
-     * gen_ai.provider.name</code>, <code>*</code> for all) whose input tokens exclude the cache.
-     *
-     * <p>Spans with no known customer are counted in <code>partialSuccess.rejectedSpans</code>.
+     * <p>Bills the LLM spans of an OTLP/HTTP trace export, one <code>llm_tokens</code> event per
+     * token class, keyed by request id and span start so a resent batch bills once. The <code>
+     * Meteroid-*</code> headers choose where the customer and request id are read, by default
+     * <code>meteroid.customer</code>, then LiteLLM's organization alias and team id.
      *
      * @param body the request body
      * @param requestOptions headers, timeout and retries of this call
@@ -253,20 +207,10 @@ public final class Ai {
      *
      * <p>Plan feature.
      *
-     * <p>Bills the LLM calls in an AI gateway's OTLP/HTTP trace export (endpoint <code>
-     * /api/v2/events/otlp</code>): protobuf or JSON, gzipped or not, answered in kind. Each span
-     * with <code>gen_ai.usage.*</code> token attributes becomes one <code>llm_tokens</code> event
-     * per token class, <code>event_id</code> <code>&lt;request id&gt;:&lt;class&gt;</code>, so a
-     * resent batch bills once. Other spans are ignored.
-     *
-     * <p>- <code>Meteroid-Customer-From</code>: attributes holding the customer's external id
-     * (default <code>meteroid.customer</code>, then LiteLLM's organization alias, end user and team
-     * alias). - <code>Meteroid-Request-Id-From</code>: default <code>litellm.call_id</code>, <code>
-     * gen_ai.request.id</code>, else <code>&lt;trace id&gt;-</code>. - <code>Meteroid-Event-Code
-     * </code>: another event code. - <code>Meteroid-Input-Excludes-Cache</code>: providers (<code>
-     * gen_ai.provider.name</code>, <code>*</code> for all) whose input tokens exclude the cache.
-     *
-     * <p>Spans with no known customer are counted in <code>partialSuccess.rejectedSpans</code>.
+     * <p>Bills the LLM spans of an OTLP/HTTP trace export, one <code>llm_tokens</code> event per
+     * token class, keyed by request id and span start so a resent batch bills once. The <code>
+     * Meteroid-*</code> headers choose where the customer and request id are read, by default
+     * <code>meteroid.customer</code>, then LiteLLM's organization alias and team id.
      *
      * @param body the request body
      * @param options the optional parameters
@@ -321,15 +265,10 @@ public final class Ai {
          *
          * <p>Plan feature.
          *
-         * <p>For LiteLLM's generic API logger (<code>callbacks: ["generic_api"]</code>): a JSON
-         * array (<code>json_array</code>), one payload (<code>single</code>) or NDJSON. Each
-         * successful call becomes one <code>llm_tokens</code> event per token class, <code>event_id
-         * </code> <code>&lt;litellm_call_id&gt;:&lt;class&gt;</code>, so a resent batch bills once.
-         * <code>Meteroid-Customer-From</code> names where the customer's external id is (default
-         * <code>customer_org_alias,end_user,team_alias</code>; also <code>customer_member_id</code>
-         * , <code>team_id</code>, <code>user_id</code>, <code>key_alias</code>); <code>
-         * Meteroid-Event-Code</code> sets the event code. Payloads with no known customer are in
-         * <code>rejected</code>.
+         * <p>Bills the calls LiteLLM's generic API logger sends, one <code>llm_tokens</code> event
+         * per token class, keyed by call id and start time so a resent batch bills once. <code>
+         * Meteroid-Customer-From</code> picks the customer's identity, <code>
+         * customer_org_alias,team_id</code> by default.
          *
          * @param body the request body
          * @return the status, headers and body
@@ -345,15 +284,10 @@ public final class Ai {
          *
          * <p>Plan feature.
          *
-         * <p>For LiteLLM's generic API logger (<code>callbacks: ["generic_api"]</code>): a JSON
-         * array (<code>json_array</code>), one payload (<code>single</code>) or NDJSON. Each
-         * successful call becomes one <code>llm_tokens</code> event per token class, <code>event_id
-         * </code> <code>&lt;litellm_call_id&gt;:&lt;class&gt;</code>, so a resent batch bills once.
-         * <code>Meteroid-Customer-From</code> names where the customer's external id is (default
-         * <code>customer_org_alias,end_user,team_alias</code>; also <code>customer_member_id</code>
-         * , <code>team_id</code>, <code>user_id</code>, <code>key_alias</code>); <code>
-         * Meteroid-Event-Code</code> sets the event code. Payloads with no known customer are in
-         * <code>rejected</code>.
+         * <p>Bills the calls LiteLLM's generic API logger sends, one <code>llm_tokens</code> event
+         * per token class, keyed by call id and start time so a resent batch bills once. <code>
+         * Meteroid-Customer-From</code> picks the customer's identity, <code>
+         * customer_org_alias,team_id</code> by default.
          *
          * @param body the request body
          * @param options the optional parameters
@@ -369,15 +303,10 @@ public final class Ai {
          *
          * <p>Plan feature.
          *
-         * <p>For LiteLLM's generic API logger (<code>callbacks: ["generic_api"]</code>): a JSON
-         * array (<code>json_array</code>), one payload (<code>single</code>) or NDJSON. Each
-         * successful call becomes one <code>llm_tokens</code> event per token class, <code>event_id
-         * </code> <code>&lt;litellm_call_id&gt;:&lt;class&gt;</code>, so a resent batch bills once.
-         * <code>Meteroid-Customer-From</code> names where the customer's external id is (default
-         * <code>customer_org_alias,end_user,team_alias</code>; also <code>customer_member_id</code>
-         * , <code>team_id</code>, <code>user_id</code>, <code>key_alias</code>); <code>
-         * Meteroid-Event-Code</code> sets the event code. Payloads with no known customer are in
-         * <code>rejected</code>.
+         * <p>Bills the calls LiteLLM's generic API logger sends, one <code>llm_tokens</code> event
+         * per token class, keyed by call id and start time so a resent batch bills once. <code>
+         * Meteroid-Customer-From</code> picks the customer's identity, <code>
+         * customer_org_alias,team_id</code> by default.
          *
          * @param body the request body
          * @param requestOptions headers, timeout and retries of this call
@@ -393,15 +322,10 @@ public final class Ai {
          *
          * <p>Plan feature.
          *
-         * <p>For LiteLLM's generic API logger (<code>callbacks: ["generic_api"]</code>): a JSON
-         * array (<code>json_array</code>), one payload (<code>single</code>) or NDJSON. Each
-         * successful call becomes one <code>llm_tokens</code> event per token class, <code>event_id
-         * </code> <code>&lt;litellm_call_id&gt;:&lt;class&gt;</code>, so a resent batch bills once.
-         * <code>Meteroid-Customer-From</code> names where the customer's external id is (default
-         * <code>customer_org_alias,end_user,team_alias</code>; also <code>customer_member_id</code>
-         * , <code>team_id</code>, <code>user_id</code>, <code>key_alias</code>); <code>
-         * Meteroid-Event-Code</code> sets the event code. Payloads with no known customer are in
-         * <code>rejected</code>.
+         * <p>Bills the calls LiteLLM's generic API logger sends, one <code>llm_tokens</code> event
+         * per token class, keyed by call id and start time so a resent batch bills once. <code>
+         * Meteroid-Customer-From</code> picks the customer's identity, <code>
+         * customer_org_alias,team_id</code> by default.
          *
          * @param body the request body
          * @param options the optional parameters
@@ -420,22 +344,10 @@ public final class Ai {
          *
          * <p>Plan feature.
          *
-         * <p>Bills the LLM calls in an AI gateway's OTLP/HTTP trace export (endpoint <code>
-         * /api/v2/events/otlp</code>): protobuf or JSON, gzipped or not, answered in kind. Each
-         * span with <code>gen_ai.usage.*</code> token attributes becomes one <code>llm_tokens
-         * </code> event per token class, <code>event_id</code> <code>
-         * &lt;request id&gt;:&lt;class&gt;</code>, so a resent batch bills once. Other spans are
-         * ignored.
-         *
-         * <p>- <code>Meteroid-Customer-From</code>: attributes holding the customer's external id
-         * (default <code>meteroid.customer</code>, then LiteLLM's organization alias, end user and
-         * team alias). - <code>Meteroid-Request-Id-From</code>: default <code>litellm.call_id
-         * </code>, <code>gen_ai.request.id</code>, else <code>&lt;trace id&gt;-</code>. - <code>
-         * Meteroid-Event-Code</code>: another event code. - <code>Meteroid-Input-Excludes-Cache
-         * </code>: providers (<code>gen_ai.provider.name</code>, <code>*</code> for all) whose
-         * input tokens exclude the cache.
-         *
-         * <p>Spans with no known customer are counted in <code>partialSuccess.rejectedSpans</code>.
+         * <p>Bills the LLM spans of an OTLP/HTTP trace export, one <code>llm_tokens</code> event
+         * per token class, keyed by request id and span start so a resent batch bills once. The
+         * <code>Meteroid-*</code> headers choose where the customer and request id are read, by
+         * default <code>meteroid.customer</code>, then LiteLLM's organization alias and team id.
          *
          * @param body the request body
          * @return the status, headers and body
@@ -449,22 +361,10 @@ public final class Ai {
          *
          * <p>Plan feature.
          *
-         * <p>Bills the LLM calls in an AI gateway's OTLP/HTTP trace export (endpoint <code>
-         * /api/v2/events/otlp</code>): protobuf or JSON, gzipped or not, answered in kind. Each
-         * span with <code>gen_ai.usage.*</code> token attributes becomes one <code>llm_tokens
-         * </code> event per token class, <code>event_id</code> <code>
-         * &lt;request id&gt;:&lt;class&gt;</code>, so a resent batch bills once. Other spans are
-         * ignored.
-         *
-         * <p>- <code>Meteroid-Customer-From</code>: attributes holding the customer's external id
-         * (default <code>meteroid.customer</code>, then LiteLLM's organization alias, end user and
-         * team alias). - <code>Meteroid-Request-Id-From</code>: default <code>litellm.call_id
-         * </code>, <code>gen_ai.request.id</code>, else <code>&lt;trace id&gt;-</code>. - <code>
-         * Meteroid-Event-Code</code>: another event code. - <code>Meteroid-Input-Excludes-Cache
-         * </code>: providers (<code>gen_ai.provider.name</code>, <code>*</code> for all) whose
-         * input tokens exclude the cache.
-         *
-         * <p>Spans with no known customer are counted in <code>partialSuccess.rejectedSpans</code>.
+         * <p>Bills the LLM spans of an OTLP/HTTP trace export, one <code>llm_tokens</code> event
+         * per token class, keyed by request id and span start so a resent batch bills once. The
+         * <code>Meteroid-*</code> headers choose where the customer and request id are read, by
+         * default <code>meteroid.customer</code>, then LiteLLM's organization alias and team id.
          *
          * @param body the request body
          * @param options the optional parameters
@@ -480,22 +380,10 @@ public final class Ai {
          *
          * <p>Plan feature.
          *
-         * <p>Bills the LLM calls in an AI gateway's OTLP/HTTP trace export (endpoint <code>
-         * /api/v2/events/otlp</code>): protobuf or JSON, gzipped or not, answered in kind. Each
-         * span with <code>gen_ai.usage.*</code> token attributes becomes one <code>llm_tokens
-         * </code> event per token class, <code>event_id</code> <code>
-         * &lt;request id&gt;:&lt;class&gt;</code>, so a resent batch bills once. Other spans are
-         * ignored.
-         *
-         * <p>- <code>Meteroid-Customer-From</code>: attributes holding the customer's external id
-         * (default <code>meteroid.customer</code>, then LiteLLM's organization alias, end user and
-         * team alias). - <code>Meteroid-Request-Id-From</code>: default <code>litellm.call_id
-         * </code>, <code>gen_ai.request.id</code>, else <code>&lt;trace id&gt;-</code>. - <code>
-         * Meteroid-Event-Code</code>: another event code. - <code>Meteroid-Input-Excludes-Cache
-         * </code>: providers (<code>gen_ai.provider.name</code>, <code>*</code> for all) whose
-         * input tokens exclude the cache.
-         *
-         * <p>Spans with no known customer are counted in <code>partialSuccess.rejectedSpans</code>.
+         * <p>Bills the LLM spans of an OTLP/HTTP trace export, one <code>llm_tokens</code> event
+         * per token class, keyed by request id and span start so a resent batch bills once. The
+         * <code>Meteroid-*</code> headers choose where the customer and request id are read, by
+         * default <code>meteroid.customer</code>, then LiteLLM's organization alias and team id.
          *
          * @param body the request body
          * @param requestOptions headers, timeout and retries of this call
@@ -511,22 +399,10 @@ public final class Ai {
          *
          * <p>Plan feature.
          *
-         * <p>Bills the LLM calls in an AI gateway's OTLP/HTTP trace export (endpoint <code>
-         * /api/v2/events/otlp</code>): protobuf or JSON, gzipped or not, answered in kind. Each
-         * span with <code>gen_ai.usage.*</code> token attributes becomes one <code>llm_tokens
-         * </code> event per token class, <code>event_id</code> <code>
-         * &lt;request id&gt;:&lt;class&gt;</code>, so a resent batch bills once. Other spans are
-         * ignored.
-         *
-         * <p>- <code>Meteroid-Customer-From</code>: attributes holding the customer's external id
-         * (default <code>meteroid.customer</code>, then LiteLLM's organization alias, end user and
-         * team alias). - <code>Meteroid-Request-Id-From</code>: default <code>litellm.call_id
-         * </code>, <code>gen_ai.request.id</code>, else <code>&lt;trace id&gt;-</code>. - <code>
-         * Meteroid-Event-Code</code>: another event code. - <code>Meteroid-Input-Excludes-Cache
-         * </code>: providers (<code>gen_ai.provider.name</code>, <code>*</code> for all) whose
-         * input tokens exclude the cache.
-         *
-         * <p>Spans with no known customer are counted in <code>partialSuccess.rejectedSpans</code>.
+         * <p>Bills the LLM spans of an OTLP/HTTP trace export, one <code>llm_tokens</code> event
+         * per token class, keyed by request id and span start so a resent batch bills once. The
+         * <code>Meteroid-*</code> headers choose where the customer and request id are read, by
+         * default <code>meteroid.customer</code>, then LiteLLM's organization alias and team id.
          *
          * @param body the request body
          * @param options the optional parameters

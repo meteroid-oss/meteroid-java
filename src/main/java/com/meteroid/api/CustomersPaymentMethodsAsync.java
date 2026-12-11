@@ -40,8 +40,7 @@ public final class CustomersPaymentMethodsAsync {
      * List a customer's payment methods
      *
      * <p>The instruments the customer saved and has not removed, newest first unless <code>
-     * order=asc</code>, paged by cursor. Read only: a customer adds one through checkout or the
-     * portal.
+     * order=asc</code>, paged by cursor. A customer adds one through checkout or the portal.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @return the page, once received
@@ -56,8 +55,7 @@ public final class CustomersPaymentMethodsAsync {
      * List a customer's payment methods
      *
      * <p>The instruments the customer saved and has not removed, newest first unless <code>
-     * order=asc</code>, paged by cursor. Read only: a customer adds one through checkout or the
-     * portal.
+     * order=asc</code>, paged by cursor. A customer adds one through checkout or the portal.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param options the optional parameters
@@ -72,8 +70,7 @@ public final class CustomersPaymentMethodsAsync {
      * List a customer's payment methods
      *
      * <p>The instruments the customer saved and has not removed, newest first unless <code>
-     * order=asc</code>, paged by cursor. Read only: a customer adds one through checkout or the
-     * portal.
+     * order=asc</code>, paged by cursor. A customer adds one through checkout or the portal.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
@@ -88,8 +85,7 @@ public final class CustomersPaymentMethodsAsync {
      * List a customer's payment methods
      *
      * <p>The instruments the customer saved and has not removed, newest first unless <code>
-     * order=asc</code>, paged by cursor. Read only: a customer adds one through checkout or the
-     * portal.
+     * order=asc</code>, paged by cursor. A customer adds one through checkout or the portal.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param options the optional parameters
@@ -150,6 +146,40 @@ public final class CustomersPaymentMethodsAsync {
         return sync.exchangeRetrieve(idOrExternalId, id, requestOptions).sendAsync();
     }
 
+    /**
+     * Remove a customer's payment method
+     *
+     * <p>Detaches it at the payment provider, which can no longer charge it. When it was the
+     * default, the customer's newest usable method becomes the default. A subscription it paid
+     * falls back to the customer's other methods, or to dunning when none is left. Removing it
+     * again is a no-op.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param id the {@code id} path parameter
+     * @return the response body, once received
+     */
+    public CompletableFuture<Void> delete(final String idOrExternalId, final String id) {
+        return delete(idOrExternalId, id, RequestOptions.none());
+    }
+
+    /**
+     * Remove a customer's payment method
+     *
+     * <p>Detaches it at the payment provider, which can no longer charge it. When it was the
+     * default, the customer's newest usable method becomes the default. A subscription it paid
+     * falls back to the customer's other methods, or to dunning when none is left. Removing it
+     * again is a no-op.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param id the {@code id} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<Void> delete(
+            final String idOrExternalId, final String id, final RequestOptions requestOptions) {
+        return sync.exchangeDelete(idOrExternalId, id, requestOptions).sendAsync();
+    }
+
     /** The operations, returning the status and headers along with the body. */
     public final class WithRawResponse {
         private WithRawResponse() {}
@@ -158,8 +188,7 @@ public final class CustomersPaymentMethodsAsync {
          * List a customer's payment methods
          *
          * <p>The instruments the customer saved and has not removed, newest first unless <code>
-         * order=asc</code>, paged by cursor. Read only: a customer adds one through checkout or the
-         * portal.
+         * order=asc</code>, paged by cursor. A customer adds one through checkout or the portal.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @return the status, headers and page, once received
@@ -176,8 +205,7 @@ public final class CustomersPaymentMethodsAsync {
          * List a customer's payment methods
          *
          * <p>The instruments the customer saved and has not removed, newest first unless <code>
-         * order=asc</code>, paged by cursor. Read only: a customer adds one through checkout or the
-         * portal.
+         * order=asc</code>, paged by cursor. A customer adds one through checkout or the portal.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param options the optional parameters
@@ -192,8 +220,7 @@ public final class CustomersPaymentMethodsAsync {
          * List a customer's payment methods
          *
          * <p>The instruments the customer saved and has not removed, newest first unless <code>
-         * order=asc</code>, paged by cursor. Read only: a customer adds one through checkout or the
-         * portal.
+         * order=asc</code>, paged by cursor. A customer adds one through checkout or the portal.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param requestOptions headers, timeout and retries of this call
@@ -208,8 +235,7 @@ public final class CustomersPaymentMethodsAsync {
          * List a customer's payment methods
          *
          * <p>The instruments the customer saved and has not removed, newest first unless <code>
-         * order=asc</code>, paged by cursor. Read only: a customer adds one through checkout or the
-         * portal.
+         * order=asc</code>, paged by cursor. A customer adds one through checkout or the portal.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param options the optional parameters
@@ -257,6 +283,41 @@ public final class CustomersPaymentMethodsAsync {
         public CompletableFuture<ApiResponse<PaymentMethod>> retrieve(
                 final String idOrExternalId, final String id, final RequestOptions requestOptions) {
             return sync.exchangeRetrieve(idOrExternalId, id, requestOptions).sendRawAsync();
+        }
+
+        /**
+         * Remove a customer's payment method
+         *
+         * <p>Detaches it at the payment provider, which can no longer charge it. When it was the
+         * default, the customer's newest usable method becomes the default. A subscription it paid
+         * falls back to the customer's other methods, or to dunning when none is left. Removing it
+         * again is a no-op.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Void>> delete(
+                final String idOrExternalId, final String id) {
+            return delete(idOrExternalId, id, RequestOptions.none());
+        }
+
+        /**
+         * Remove a customer's payment method
+         *
+         * <p>Detaches it at the payment provider, which can no longer charge it. When it was the
+         * default, the customer's newest usable method becomes the default. A subscription it paid
+         * falls back to the customer's other methods, or to dunning when none is left. Removing it
+         * again is a no-op.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param id the {@code id} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<Void>> delete(
+                final String idOrExternalId, final String id, final RequestOptions requestOptions) {
+            return sync.exchangeDelete(idOrExternalId, id, requestOptions).sendRawAsync();
         }
     }
 }

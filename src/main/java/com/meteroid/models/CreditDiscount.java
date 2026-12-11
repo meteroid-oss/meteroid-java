@@ -35,6 +35,9 @@ public final class CreditDiscount {
     @JsonProperty("amount_decimal")
     private BigDecimal amountDecimal;
 
+    @JsonProperty("amounts_decimal")
+    private Map<String, BigDecimal> amountsDecimal;
+
     @JsonProperty("currency")
     private String currency;
 
@@ -54,6 +57,7 @@ public final class CreditDiscount {
 
     private CreditDiscount(Builder builder) {
         this.amountDecimal = builder.amountDecimal;
+        this.amountsDecimal = Utils.copyMap(builder.amountsDecimal);
         this.currency = builder.currency;
         this.expiresInDays = builder.expiresInDays;
         this.scope = builder.scope;
@@ -78,6 +82,7 @@ public final class CreditDiscount {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.amountDecimal = amountDecimal;
+        builder.amountsDecimal = Utils.mutableMap(amountsDecimal);
         builder.currency = currency;
         builder.expiresInDays = expiresInDays;
         builder.scope = scope;
@@ -93,6 +98,16 @@ public final class CreditDiscount {
      */
     public BigDecimal amountDecimal() {
         return Utils.required(amountDecimal, "amount_decimal");
+    }
+
+    /**
+     * The amount in other currencies, by ISO 4217 code: a subscription in a currency with no amount
+     * is not given it.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Map<String, BigDecimal>> amountsDecimal() {
+        return Optional.ofNullable(amountsDecimal);
     }
 
     /**
@@ -160,6 +175,7 @@ public final class CreditDiscount {
         }
         CreditDiscount that = (CreditDiscount) o;
         return Objects.equals(amountDecimal, that.amountDecimal)
+                && Objects.equals(amountsDecimal, that.amountsDecimal)
                 && Objects.equals(currency, that.currency)
                 && Objects.equals(expiresInDays, that.expiresInDays)
                 && Objects.equals(scope, that.scope)
@@ -170,7 +186,13 @@ public final class CreditDiscount {
     @Override
     public int hashCode() {
         return Objects.hash(
-                amountDecimal, currency, expiresInDays, scope, type, additionalProperties);
+                amountDecimal,
+                amountsDecimal,
+                currency,
+                expiresInDays,
+                scope,
+                type,
+                additionalProperties);
     }
 
     @Override
@@ -178,6 +200,8 @@ public final class CreditDiscount {
         return "CreditDiscount{"
                 + "amountDecimal="
                 + amountDecimal
+                + ", amountsDecimal="
+                + amountsDecimal
                 + ", currency="
                 + currency
                 + ", expiresInDays="
@@ -194,6 +218,7 @@ public final class CreditDiscount {
     /** Builds {@link CreditDiscount}. */
     public static final class Builder {
         private BigDecimal amountDecimal;
+        private Map<String, BigDecimal> amountsDecimal;
         private String currency;
         private JsonField<Integer> expiresInDays = JsonField.missing();
         private CreditScope scope;
@@ -210,6 +235,33 @@ public final class CreditDiscount {
          */
         public Builder amountDecimal(BigDecimal amountDecimal) {
             this.amountDecimal = amountDecimal;
+            return this;
+        }
+
+        /**
+         * The amount in other currencies, by ISO 4217 code: a subscription in a currency with no
+         * amount is not given it.
+         *
+         * @param amountsDecimal the value
+         * @return this builder
+         */
+        public Builder amountsDecimal(Map<String, BigDecimal> amountsDecimal) {
+            this.amountsDecimal = Utils.mutableMap(amountsDecimal);
+            return this;
+        }
+
+        /**
+         * Puts an entry in {@code amounts_decimal}.
+         *
+         * @param key the key
+         * @param item the item
+         * @return this builder
+         */
+        public Builder putAmountsDecimalItem(String key, BigDecimal item) {
+            if (this.amountsDecimal == null) {
+                this.amountsDecimal = new LinkedHashMap<>();
+            }
+            this.amountsDecimal.put(key, item);
             return this;
         }
 

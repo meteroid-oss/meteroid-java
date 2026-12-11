@@ -33,4 +33,13 @@ class CustomersPaymentMethodsTest {
                 List.of("GET /api/v2/customers/id_or_external_id/payment-methods/id"),
                 mock.requests);
     }
+
+    @Test
+    void delete() throws Exception {
+        PerseidMock mock = new PerseidMock(204, null, "");
+        mock.client.customers().paymentMethods().delete("id_or_external_id", "id");
+        assertEquals(
+                List.of("DELETE /api/v2/customers/id_or_external_id/payment-methods/id"),
+                mock.requests);
+    }
 }

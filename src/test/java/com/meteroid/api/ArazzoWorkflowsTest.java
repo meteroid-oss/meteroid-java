@@ -16199,7 +16199,7 @@ class ArazzoWorkflowsTest {
                                         "create",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"aggregation\":\"sum\",\"aggregation_key\":\"amount\",\"code\":{\"$concat\":[\"pay-volume-\",{\"$expr\":\"inputs.run\"}]},\"event_code\":{\"$concat\":[\"pay_charge_\",{\"$expr\":\"inputs.run\"}]},\"name\":\"Card"
+                                                        "{\"aggregation\":\"sum\",\"aggregation_key\":\"amount\",\"code\":{\"$concat\":[\"pay-volume-\",{\"$expr\":\"inputs.run\"}]},\"counts_money\":true,\"event_code\":{\"$concat\":[\"pay_charge_\",{\"$expr\":\"inputs.run\"}]},\"name\":\"Card"
                                                             + " volume\",\"unit_plural\":\"dollars\",\"unit_singular\":\"dollar\"}",
                                                         ctx)),
                                         null,
@@ -16515,7 +16515,7 @@ class ArazzoWorkflowsTest {
                                         "create",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"aggregation\":\"sum\",\"aggregation_key\":\"amount\",\"code\":{\"$concat\":[\"pay-ent-volume-\",{\"$expr\":\"inputs.run\"}]},\"event_code\":{\"$concat\":[\"pay_ent_charge_\",{\"$expr\":\"inputs.run\"}]},\"name\":\"Card"
+                                                        "{\"aggregation\":\"sum\",\"aggregation_key\":\"amount\",\"code\":{\"$concat\":[\"pay-ent-volume-\",{\"$expr\":\"inputs.run\"}]},\"counts_money\":true,\"event_code\":{\"$concat\":[\"pay_ent_charge_\",{\"$expr\":\"inputs.run\"}]},\"name\":\"Card"
                                                             + " volume\"}",
                                                         ctx)),
                                         null,
@@ -17100,7 +17100,7 @@ class ArazzoWorkflowsTest {
                                         "create",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"aggregation\":\"sum\",\"aggregation_key\":\"amount\",\"code\":{\"$concat\":[\"pay-invoiced-volume-\",{\"$expr\":\"inputs.run\"}]},\"event_code\":{\"$concat\":[\"pay_invoice_paid_\",{\"$expr\":\"inputs.run\"}]},\"name\":\"Invoiced"
+                                                        "{\"aggregation\":\"sum\",\"aggregation_key\":\"amount\",\"code\":{\"$concat\":[\"pay-invoiced-volume-\",{\"$expr\":\"inputs.run\"}]},\"counts_money\":true,\"event_code\":{\"$concat\":[\"pay_invoice_paid_\",{\"$expr\":\"inputs.run\"}]},\"name\":\"Invoiced"
                                                             + " volume\"}",
                                                         ctx)),
                                         null,
@@ -18885,7 +18885,7 @@ class ArazzoWorkflowsTest {
                                         "create",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"aggregation\":\"sum\",\"aggregation_key\":\"amount\",\"code\":{\"$concat\":[\"pay-est-volume-\",{\"$expr\":\"inputs.run\"}]},\"event_code\":{\"$concat\":[\"pay_est_charge_\",{\"$expr\":\"inputs.run\"}]},\"name\":\"Card"
+                                                        "{\"aggregation\":\"sum\",\"aggregation_key\":\"amount\",\"code\":{\"$concat\":[\"pay-est-volume-\",{\"$expr\":\"inputs.run\"}]},\"counts_money\":true,\"event_code\":{\"$concat\":[\"pay_est_charge_\",{\"$expr\":\"inputs.run\"}]},\"name\":\"Card"
                                                             + " volume\"}",
                                                         ctx)),
                                         null,

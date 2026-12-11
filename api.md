@@ -220,6 +220,7 @@ the response body as received. The async client's pages have `nextPage()`, `forE
 | --- | --- | --- |
 | `CustomersPaymentMethodsListPage client.customers().paymentMethods().list(String idOrExternalId, [CustomersPaymentMethodsListOptions options])` | `GET /api/v2/customers/{id_or_external_id}/payment-methods` | [page](src/main/java/com/meteroid/api/CustomersPaymentMethodsListPage.java) of [`PaymentMethod`](src/main/java/com/meteroid/models/PaymentMethod.java), with the properties of [`PaymentMethodList`](src/main/java/com/meteroid/models/PaymentMethodList.java) |
 | `PaymentMethod client.customers().paymentMethods().retrieve(String idOrExternalId, String id)` | `GET /api/v2/customers/{id_or_external_id}/payment-methods/{id}` | [`PaymentMethod`](src/main/java/com/meteroid/models/PaymentMethod.java) |
+| `void client.customers().paymentMethods().delete(String idOrExternalId, String id)` | `DELETE /api/v2/customers/{id_or_external_id}/payment-methods/{id}` | nothing |
 
 ## Entitlements
 
