@@ -40,6 +40,10 @@ public final class UpdateMetric {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> breakdownBy = JsonField.missing();
 
+    @JsonProperty("counts_money")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<Boolean> countsMoney = JsonField.missing();
+
     @JsonProperty("description")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> description = JsonField.missing();
@@ -71,6 +75,7 @@ public final class UpdateMetric {
     private UpdateMetric(Builder builder) {
         this.attributedTo = builder.attributedTo;
         this.breakdownBy = builder.breakdownBy;
+        this.countsMoney = builder.countsMoney;
         this.description = builder.description;
         this.filters = builder.filters.map(Utils::copyList);
         this.name = builder.name;
@@ -98,6 +103,7 @@ public final class UpdateMetric {
         Builder builder = new Builder();
         builder.attributedTo = attributedTo;
         builder.breakdownBy = breakdownBy;
+        builder.countsMoney = countsMoney;
         builder.description = description;
         builder.filters = filters.map(Utils::mutableList);
         builder.name = name;
@@ -126,6 +132,15 @@ public final class UpdateMetric {
      */
     public Optional<String> breakdownBy() {
         return breakdownBy.asOptional();
+    }
+
+    /**
+     * Refused while a percentage or a price from events bills the metric.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<Boolean> countsMoney() {
+        return countsMoney.asOptional();
     }
 
     /**
@@ -212,6 +227,7 @@ public final class UpdateMetric {
         UpdateMetric that = (UpdateMetric) o;
         return Objects.equals(attributedTo, that.attributedTo)
                 && Objects.equals(breakdownBy, that.breakdownBy)
+                && Objects.equals(countsMoney, that.countsMoney)
                 && Objects.equals(description, that.description)
                 && Objects.equals(filters, that.filters)
                 && Objects.equals(name, that.name)
@@ -226,6 +242,7 @@ public final class UpdateMetric {
         return Objects.hash(
                 attributedTo,
                 breakdownBy,
+                countsMoney,
                 description,
                 filters,
                 name,
@@ -242,6 +259,8 @@ public final class UpdateMetric {
                 + attributedTo
                 + ", breakdownBy="
                 + breakdownBy
+                + ", countsMoney="
+                + countsMoney
                 + ", description="
                 + description
                 + ", filters="
@@ -263,6 +282,7 @@ public final class UpdateMetric {
     public static final class Builder {
         private JsonField<AttributedTo> attributedTo = JsonField.missing();
         private JsonField<String> breakdownBy = JsonField.missing();
+        private JsonField<Boolean> countsMoney = JsonField.missing();
         private JsonField<String> description = JsonField.missing();
         private JsonField<List<Filter>> filters = JsonField.missing();
         private JsonField<String> name = JsonField.missing();
@@ -294,6 +314,17 @@ public final class UpdateMetric {
          */
         public Builder breakdownBy(String breakdownBy) {
             this.breakdownBy = JsonField.ofNullable(breakdownBy);
+            return this;
+        }
+
+        /**
+         * Refused while a percentage or a price from events bills the metric.
+         *
+         * @param countsMoney the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder countsMoney(Boolean countsMoney) {
+            this.countsMoney = JsonField.ofNullable(countsMoney);
             return this;
         }
 

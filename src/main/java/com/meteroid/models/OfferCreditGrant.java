@@ -16,6 +16,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * Promotional credit, spendable for the window.
@@ -31,6 +32,9 @@ import java.util.Objects;
 public final class OfferCreditGrant {
     @JsonProperty("amount_decimal")
     private BigDecimal amountDecimal;
+
+    @JsonProperty("amounts_decimal")
+    private Map<String, BigDecimal> amountsDecimal;
 
     @JsonProperty("currency")
     private String currency;
@@ -53,6 +57,7 @@ public final class OfferCreditGrant {
 
     private OfferCreditGrant(Builder builder) {
         this.amountDecimal = builder.amountDecimal;
+        this.amountsDecimal = Utils.copyMap(builder.amountsDecimal);
         this.currency = builder.currency;
         this.id = builder.id;
         this.scope = builder.scope;
@@ -78,6 +83,7 @@ public final class OfferCreditGrant {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.amountDecimal = amountDecimal;
+        builder.amountsDecimal = Utils.mutableMap(amountsDecimal);
         builder.currency = currency;
         builder.id = id;
         builder.scope = scope;
@@ -97,8 +103,18 @@ public final class OfferCreditGrant {
     }
 
     /**
-     * ISO 4217. A subscription in another currency is not given it when the offer is its plan's
-     * asked by default, and refused it when the offer is named or given by a code.
+     * The amount in other currencies, by ISO 4217 code: a subscription in a currency with no amount
+     * is not given it.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Map<String, BigDecimal>> amountsDecimal() {
+        return Optional.ofNullable(amountsDecimal);
+    }
+
+    /**
+     * ISO 4217. A subscription in a currency with no amount is not given it when the offer is its
+     * plan's asked by default, and refused it when the offer is named or given by a code.
      *
      * @return the value, never null
      */
@@ -171,6 +187,7 @@ public final class OfferCreditGrant {
         }
         OfferCreditGrant that = (OfferCreditGrant) o;
         return Objects.equals(amountDecimal, that.amountDecimal)
+                && Objects.equals(amountsDecimal, that.amountsDecimal)
                 && Objects.equals(currency, that.currency)
                 && Objects.equals(id, that.id)
                 && Objects.equals(scope, that.scope)
@@ -181,7 +198,15 @@ public final class OfferCreditGrant {
 
     @Override
     public int hashCode() {
-        return Objects.hash(amountDecimal, currency, id, scope, type, window, additionalProperties);
+        return Objects.hash(
+                amountDecimal,
+                amountsDecimal,
+                currency,
+                id,
+                scope,
+                type,
+                window,
+                additionalProperties);
     }
 
     @Override
@@ -189,6 +214,8 @@ public final class OfferCreditGrant {
         return "OfferCreditGrant{"
                 + "amountDecimal="
                 + amountDecimal
+                + ", amountsDecimal="
+                + amountsDecimal
                 + ", currency="
                 + currency
                 + ", id="
@@ -207,6 +234,7 @@ public final class OfferCreditGrant {
     /** Builds {@link OfferCreditGrant}. */
     public static final class Builder {
         private BigDecimal amountDecimal;
+        private Map<String, BigDecimal> amountsDecimal;
         private String currency;
         private String id;
         private CreditScope scope;
@@ -228,8 +256,35 @@ public final class OfferCreditGrant {
         }
 
         /**
-         * ISO 4217. A subscription in another currency is not given it when the offer is its plan's
-         * asked by default, and refused it when the offer is named or given by a code.
+         * The amount in other currencies, by ISO 4217 code: a subscription in a currency with no
+         * amount is not given it.
+         *
+         * @param amountsDecimal the value
+         * @return this builder
+         */
+        public Builder amountsDecimal(Map<String, BigDecimal> amountsDecimal) {
+            this.amountsDecimal = Utils.mutableMap(amountsDecimal);
+            return this;
+        }
+
+        /**
+         * Puts an entry in {@code amounts_decimal}.
+         *
+         * @param key the key
+         * @param item the item
+         * @return this builder
+         */
+        public Builder putAmountsDecimalItem(String key, BigDecimal item) {
+            if (this.amountsDecimal == null) {
+                this.amountsDecimal = new LinkedHashMap<>();
+            }
+            this.amountsDecimal.put(key, item);
+            return this;
+        }
+
+        /**
+         * ISO 4217. A subscription in a currency with no amount is not given it when the offer is
+         * its plan's asked by default, and refused it when the offer is named or given by a code.
          *
          * @param currency the value
          * @return this builder

@@ -45,8 +45,7 @@ public final class CustomersPaymentMethods {
      * List a customer's payment methods
      *
      * <p>The instruments the customer saved and has not removed, newest first unless <code>
-     * order=asc</code>, paged by cursor. Read only: a customer adds one through checkout or the
-     * portal.
+     * order=asc</code>, paged by cursor. A customer adds one through checkout or the portal.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @return the page: the response body, its items and the way to the next pages
@@ -60,8 +59,7 @@ public final class CustomersPaymentMethods {
      * List a customer's payment methods
      *
      * <p>The instruments the customer saved and has not removed, newest first unless <code>
-     * order=asc</code>, paged by cursor. Read only: a customer adds one through checkout or the
-     * portal.
+     * order=asc</code>, paged by cursor. A customer adds one through checkout or the portal.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param options the optional parameters
@@ -76,8 +74,7 @@ public final class CustomersPaymentMethods {
      * List a customer's payment methods
      *
      * <p>The instruments the customer saved and has not removed, newest first unless <code>
-     * order=asc</code>, paged by cursor. Read only: a customer adds one through checkout or the
-     * portal.
+     * order=asc</code>, paged by cursor. A customer adds one through checkout or the portal.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
@@ -92,8 +89,7 @@ public final class CustomersPaymentMethods {
      * List a customer's payment methods
      *
      * <p>The instruments the customer saved and has not removed, newest first unless <code>
-     * order=asc</code>, paged by cursor. Read only: a customer adds one through checkout or the
-     * portal.
+     * order=asc</code>, paged by cursor. A customer adds one through checkout or the portal.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param options the optional parameters
@@ -231,6 +227,63 @@ public final class CustomersPaymentMethods {
                 .returning(PaymentMethod.class);
     }
 
+    /**
+     * Remove a customer's payment method
+     *
+     * <p>Detaches it at the payment provider, which can no longer charge it. When it was the
+     * default, the customer's newest usable method becomes the default. A subscription it paid
+     * falls back to the customer's other methods, or to dunning when none is left. Removing it
+     * again is a no-op.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param id the {@code id} path parameter
+     */
+    public void delete(final String idOrExternalId, final String id) {
+        delete(idOrExternalId, id, RequestOptions.none());
+    }
+
+    /**
+     * Remove a customer's payment method
+     *
+     * <p>Detaches it at the payment provider, which can no longer charge it. When it was the
+     * default, the customer's newest usable method becomes the default. A subscription it paid
+     * falls back to the customer's other methods, or to dunning when none is left. Removing it
+     * again is a no-op.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param id the {@code id} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     */
+    public void delete(
+            final String idOrExternalId, final String id, final RequestOptions requestOptions) {
+        exchangeDelete(idOrExternalId, id, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<Void> exchangeDelete(
+            final String idOrExternalId, final String id, final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrExternalId, "id_or_external_id");
+        Objects.requireNonNull(id, "id");
+        HttpUrl url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/customers")
+                        .addPathSegment(Utils.pathSegment("id_or_external_id", idOrExternalId))
+                        .addPathSegments("payment-methods")
+                        .addPathSegment(Utils.pathSegment("id", id))
+                        .build();
+        return client.call("DELETE", url)
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returningNothing();
+    }
+
     /** The operations, returning the status and headers along with the body. */
     public final class WithRawResponse {
         private WithRawResponse() {}
@@ -239,8 +292,7 @@ public final class CustomersPaymentMethods {
          * List a customer's payment methods
          *
          * <p>The instruments the customer saved and has not removed, newest first unless <code>
-         * order=asc</code>, paged by cursor. Read only: a customer adds one through checkout or the
-         * portal.
+         * order=asc</code>, paged by cursor. A customer adds one through checkout or the portal.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @return the status, headers and page
@@ -256,8 +308,7 @@ public final class CustomersPaymentMethods {
          * List a customer's payment methods
          *
          * <p>The instruments the customer saved and has not removed, newest first unless <code>
-         * order=asc</code>, paged by cursor. Read only: a customer adds one through checkout or the
-         * portal.
+         * order=asc</code>, paged by cursor. A customer adds one through checkout or the portal.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param options the optional parameters
@@ -272,8 +323,7 @@ public final class CustomersPaymentMethods {
          * List a customer's payment methods
          *
          * <p>The instruments the customer saved and has not removed, newest first unless <code>
-         * order=asc</code>, paged by cursor. Read only: a customer adds one through checkout or the
-         * portal.
+         * order=asc</code>, paged by cursor. A customer adds one through checkout or the portal.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param requestOptions headers, timeout and retries of this call
@@ -288,8 +338,7 @@ public final class CustomersPaymentMethods {
          * List a customer's payment methods
          *
          * <p>The instruments the customer saved and has not removed, newest first unless <code>
-         * order=asc</code>, paged by cursor. Read only: a customer adds one through checkout or the
-         * portal.
+         * order=asc</code>, paged by cursor. A customer adds one through checkout or the portal.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param options the optional parameters
@@ -331,6 +380,42 @@ public final class CustomersPaymentMethods {
                 final String idOrExternalId, final String id, final RequestOptions requestOptions) {
             return CustomersPaymentMethods.this
                     .exchangeRetrieve(idOrExternalId, id, requestOptions)
+                    .sendRaw();
+        }
+
+        /**
+         * Remove a customer's payment method
+         *
+         * <p>Detaches it at the payment provider, which can no longer charge it. When it was the
+         * default, the customer's newest usable method becomes the default. A subscription it paid
+         * falls back to the customer's other methods, or to dunning when none is left. Removing it
+         * again is a no-op.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param id the {@code id} path parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<Void> delete(final String idOrExternalId, final String id) {
+            return delete(idOrExternalId, id, RequestOptions.none());
+        }
+
+        /**
+         * Remove a customer's payment method
+         *
+         * <p>Detaches it at the payment provider, which can no longer charge it. When it was the
+         * default, the customer's newest usable method becomes the default. A subscription it paid
+         * falls back to the customer's other methods, or to dunning when none is left. Removing it
+         * again is a no-op.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param id the {@code id} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<Void> delete(
+                final String idOrExternalId, final String id, final RequestOptions requestOptions) {
+            return CustomersPaymentMethods.this
+                    .exchangeDelete(idOrExternalId, id, requestOptions)
                     .sendRaw();
         }
     }

@@ -34,6 +34,9 @@ public final class SubscriptionCreditGrant {
     @JsonProperty("amount_decimal")
     private BigDecimal amountDecimal;
 
+    @JsonProperty("amounts_decimal")
+    private Map<String, BigDecimal> amountsDecimal;
+
     @JsonProperty("applied_at")
     private OffsetDateTime appliedAt;
 
@@ -71,6 +74,7 @@ public final class SubscriptionCreditGrant {
 
     private SubscriptionCreditGrant(Builder builder) {
         this.amountDecimal = builder.amountDecimal;
+        this.amountsDecimal = Utils.copyMap(builder.amountsDecimal);
         this.appliedAt = builder.appliedAt;
         this.creditGrant = builder.creditGrant;
         this.currency = builder.currency;
@@ -101,6 +105,7 @@ public final class SubscriptionCreditGrant {
     public Builder toBuilder() {
         Builder builder = new Builder();
         builder.amountDecimal = amountDecimal;
+        builder.amountsDecimal = Utils.mutableMap(amountsDecimal);
         builder.appliedAt = appliedAt;
         builder.creditGrant = creditGrant;
         builder.currency = currency;
@@ -122,6 +127,16 @@ public final class SubscriptionCreditGrant {
      */
     public BigDecimal amountDecimal() {
         return Utils.required(amountDecimal, "amount_decimal");
+    }
+
+    /**
+     * The amount in other currencies, by ISO 4217 code: a subscription in a currency with no amount
+     * is not given it.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Map<String, BigDecimal>> amountsDecimal() {
+        return Optional.ofNullable(amountsDecimal);
     }
 
     /**
@@ -243,6 +258,7 @@ public final class SubscriptionCreditGrant {
         }
         SubscriptionCreditGrant that = (SubscriptionCreditGrant) o;
         return Objects.equals(amountDecimal, that.amountDecimal)
+                && Objects.equals(amountsDecimal, that.amountsDecimal)
                 && Objects.equals(appliedAt, that.appliedAt)
                 && Objects.equals(creditGrant, that.creditGrant)
                 && Objects.equals(currency, that.currency)
@@ -260,6 +276,7 @@ public final class SubscriptionCreditGrant {
     public int hashCode() {
         return Objects.hash(
                 amountDecimal,
+                amountsDecimal,
                 appliedAt,
                 creditGrant,
                 currency,
@@ -278,6 +295,8 @@ public final class SubscriptionCreditGrant {
         return "SubscriptionCreditGrant{"
                 + "amountDecimal="
                 + amountDecimal
+                + ", amountsDecimal="
+                + amountsDecimal
                 + ", appliedAt="
                 + appliedAt
                 + ", creditGrant="
@@ -306,6 +325,7 @@ public final class SubscriptionCreditGrant {
     /** Builds {@link SubscriptionCreditGrant}. */
     public static final class Builder {
         private BigDecimal amountDecimal;
+        private Map<String, BigDecimal> amountsDecimal;
         private OffsetDateTime appliedAt;
         private String creditGrant;
         private String currency;
@@ -328,6 +348,33 @@ public final class SubscriptionCreditGrant {
          */
         public Builder amountDecimal(BigDecimal amountDecimal) {
             this.amountDecimal = amountDecimal;
+            return this;
+        }
+
+        /**
+         * The amount in other currencies, by ISO 4217 code: a subscription in a currency with no
+         * amount is not given it.
+         *
+         * @param amountsDecimal the value
+         * @return this builder
+         */
+        public Builder amountsDecimal(Map<String, BigDecimal> amountsDecimal) {
+            this.amountsDecimal = Utils.mutableMap(amountsDecimal);
+            return this;
+        }
+
+        /**
+         * Puts an entry in {@code amounts_decimal}.
+         *
+         * @param key the key
+         * @param item the item
+         * @return this builder
+         */
+        public Builder putAmountsDecimalItem(String key, BigDecimal item) {
+            if (this.amountsDecimal == null) {
+                this.amountsDecimal = new LinkedHashMap<>();
+            }
+            this.amountsDecimal.put(key, item);
             return this;
         }
 
