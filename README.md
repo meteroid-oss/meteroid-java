@@ -8,14 +8,14 @@ This is the SDK of Meteroid's API v2 (`/api/v2`), from 1.0.0. The API v1 SDK is 
 
 <!-- x-release-please-start-version -->
 ```kotlin
-implementation("com.meteroid:meteroid:2.1.0")
+implementation("com.meteroid:meteroid:2.2.0")
 ```
 
 ```xml
 <dependency>
   <groupId>com.meteroid</groupId>
   <artifactId>meteroid</artifactId>
-  <version>2.1.0</version>
+  <version>2.2.0</version>
 </dependency>
 ```
 <!-- x-release-please-end -->
