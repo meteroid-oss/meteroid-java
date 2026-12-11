@@ -224,8 +224,7 @@ public final class Credits {
      * checkout_url</code> without one), <code>send_invoice</code> grants it once the invoice is
      * paid. Credit pays usage from when it takes effect: usage of a period that ended before it,
      * back-billed later, stays due (back-billed fixed fees are paid). An <code>Idempotency-Key
-     * </code> is required. A credit unit is sold once it has a <code>product</code> (<code>
-     * PATCH /api/v2/credit-units/{id_or_code}</code>).
+     * </code> is required. A credit unit is sold once it has a <code>product</code>.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param idempotencyKey the {@code Idempotency-Key} required parameter
@@ -246,8 +245,7 @@ public final class Credits {
      * checkout_url</code> without one), <code>send_invoice</code> grants it once the invoice is
      * paid. Credit pays usage from when it takes effect: usage of a period that ended before it,
      * back-billed later, stays due (back-billed fixed fees are paid). An <code>Idempotency-Key
-     * </code> is required. A credit unit is sold once it has a <code>product</code> (<code>
-     * PATCH /api/v2/credit-units/{id_or_code}</code>).
+     * </code> is required. A credit unit is sold once it has a <code>product</code>.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param idempotencyKey the {@code Idempotency-Key} required parameter
@@ -404,7 +402,7 @@ public final class Credits {
          * invoice is paid. Credit pays usage from when it takes effect: usage of a period that
          * ended before it, back-billed later, stays due (back-billed fixed fees are paid). An
          * <code>Idempotency-Key</code> is required. A credit unit is sold once it has a <code>
-         * product</code> (<code>PATCH /api/v2/credit-units/{id_or_code}</code>).
+         * product</code>.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param idempotencyKey the {@code Idempotency-Key} required parameter
@@ -426,7 +424,7 @@ public final class Credits {
          * invoice is paid. Credit pays usage from when it takes effect: usage of a period that
          * ended before it, back-billed later, stays due (back-billed fixed fees are paid). An
          * <code>Idempotency-Key</code> is required. A credit unit is sold once it has a <code>
-         * product</code> (<code>PATCH /api/v2/credit-units/{id_or_code}</code>).
+         * product</code>.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param idempotencyKey the {@code Idempotency-Key} required parameter

@@ -93,6 +93,9 @@ public final class DocumentLine {
     @JsonProperty("unit_price")
     private BigDecimal unitPrice;
 
+    @JsonProperty("unit_price_is_rate")
+    private Boolean unitPriceIsRate;
+
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
     private DocumentLine() {}
@@ -118,6 +121,7 @@ public final class DocumentLine {
         this.taxableAmount = builder.taxableAmount;
         this.total = builder.total;
         this.unitPrice = builder.unitPrice;
+        this.unitPriceIsRate = builder.unitPriceIsRate;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
@@ -157,6 +161,7 @@ public final class DocumentLine {
         builder.taxableAmount = taxableAmount;
         builder.total = total;
         builder.unitPrice = unitPrice;
+        builder.unitPriceIsRate = unitPriceIsRate;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
@@ -345,6 +350,16 @@ public final class DocumentLine {
     }
 
     /**
+     * <code>unit_price</code> is a rate of <code>quantity</code>, an amount of money: <code>0.029
+     * </code> bills 2.9% of it. Present on such a line only.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<Boolean> unitPriceIsRate() {
+        return Optional.ofNullable(unitPriceIsRate);
+    }
+
+    /**
      * Properties this version of the SDK does not know, kept as received and sent back.
      *
      * @return the properties by name, unmodifiable
@@ -392,6 +407,7 @@ public final class DocumentLine {
                 && Objects.equals(taxableAmount, that.taxableAmount)
                 && Objects.equals(total, that.total)
                 && Objects.equals(unitPrice, that.unitPrice)
+                && Objects.equals(unitPriceIsRate, that.unitPriceIsRate)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
@@ -418,6 +434,7 @@ public final class DocumentLine {
                 taxableAmount,
                 total,
                 unitPrice,
+                unitPriceIsRate,
                 additionalProperties);
     }
 
@@ -464,6 +481,8 @@ public final class DocumentLine {
                 + total
                 + ", unitPrice="
                 + unitPrice
+                + ", unitPriceIsRate="
+                + unitPriceIsRate
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
@@ -491,6 +510,7 @@ public final class DocumentLine {
         private Long taxableAmount;
         private Long total;
         private BigDecimal unitPrice;
+        private Boolean unitPriceIsRate;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
@@ -765,6 +785,18 @@ public final class DocumentLine {
          */
         public Builder unitPrice(BigDecimal unitPrice) {
             this.unitPrice = unitPrice;
+            return this;
+        }
+
+        /**
+         * <code>unit_price</code> is a rate of <code>quantity</code>, an amount of money: <code>
+         * 0.029</code> bills 2.9% of it. Present on such a line only.
+         *
+         * @param unitPriceIsRate the value
+         * @return this builder
+         */
+        public Builder unitPriceIsRate(Boolean unitPriceIsRate) {
+            this.unitPriceIsRate = unitPriceIsRate;
             return this;
         }
 

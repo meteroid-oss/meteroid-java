@@ -42,6 +42,8 @@ public final class FeatureRequestsAsync {
     /**
      * List feature requests
      *
+     * <p>Plan feature.
+     *
      * <p>Newest first unless <code>order=asc</code>; filter by status, customer or feature.
      *
      * @return the page, once received
@@ -52,6 +54,8 @@ public final class FeatureRequestsAsync {
 
     /**
      * List feature requests
+     *
+     * <p>Plan feature.
      *
      * <p>Newest first unless <code>order=asc</code>; filter by status, customer or feature.
      *
@@ -66,6 +70,8 @@ public final class FeatureRequestsAsync {
     /**
      * List feature requests
      *
+     * <p>Plan feature.
+     *
      * <p>Newest first unless <code>order=asc</code>; filter by status, customer or feature.
      *
      * @param requestOptions headers, timeout and retries of this call
@@ -78,6 +84,8 @@ public final class FeatureRequestsAsync {
 
     /**
      * List feature requests
+     *
+     * <p>Plan feature.
      *
      * <p>Newest first unless <code>order=asc</code>; filter by status, customer or feature.
      *
@@ -109,6 +117,8 @@ public final class FeatureRequestsAsync {
     /**
      * Create a feature request
      *
+     * <p>Plan feature.
+     *
      * <p>A customer asks for features (access, a trial with <code>trial_days</code>, or more of a
      * limit with <code>value</code>), a plan, an add-on or a product. It lands on the customer,
      * open, and sends <code>feature_request.created</code>.
@@ -124,6 +134,8 @@ public final class FeatureRequestsAsync {
 
     /**
      * Create a feature request
+     *
+     * <p>Plan feature.
      *
      * <p>A customer asks for features (access, a trial with <code>trial_days</code>, or more of a
      * limit with <code>value</code>), a plan, an add-on or a product. It lands on the customer,
@@ -142,6 +154,8 @@ public final class FeatureRequestsAsync {
     /**
      * Create a feature request
      *
+     * <p>Plan feature.
+     *
      * <p>A customer asks for features (access, a trial with <code>trial_days</code>, or more of a
      * limit with <code>value</code>), a plan, an add-on or a product. It lands on the customer,
      * open, and sends <code>feature_request.created</code>.
@@ -157,6 +171,8 @@ public final class FeatureRequestsAsync {
 
     /**
      * Create a feature request
+     *
+     * <p>Plan feature.
      *
      * <p>A customer asks for features (access, a trial with <code>trial_days</code>, or more of a
      * limit with <code>value</code>), a plan, an add-on or a product. It lands on the customer,
@@ -177,6 +193,8 @@ public final class FeatureRequestsAsync {
     /**
      * Get a feature request
      *
+     * <p>Plan feature.
+     *
      * @param id the {@code id} path parameter
      * @return the response body, once received
      */
@@ -186,6 +204,8 @@ public final class FeatureRequestsAsync {
 
     /**
      * Get a feature request
+     *
+     * <p>Plan feature.
      *
      * @param id the {@code id} path parameter
      * @param requestOptions headers, timeout and retries of this call
@@ -198,6 +218,8 @@ public final class FeatureRequestsAsync {
 
     /**
      * Accept a feature request
+     *
+     * <p>Plan feature.
      *
      * <p>Grants a customer override per feature in <code>grants</code> (every feature as asked when
      * left out) and sends <code>feature_request.resolved</code>. The customer is emailed only with
@@ -219,6 +241,8 @@ public final class FeatureRequestsAsync {
     /**
      * Accept a feature request
      *
+     * <p>Plan feature.
+     *
      * <p>Grants a customer override per feature in <code>grants</code> (every feature as asked when
      * left out) and sends <code>feature_request.resolved</code>. The customer is emailed only with
      * <code>notify_customer</code>.
@@ -237,6 +261,8 @@ public final class FeatureRequestsAsync {
 
     /**
      * Accept a feature request
+     *
+     * <p>Plan feature.
      *
      * <p>Grants a customer override per feature in <code>grants</code> (every feature as asked when
      * left out) and sends <code>feature_request.resolved</code>. The customer is emailed only with
@@ -257,6 +283,8 @@ public final class FeatureRequestsAsync {
 
     /**
      * Accept a feature request
+     *
+     * <p>Plan feature.
      *
      * <p>Grants a customer override per feature in <code>grants</code> (every feature as asked when
      * left out) and sends <code>feature_request.resolved</code>. The customer is emailed only with
@@ -279,6 +307,8 @@ public final class FeatureRequestsAsync {
     /**
      * Decline a feature request
      *
+     * <p>Plan feature.
+     *
      * <p>Sends <code>feature_request.resolved</code>. The customer is emailed only with <code>
      * notify_customer</code>.
      *
@@ -298,6 +328,8 @@ public final class FeatureRequestsAsync {
     /**
      * Decline a feature request
      *
+     * <p>Plan feature.
+     *
      * <p>Sends <code>feature_request.resolved</code>. The customer is emailed only with <code>
      * notify_customer</code>.
      *
@@ -315,6 +347,8 @@ public final class FeatureRequestsAsync {
 
     /**
      * Decline a feature request
+     *
+     * <p>Plan feature.
      *
      * <p>Sends <code>feature_request.resolved</code>. The customer is emailed only with <code>
      * notify_customer</code>.
@@ -334,6 +368,8 @@ public final class FeatureRequestsAsync {
 
     /**
      * Decline a feature request
+     *
+     * <p>Plan feature.
      *
      * <p>Sends <code>feature_request.resolved</code>. The customer is emailed only with <code>
      * notify_customer</code>.
@@ -359,6 +395,8 @@ public final class FeatureRequestsAsync {
         /**
          * List feature requests
          *
+         * <p>Plan feature.
+         *
          * <p>Newest first unless <code>order=asc</code>; filter by status, customer or feature.
          *
          * @return the status, headers and page, once received
@@ -369,6 +407,8 @@ public final class FeatureRequestsAsync {
 
         /**
          * List feature requests
+         *
+         * <p>Plan feature.
          *
          * <p>Newest first unless <code>order=asc</code>; filter by status, customer or feature.
          *
@@ -383,6 +423,8 @@ public final class FeatureRequestsAsync {
         /**
          * List feature requests
          *
+         * <p>Plan feature.
+         *
          * <p>Newest first unless <code>order=asc</code>; filter by status, customer or feature.
          *
          * @param requestOptions headers, timeout and retries of this call
@@ -395,6 +437,8 @@ public final class FeatureRequestsAsync {
 
         /**
          * List feature requests
+         *
+         * <p>Plan feature.
          *
          * <p>Newest first unless <code>order=asc</code>; filter by status, customer or feature.
          *
@@ -417,6 +461,8 @@ public final class FeatureRequestsAsync {
         /**
          * Create a feature request
          *
+         * <p>Plan feature.
+         *
          * <p>A customer asks for features (access, a trial with <code>trial_days</code>, or more of
          * a limit with <code>value</code>), a plan, an add-on or a product. It lands on the
          * customer, open, and sends <code>feature_request.created</code>.
@@ -435,6 +481,8 @@ public final class FeatureRequestsAsync {
         /**
          * Create a feature request
          *
+         * <p>Plan feature.
+         *
          * <p>A customer asks for features (access, a trial with <code>trial_days</code>, or more of
          * a limit with <code>value</code>), a plan, an add-on or a product. It lands on the
          * customer, open, and sends <code>feature_request.created</code>.
@@ -451,6 +499,8 @@ public final class FeatureRequestsAsync {
 
         /**
          * Create a feature request
+         *
+         * <p>Plan feature.
          *
          * <p>A customer asks for features (access, a trial with <code>trial_days</code>, or more of
          * a limit with <code>value</code>), a plan, an add-on or a product. It lands on the
@@ -469,6 +519,8 @@ public final class FeatureRequestsAsync {
 
         /**
          * Create a feature request
+         *
+         * <p>Plan feature.
          *
          * <p>A customer asks for features (access, a trial with <code>trial_days</code>, or more of
          * a limit with <code>value</code>), a plan, an add-on or a product. It lands on the
@@ -490,6 +542,8 @@ public final class FeatureRequestsAsync {
         /**
          * Get a feature request
          *
+         * <p>Plan feature.
+         *
          * @param id the {@code id} path parameter
          * @return the status, headers and body, once received
          */
@@ -499,6 +553,8 @@ public final class FeatureRequestsAsync {
 
         /**
          * Get a feature request
+         *
+         * <p>Plan feature.
          *
          * @param id the {@code id} path parameter
          * @param requestOptions headers, timeout and retries of this call
@@ -511,6 +567,8 @@ public final class FeatureRequestsAsync {
 
         /**
          * Accept a feature request
+         *
+         * <p>Plan feature.
          *
          * <p>Grants a customer override per feature in <code>grants</code> (every feature as asked
          * when left out) and sends <code>feature_request.resolved</code>. The customer is emailed
@@ -532,6 +590,8 @@ public final class FeatureRequestsAsync {
         /**
          * Accept a feature request
          *
+         * <p>Plan feature.
+         *
          * <p>Grants a customer override per feature in <code>grants</code> (every feature as asked
          * when left out) and sends <code>feature_request.resolved</code>. The customer is emailed
          * only with <code>notify_customer</code>.
@@ -550,6 +610,8 @@ public final class FeatureRequestsAsync {
 
         /**
          * Accept a feature request
+         *
+         * <p>Plan feature.
          *
          * <p>Grants a customer override per feature in <code>grants</code> (every feature as asked
          * when left out) and sends <code>feature_request.resolved</code>. The customer is emailed
@@ -570,6 +632,8 @@ public final class FeatureRequestsAsync {
 
         /**
          * Accept a feature request
+         *
+         * <p>Plan feature.
          *
          * <p>Grants a customer override per feature in <code>grants</code> (every feature as asked
          * when left out) and sends <code>feature_request.resolved</code>. The customer is emailed
@@ -593,6 +657,8 @@ public final class FeatureRequestsAsync {
         /**
          * Decline a feature request
          *
+         * <p>Plan feature.
+         *
          * <p>Sends <code>feature_request.resolved</code>. The customer is emailed only with <code>
          * notify_customer</code>.
          *
@@ -612,6 +678,8 @@ public final class FeatureRequestsAsync {
         /**
          * Decline a feature request
          *
+         * <p>Plan feature.
+         *
          * <p>Sends <code>feature_request.resolved</code>. The customer is emailed only with <code>
          * notify_customer</code>.
          *
@@ -629,6 +697,8 @@ public final class FeatureRequestsAsync {
 
         /**
          * Decline a feature request
+         *
+         * <p>Plan feature.
          *
          * <p>Sends <code>feature_request.resolved</code>. The customer is emailed only with <code>
          * notify_customer</code>.
@@ -651,6 +721,8 @@ public final class FeatureRequestsAsync {
 
         /**
          * Decline a feature request
+         *
+         * <p>Plan feature.
          *
          * <p>Sends <code>feature_request.resolved</code>. The customer is emailed only with <code>
          * notify_customer</code>.

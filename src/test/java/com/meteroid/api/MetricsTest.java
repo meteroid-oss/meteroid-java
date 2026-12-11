@@ -15,7 +15,7 @@ class MetricsTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"data\":[{\"aggregation\":\"mean\",\"archived\":true,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"counts_money\":true,\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_83\"},\"filters\":[{\"op\":\"not_equal\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_67\",\"name\":\"sample\"}],\"has_more\":true,\"next_cursor\":\"sample\"}");
+                        "{\"data\":[{\"aggregation\":\"mean\",\"archived\":true,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"created_at\":\"2023-12-31T23:59:59.999-05:30\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_83\"},\"filters\":[{\"op\":\"not_equal\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_67\",\"measures\":\"money\",\"name\":\"sample\"}],\"has_more\":true,\"next_cursor\":\"sample\"}");
         mock.client.metrics().list();
         assertEquals(List.of("GET /api/v2/metrics"), mock.requests);
     }
@@ -26,7 +26,7 @@ class MetricsTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"aggregation\":\"max\",\"archived\":false,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"counts_money\":false,\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_8\"},\"filters\":[{\"op\":\"not_in\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_31\",\"name\":\"sample\"}");
+                        "{\"aggregation\":\"max\",\"archived\":true,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_8\"},\"filters\":[{\"op\":\"not_in\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_31\",\"measures\":\"money\",\"name\":\"sample\"}");
         mock.client
                 .metrics()
                 .create(
@@ -42,7 +42,7 @@ class MetricsTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"aggregation\":\"max\",\"archived\":false,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"counts_money\":false,\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_8\"},\"filters\":[{\"op\":\"not_in\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_31\",\"name\":\"sample\"}");
+                        "{\"aggregation\":\"max\",\"archived\":true,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_8\"},\"filters\":[{\"op\":\"not_in\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_31\",\"measures\":\"money\",\"name\":\"sample\"}");
         mock.client.metrics().retrieve("id_or_code");
         assertEquals(List.of("GET /api/v2/metrics/id_or_code"), mock.requests);
     }
@@ -53,7 +53,7 @@ class MetricsTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"aggregation\":\"max\",\"archived\":false,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"counts_money\":false,\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_8\"},\"filters\":[{\"op\":\"not_in\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_31\",\"name\":\"sample\"}");
+                        "{\"aggregation\":\"max\",\"archived\":true,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_8\"},\"filters\":[{\"op\":\"not_in\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_31\",\"measures\":\"money\",\"name\":\"sample\"}");
         mock.client
                 .metrics()
                 .update(
@@ -68,7 +68,7 @@ class MetricsTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"aggregation\":\"max\",\"archived\":false,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"counts_money\":false,\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_8\"},\"filters\":[{\"op\":\"not_in\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_31\",\"name\":\"sample\"}");
+                        "{\"aggregation\":\"max\",\"archived\":true,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_8\"},\"filters\":[{\"op\":\"not_in\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_31\",\"measures\":\"money\",\"name\":\"sample\"}");
         mock.client.metrics().archive("id_or_code");
         assertEquals(List.of("POST /api/v2/metrics/id_or_code/archive"), mock.requests);
     }
@@ -96,7 +96,7 @@ class MetricsTest {
                 new PerseidMock(
                         200,
                         "application/json",
-                        "{\"aggregation\":\"max\",\"archived\":false,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"counts_money\":false,\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_8\"},\"filters\":[{\"op\":\"not_in\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_31\",\"name\":\"sample\"}");
+                        "{\"aggregation\":\"max\",\"archived\":true,\"attributed_to\":{\"type\":\"customer\"},\"code\":\"sample\",\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"event_code\":\"sample\",\"family\":{\"code\":\"sample\",\"id\":\"product_family_id_8\"},\"filters\":[{\"op\":\"not_in\",\"property\":\"sample\",\"values\":[\"sample\"]}],\"id\":\"billable_metric_id_31\",\"measures\":\"money\",\"name\":\"sample\"}");
         mock.client.metrics().unarchive("id_or_code");
         assertEquals(List.of("POST /api/v2/metrics/id_or_code/unarchive"), mock.requests);
     }

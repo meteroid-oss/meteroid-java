@@ -39,6 +39,9 @@ public final class Metric {
     @JsonProperty("aggregation_key")
     private String aggregationKey;
 
+    @JsonProperty("amounts_in")
+    private AmountsIn amountsIn;
+
     @JsonProperty("archived")
     private Boolean archived;
 
@@ -50,9 +53,6 @@ public final class Metric {
 
     @JsonProperty("code")
     private String code;
-
-    @JsonProperty("counts_money")
-    private Boolean countsMoney;
 
     @JsonProperty("created_at")
     private OffsetDateTime createdAt;
@@ -74,6 +74,9 @@ public final class Metric {
 
     @JsonProperty("id")
     private String id;
+
+    @JsonProperty("measures")
+    private MetricMeasure measures;
 
     @JsonProperty("name")
     private String name;
@@ -97,11 +100,11 @@ public final class Metric {
     private Metric(Builder builder) {
         this.aggregation = builder.aggregation;
         this.aggregationKey = builder.aggregationKey;
+        this.amountsIn = builder.amountsIn;
         this.archived = builder.archived;
         this.attributedTo = builder.attributedTo;
         this.breakdownBy = builder.breakdownBy;
         this.code = builder.code;
-        this.countsMoney = builder.countsMoney;
         this.createdAt = builder.createdAt;
         this.description = builder.description;
         this.eventCode = builder.eventCode;
@@ -109,6 +112,7 @@ public final class Metric {
         this.filters = Utils.copyList(builder.filters);
         this.groupBy = builder.groupBy;
         this.id = builder.id;
+        this.measures = builder.measures;
         this.name = builder.name;
         this.product = builder.product;
         this.unitConversion = builder.unitConversion;
@@ -135,11 +139,11 @@ public final class Metric {
         Builder builder = new Builder();
         builder.aggregation = aggregation;
         builder.aggregationKey = aggregationKey;
+        builder.amountsIn = amountsIn;
         builder.archived = archived;
         builder.attributedTo = attributedTo;
         builder.breakdownBy = breakdownBy;
         builder.code = code;
-        builder.countsMoney = countsMoney;
         builder.createdAt = createdAt;
         builder.description = description;
         builder.eventCode = eventCode;
@@ -147,6 +151,7 @@ public final class Metric {
         builder.filters = Utils.mutableList(filters);
         builder.groupBy = groupBy;
         builder.id = id;
+        builder.measures = measures;
         builder.name = name;
         builder.product = product;
         builder.unitConversion = unitConversion;
@@ -172,6 +177,15 @@ public final class Metric {
      */
     public Optional<String> aggregationKey() {
         return Optional.ofNullable(aggregationKey);
+    }
+
+    /**
+     * For a metric of money only.
+     *
+     * @return the value, empty when unset
+     */
+    public Optional<AmountsIn> amountsIn() {
+        return Optional.ofNullable(amountsIn);
     }
 
     /**
@@ -208,16 +222,6 @@ public final class Metric {
      */
     public String code() {
         return Utils.required(code, "code");
-    }
-
-    /**
-     * Its usage is an amount of money in the subscription's currency: in whole units, or in cents
-     * with a unit conversion factor of 100. Required to bill it as a percentage.
-     *
-     * @return the value, never null
-     */
-    public Boolean countsMoney() {
-        return Utils.required(countsMoney, "counts_money");
     }
 
     /**
@@ -281,6 +285,15 @@ public final class Metric {
      */
     public String id() {
         return Utils.required(id, "id");
+    }
+
+    /**
+     * The {@code measures} property.
+     *
+     * @return the value, never null
+     */
+    public MetricMeasure measures() {
+        return Utils.required(measures, "measures");
     }
 
     /**
@@ -358,11 +371,11 @@ public final class Metric {
         Metric that = (Metric) o;
         return Objects.equals(aggregation, that.aggregation)
                 && Objects.equals(aggregationKey, that.aggregationKey)
+                && Objects.equals(amountsIn, that.amountsIn)
                 && Objects.equals(archived, that.archived)
                 && Objects.equals(attributedTo, that.attributedTo)
                 && Objects.equals(breakdownBy, that.breakdownBy)
                 && Objects.equals(code, that.code)
-                && Objects.equals(countsMoney, that.countsMoney)
                 && Objects.equals(createdAt, that.createdAt)
                 && Objects.equals(description, that.description)
                 && Objects.equals(eventCode, that.eventCode)
@@ -370,6 +383,7 @@ public final class Metric {
                 && Objects.equals(filters, that.filters)
                 && Objects.equals(groupBy, that.groupBy)
                 && Objects.equals(id, that.id)
+                && Objects.equals(measures, that.measures)
                 && Objects.equals(name, that.name)
                 && Objects.equals(product, that.product)
                 && Objects.equals(unitConversion, that.unitConversion)
@@ -383,11 +397,11 @@ public final class Metric {
         return Objects.hash(
                 aggregation,
                 aggregationKey,
+                amountsIn,
                 archived,
                 attributedTo,
                 breakdownBy,
                 code,
-                countsMoney,
                 createdAt,
                 description,
                 eventCode,
@@ -395,6 +409,7 @@ public final class Metric {
                 filters,
                 groupBy,
                 id,
+                measures,
                 name,
                 product,
                 unitConversion,
@@ -410,6 +425,8 @@ public final class Metric {
                 + aggregation
                 + ", aggregationKey="
                 + aggregationKey
+                + ", amountsIn="
+                + amountsIn
                 + ", archived="
                 + archived
                 + ", attributedTo="
@@ -418,8 +435,6 @@ public final class Metric {
                 + breakdownBy
                 + ", code="
                 + code
-                + ", countsMoney="
-                + countsMoney
                 + ", createdAt="
                 + createdAt
                 + ", description="
@@ -434,6 +449,8 @@ public final class Metric {
                 + groupBy
                 + ", id="
                 + id
+                + ", measures="
+                + measures
                 + ", name="
                 + name
                 + ", product="
@@ -453,11 +470,11 @@ public final class Metric {
     public static final class Builder {
         private Aggregation aggregation;
         private String aggregationKey;
+        private AmountsIn amountsIn;
         private Boolean archived;
         private AttributedTo attributedTo;
         private String breakdownBy;
         private String code;
-        private Boolean countsMoney;
         private OffsetDateTime createdAt;
         private String description;
         private String eventCode;
@@ -465,6 +482,7 @@ public final class Metric {
         private List<Filter> filters;
         private String groupBy;
         private String id;
+        private MetricMeasure measures;
         private String name;
         private ProductRef product;
         private UnitConversion unitConversion;
@@ -504,6 +522,27 @@ public final class Metric {
         public Builder aggregationKey(String aggregationKey) {
             this.aggregationKey = aggregationKey;
             return this;
+        }
+
+        /**
+         * For a metric of money only.
+         *
+         * @param amountsIn the value
+         * @return this builder
+         */
+        public Builder amountsIn(AmountsIn amountsIn) {
+            this.amountsIn = amountsIn;
+            return this;
+        }
+
+        /**
+         * For a metric of money only.
+         *
+         * @param amountsIn the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder amountsIn(String amountsIn) {
+            return amountsIn(AmountsIn.of(amountsIn));
         }
 
         /**
@@ -547,18 +586,6 @@ public final class Metric {
          */
         public Builder code(String code) {
             this.code = code;
-            return this;
-        }
-
-        /**
-         * Its usage is an amount of money in the subscription's currency: in whole units, or in
-         * cents with a unit conversion factor of 100. Required to bill it as a percentage.
-         *
-         * @param countsMoney the value
-         * @return this builder
-         */
-        public Builder countsMoney(Boolean countsMoney) {
-            this.countsMoney = countsMoney;
             return this;
         }
 
@@ -651,6 +678,27 @@ public final class Metric {
         public Builder id(String id) {
             this.id = id;
             return this;
+        }
+
+        /**
+         * The {@code measures} property.
+         *
+         * @param measures the value
+         * @return this builder
+         */
+        public Builder measures(MetricMeasure measures) {
+            this.measures = measures;
+            return this;
+        }
+
+        /**
+         * The {@code measures} property.
+         *
+         * @param measures the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder measures(String measures) {
+            return measures(MetricMeasure.of(measures));
         }
 
         /**
@@ -753,12 +801,12 @@ public final class Metric {
             Utils.checkRequired(archived, "archived");
             Utils.checkRequired(attributedTo, "attributed_to");
             Utils.checkRequired(code, "code");
-            Utils.checkRequired(countsMoney, "counts_money");
             Utils.checkRequired(createdAt, "created_at");
             Utils.checkRequired(eventCode, "event_code");
             Utils.checkRequired(family, "family");
             Utils.checkRequired(filters, "filters");
             Utils.checkRequired(id, "id");
+            Utils.checkRequired(measures, "measures");
             Utils.checkRequired(name, "name");
             return new Metric(this);
         }

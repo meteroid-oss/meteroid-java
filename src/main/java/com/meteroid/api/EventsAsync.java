@@ -140,6 +140,8 @@ public final class EventsAsync {
     /**
      * Ingest Segment events
      *
+     * <p>Plan feature.
+     *
      * <p>For Segment's Webhooks (Actions) destination: one <code>track</code> event or up to 4,000,
      * the body 1 MB at most. <code>messageId</code> is the <code>event_id</code>, <code>event
      * </code> the code, and the customer the alias in <code>context.groupId</code> (or <code>
@@ -161,6 +163,8 @@ public final class EventsAsync {
 
     /**
      * Ingest Segment events
+     *
+     * <p>Plan feature.
      *
      * <p>For Segment's Webhooks (Actions) destination: one <code>track</code> event or up to 4,000,
      * the body 1 MB at most. <code>messageId</code> is the <code>event_id</code>, <code>event
@@ -185,6 +189,8 @@ public final class EventsAsync {
     /**
      * Ingest Segment events
      *
+     * <p>Plan feature.
+     *
      * <p>For Segment's Webhooks (Actions) destination: one <code>track</code> event or up to 4,000,
      * the body 1 MB at most. <code>messageId</code> is the <code>event_id</code>, <code>event
      * </code> the code, and the customer the alias in <code>context.groupId</code> (or <code>
@@ -206,6 +212,8 @@ public final class EventsAsync {
 
     /**
      * Ingest Segment events
+     *
+     * <p>Plan feature.
      *
      * <p>For Segment's Webhooks (Actions) destination: one <code>track</code> event or up to 4,000,
      * the body 1 MB at most. <code>messageId</code> is the <code>event_id</code>, <code>event
@@ -502,6 +510,8 @@ public final class EventsAsync {
         /**
          * Ingest Segment events
          *
+         * <p>Plan feature.
+         *
          * <p>For Segment's Webhooks (Actions) destination: one <code>track</code> event or up to
          * 4,000, the body 1 MB at most. <code>messageId</code> is the <code>event_id</code>, <code>
          * event</code> the code, and the customer the alias in <code>context.groupId</code> (or
@@ -524,6 +534,8 @@ public final class EventsAsync {
 
         /**
          * Ingest Segment events
+         *
+         * <p>Plan feature.
          *
          * <p>For Segment's Webhooks (Actions) destination: one <code>track</code> event or up to
          * 4,000, the body 1 MB at most. <code>messageId</code> is the <code>event_id</code>, <code>
@@ -549,6 +561,8 @@ public final class EventsAsync {
         /**
          * Ingest Segment events
          *
+         * <p>Plan feature.
+         *
          * <p>For Segment's Webhooks (Actions) destination: one <code>track</code> event or up to
          * 4,000, the body 1 MB at most. <code>messageId</code> is the <code>event_id</code>, <code>
          * event</code> the code, and the customer the alias in <code>context.groupId</code> (or
@@ -573,6 +587,8 @@ public final class EventsAsync {
 
         /**
          * Ingest Segment events
+         *
+         * <p>Plan feature.
          *
          * <p>For Segment's Webhooks (Actions) destination: one <code>track</code> event or up to
          * 4,000, the body 1 MB at most. <code>messageId</code> is the <code>event_id</code>, <code>

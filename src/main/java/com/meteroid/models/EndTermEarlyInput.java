@@ -9,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.meteroid.internal.JsonField;
 import com.meteroid.internal.Utils;
 
 import java.util.Collections;
@@ -28,7 +29,7 @@ import java.util.Optional;
         getterVisibility = Visibility.NONE,
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
-public final class EndTermEarly {
+public final class EndTermEarlyInput {
     @JsonProperty("reason")
     private String reason;
 
@@ -38,19 +39,24 @@ public final class EndTermEarly {
     @JsonProperty("waive_charges")
     private Boolean waiveCharges;
 
+    @JsonProperty("when")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<When> when = JsonField.missing();
+
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
-    private EndTermEarly() {}
+    private EndTermEarlyInput() {}
 
-    private EndTermEarly(Builder builder) {
+    private EndTermEarlyInput(Builder builder) {
         this.reason = builder.reason;
         this.refundUnused = builder.refundUnused;
         this.waiveCharges = builder.waiveCharges;
+        this.when = builder.when;
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
     /**
-     * A builder of {@code EndTermEarly}.
+     * A builder of {@code EndTermEarlyInput}.
      *
      * @return a new builder
      */
@@ -68,12 +74,14 @@ public final class EndTermEarly {
         builder.reason = reason;
         builder.refundUnused = refundUnused;
         builder.waiveCharges = waiveCharges;
+        builder.when = when;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * Why the term ends early, 1 to 500 characters.
+     * Why the term ends early, 1 to 500 characters; kept with the cancellation and recorded on the
+     * subscription's activity.
      *
      * @return the value, never null
      */
@@ -99,6 +107,16 @@ public final class EndTermEarly {
      */
     public Optional<Boolean> waiveCharges() {
         return Optional.ofNullable(waiveCharges);
+    }
+
+    /**
+     * Required: <code>immediate</code>, <code>period_end</code> or <code>date</code>, as a
+     * cancellation's.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<When> when() {
+        return when.asOptional();
     }
 
     /**
@@ -128,43 +146,48 @@ public final class EndTermEarly {
         if (o == null || getClass() != o.getClass()) {
             return false;
         }
-        EndTermEarly that = (EndTermEarly) o;
+        EndTermEarlyInput that = (EndTermEarlyInput) o;
         return Objects.equals(reason, that.reason)
                 && Objects.equals(refundUnused, that.refundUnused)
                 && Objects.equals(waiveCharges, that.waiveCharges)
+                && Objects.equals(when, that.when)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(reason, refundUnused, waiveCharges, additionalProperties);
+        return Objects.hash(reason, refundUnused, waiveCharges, when, additionalProperties);
     }
 
     @Override
     public String toString() {
-        return "EndTermEarly{"
+        return "EndTermEarlyInput{"
                 + "reason="
                 + reason
                 + ", refundUnused="
                 + refundUnused
                 + ", waiveCharges="
                 + waiveCharges
+                + ", when="
+                + when
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
     }
 
-    /** Builds {@link EndTermEarly}. */
+    /** Builds {@link EndTermEarlyInput}. */
     public static final class Builder {
         private String reason;
         private Boolean refundUnused;
         private Boolean waiveCharges;
+        private JsonField<When> when = JsonField.missing();
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * Why the term ends early, 1 to 500 characters.
+         * Why the term ends early, 1 to 500 characters; kept with the cancellation and recorded on
+         * the subscription's activity.
          *
          * @param reason the value
          * @return this builder
@@ -195,6 +218,18 @@ public final class EndTermEarly {
          */
         public Builder waiveCharges(Boolean waiveCharges) {
             this.waiveCharges = waiveCharges;
+            return this;
+        }
+
+        /**
+         * Required: <code>immediate</code>, <code>period_end</code> or <code>date</code>, as a
+         * cancellation's.
+         *
+         * @param when the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder when(When when) {
+            this.when = JsonField.ofNullable(when);
             return this;
         }
 
@@ -233,26 +268,26 @@ public final class EndTermEarly {
         }
 
         /**
-         * The {@code EndTermEarly}.
+         * The {@code EndTermEarlyInput}.
          *
          * @return the immutable value
          * @throws IllegalStateException when a required property is not set
          */
-        public EndTermEarly build() {
+        public EndTermEarlyInput build() {
             Utils.checkRequired(reason, "reason");
-            return new EndTermEarly(this);
+            return new EndTermEarlyInput(this);
         }
     }
 
     /**
-     * Parse {@code json} as {@code EndTermEarly}.
+     * Parse {@code json} as {@code EndTermEarlyInput}.
      *
      * @param json the JSON text
      * @return the value
      * @throws com.meteroid.exceptions.InvalidDataException if it is not valid JSON of this shape
      */
-    public static EndTermEarly fromJson(String json) {
-        return Utils.parse(json, EndTermEarly.class);
+    public static EndTermEarlyInput fromJson(String json) {
+        return Utils.parse(json, EndTermEarlyInput.class);
     }
 
     /**

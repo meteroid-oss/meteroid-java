@@ -304,6 +304,10 @@ public final class EventType implements ToQueryParam {
     public static final EventType SUBSCRIPTION_RENEWAL_UPCOMING =
             new EventType("subscription.renewal_upcoming", Value.SUBSCRIPTION_RENEWAL_UPCOMING);
 
+    /** The value {@code "invoice.finalize_failed"}. */
+    public static final EventType INVOICE_FINALIZE_FAILED =
+            new EventType("invoice.finalize_failed", Value.INVOICE_FINALIZE_FAILED);
+
     /** The value {@code "entitlement.override_ending_soon"}. */
     public static final EventType ENTITLEMENT_OVERRIDE_ENDING_SOON =
             new EventType(
@@ -437,6 +441,7 @@ public final class EventType implements ToQueryParam {
                     Map.entry("feature_request.resolved", FEATURE_REQUEST_RESOLVED),
                     Map.entry("alert.triggered", ALERT_TRIGGERED),
                     Map.entry("subscription.renewal_upcoming", SUBSCRIPTION_RENEWAL_UPCOMING),
+                    Map.entry("invoice.finalize_failed", INVOICE_FINALIZE_FAILED),
                     Map.entry("entitlement.override_ending_soon", ENTITLEMENT_OVERRIDE_ENDING_SOON),
                     Map.entry("entitlement.override_ended", ENTITLEMENT_OVERRIDE_ENDED),
                     Map.entry("subscription.trial_ending_soon", SUBSCRIPTION_TRIAL_ENDING_SOON),
@@ -681,6 +686,8 @@ public final class EventType implements ToQueryParam {
         ALERT_TRIGGERED,
         /** The {@code SUBSCRIPTION_RENEWAL_UPCOMING} constant. */
         SUBSCRIPTION_RENEWAL_UPCOMING,
+        /** The {@code INVOICE_FINALIZE_FAILED} constant. */
+        INVOICE_FINALIZE_FAILED,
         /** The {@code ENTITLEMENT_OVERRIDE_ENDING_SOON} constant. */
         ENTITLEMENT_OVERRIDE_ENDING_SOON,
         /** The {@code ENTITLEMENT_OVERRIDE_ENDED} constant. */
@@ -851,6 +858,8 @@ public final class EventType implements ToQueryParam {
         ALERT_TRIGGERED,
         /** The {@code SUBSCRIPTION_RENEWAL_UPCOMING} constant. */
         SUBSCRIPTION_RENEWAL_UPCOMING,
+        /** The {@code INVOICE_FINALIZE_FAILED} constant. */
+        INVOICE_FINALIZE_FAILED,
         /** The {@code ENTITLEMENT_OVERRIDE_ENDING_SOON} constant. */
         ENTITLEMENT_OVERRIDE_ENDING_SOON,
         /** The {@code ENTITLEMENT_OVERRIDE_ENDED} constant. */

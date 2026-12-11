@@ -30,10 +30,6 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class CancelSubscription {
-    @JsonProperty("end_term_early")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<EndTermEarly> endTermEarly = JsonField.missing();
-
     @JsonProperty("reason")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> reason = JsonField.missing();
@@ -47,7 +43,6 @@ public final class CancelSubscription {
     private CancelSubscription() {}
 
     private CancelSubscription(Builder builder) {
-        this.endTermEarly = builder.endTermEarly;
         this.reason = builder.reason;
         this.when = builder.when;
         this.additionalProperties.putAll(builder.additionalProperties);
@@ -69,7 +64,6 @@ public final class CancelSubscription {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.endTermEarly = endTermEarly;
         builder.reason = reason;
         builder.when = when;
         builder.additionalProperties.putAll(additionalProperties);
@@ -77,20 +71,7 @@ public final class CancelSubscription {
     }
 
     /**
-     * Ends the contract term early: a cancellation dated before the first day its term lets the
-     * subscription end, which a lock-in (<code>at_term_end</code>) refuses without it (<code>409
-     * </code>). Recorded with its reason on the subscription's activity. Refused when the term lets
-     * the subscription end then (<code>422</code>).
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<EndTermEarly> endTermEarly() {
-        return endTermEarly.asOptional();
-    }
-
-    /**
-     * Why it is cancelled, kept with the cancellation; blank reads as none (<code>end_term_early
-     * </code>'s reason then).
+     * Why it is cancelled, kept with the cancellation; blank reads as none.
      *
      * @return the value, empty when unset or null
      */
@@ -136,23 +117,20 @@ public final class CancelSubscription {
             return false;
         }
         CancelSubscription that = (CancelSubscription) o;
-        return Objects.equals(endTermEarly, that.endTermEarly)
-                && Objects.equals(reason, that.reason)
+        return Objects.equals(reason, that.reason)
                 && Objects.equals(when, that.when)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(endTermEarly, reason, when, additionalProperties);
+        return Objects.hash(reason, when, additionalProperties);
     }
 
     @Override
     public String toString() {
         return "CancelSubscription{"
-                + "endTermEarly="
-                + endTermEarly
-                + ", reason="
+                + "reason="
                 + reason
                 + ", when="
                 + when
@@ -163,7 +141,6 @@ public final class CancelSubscription {
 
     /** Builds {@link CancelSubscription}. */
     public static final class Builder {
-        private JsonField<EndTermEarly> endTermEarly = JsonField.missing();
         private JsonField<String> reason = JsonField.missing();
         private JsonField<When> when = JsonField.missing();
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
@@ -171,22 +148,7 @@ public final class CancelSubscription {
         private Builder() {}
 
         /**
-         * Ends the contract term early: a cancellation dated before the first day its term lets the
-         * subscription end, which a lock-in (<code>at_term_end</code>) refuses without it (<code>
-         * 409</code>). Recorded with its reason on the subscription's activity. Refused when the
-         * term lets the subscription end then (<code>422</code>).
-         *
-         * @param endTermEarly the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder endTermEarly(EndTermEarly endTermEarly) {
-            this.endTermEarly = JsonField.ofNullable(endTermEarly);
-            return this;
-        }
-
-        /**
-         * Why it is cancelled, kept with the cancellation; blank reads as none (<code>
-         * end_term_early</code>'s reason then).
+         * Why it is cancelled, kept with the cancellation; blank reads as none.
          *
          * @param reason the value, null to send an explicit {@code null}
          * @return this builder

@@ -68,7 +68,7 @@ public final class UsageAsync {
      *
      * <p>Its usage of each live metric (or of <code>metric</code>) over <code>[from, to)</code>,
      * across its subscriptions, split by the metric's dimensions; 366 days at most. Counts towards
-     * the usage cost reads' rate limit.
+     * the usage reads' rate limit.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param from the {@code from} required parameter
@@ -90,7 +90,7 @@ public final class UsageAsync {
      *
      * <p>Its usage of each live metric (or of <code>metric</code>) over <code>[from, to)</code>,
      * across its subscriptions, split by the metric's dimensions; 366 days at most. Counts towards
-     * the usage cost reads' rate limit.
+     * the usage reads' rate limit.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param from the {@code from} required parameter
@@ -111,7 +111,7 @@ public final class UsageAsync {
      *
      * <p>Its usage of each live metric (or of <code>metric</code>) over <code>[from, to)</code>,
      * across its subscriptions, split by the metric's dimensions; 366 days at most. Counts towards
-     * the usage cost reads' rate limit.
+     * the usage reads' rate limit.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param from the {@code from} required parameter
@@ -133,7 +133,7 @@ public final class UsageAsync {
      *
      * <p>Its usage of each live metric (or of <code>metric</code>) over <code>[from, to)</code>,
      * across its subscriptions, split by the metric's dimensions; 366 days at most. Counts towards
-     * the usage cost reads' rate limit.
+     * the usage reads' rate limit.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param from the {@code from} required parameter
@@ -303,6 +303,8 @@ public final class UsageAsync {
     /**
      * Estimate an event's fee
      *
+     * <p>Plan feature.
+     *
      * <p>What the event would add to the subscription's next invoice if ingested now, given this
      * period's usage; nothing is written. With tiers, volumes or packages, it is what the period's
      * price gains with the event. Before discounts, credits and tax. Counts towards the usage
@@ -319,6 +321,8 @@ public final class UsageAsync {
 
     /**
      * Estimate an event's fee
+     *
+     * <p>Plan feature.
      *
      * <p>What the event would add to the subscription's next invoice if ingested now, given this
      * period's usage; nothing is written. With tiers, volumes or packages, it is what the period's
@@ -341,7 +345,7 @@ public final class UsageAsync {
      * Get the usage summary
      *
      * <p>The tenant's usage of each live metric (or of <code>metric</code>) over <code>[from, to)
-     * </code>, all customers together; 366 days at most. Counts towards the usage cost reads' rate
+     * </code>, all customers together; 366 days at most. Counts towards the usage reads' rate
      * limit.
      *
      * @param from the {@code from} required parameter
@@ -356,7 +360,7 @@ public final class UsageAsync {
      * Get the usage summary
      *
      * <p>The tenant's usage of each live metric (or of <code>metric</code>) over <code>[from, to)
-     * </code>, all customers together; 366 days at most. Counts towards the usage cost reads' rate
+     * </code>, all customers together; 366 days at most. Counts towards the usage reads' rate
      * limit.
      *
      * @param from the {@code from} required parameter
@@ -373,7 +377,7 @@ public final class UsageAsync {
      * Get the usage summary
      *
      * <p>The tenant's usage of each live metric (or of <code>metric</code>) over <code>[from, to)
-     * </code>, all customers together; 366 days at most. Counts towards the usage cost reads' rate
+     * </code>, all customers together; 366 days at most. Counts towards the usage reads' rate
      * limit.
      *
      * @param from the {@code from} required parameter
@@ -390,7 +394,7 @@ public final class UsageAsync {
      * Get the usage summary
      *
      * <p>The tenant's usage of each live metric (or of <code>metric</code>) over <code>[from, to)
-     * </code>, all customers together; 366 days at most. Counts towards the usage cost reads' rate
+     * </code>, all customers together; 366 days at most. Counts towards the usage reads' rate
      * limit.
      *
      * @param from the {@code from} required parameter
@@ -434,7 +438,7 @@ public final class UsageAsync {
          *
          * <p>Its usage of each live metric (or of <code>metric</code>) over <code>[from, to)</code>
          * , across its subscriptions, split by the metric's dimensions; 366 days at most. Counts
-         * towards the usage cost reads' rate limit.
+         * towards the usage reads' rate limit.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param from the {@code from} required parameter
@@ -456,7 +460,7 @@ public final class UsageAsync {
          *
          * <p>Its usage of each live metric (or of <code>metric</code>) over <code>[from, to)</code>
          * , across its subscriptions, split by the metric's dimensions; 366 days at most. Counts
-         * towards the usage cost reads' rate limit.
+         * towards the usage reads' rate limit.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param from the {@code from} required parameter
@@ -477,7 +481,7 @@ public final class UsageAsync {
          *
          * <p>Its usage of each live metric (or of <code>metric</code>) over <code>[from, to)</code>
          * , across its subscriptions, split by the metric's dimensions; 366 days at most. Counts
-         * towards the usage cost reads' rate limit.
+         * towards the usage reads' rate limit.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param from the {@code from} required parameter
@@ -503,7 +507,7 @@ public final class UsageAsync {
          *
          * <p>Its usage of each live metric (or of <code>metric</code>) over <code>[from, to)</code>
          * , across its subscriptions, split by the metric's dimensions; 366 days at most. Counts
-         * towards the usage cost reads' rate limit.
+         * towards the usage reads' rate limit.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param from the {@code from} required parameter
@@ -678,6 +682,8 @@ public final class UsageAsync {
         /**
          * Estimate an event's fee
          *
+         * <p>Plan feature.
+         *
          * <p>What the event would add to the subscription's next invoice if ingested now, given
          * this period's usage; nothing is written. With tiers, volumes or packages, it is what the
          * period's price gains with the event. Before discounts, credits and tax. Counts towards
@@ -694,6 +700,8 @@ public final class UsageAsync {
 
         /**
          * Estimate an event's fee
+         *
+         * <p>Plan feature.
          *
          * <p>What the event would add to the subscription's next invoice if ingested now, given
          * this period's usage; nothing is written. With tiers, volumes or packages, it is what the
@@ -718,7 +726,7 @@ public final class UsageAsync {
          *
          * <p>The tenant's usage of each live metric (or of <code>metric</code>) over <code>
          * [from, to)</code>, all customers together; 366 days at most. Counts towards the usage
-         * cost reads' rate limit.
+         * reads' rate limit.
          *
          * @param from the {@code from} required parameter
          * @param to the {@code to} required parameter
@@ -735,7 +743,7 @@ public final class UsageAsync {
          *
          * <p>The tenant's usage of each live metric (or of <code>metric</code>) over <code>
          * [from, to)</code>, all customers together; 366 days at most. Counts towards the usage
-         * cost reads' rate limit.
+         * reads' rate limit.
          *
          * @param from the {@code from} required parameter
          * @param to the {@code to} required parameter
@@ -752,7 +760,7 @@ public final class UsageAsync {
          *
          * <p>The tenant's usage of each live metric (or of <code>metric</code>) over <code>
          * [from, to)</code>, all customers together; 366 days at most. Counts towards the usage
-         * cost reads' rate limit.
+         * reads' rate limit.
          *
          * @param from the {@code from} required parameter
          * @param to the {@code to} required parameter
@@ -769,7 +777,7 @@ public final class UsageAsync {
          *
          * <p>The tenant's usage of each live metric (or of <code>metric</code>) over <code>
          * [from, to)</code>, all customers together; 366 days at most. Counts towards the usage
-         * cost reads' rate limit.
+         * reads' rate limit.
          *
          * @param from the {@code from} required parameter
          * @param to the {@code to} required parameter
