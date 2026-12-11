@@ -31,11 +31,11 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class CardLevels {
-    @JsonProperty("counts_money")
-    private Boolean countsMoney;
-
     @JsonProperty("levels")
     private List<CardLevel> levels;
+
+    @JsonProperty("measures")
+    private MetricMeasure measures;
 
     @JsonProperty("metric_name")
     private String metricName;
@@ -57,8 +57,8 @@ public final class CardLevels {
     private CardLevels() {}
 
     private CardLevels(Builder builder) {
-        this.countsMoney = builder.countsMoney;
         this.levels = Utils.copyList(builder.levels);
+        this.measures = builder.measures;
         this.metricName = builder.metricName;
         this.more = builder.more;
         this.name = builder.name;
@@ -83,8 +83,8 @@ public final class CardLevels {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.countsMoney = countsMoney;
         builder.levels = Utils.mutableList(levels);
+        builder.measures = measures;
         builder.metricName = metricName;
         builder.more = more;
         builder.name = name;
@@ -95,22 +95,22 @@ public final class CardLevels {
     }
 
     /**
-     * Its metric counts money: a level is an amount in the page's currency, its overage rate a
-     * share of the amount past it.
-     *
-     * @return the value, never null
-     */
-    public Boolean countsMoney() {
-        return Utils.required(countsMoney, "counts_money");
-    }
-
-    /**
      * By the usage they include, smallest first.
      *
      * @return the value, never null
      */
     public List<CardLevel> levels() {
         return Utils.required(levels, "levels");
+    }
+
+    /**
+     * What its metric measures: for money, a level is an amount in the page's currency and its
+     * overage rate a share of the amount past it.
+     *
+     * @return the value, never null
+     */
+    public MetricMeasure measures() {
+        return Utils.required(measures, "measures");
     }
 
     /**
@@ -187,8 +187,8 @@ public final class CardLevels {
             return false;
         }
         CardLevels that = (CardLevels) o;
-        return Objects.equals(countsMoney, that.countsMoney)
-                && Objects.equals(levels, that.levels)
+        return Objects.equals(levels, that.levels)
+                && Objects.equals(measures, that.measures)
                 && Objects.equals(metricName, that.metricName)
                 && Objects.equals(more, that.more)
                 && Objects.equals(name, that.name)
@@ -200,8 +200,8 @@ public final class CardLevels {
     @Override
     public int hashCode() {
         return Objects.hash(
-                countsMoney,
                 levels,
+                measures,
                 metricName,
                 more,
                 name,
@@ -213,10 +213,10 @@ public final class CardLevels {
     @Override
     public String toString() {
         return "CardLevels{"
-                + "countsMoney="
-                + countsMoney
-                + ", levels="
+                + "levels="
                 + levels
+                + ", measures="
+                + measures
                 + ", metricName="
                 + metricName
                 + ", more="
@@ -234,8 +234,8 @@ public final class CardLevels {
 
     /** Builds {@link CardLevels}. */
     public static final class Builder {
-        private Boolean countsMoney;
         private List<CardLevel> levels;
+        private MetricMeasure measures;
         private String metricName;
         private LevelsMore more;
         private String name;
@@ -244,18 +244,6 @@ public final class CardLevels {
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
-
-        /**
-         * Its metric counts money: a level is an amount in the page's currency, its overage rate a
-         * share of the amount past it.
-         *
-         * @param countsMoney the value
-         * @return this builder
-         */
-        public Builder countsMoney(Boolean countsMoney) {
-            this.countsMoney = countsMoney;
-            return this;
-        }
 
         /**
          * By the usage they include, smallest first.
@@ -280,6 +268,29 @@ public final class CardLevels {
             }
             this.levels.add(item);
             return this;
+        }
+
+        /**
+         * What its metric measures: for money, a level is an amount in the page's currency and its
+         * overage rate a share of the amount past it.
+         *
+         * @param measures the value
+         * @return this builder
+         */
+        public Builder measures(MetricMeasure measures) {
+            this.measures = measures;
+            return this;
+        }
+
+        /**
+         * What its metric measures: for money, a level is an amount in the page's currency and its
+         * overage rate a share of the amount past it.
+         *
+         * @param measures the value, known to this version of the SDK or not
+         * @return this builder
+         */
+        public Builder measures(String measures) {
+            return measures(MetricMeasure.of(measures));
         }
 
         /**
@@ -379,8 +390,8 @@ public final class CardLevels {
          * @throws IllegalStateException when a required property is not set
          */
         public CardLevels build() {
-            Utils.checkRequired(countsMoney, "counts_money");
             Utils.checkRequired(levels, "levels");
+            Utils.checkRequired(measures, "measures");
             Utils.checkRequired(name, "name");
             return new CardLevels(this);
         }

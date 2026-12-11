@@ -38,6 +38,8 @@ public final class Subscriptions {
 
     private final SubscriptionsCoupons coupons;
 
+    private final SubscriptionsEndTermEarly endTermEarly;
+
     private final SubscriptionsLevels levels;
 
     private final SubscriptionsPhases phases;
@@ -62,6 +64,8 @@ public final class Subscriptions {
         this.amendments = new SubscriptionsAmendments(client);
 
         this.coupons = new SubscriptionsCoupons(client);
+
+        this.endTermEarly = new SubscriptionsEndTermEarly(client);
 
         this.levels = new SubscriptionsLevels(client);
 
@@ -101,6 +105,15 @@ public final class Subscriptions {
      */
     public SubscriptionsCoupons coupons() {
         return coupons;
+    }
+
+    /**
+     * The {@code end_term_early} operations.
+     *
+     * @return the operations
+     */
+    public SubscriptionsEndTermEarly endTermEarly() {
+        return endTermEarly;
     }
 
     /**
@@ -555,9 +568,8 @@ public final class Subscriptions {
      * end). An immediate cancellation answers the final invoice and its credit note. A new
      * cancellation replaces a scheduled one; <code>POST …/cancel/revoke</code> revokes it. An ended
      * subscription is refused (<code>409</code>). Dated before the day its contract term lets it
-     * end, a lock-in refuses it (<code>409</code>) unless <code>end_term_early</code> gives the
-     * reason; a term with an early-termination fee bills it on the final invoice and keeps the
-     * period billed in advance.
+     * end, a lock-in refuses it (<code>409</code>); a term with an early-termination fee bills it
+     * on the final invoice and keeps the period billed in advance.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param idempotencyKey the {@code Idempotency-Key} required parameter
@@ -577,9 +589,8 @@ public final class Subscriptions {
      * end). An immediate cancellation answers the final invoice and its credit note. A new
      * cancellation replaces a scheduled one; <code>POST …/cancel/revoke</code> revokes it. An ended
      * subscription is refused (<code>409</code>). Dated before the day its contract term lets it
-     * end, a lock-in refuses it (<code>409</code>) unless <code>end_term_early</code> gives the
-     * reason; a term with an early-termination fee bills it on the final invoice and keeps the
-     * period billed in advance.
+     * end, a lock-in refuses it (<code>409</code>); a term with an early-termination fee bills it
+     * on the final invoice and keeps the period billed in advance.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param idempotencyKey the {@code Idempotency-Key} required parameter
@@ -638,8 +649,7 @@ public final class Subscriptions {
      * in advance after it, each as the facts with the ending laid over them price it. One that
      * cannot be priced is left out and named in <code>missing</code> (<code>incomplete: true</code>
      * ). A cancellation ending its contract term early reads what that bills (<code>
-     * early_termination</code>), its fee and the milestones it bills on the final invoice; with
-     * <code>end_term_early</code>, as the operator ends it.
+     * early_termination</code>), its fee and the milestones it bills on the final invoice.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param cancelSubscription the request body
@@ -658,8 +668,7 @@ public final class Subscriptions {
      * in advance after it, each as the facts with the ending laid over them price it. One that
      * cannot be priced is left out and named in <code>missing</code> (<code>incomplete: true</code>
      * ). A cancellation ending its contract term early reads what that bills (<code>
-     * early_termination</code>), its fee and the milestones it bills on the final invoice; with
-     * <code>end_term_early</code>, as the operator ends it.
+     * early_termination</code>), its fee and the milestones it bills on the final invoice.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param cancelSubscription the request body
@@ -1093,6 +1102,15 @@ public final class Subscriptions {
         }
 
         /**
+         * The {@code end_term_early} operations.
+         *
+         * @return the operations
+         */
+        public SubscriptionsEndTermEarly.WithRawResponse endTermEarly() {
+            return Subscriptions.this.endTermEarly.withRawResponse();
+        }
+
+        /**
          * The {@code levels} operations.
          *
          * @return the operations
@@ -1363,9 +1381,9 @@ public final class Subscriptions {
          * subscription's end). An immediate cancellation answers the final invoice and its credit
          * note. A new cancellation replaces a scheduled one; <code>POST …/cancel/revoke</code>
          * revokes it. An ended subscription is refused (<code>409</code>). Dated before the day its
-         * contract term lets it end, a lock-in refuses it (<code>409</code>) unless <code>
-         * end_term_early</code> gives the reason; a term with an early-termination fee bills it on
-         * the final invoice and keeps the period billed in advance.
+         * contract term lets it end, a lock-in refuses it (<code>409</code>); a term with an
+         * early-termination fee bills it on the final invoice and keeps the period billed in
+         * advance.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param idempotencyKey the {@code Idempotency-Key} required parameter
@@ -1386,9 +1404,9 @@ public final class Subscriptions {
          * subscription's end). An immediate cancellation answers the final invoice and its credit
          * note. A new cancellation replaces a scheduled one; <code>POST …/cancel/revoke</code>
          * revokes it. An ended subscription is refused (<code>409</code>). Dated before the day its
-         * contract term lets it end, a lock-in refuses it (<code>409</code>) unless <code>
-         * end_term_early</code> gives the reason; a term with an early-termination fee bills it on
-         * the final invoice and keeps the period billed in advance.
+         * contract term lets it end, a lock-in refuses it (<code>409</code>); a term with an
+         * early-termination fee bills it on the final invoice and keeps the period billed in
+         * advance.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param idempotencyKey the {@code Idempotency-Key} required parameter
@@ -1416,7 +1434,7 @@ public final class Subscriptions {
          * it. One that cannot be priced is left out and named in <code>missing</code> (<code>
          * incomplete: true</code>). A cancellation ending its contract term early reads what that
          * bills (<code>early_termination</code>), its fee and the milestones it bills on the final
-         * invoice; with <code>end_term_early</code>, as the operator ends it.
+         * invoice.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param cancelSubscription the request body
@@ -1436,7 +1454,7 @@ public final class Subscriptions {
          * it. One that cannot be priced is left out and named in <code>missing</code> (<code>
          * incomplete: true</code>). A cancellation ending its contract term early reads what that
          * bills (<code>early_termination</code>), its fee and the milestones it bills on the final
-         * invoice; with <code>end_term_early</code>, as the operator ends it.
+         * invoice.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param cancelSubscription the request body

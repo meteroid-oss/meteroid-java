@@ -1,0 +1,318 @@
+// this file is @generated
+package com.meteroid.api;
+
+import com.meteroid.ApiResponse;
+import com.meteroid.RequestOptions;
+import com.meteroid.models.ChangePreview;
+import com.meteroid.models.ChangeResult;
+import com.meteroid.models.EndTermEarlyInput;
+
+import java.util.concurrent.CompletableFuture;
+
+/**
+ * The {@code subscriptions.end_term_early} operations, without blocking: each method returns a
+ * {@link CompletableFuture}. Obtained from {@code client.async()}.
+ */
+public final class SubscriptionsEndTermEarlyAsync {
+    private final SubscriptionsEndTermEarly sync;
+    private final WithRawResponse withRawResponse;
+
+    /**
+     * The operations, sending through {@code sync}.
+     *
+     * @param sync the blocking operations
+     */
+    public SubscriptionsEndTermEarlyAsync(SubscriptionsEndTermEarly sync) {
+        this.sync = sync;
+        this.withRawResponse = new WithRawResponse();
+    }
+
+    /**
+     * The same operations, returning the status and headers along with the body.
+     *
+     * @return the operations
+     */
+    public WithRawResponse withRawResponse() {
+        return withRawResponse;
+    }
+
+    /**
+     * End a term early
+     *
+     * <p>Plan feature.
+     *
+     * <p>Cancels the subscription on a date its contract term does not let it end yet, giving the
+     * reason. A term with an early-termination fee bills it on the final invoice, unless <code>
+     * waive_charges</code>. Refused when the term lets the subscription end then (<code>422</code>
+     * ): cancel it with <code>POST …/cancel</code>. An <code>Idempotency-Key</code> is required.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param endTermEarlyInput the request body
+     * @return the response body, once received
+     */
+    public CompletableFuture<ChangeResult> create(
+            final String idOrExternalId, final EndTermEarlyInput endTermEarlyInput) {
+        return create(
+                idOrExternalId,
+                endTermEarlyInput,
+                SubscriptionsEndTermEarlyCreateOptions.none(),
+                RequestOptions.none());
+    }
+
+    /**
+     * End a term early
+     *
+     * <p>Plan feature.
+     *
+     * <p>Cancels the subscription on a date its contract term does not let it end yet, giving the
+     * reason. A term with an early-termination fee bills it on the final invoice, unless <code>
+     * waive_charges</code>. Refused when the term lets the subscription end then (<code>422</code>
+     * ): cancel it with <code>POST …/cancel</code>. An <code>Idempotency-Key</code> is required.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param endTermEarlyInput the request body
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<ChangeResult> create(
+            final String idOrExternalId,
+            final EndTermEarlyInput endTermEarlyInput,
+            final SubscriptionsEndTermEarlyCreateOptions options) {
+        return create(idOrExternalId, endTermEarlyInput, options, RequestOptions.none());
+    }
+
+    /**
+     * End a term early
+     *
+     * <p>Plan feature.
+     *
+     * <p>Cancels the subscription on a date its contract term does not let it end yet, giving the
+     * reason. A term with an early-termination fee bills it on the final invoice, unless <code>
+     * waive_charges</code>. Refused when the term lets the subscription end then (<code>422</code>
+     * ): cancel it with <code>POST …/cancel</code>. An <code>Idempotency-Key</code> is required.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param endTermEarlyInput the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<ChangeResult> create(
+            final String idOrExternalId,
+            final EndTermEarlyInput endTermEarlyInput,
+            final RequestOptions requestOptions) {
+        return create(
+                idOrExternalId,
+                endTermEarlyInput,
+                SubscriptionsEndTermEarlyCreateOptions.none(),
+                requestOptions);
+    }
+
+    /**
+     * End a term early
+     *
+     * <p>Plan feature.
+     *
+     * <p>Cancels the subscription on a date its contract term does not let it end yet, giving the
+     * reason. A term with an early-termination fee bills it on the final invoice, unless <code>
+     * waive_charges</code>. Refused when the term lets the subscription end then (<code>422</code>
+     * ): cancel it with <code>POST …/cancel</code>. An <code>Idempotency-Key</code> is required.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param endTermEarlyInput the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<ChangeResult> create(
+            final String idOrExternalId,
+            final EndTermEarlyInput endTermEarlyInput,
+            final SubscriptionsEndTermEarlyCreateOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeCreate(idOrExternalId, endTermEarlyInput, options, requestOptions)
+                .sendAsync();
+    }
+
+    /**
+     * Preview ending a term early
+     *
+     * <p>Plan feature.
+     *
+     * <p>What <code>POST …/end-term-early</code> would issue, as <code>POST …/cancel/preview</code>
+     * reads a cancellation: the final invoice and credit note, and what ending the term early bills
+     * (<code>early_termination</code>).
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param endTermEarlyInput the request body
+     * @return the response body, once received
+     */
+    public CompletableFuture<ChangePreview> preview(
+            final String idOrExternalId, final EndTermEarlyInput endTermEarlyInput) {
+        return preview(idOrExternalId, endTermEarlyInput, RequestOptions.none());
+    }
+
+    /**
+     * Preview ending a term early
+     *
+     * <p>Plan feature.
+     *
+     * <p>What <code>POST …/end-term-early</code> would issue, as <code>POST …/cancel/preview</code>
+     * reads a cancellation: the final invoice and credit note, and what ending the term early bills
+     * (<code>early_termination</code>).
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param endTermEarlyInput the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<ChangePreview> preview(
+            final String idOrExternalId,
+            final EndTermEarlyInput endTermEarlyInput,
+            final RequestOptions requestOptions) {
+        return sync.exchangePreview(idOrExternalId, endTermEarlyInput, requestOptions).sendAsync();
+    }
+
+    /** The operations, returning the status and headers along with the body. */
+    public final class WithRawResponse {
+        private WithRawResponse() {}
+
+        /**
+         * End a term early
+         *
+         * <p>Plan feature.
+         *
+         * <p>Cancels the subscription on a date its contract term does not let it end yet, giving
+         * the reason. A term with an early-termination fee bills it on the final invoice, unless
+         * <code>waive_charges</code>. Refused when the term lets the subscription end then (<code>
+         * 422</code>): cancel it with <code>POST …/cancel</code>. An <code>Idempotency-Key</code>
+         * is required.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param endTermEarlyInput the request body
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<ChangeResult>> create(
+                final String idOrExternalId, final EndTermEarlyInput endTermEarlyInput) {
+            return create(
+                    idOrExternalId,
+                    endTermEarlyInput,
+                    SubscriptionsEndTermEarlyCreateOptions.none(),
+                    RequestOptions.none());
+        }
+
+        /**
+         * End a term early
+         *
+         * <p>Plan feature.
+         *
+         * <p>Cancels the subscription on a date its contract term does not let it end yet, giving
+         * the reason. A term with an early-termination fee bills it on the final invoice, unless
+         * <code>waive_charges</code>. Refused when the term lets the subscription end then (<code>
+         * 422</code>): cancel it with <code>POST …/cancel</code>. An <code>Idempotency-Key</code>
+         * is required.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param endTermEarlyInput the request body
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<ChangeResult>> create(
+                final String idOrExternalId,
+                final EndTermEarlyInput endTermEarlyInput,
+                final SubscriptionsEndTermEarlyCreateOptions options) {
+            return create(idOrExternalId, endTermEarlyInput, options, RequestOptions.none());
+        }
+
+        /**
+         * End a term early
+         *
+         * <p>Plan feature.
+         *
+         * <p>Cancels the subscription on a date its contract term does not let it end yet, giving
+         * the reason. A term with an early-termination fee bills it on the final invoice, unless
+         * <code>waive_charges</code>. Refused when the term lets the subscription end then (<code>
+         * 422</code>): cancel it with <code>POST …/cancel</code>. An <code>Idempotency-Key</code>
+         * is required.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param endTermEarlyInput the request body
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<ChangeResult>> create(
+                final String idOrExternalId,
+                final EndTermEarlyInput endTermEarlyInput,
+                final RequestOptions requestOptions) {
+            return create(
+                    idOrExternalId,
+                    endTermEarlyInput,
+                    SubscriptionsEndTermEarlyCreateOptions.none(),
+                    requestOptions);
+        }
+
+        /**
+         * End a term early
+         *
+         * <p>Plan feature.
+         *
+         * <p>Cancels the subscription on a date its contract term does not let it end yet, giving
+         * the reason. A term with an early-termination fee bills it on the final invoice, unless
+         * <code>waive_charges</code>. Refused when the term lets the subscription end then (<code>
+         * 422</code>): cancel it with <code>POST …/cancel</code>. An <code>Idempotency-Key</code>
+         * is required.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param endTermEarlyInput the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<ChangeResult>> create(
+                final String idOrExternalId,
+                final EndTermEarlyInput endTermEarlyInput,
+                final SubscriptionsEndTermEarlyCreateOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeCreate(idOrExternalId, endTermEarlyInput, options, requestOptions)
+                    .sendRawAsync();
+        }
+
+        /**
+         * Preview ending a term early
+         *
+         * <p>Plan feature.
+         *
+         * <p>What <code>POST …/end-term-early</code> would issue, as <code>POST …/cancel/preview
+         * </code> reads a cancellation: the final invoice and credit note, and what ending the term
+         * early bills (<code>early_termination</code>).
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param endTermEarlyInput the request body
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<ChangePreview>> preview(
+                final String idOrExternalId, final EndTermEarlyInput endTermEarlyInput) {
+            return preview(idOrExternalId, endTermEarlyInput, RequestOptions.none());
+        }
+
+        /**
+         * Preview ending a term early
+         *
+         * <p>Plan feature.
+         *
+         * <p>What <code>POST …/end-term-early</code> would issue, as <code>POST …/cancel/preview
+         * </code> reads a cancellation: the final invoice and credit note, and what ending the term
+         * early bills (<code>early_termination</code>).
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param endTermEarlyInput the request body
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<ChangePreview>> preview(
+                final String idOrExternalId,
+                final EndTermEarlyInput endTermEarlyInput,
+                final RequestOptions requestOptions) {
+            return sync.exchangePreview(idOrExternalId, endTermEarlyInput, requestOptions)
+                    .sendRawAsync();
+        }
+    }
+}

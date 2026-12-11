@@ -100,6 +100,8 @@ public final class PlansDraftAsync {
     /**
      * Set the draft's phase template
      *
+     * <p>Plan feature.
+     *
      * <p>The phases a subscription to the version follows from its billing start, unless its
      * creation states its own (<code>phases</code> on <code>POST /subscriptions</code>): replaced
      * whole, <code>[]</code> removes them. Each phase starts <code>offset_months</code> after the
@@ -122,6 +124,8 @@ public final class PlansDraftAsync {
 
     /**
      * Set the draft's phase template
+     *
+     * <p>Plan feature.
      *
      * <p>The phases a subscription to the version follows from its billing start, unless its
      * creation states its own (<code>phases</code> on <code>POST /subscriptions</code>): replaced
@@ -210,6 +214,8 @@ public final class PlansDraftAsync {
     /**
      * Set the draft's default term
      *
+     * <p>Plan feature.
+     *
      * <p>The contract term a subscription to the version signs, unless its creation states its own
      * (<code>term</code> on <code>POST /subscriptions</code>): its length and renewal a whole
      * number of every period the version's charges bill on, its notice shorter than the term. The
@@ -226,6 +232,8 @@ public final class PlansDraftAsync {
 
     /**
      * Set the draft's default term
+     *
+     * <p>Plan feature.
      *
      * <p>The contract term a subscription to the version signs, unless its creation states its own
      * (<code>term</code> on <code>POST /subscriptions</code>): its length and renewal a whole
@@ -246,6 +254,8 @@ public final class PlansDraftAsync {
     /**
      * Remove the draft's default term
      *
+     * <p>Plan feature.
+     *
      * <p>Subscriptions to the version then run until cancelled, unless their creation states a
      * term.
      *
@@ -258,6 +268,8 @@ public final class PlansDraftAsync {
 
     /**
      * Remove the draft's default term
+     *
+     * <p>Plan feature.
      *
      * <p>Subscriptions to the version then run until cancelled, unless their creation states a
      * term.
@@ -341,6 +353,8 @@ public final class PlansDraftAsync {
         /**
          * Set the draft's phase template
          *
+         * <p>Plan feature.
+         *
          * <p>The phases a subscription to the version follows from its billing start, unless its
          * creation states its own (<code>phases</code> on <code>POST /subscriptions</code>):
          * replaced whole, <code>[]</code> removes them. Each phase starts <code>offset_months
@@ -364,6 +378,8 @@ public final class PlansDraftAsync {
 
         /**
          * Set the draft's phase template
+         *
+         * <p>Plan feature.
          *
          * <p>The phases a subscription to the version follows from its billing start, unless its
          * creation states its own (<code>phases</code> on <code>POST /subscriptions</code>):
@@ -454,6 +470,8 @@ public final class PlansDraftAsync {
         /**
          * Set the draft's default term
          *
+         * <p>Plan feature.
+         *
          * <p>The contract term a subscription to the version signs, unless its creation states its
          * own (<code>term</code> on <code>POST /subscriptions</code>): its length and renewal a
          * whole number of every period the version's charges bill on, its notice shorter than the
@@ -471,6 +489,8 @@ public final class PlansDraftAsync {
 
         /**
          * Set the draft's default term
+         *
+         * <p>Plan feature.
          *
          * <p>The contract term a subscription to the version signs, unless its creation states its
          * own (<code>term</code> on <code>POST /subscriptions</code>): its length and renewal a
@@ -493,6 +513,8 @@ public final class PlansDraftAsync {
         /**
          * Remove the draft's default term
          *
+         * <p>Plan feature.
+         *
          * <p>Subscriptions to the version then run until cancelled, unless their creation states a
          * term.
          *
@@ -505,6 +527,8 @@ public final class PlansDraftAsync {
 
         /**
          * Remove the draft's default term
+         *
+         * <p>Plan feature.
          *
          * <p>Subscriptions to the version then run until cancelled, unless their creation states a
          * term.

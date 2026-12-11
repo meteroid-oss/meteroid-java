@@ -93,6 +93,9 @@ import java.util.Objects;
             name = "invoice.consolidated"),
     @JsonSubTypes.Type(value = WebhookEvent.InvoiceCreated.class, name = "invoice.created"),
     @JsonSubTypes.Type(value = WebhookEvent.InvoiceDeleted.class, name = "invoice.deleted"),
+    @JsonSubTypes.Type(
+            value = WebhookEvent.InvoiceFinalizeFailed.class,
+            name = "invoice.finalize_failed"),
     @JsonSubTypes.Type(value = WebhookEvent.InvoiceFinalized.class, name = "invoice.finalized"),
     @JsonSubTypes.Type(value = WebhookEvent.InvoicePaid.class, name = "invoice.paid"),
     @JsonSubTypes.Type(value = WebhookEvent.InvoiceVoided.class, name = "invoice.voided"),
@@ -844,6 +847,28 @@ public abstract class WebhookEvent {
             return (InvoiceDeleted) this;
         }
         throw new IllegalStateException("not the invoice.deleted variant: " + type());
+    }
+
+    /**
+     * Whether this is the {@code invoice.finalize_failed} variant.
+     *
+     * @return whether it is
+     */
+    public final boolean isInvoiceFinalizeFailed() {
+        return this instanceof InvoiceFinalizeFailed;
+    }
+
+    /**
+     * This value as the {@code invoice.finalize_failed} variant.
+     *
+     * @return the variant
+     * @throws IllegalStateException if this is another variant
+     */
+    public final InvoiceFinalizeFailed asInvoiceFinalizeFailed() {
+        if (this instanceof InvoiceFinalizeFailed) {
+            return (InvoiceFinalizeFailed) this;
+        }
+        throw new IllegalStateException("not the invoice.finalize_failed variant: " + type());
     }
 
     /**
@@ -2308,6 +2333,14 @@ public abstract class WebhookEvent {
          * @return the result
          */
         R visitInvoiceDeleted(InvoiceDeletedEvent value);
+
+        /**
+         * Visits the {@code invoice.finalize_failed} variant.
+         *
+         * @param value the variant
+         * @return the result
+         */
+        R visitInvoiceFinalizeFailed(InvoiceFinalizeFailedEvent value);
 
         /**
          * Visits the {@code invoice.finalized} variant.
@@ -4832,6 +4865,77 @@ public abstract class WebhookEvent {
         @Override
         public <R> R accept(Visitor<R> visitor) {
             return visitor.visitInvoiceDeleted(data);
+        }
+    }
+
+    /** The {@code invoice.finalize_failed} variant. */
+    @JsonTypeName("invoice.finalize_failed")
+    public static final class InvoiceFinalizeFailed extends WebhookEvent {
+        @JsonUnwrapped
+        @JsonIgnoreProperties(value = "type", allowSetters = true)
+        private InvoiceFinalizeFailedEvent data;
+
+        private InvoiceFinalizeFailed() {}
+
+        /**
+         * The variant holding {@code data}.
+         *
+         * @param data the value of the variant
+         */
+        public InvoiceFinalizeFailed(InvoiceFinalizeFailedEvent data) {
+            this.data = Objects.requireNonNull(data, "data");
+        }
+
+        /**
+         * The variant holding {@code data}.
+         *
+         * @param data the value of the variant
+         * @return the variant
+         */
+        public static InvoiceFinalizeFailed of(InvoiceFinalizeFailedEvent data) {
+            return new InvoiceFinalizeFailed(data);
+        }
+
+        @Override
+        @JsonProperty("type")
+        public String type() {
+            return "invoice.finalize_failed";
+        }
+
+        /**
+         * The value of the variant.
+         *
+         * @return the value
+         */
+        public InvoiceFinalizeFailedEvent data() {
+            return data;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (o == null || getClass() != o.getClass()) {
+                return false;
+            }
+            InvoiceFinalizeFailed that = (InvoiceFinalizeFailed) o;
+            return Objects.equals(data, that.data);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(data);
+        }
+
+        @Override
+        public String toString() {
+            return "InvoiceFinalizeFailed{" + "data=" + data + "}";
+        }
+
+        @Override
+        public <R> R accept(Visitor<R> visitor) {
+            return visitor.visitInvoiceFinalizeFailed(data);
         }
     }
 

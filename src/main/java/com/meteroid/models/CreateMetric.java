@@ -39,6 +39,10 @@ public final class CreateMetric {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> aggregationKey = JsonField.missing();
 
+    @JsonProperty("amounts_in")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<AmountsIn> amountsIn = JsonField.missing();
+
     @JsonProperty("attributed_to")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<AttributedTo> attributedTo = JsonField.missing();
@@ -50,9 +54,6 @@ public final class CreateMetric {
     @JsonProperty("code")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> code = JsonField.missing();
-
-    @JsonProperty("counts_money")
-    private Boolean countsMoney;
 
     @JsonProperty("description")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -72,6 +73,10 @@ public final class CreateMetric {
     @JsonProperty("group_by")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> groupBy = JsonField.missing();
+
+    @JsonProperty("measures")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<MetricMeasure> measures = JsonField.missing();
 
     @JsonProperty("name")
     private String name;
@@ -99,15 +104,16 @@ public final class CreateMetric {
     private CreateMetric(Builder builder) {
         this.aggregation = builder.aggregation;
         this.aggregationKey = builder.aggregationKey;
+        this.amountsIn = builder.amountsIn;
         this.attributedTo = builder.attributedTo;
         this.breakdownBy = builder.breakdownBy;
         this.code = builder.code;
-        this.countsMoney = builder.countsMoney;
         this.description = builder.description;
         this.eventCode = builder.eventCode;
         this.family = builder.family;
         this.filters = Utils.copyList(builder.filters);
         this.groupBy = builder.groupBy;
+        this.measures = builder.measures;
         this.name = builder.name;
         this.product = builder.product;
         this.unitConversion = builder.unitConversion;
@@ -134,15 +140,16 @@ public final class CreateMetric {
         Builder builder = new Builder();
         builder.aggregation = aggregation;
         builder.aggregationKey = aggregationKey;
+        builder.amountsIn = amountsIn;
         builder.attributedTo = attributedTo;
         builder.breakdownBy = breakdownBy;
         builder.code = code;
-        builder.countsMoney = countsMoney;
         builder.description = description;
         builder.eventCode = eventCode;
         builder.family = family;
         builder.filters = Utils.mutableList(filters);
         builder.groupBy = groupBy;
+        builder.measures = measures;
         builder.name = name;
         builder.product = product;
         builder.unitConversion = unitConversion;
@@ -168,6 +175,16 @@ public final class CreateMetric {
      */
     public Optional<String> aggregationKey() {
         return aggregationKey.asOptional();
+    }
+
+    /**
+     * For a metric of money only: <code>whole_units</code> when left out. A metric of money takes
+     * no <code>unit_conversion</code>.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<AmountsIn> amountsIn() {
+        return amountsIn.asOptional();
     }
 
     /**
@@ -197,16 +214,6 @@ public final class CreateMetric {
      */
     public Optional<String> code() {
         return code.asOptional();
-    }
-
-    /**
-     * Its usage is an amount of money in the subscription's currency: in whole units, or in cents
-     * with a unit conversion factor of 100. Required to bill it as a percentage.
-     *
-     * @return the value, empty when unset
-     */
-    public Optional<Boolean> countsMoney() {
-        return Optional.ofNullable(countsMoney);
     }
 
     /**
@@ -254,6 +261,15 @@ public final class CreateMetric {
      */
     public Optional<String> groupBy() {
         return groupBy.asOptional();
+    }
+
+    /**
+     * <code>quantity</code> when left out.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<MetricMeasure> measures() {
+        return measures.asOptional();
     }
 
     /**
@@ -331,15 +347,16 @@ public final class CreateMetric {
         CreateMetric that = (CreateMetric) o;
         return Objects.equals(aggregation, that.aggregation)
                 && Objects.equals(aggregationKey, that.aggregationKey)
+                && Objects.equals(amountsIn, that.amountsIn)
                 && Objects.equals(attributedTo, that.attributedTo)
                 && Objects.equals(breakdownBy, that.breakdownBy)
                 && Objects.equals(code, that.code)
-                && Objects.equals(countsMoney, that.countsMoney)
                 && Objects.equals(description, that.description)
                 && Objects.equals(eventCode, that.eventCode)
                 && Objects.equals(family, that.family)
                 && Objects.equals(filters, that.filters)
                 && Objects.equals(groupBy, that.groupBy)
+                && Objects.equals(measures, that.measures)
                 && Objects.equals(name, that.name)
                 && Objects.equals(product, that.product)
                 && Objects.equals(unitConversion, that.unitConversion)
@@ -353,15 +370,16 @@ public final class CreateMetric {
         return Objects.hash(
                 aggregation,
                 aggregationKey,
+                amountsIn,
                 attributedTo,
                 breakdownBy,
                 code,
-                countsMoney,
                 description,
                 eventCode,
                 family,
                 filters,
                 groupBy,
+                measures,
                 name,
                 product,
                 unitConversion,
@@ -377,14 +395,14 @@ public final class CreateMetric {
                 + aggregation
                 + ", aggregationKey="
                 + aggregationKey
+                + ", amountsIn="
+                + amountsIn
                 + ", attributedTo="
                 + attributedTo
                 + ", breakdownBy="
                 + breakdownBy
                 + ", code="
                 + code
-                + ", countsMoney="
-                + countsMoney
                 + ", description="
                 + description
                 + ", eventCode="
@@ -395,6 +413,8 @@ public final class CreateMetric {
                 + filters
                 + ", groupBy="
                 + groupBy
+                + ", measures="
+                + measures
                 + ", name="
                 + name
                 + ", product="
@@ -414,15 +434,16 @@ public final class CreateMetric {
     public static final class Builder {
         private Aggregation aggregation;
         private JsonField<String> aggregationKey = JsonField.missing();
+        private JsonField<AmountsIn> amountsIn = JsonField.missing();
         private JsonField<AttributedTo> attributedTo = JsonField.missing();
         private JsonField<String> breakdownBy = JsonField.missing();
         private JsonField<String> code = JsonField.missing();
-        private Boolean countsMoney;
         private JsonField<String> description = JsonField.missing();
         private JsonField<String> eventCode = JsonField.missing();
         private JsonField<String> family = JsonField.missing();
         private List<Filter> filters;
         private JsonField<String> groupBy = JsonField.missing();
+        private JsonField<MetricMeasure> measures = JsonField.missing();
         private String name;
         private JsonField<String> product = JsonField.missing();
         private JsonField<UnitConversion> unitConversion = JsonField.missing();
@@ -465,6 +486,18 @@ public final class CreateMetric {
         }
 
         /**
+         * For a metric of money only: <code>whole_units</code> when left out. A metric of money
+         * takes no <code>unit_conversion</code>.
+         *
+         * @param amountsIn the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder amountsIn(AmountsIn amountsIn) {
+            this.amountsIn = JsonField.ofNullable(amountsIn);
+            return this;
+        }
+
+        /**
          * The customer's own subscriptions when left out.
          *
          * @param attributedTo the value, null to send an explicit {@code null}
@@ -496,18 +529,6 @@ public final class CreateMetric {
          */
         public Builder code(String code) {
             this.code = JsonField.ofNullable(code);
-            return this;
-        }
-
-        /**
-         * Its usage is an amount of money in the subscription's currency: in whole units, or in
-         * cents with a unit conversion factor of 100. Required to bill it as a percentage.
-         *
-         * @param countsMoney the value
-         * @return this builder
-         */
-        public Builder countsMoney(Boolean countsMoney) {
-            this.countsMoney = countsMoney;
             return this;
         }
 
@@ -580,6 +601,17 @@ public final class CreateMetric {
          */
         public Builder groupBy(String groupBy) {
             this.groupBy = JsonField.ofNullable(groupBy);
+            return this;
+        }
+
+        /**
+         * <code>quantity</code> when left out.
+         *
+         * @param measures the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder measures(MetricMeasure measures) {
+            this.measures = JsonField.ofNullable(measures);
             return this;
         }
 

@@ -47,6 +47,8 @@ public final class CreditUnits {
     /**
      * List credit units
      *
+     * <p>Plan feature.
+     *
      * <p>The tenant's credit units with their prices, newest first unless <code>order=asc</code>,
      * paged by cursor; archived ones only with <code>include_archived</code>.
      *
@@ -58,6 +60,8 @@ public final class CreditUnits {
 
     /**
      * List credit units
+     *
+     * <p>Plan feature.
      *
      * <p>The tenant's credit units with their prices, newest first unless <code>order=asc</code>,
      * paged by cursor; archived ones only with <code>include_archived</code>.
@@ -72,6 +76,8 @@ public final class CreditUnits {
     /**
      * List credit units
      *
+     * <p>Plan feature.
+     *
      * <p>The tenant's credit units with their prices, newest first unless <code>order=asc</code>,
      * paged by cursor; archived ones only with <code>include_archived</code>.
      *
@@ -84,6 +90,8 @@ public final class CreditUnits {
 
     /**
      * List credit units
+     *
+     * <p>Plan feature.
      *
      * <p>The tenant's credit units with their prices, newest first unless <code>order=asc</code>,
      * paged by cursor; archived ones only with <code>include_archived</code>.
@@ -161,6 +169,8 @@ public final class CreditUnits {
     /**
      * Create a credit unit
      *
+     * <p>Plan feature.
+     *
      * <p>Price usage in it with a charge's <code>credit_unit</code>, grant it with a credit pack,
      * and sell it once it has a <code>product</code> and a price. The unit is created with its
      * product and prices at once: a refused price creates nothing.
@@ -174,6 +184,8 @@ public final class CreditUnits {
 
     /**
      * Create a credit unit
+     *
+     * <p>Plan feature.
      *
      * <p>Price usage in it with a charge's <code>credit_unit</code>, grant it with a credit pack,
      * and sell it once it has a <code>product</code> and a price. The unit is created with its
@@ -191,6 +203,8 @@ public final class CreditUnits {
     /**
      * Create a credit unit
      *
+     * <p>Plan feature.
+     *
      * <p>Price usage in it with a charge's <code>credit_unit</code>, grant it with a credit pack,
      * and sell it once it has a <code>product</code> and a price. The unit is created with its
      * product and prices at once: a refused price creates nothing.
@@ -206,6 +220,8 @@ public final class CreditUnits {
 
     /**
      * Create a credit unit
+     *
+     * <p>Plan feature.
      *
      * <p>Price usage in it with a charge's <code>credit_unit</code>, grant it with a credit pack,
      * and sell it once it has a <code>product</code> and a price. The unit is created with its
@@ -255,6 +271,8 @@ public final class CreditUnits {
     /**
      * Get a credit unit
      *
+     * <p>Plan feature.
+     *
      * <p>By id, or by code (matched upper-cased), with its price in each currency it is sold in.
      *
      * @param idOrCode the {@code id_or_code} path parameter
@@ -266,6 +284,8 @@ public final class CreditUnits {
 
     /**
      * Get a credit unit
+     *
+     * <p>Plan feature.
      *
      * <p>By id, or by code (matched upper-cased), with its price in each currency it is sold in.
      *
@@ -302,6 +322,8 @@ public final class CreditUnits {
     /**
      * Update a credit unit
      *
+     * <p>Plan feature.
+     *
      * <p>A JSON merge patch; the code and the precision never change.
      *
      * @param idOrCode the {@code id_or_code} path parameter
@@ -314,6 +336,8 @@ public final class CreditUnits {
 
     /**
      * Update a credit unit
+     *
+     * <p>Plan feature.
      *
      * <p>A JSON merge patch; the code and the precision never change.
      *
@@ -360,6 +384,8 @@ public final class CreditUnits {
     /**
      * Archive a credit unit
      *
+     * <p>Plan feature.
+     *
      * <p>No new price, pack or grant may use it; prices, packs and wallets in it keep working.
      *
      * @param idOrCode the {@code id_or_code} path parameter
@@ -371,6 +397,8 @@ public final class CreditUnits {
 
     /**
      * Archive a credit unit
+     *
+     * <p>Plan feature.
      *
      * <p>No new price, pack or grant may use it; prices, packs and wallets in it keep working.
      *
@@ -385,6 +413,8 @@ public final class CreditUnits {
     /**
      * Archive a credit unit
      *
+     * <p>Plan feature.
+     *
      * <p>No new price, pack or grant may use it; prices, packs and wallets in it keep working.
      *
      * @param idOrCode the {@code id_or_code} path parameter
@@ -397,6 +427,8 @@ public final class CreditUnits {
 
     /**
      * Archive a credit unit
+     *
+     * <p>Plan feature.
      *
      * <p>No new price, pack or grant may use it; prices, packs and wallets in it keep working.
      *
@@ -449,6 +481,8 @@ public final class CreditUnits {
     /**
      * Unarchive a credit unit
      *
+     * <p>Plan feature.
+     *
      * <p>New prices, packs and grants may use it again. Refused (<code>403</code>) when credit
      * pricing is not in the organization's plan.
      *
@@ -461,6 +495,8 @@ public final class CreditUnits {
 
     /**
      * Unarchive a credit unit
+     *
+     * <p>Plan feature.
      *
      * <p>New prices, packs and grants may use it again. Refused (<code>403</code>) when credit
      * pricing is not in the organization's plan.
@@ -476,6 +512,8 @@ public final class CreditUnits {
     /**
      * Unarchive a credit unit
      *
+     * <p>Plan feature.
+     *
      * <p>New prices, packs and grants may use it again. Refused (<code>403</code>) when credit
      * pricing is not in the organization's plan.
      *
@@ -489,6 +527,8 @@ public final class CreditUnits {
 
     /**
      * Unarchive a credit unit
+     *
+     * <p>Plan feature.
      *
      * <p>New prices, packs and grants may use it again. Refused (<code>403</code>) when credit
      * pricing is not in the organization's plan.
@@ -546,6 +586,8 @@ public final class CreditUnits {
         /**
          * List credit units
          *
+         * <p>Plan feature.
+         *
          * <p>The tenant's credit units with their prices, newest first unless <code>order=asc
          * </code>, paged by cursor; archived ones only with <code>include_archived</code>.
          *
@@ -557,6 +599,8 @@ public final class CreditUnits {
 
         /**
          * List credit units
+         *
+         * <p>Plan feature.
          *
          * <p>The tenant's credit units with their prices, newest first unless <code>order=asc
          * </code>, paged by cursor; archived ones only with <code>include_archived</code>.
@@ -571,6 +615,8 @@ public final class CreditUnits {
         /**
          * List credit units
          *
+         * <p>Plan feature.
+         *
          * <p>The tenant's credit units with their prices, newest first unless <code>order=asc
          * </code>, paged by cursor; archived ones only with <code>include_archived</code>.
          *
@@ -583,6 +629,8 @@ public final class CreditUnits {
 
         /**
          * List credit units
+         *
+         * <p>Plan feature.
          *
          * <p>The tenant's credit units with their prices, newest first unless <code>order=asc
          * </code>, paged by cursor; archived ones only with <code>include_archived</code>.
@@ -603,6 +651,8 @@ public final class CreditUnits {
         /**
          * Create a credit unit
          *
+         * <p>Plan feature.
+         *
          * <p>Price usage in it with a charge's <code>credit_unit</code>, grant it with a credit
          * pack, and sell it once it has a <code>product</code> and a price. The unit is created
          * with its product and prices at once: a refused price creates nothing.
@@ -616,6 +666,8 @@ public final class CreditUnits {
 
         /**
          * Create a credit unit
+         *
+         * <p>Plan feature.
          *
          * <p>Price usage in it with a charge's <code>credit_unit</code>, grant it with a credit
          * pack, and sell it once it has a <code>product</code> and a price. The unit is created
@@ -633,6 +685,8 @@ public final class CreditUnits {
         /**
          * Create a credit unit
          *
+         * <p>Plan feature.
+         *
          * <p>Price usage in it with a charge's <code>credit_unit</code>, grant it with a credit
          * pack, and sell it once it has a <code>product</code> and a price. The unit is created
          * with its product and prices at once: a refused price creates nothing.
@@ -648,6 +702,8 @@ public final class CreditUnits {
 
         /**
          * Create a credit unit
+         *
+         * <p>Plan feature.
          *
          * <p>Price usage in it with a charge's <code>credit_unit</code>, grant it with a credit
          * pack, and sell it once it has a <code>product</code> and a price. The unit is created
@@ -670,6 +726,8 @@ public final class CreditUnits {
         /**
          * Get a credit unit
          *
+         * <p>Plan feature.
+         *
          * <p>By id, or by code (matched upper-cased), with its price in each currency it is sold
          * in.
          *
@@ -682,6 +740,8 @@ public final class CreditUnits {
 
         /**
          * Get a credit unit
+         *
+         * <p>Plan feature.
          *
          * <p>By id, or by code (matched upper-cased), with its price in each currency it is sold
          * in.
@@ -698,6 +758,8 @@ public final class CreditUnits {
         /**
          * Update a credit unit
          *
+         * <p>Plan feature.
+         *
          * <p>A JSON merge patch; the code and the precision never change.
          *
          * @param idOrCode the {@code id_or_code} path parameter
@@ -711,6 +773,8 @@ public final class CreditUnits {
 
         /**
          * Update a credit unit
+         *
+         * <p>Plan feature.
          *
          * <p>A JSON merge patch; the code and the precision never change.
          *
@@ -731,6 +795,8 @@ public final class CreditUnits {
         /**
          * Archive a credit unit
          *
+         * <p>Plan feature.
+         *
          * <p>No new price, pack or grant may use it; prices, packs and wallets in it keep working.
          *
          * @param idOrCode the {@code id_or_code} path parameter
@@ -742,6 +808,8 @@ public final class CreditUnits {
 
         /**
          * Archive a credit unit
+         *
+         * <p>Plan feature.
          *
          * <p>No new price, pack or grant may use it; prices, packs and wallets in it keep working.
          *
@@ -757,6 +825,8 @@ public final class CreditUnits {
         /**
          * Archive a credit unit
          *
+         * <p>Plan feature.
+         *
          * <p>No new price, pack or grant may use it; prices, packs and wallets in it keep working.
          *
          * @param idOrCode the {@code id_or_code} path parameter
@@ -770,6 +840,8 @@ public final class CreditUnits {
 
         /**
          * Archive a credit unit
+         *
+         * <p>Plan feature.
          *
          * <p>No new price, pack or grant may use it; prices, packs and wallets in it keep working.
          *
@@ -788,6 +860,8 @@ public final class CreditUnits {
         /**
          * Unarchive a credit unit
          *
+         * <p>Plan feature.
+         *
          * <p>New prices, packs and grants may use it again. Refused (<code>403</code>) when credit
          * pricing is not in the organization's plan.
          *
@@ -800,6 +874,8 @@ public final class CreditUnits {
 
         /**
          * Unarchive a credit unit
+         *
+         * <p>Plan feature.
          *
          * <p>New prices, packs and grants may use it again. Refused (<code>403</code>) when credit
          * pricing is not in the organization's plan.
@@ -816,6 +892,8 @@ public final class CreditUnits {
         /**
          * Unarchive a credit unit
          *
+         * <p>Plan feature.
+         *
          * <p>New prices, packs and grants may use it again. Refused (<code>403</code>) when credit
          * pricing is not in the organization's plan.
          *
@@ -830,6 +908,8 @@ public final class CreditUnits {
 
         /**
          * Unarchive a credit unit
+         *
+         * <p>Plan feature.
          *
          * <p>New prices, packs and grants may use it again. Refused (<code>403</code>) when credit
          * pricing is not in the organization's plan.

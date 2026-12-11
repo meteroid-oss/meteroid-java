@@ -232,8 +232,8 @@ public final class PlanDraft {
     }
 
     /**
-     * Taken and ignored, so a version read is written back as is: written with <code>
-     * PUT …/draft/phases</code>, and kept from the version the draft replaces.
+     * Taken and ignored, so a version read is written back as is: kept from the version the draft
+     * replaces.
      *
      * @return the value, empty when unset or null
      */
@@ -260,8 +260,8 @@ public final class PlanDraft {
     }
 
     /**
-     * Taken and ignored, so a version read is written back as is: written with <code>
-     * PUT …/draft/term</code>, and kept from the version the draft replaces.
+     * Taken and ignored, so a version read is written back as is: kept from the version the draft
+     * replaces.
      *
      * @return the value, empty when unset or null
      */
@@ -577,8 +577,8 @@ public final class PlanDraft {
         }
 
         /**
-         * Taken and ignored, so a version read is written back as is: written with <code>
-         * PUT …/draft/phases</code>, and kept from the version the draft replaces.
+         * Taken and ignored, so a version read is written back as is: kept from the version the
+         * draft replaces.
          *
          * @param phases the value, null to send an explicit {@code null}
          * @return this builder
@@ -627,8 +627,8 @@ public final class PlanDraft {
         }
 
         /**
-         * Taken and ignored, so a version read is written back as is: written with <code>
-         * PUT …/draft/term</code>, and kept from the version the draft replaces.
+         * Taken and ignored, so a version read is written back as is: kept from the version the
+         * draft replaces.
          *
          * @param term the value, null to send an explicit {@code null}
          * @return this builder

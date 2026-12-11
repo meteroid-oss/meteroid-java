@@ -224,8 +224,7 @@ public final class PlanVersion {
 
     /**
      * Its phase template: the price schedule a subscription to it follows from its billing start,
-     * unless its creation states its own phases. Absent when none. Written with <code>
-     * PUT /plans/{id_or_code}/draft/phases</code>.
+     * unless its creation states its own phases. Absent when none. Read only.
      *
      * @return the value, empty when unset
      */
@@ -253,7 +252,7 @@ public final class PlanVersion {
 
     /**
      * The contract term a subscription to it signs, unless its creation states its own. Absent when
-     * none. Written with <code>PUT /plans/{id_or_code}/draft/term</code>.
+     * none. Read only.
      *
      * @return the value, empty when unset
      */
@@ -566,8 +565,7 @@ public final class PlanVersion {
 
         /**
          * Its phase template: the price schedule a subscription to it follows from its billing
-         * start, unless its creation states its own phases. Absent when none. Written with <code>
-         * PUT /plans/{id_or_code}/draft/phases</code>.
+         * start, unless its creation states its own phases. Absent when none. Read only.
          *
          * @param phases the value
          * @return this builder
@@ -625,7 +623,7 @@ public final class PlanVersion {
 
         /**
          * The contract term a subscription to it signs, unless its creation states its own. Absent
-         * when none. Written with <code>PUT /plans/{id_or_code}/draft/term</code>.
+         * when none. Read only.
          *
          * @param term the value
          * @return this builder

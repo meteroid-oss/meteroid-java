@@ -32,6 +32,10 @@ import java.util.Optional;
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
 public final class UpdateMetric {
+    @JsonProperty("amounts_in")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<AmountsIn> amountsIn = JsonField.missing();
+
     @JsonProperty("attributed_to")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<AttributedTo> attributedTo = JsonField.missing();
@@ -40,10 +44,6 @@ public final class UpdateMetric {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> breakdownBy = JsonField.missing();
 
-    @JsonProperty("counts_money")
-    @JsonInclude(JsonInclude.Include.NON_EMPTY)
-    private JsonField<Boolean> countsMoney = JsonField.missing();
-
     @JsonProperty("description")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<String> description = JsonField.missing();
@@ -51,6 +51,10 @@ public final class UpdateMetric {
     @JsonProperty("filters")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<List<Filter>> filters = JsonField.missing();
+
+    @JsonProperty("measures")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<MetricMeasure> measures = JsonField.missing();
 
     @JsonProperty("name")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
@@ -73,11 +77,12 @@ public final class UpdateMetric {
     private UpdateMetric() {}
 
     private UpdateMetric(Builder builder) {
+        this.amountsIn = builder.amountsIn;
         this.attributedTo = builder.attributedTo;
         this.breakdownBy = builder.breakdownBy;
-        this.countsMoney = builder.countsMoney;
         this.description = builder.description;
         this.filters = builder.filters.map(Utils::copyList);
+        this.measures = builder.measures;
         this.name = builder.name;
         this.unitConversion = builder.unitConversion;
         this.unitPlural = builder.unitPlural;
@@ -101,17 +106,27 @@ public final class UpdateMetric {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
+        builder.amountsIn = amountsIn;
         builder.attributedTo = attributedTo;
         builder.breakdownBy = breakdownBy;
-        builder.countsMoney = countsMoney;
         builder.description = description;
         builder.filters = filters.map(Utils::mutableList);
+        builder.measures = measures;
         builder.name = name;
         builder.unitConversion = unitConversion;
         builder.unitPlural = unitPlural;
         builder.unitSingular = unitSingular;
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
+    }
+
+    /**
+     * For a metric of money only; sent alone, the metric stays one of money.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<AmountsIn> amountsIn() {
+        return amountsIn.asOptional();
     }
 
     /**
@@ -135,15 +150,6 @@ public final class UpdateMetric {
     }
 
     /**
-     * Refused while a percentage or a price from events bills the metric.
-     *
-     * @return the value, empty when unset or null
-     */
-    public Optional<Boolean> countsMoney() {
-        return countsMoney.asOptional();
-    }
-
-    /**
      * The {@code description} property.
      *
      * @return the value, empty when unset or null
@@ -159,6 +165,15 @@ public final class UpdateMetric {
      */
     public Optional<List<Filter>> filters() {
         return filters.asOptional();
+    }
+
+    /**
+     * Applies to the periods not yet finalized, as <code>unit_conversion</code> does.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<MetricMeasure> measures() {
+        return measures.asOptional();
     }
 
     /**
@@ -225,11 +240,12 @@ public final class UpdateMetric {
             return false;
         }
         UpdateMetric that = (UpdateMetric) o;
-        return Objects.equals(attributedTo, that.attributedTo)
+        return Objects.equals(amountsIn, that.amountsIn)
+                && Objects.equals(attributedTo, that.attributedTo)
                 && Objects.equals(breakdownBy, that.breakdownBy)
-                && Objects.equals(countsMoney, that.countsMoney)
                 && Objects.equals(description, that.description)
                 && Objects.equals(filters, that.filters)
+                && Objects.equals(measures, that.measures)
                 && Objects.equals(name, that.name)
                 && Objects.equals(unitConversion, that.unitConversion)
                 && Objects.equals(unitPlural, that.unitPlural)
@@ -240,11 +256,12 @@ public final class UpdateMetric {
     @Override
     public int hashCode() {
         return Objects.hash(
+                amountsIn,
                 attributedTo,
                 breakdownBy,
-                countsMoney,
                 description,
                 filters,
+                measures,
                 name,
                 unitConversion,
                 unitPlural,
@@ -255,16 +272,18 @@ public final class UpdateMetric {
     @Override
     public String toString() {
         return "UpdateMetric{"
-                + "attributedTo="
+                + "amountsIn="
+                + amountsIn
+                + ", attributedTo="
                 + attributedTo
                 + ", breakdownBy="
                 + breakdownBy
-                + ", countsMoney="
-                + countsMoney
                 + ", description="
                 + description
                 + ", filters="
                 + filters
+                + ", measures="
+                + measures
                 + ", name="
                 + name
                 + ", unitConversion="
@@ -280,11 +299,12 @@ public final class UpdateMetric {
 
     /** Builds {@link UpdateMetric}. */
     public static final class Builder {
+        private JsonField<AmountsIn> amountsIn = JsonField.missing();
         private JsonField<AttributedTo> attributedTo = JsonField.missing();
         private JsonField<String> breakdownBy = JsonField.missing();
-        private JsonField<Boolean> countsMoney = JsonField.missing();
         private JsonField<String> description = JsonField.missing();
         private JsonField<List<Filter>> filters = JsonField.missing();
+        private JsonField<MetricMeasure> measures = JsonField.missing();
         private JsonField<String> name = JsonField.missing();
         private JsonField<UnitConversion> unitConversion = JsonField.missing();
         private JsonField<String> unitPlural = JsonField.missing();
@@ -292,6 +312,17 @@ public final class UpdateMetric {
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
+
+        /**
+         * For a metric of money only; sent alone, the metric stays one of money.
+         *
+         * @param amountsIn the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder amountsIn(AmountsIn amountsIn) {
+            this.amountsIn = JsonField.ofNullable(amountsIn);
+            return this;
+        }
 
         /**
          * Applies to the periods not yet finalized: their draft invoices are recomputed. Fixed once
@@ -314,17 +345,6 @@ public final class UpdateMetric {
          */
         public Builder breakdownBy(String breakdownBy) {
             this.breakdownBy = JsonField.ofNullable(breakdownBy);
-            return this;
-        }
-
-        /**
-         * Refused while a percentage or a price from events bills the metric.
-         *
-         * @param countsMoney the value, null to send an explicit {@code null}
-         * @return this builder
-         */
-        public Builder countsMoney(Boolean countsMoney) {
-            this.countsMoney = JsonField.ofNullable(countsMoney);
             return this;
         }
 
@@ -363,6 +383,17 @@ public final class UpdateMetric {
                 this.filters = JsonField.ofNullable(items);
             }
             items.add(item);
+            return this;
+        }
+
+        /**
+         * Applies to the periods not yet finalized, as <code>unit_conversion</code> does.
+         *
+         * @param measures the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder measures(MetricMeasure measures) {
+            this.measures = JsonField.ofNullable(measures);
             return this;
         }
 

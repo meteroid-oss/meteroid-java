@@ -261,7 +261,7 @@ public final class CreateCustomer {
 
     /**
      * On creation only: subscribes the customer to a product family's sign-up plan, both written or
-     * neither. Needs the portal self-service feature, and a restricted key the subscriptions write
+     * neither, where sign-up plans are available. A restricted key needs the subscriptions write
      * permission as well.
      *
      * @return the value, empty when unset or null
@@ -571,7 +571,7 @@ public final class CreateCustomer {
 
         /**
          * On creation only: subscribes the customer to a product family's sign-up plan, both
-         * written or neither. Needs the portal self-service feature, and a restricted key the
+         * written or neither, where sign-up plans are available. A restricted key needs the
          * subscriptions write permission as well.
          *
          * @param signup the value, null to send an explicit {@code null}

@@ -19,7 +19,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * A spend limit whose usage charges reached its amount (Enterprise edition).
+ * A spend limit whose usage charges reached its amount.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
