@@ -7931,6 +7931,30 @@ class ArazzoWorkflowsTest {
                         0);
         result =
                 step(
+                        "subscribe",
+                        () ->
+                                sdkCall(
+                                        client.withRawResponse().subscriptions(),
+                                        "create",
+                                        Arrays.asList(
+                                                resolve(
+                                                        "{\"$concat\":[\"llm-usage-sub-\",{\"$expr\":\"inputs.run\"}]}",
+                                                        ctx),
+                                                resolve(
+                                                        "{\"customer\":{\"$concat\":[\"llm-usage-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"llm-usage-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"llm-payg-\",{\"$expr\":\"inputs.run\"}]}}",
+                                                        ctx)),
+                                        null,
+                                        false),
+                        resolve(
+                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
+                                    + " == 201\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/status\",\"subject\":\"body\",\"value\":\"active\"}]],\"text\":\"$response.body#/status"
+                                    + " == \\\"active\\\"\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/mrr/amount\",\"subject\":\"body\",\"value\":0}]],\"text\":\"$response.body#/mrr/amount"
+                                    + " == 0\"}]",
+                                ctx),
+                        0,
+                        0);
+        result =
+                step(
                         "ingest",
                         () ->
                                 sdkCall(
@@ -7938,7 +7962,7 @@ class ArazzoWorkflowsTest {
                                         "ingest",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"events\":[{\"code\":{\"$concat\":[\"llm_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-usage-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-u1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-large\",\"tokens\":100000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"llm_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-usage-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-u2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-large\",\"tokens\":20000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"llm_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-usage-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-u3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-small\",\"tokens\":500000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"llm_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-usage-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-u4-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-small\",\"tokens\":100000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}}]}",
+                                                        "{\"events\":[{\"code\":{\"$concat\":[\"llm_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-usage-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-u1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-large\",\"tokens\":100000}},{\"code\":{\"$concat\":[\"llm_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-usage-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-u2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-large\",\"tokens\":20000}},{\"code\":{\"$concat\":[\"llm_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-usage-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-u3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-small\",\"tokens\":500000}},{\"code\":{\"$concat\":[\"llm_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-usage-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-u4-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-small\",\"tokens\":100000}}]}",
                                                         ctx)),
                                         null,
                                         false),
@@ -7975,30 +7999,6 @@ class ArazzoWorkflowsTest {
                                 ctx),
                         2000,
                         15);
-        result =
-                step(
-                        "subscribe",
-                        () ->
-                                sdkCall(
-                                        client.withRawResponse().subscriptions(),
-                                        "create",
-                                        Arrays.asList(
-                                                resolve(
-                                                        "{\"$concat\":[\"llm-usage-sub-\",{\"$expr\":\"inputs.run\"}]}",
-                                                        ctx),
-                                                resolve(
-                                                        "{\"customer\":{\"$concat\":[\"llm-usage-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"llm-usage-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"llm-payg-\",{\"$expr\":\"inputs.run\"}]}}",
-                                                        ctx)),
-                                        null,
-                                        false),
-                        resolve(
-                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
-                                    + " == 201\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/status\",\"subject\":\"body\",\"value\":\"active\"}]],\"text\":\"$response.body#/status"
-                                    + " == \\\"active\\\"\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/mrr/amount\",\"subject\":\"body\",\"value\":0}]],\"text\":\"$response.body#/mrr/amount"
-                                    + " == 0\"}]",
-                                ctx),
-                        0,
-                        0);
         result =
                 step(
                         "wallet",
@@ -8232,6 +8232,28 @@ class ArazzoWorkflowsTest {
                         0);
         result =
                 step(
+                        "subscribe",
+                        () ->
+                                sdkCall(
+                                        client.withRawResponse().subscriptions(),
+                                        "create",
+                                        Arrays.asList(
+                                                resolve(
+                                                        "{\"$concat\":[\"llm-zero-sub-\",{\"$expr\":\"inputs.run\"}]}",
+                                                        ctx),
+                                                resolve(
+                                                        "{\"customer\":{\"$concat\":[\"llm-zero-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"llm-zero-payg-\",{\"$expr\":\"inputs.run\"}]}}",
+                                                        ctx)),
+                                        null,
+                                        false),
+                        resolve(
+                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
+                                    + " == 201\"}]",
+                                ctx),
+                        0,
+                        0);
+        result =
+                step(
                         "ingest",
                         () ->
                                 sdkCall(
@@ -8239,7 +8261,7 @@ class ArazzoWorkflowsTest {
                                         "ingest",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"events\":[{\"code\":{\"$concat\":[\"llm_zero_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-zero-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-z1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-large\",\"tokens\":100000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"llm_zero_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-zero-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-z2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-large\",\"tokens\":20000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"llm_zero_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-zero-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-z3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-small\",\"tokens\":500000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"llm_zero_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-zero-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-z4-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-small\",\"tokens\":100000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}}]}",
+                                                        "{\"events\":[{\"code\":{\"$concat\":[\"llm_zero_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-zero-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-z1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-large\",\"tokens\":100000}},{\"code\":{\"$concat\":[\"llm_zero_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-zero-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-z2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-large\",\"tokens\":20000}},{\"code\":{\"$concat\":[\"llm_zero_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-zero-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-z3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-small\",\"tokens\":500000}},{\"code\":{\"$concat\":[\"llm_zero_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-zero-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-z4-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-small\",\"tokens\":100000}}]}",
                                                         ctx)),
                                         null,
                                         false),
@@ -8275,28 +8297,6 @@ class ArazzoWorkflowsTest {
                                 ctx),
                         2000,
                         15);
-        result =
-                step(
-                        "subscribe",
-                        () ->
-                                sdkCall(
-                                        client.withRawResponse().subscriptions(),
-                                        "create",
-                                        Arrays.asList(
-                                                resolve(
-                                                        "{\"$concat\":[\"llm-zero-sub-\",{\"$expr\":\"inputs.run\"}]}",
-                                                        ctx),
-                                                resolve(
-                                                        "{\"customer\":{\"$concat\":[\"llm-zero-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"llm-zero-payg-\",{\"$expr\":\"inputs.run\"}]}}",
-                                                        ctx)),
-                                        null,
-                                        false),
-                        resolve(
-                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
-                                    + " == 201\"}]",
-                                ctx),
-                        0,
-                        0);
         result =
                 step(
                         "refused",
@@ -8532,6 +8532,28 @@ class ArazzoWorkflowsTest {
                         0);
         result =
                 step(
+                        "subscribe",
+                        () ->
+                                sdkCall(
+                                        client.withRawResponse().subscriptions(),
+                                        "create",
+                                        Arrays.asList(
+                                                resolve(
+                                                        "{\"$concat\":[\"llm-close-sub-\",{\"$expr\":\"inputs.run\"}]}",
+                                                        ctx),
+                                                resolve(
+                                                        "{\"customer\":{\"$concat\":[\"llm-close-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"llm-close-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"llm-close-payg-\",{\"$expr\":\"inputs.run\"}]}}",
+                                                        ctx)),
+                                        null,
+                                        false),
+                        resolve(
+                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
+                                    + " == 201\"}]",
+                                ctx),
+                        0,
+                        0);
+        result =
+                step(
                         "ingest",
                         () ->
                                 sdkCall(
@@ -8539,7 +8561,7 @@ class ArazzoWorkflowsTest {
                                         "ingest",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"events\":[{\"code\":{\"$concat\":[\"llm_close_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-close-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-c1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-large\",\"tokens\":100000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"llm_close_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-close-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-c2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-large\",\"tokens\":20000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"llm_close_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-close-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-c3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-small\",\"tokens\":500000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"llm_close_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-close-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-c4-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-small\",\"tokens\":100000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}}]}",
+                                                        "{\"events\":[{\"code\":{\"$concat\":[\"llm_close_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-close-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-c1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-large\",\"tokens\":100000}},{\"code\":{\"$concat\":[\"llm_close_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-close-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-c2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-large\",\"tokens\":20000}},{\"code\":{\"$concat\":[\"llm_close_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-close-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-c3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-small\",\"tokens\":500000}},{\"code\":{\"$concat\":[\"llm_close_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-close-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-c4-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-small\",\"tokens\":100000}}]}",
                                                         ctx)),
                                         null,
                                         false),
@@ -8575,28 +8597,6 @@ class ArazzoWorkflowsTest {
                                 ctx),
                         2000,
                         15);
-        result =
-                step(
-                        "subscribe",
-                        () ->
-                                sdkCall(
-                                        client.withRawResponse().subscriptions(),
-                                        "create",
-                                        Arrays.asList(
-                                                resolve(
-                                                        "{\"$concat\":[\"llm-close-sub-\",{\"$expr\":\"inputs.run\"}]}",
-                                                        ctx),
-                                                resolve(
-                                                        "{\"customer\":{\"$concat\":[\"llm-close-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"llm-close-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"llm-close-payg-\",{\"$expr\":\"inputs.run\"}]}}",
-                                                        ctx)),
-                                        null,
-                                        false),
-                        resolve(
-                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
-                                    + " == 201\"}]",
-                                ctx),
-                        0,
-                        0);
         result =
                 step(
                         "preview-close",
@@ -8959,6 +8959,29 @@ class ArazzoWorkflowsTest {
                         0);
         result =
                 step(
+                        "subscribe",
+                        () ->
+                                sdkCall(
+                                        client.withRawResponse().subscriptions(),
+                                        "create",
+                                        Arrays.asList(
+                                                resolve(
+                                                        "{\"$concat\":[\"llm-ent-sub-\",{\"$expr\":\"inputs.run\"}]}",
+                                                        ctx),
+                                                resolve(
+                                                        "{\"charges\":{\"override\":[{\"charge\":{\"$concat\":[\"llm-ent-api-\",{\"$expr\":\"inputs.run\"}]},\"price\":{\"multiplier\":\"0.8\",\"overrides\":[{\"key\":[\"atlas-small\",\"output\"],\"unit_price\":\"10\"}],\"rate_card\":{\"$concat\":[\"llm-models-\",{\"$expr\":\"inputs.run\"}]},\"type\":\"rate_card\"}}]},\"customer\":{\"$concat\":[\"llm-ent-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"llm-ent-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"llm-ent-payg-\",{\"$expr\":\"inputs.run\"}]}}",
+                                                        ctx)),
+                                        null,
+                                        false),
+                        resolve(
+                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
+                                    + " == 201\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/charges/0/prices/0/model/multiplier\",\"subject\":\"body\",\"value\":\"0.8\"}]],\"text\":\"$response.body#/charges/0/prices/0/model/multiplier"
+                                    + " == \\\"0.8\\\"\"}]",
+                                ctx),
+                        0,
+                        0);
+        result =
+                step(
                         "ingest",
                         () ->
                                 sdkCall(
@@ -8966,7 +8989,7 @@ class ArazzoWorkflowsTest {
                                         "ingest",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"events\":[{\"code\":{\"$concat\":[\"llm_ent_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-ent-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-e1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-large\",\"tokens\":100000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"llm_ent_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-ent-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-e2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-large\",\"tokens\":20000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"llm_ent_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-ent-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-e3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-small\",\"tokens\":500000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"llm_ent_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-ent-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-e4-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-small\",\"tokens\":100000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}}]}",
+                                                        "{\"events\":[{\"code\":{\"$concat\":[\"llm_ent_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-ent-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-e1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-large\",\"tokens\":100000}},{\"code\":{\"$concat\":[\"llm_ent_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-ent-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-e2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-large\",\"tokens\":20000}},{\"code\":{\"$concat\":[\"llm_ent_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-ent-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-e3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-small\",\"tokens\":500000}},{\"code\":{\"$concat\":[\"llm_ent_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-ent-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-e4-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-small\",\"tokens\":100000}}]}",
                                                         ctx)),
                                         null,
                                         false),
@@ -9002,29 +9025,6 @@ class ArazzoWorkflowsTest {
                                 ctx),
                         2000,
                         15);
-        result =
-                step(
-                        "subscribe",
-                        () ->
-                                sdkCall(
-                                        client.withRawResponse().subscriptions(),
-                                        "create",
-                                        Arrays.asList(
-                                                resolve(
-                                                        "{\"$concat\":[\"llm-ent-sub-\",{\"$expr\":\"inputs.run\"}]}",
-                                                        ctx),
-                                                resolve(
-                                                        "{\"charges\":{\"override\":[{\"charge\":{\"$concat\":[\"llm-ent-api-\",{\"$expr\":\"inputs.run\"}]},\"price\":{\"multiplier\":\"0.8\",\"overrides\":[{\"key\":[\"atlas-small\",\"output\"],\"unit_price\":\"10\"}],\"rate_card\":{\"$concat\":[\"llm-models-\",{\"$expr\":\"inputs.run\"}]},\"type\":\"rate_card\"}}]},\"customer\":{\"$concat\":[\"llm-ent-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"llm-ent-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"llm-ent-payg-\",{\"$expr\":\"inputs.run\"}]}}",
-                                                        ctx)),
-                                        null,
-                                        false),
-                        resolve(
-                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
-                                    + " == 201\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/charges/0/prices/0/model/multiplier\",\"subject\":\"body\",\"value\":\"0.8\"}]],\"text\":\"$response.body#/charges/0/prices/0/model/multiplier"
-                                    + " == \\\"0.8\\\"\"}]",
-                                ctx),
-                        0,
-                        0);
         result =
                 step(
                         "upcoming",
@@ -9262,6 +9262,30 @@ class ArazzoWorkflowsTest {
                         0);
         result =
                 step(
+                        "subscribe",
+                        () ->
+                                sdkCall(
+                                        client.withRawResponse().subscriptions(),
+                                        "create",
+                                        Arrays.asList(
+                                                resolve(
+                                                        "{\"$concat\":[\"llm-team-sub-\",{\"$expr\":\"inputs.run\"}]}",
+                                                        ctx),
+                                                resolve(
+                                                        "{\"customer\":{\"$concat\":[\"llm-team-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"llm-team-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"llm-team-\",{\"$expr\":\"inputs.run\"}]}}",
+                                                        ctx)),
+                                        null,
+                                        false),
+                        resolve(
+                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
+                                    + " == 201\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/mrr/amount\",\"subject\":\"body\",\"value\":10000}]],\"text\":\"$response.body#/mrr/amount"
+                                    + " == 10000\"}]",
+                                ctx),
+                        0,
+                        0);
+        ctx.put("steps.subscribe.outputs.id", pointer(result.body, "/id"));
+        result =
+                step(
                         "ingest",
                         () ->
                                 sdkCall(
@@ -9269,7 +9293,7 @@ class ArazzoWorkflowsTest {
                                         "ingest",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"events\":[{\"code\":{\"$concat\":[\"llm_team_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-team-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-t1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-large\",\"tokens\":100000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"llm_team_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-team-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-t2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-large\",\"tokens\":20000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"llm_team_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-team-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-t3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-small\",\"tokens\":500000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"llm_team_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-team-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-t4-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-small\",\"tokens\":100000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}}]}",
+                                                        "{\"events\":[{\"code\":{\"$concat\":[\"llm_team_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-team-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-t1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-large\",\"tokens\":100000}},{\"code\":{\"$concat\":[\"llm_team_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-team-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-t2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-large\",\"tokens\":20000}},{\"code\":{\"$concat\":[\"llm_team_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-team-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-t3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-small\",\"tokens\":500000}},{\"code\":{\"$concat\":[\"llm_team_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-team-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-t4-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-small\",\"tokens\":100000}}]}",
                                                         ctx)),
                                         null,
                                         false),
@@ -9305,30 +9329,6 @@ class ArazzoWorkflowsTest {
                                 ctx),
                         2000,
                         15);
-        result =
-                step(
-                        "subscribe",
-                        () ->
-                                sdkCall(
-                                        client.withRawResponse().subscriptions(),
-                                        "create",
-                                        Arrays.asList(
-                                                resolve(
-                                                        "{\"$concat\":[\"llm-team-sub-\",{\"$expr\":\"inputs.run\"}]}",
-                                                        ctx),
-                                                resolve(
-                                                        "{\"customer\":{\"$concat\":[\"llm-team-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"llm-team-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"llm-team-\",{\"$expr\":\"inputs.run\"}]}}",
-                                                        ctx)),
-                                        null,
-                                        false),
-                        resolve(
-                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
-                                    + " == 201\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/mrr/amount\",\"subject\":\"body\",\"value\":10000}]],\"text\":\"$response.body#/mrr/amount"
-                                    + " == 10000\"}]",
-                                ctx),
-                        0,
-                        0);
-        ctx.put("steps.subscribe.outputs.id", pointer(result.body, "/id"));
         result =
                 step(
                         "denied-unpaid",
@@ -9603,6 +9603,28 @@ class ArazzoWorkflowsTest {
                         0);
         result =
                 step(
+                        "subscribe",
+                        () ->
+                                sdkCall(
+                                        client.withRawResponse().subscriptions(),
+                                        "create",
+                                        Arrays.asList(
+                                                resolve(
+                                                        "{\"$concat\":[\"llm-cap-sub-\",{\"$expr\":\"inputs.run\"}]}",
+                                                        ctx),
+                                                resolve(
+                                                        "{\"customer\":{\"$concat\":[\"llm-cap-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"llm-cap-payg-\",{\"$expr\":\"inputs.run\"}]}}",
+                                                        ctx)),
+                                        null,
+                                        false),
+                        resolve(
+                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
+                                    + " == 201\"}]",
+                                ctx),
+                        0,
+                        0);
+        result =
+                step(
                         "ingest",
                         () ->
                                 sdkCall(
@@ -9610,7 +9632,7 @@ class ArazzoWorkflowsTest {
                                         "ingest",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"events\":[{\"code\":{\"$concat\":[\"llm_cap_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-cap-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-s1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-large\",\"tokens\":100000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"llm_cap_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-cap-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-s2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-large\",\"tokens\":20000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"llm_cap_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-cap-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-s3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-small\",\"tokens\":500000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"llm_cap_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-cap-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-s4-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-small\",\"tokens\":100000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}}]}",
+                                                        "{\"events\":[{\"code\":{\"$concat\":[\"llm_cap_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-cap-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-s1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-large\",\"tokens\":100000}},{\"code\":{\"$concat\":[\"llm_cap_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-cap-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-s2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-large\",\"tokens\":20000}},{\"code\":{\"$concat\":[\"llm_cap_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-cap-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-s3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"input\",\"model\":\"atlas-small\",\"tokens\":500000}},{\"code\":{\"$concat\":[\"llm_cap_completion_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"llm-cap-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"llm-s4-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"direction\":\"output\",\"model\":\"atlas-small\",\"tokens\":100000}}]}",
                                                         ctx)),
                                         null,
                                         false),
@@ -9646,28 +9668,6 @@ class ArazzoWorkflowsTest {
                                 ctx),
                         2000,
                         15);
-        result =
-                step(
-                        "subscribe",
-                        () ->
-                                sdkCall(
-                                        client.withRawResponse().subscriptions(),
-                                        "create",
-                                        Arrays.asList(
-                                                resolve(
-                                                        "{\"$concat\":[\"llm-cap-sub-\",{\"$expr\":\"inputs.run\"}]}",
-                                                        ctx),
-                                                resolve(
-                                                        "{\"customer\":{\"$concat\":[\"llm-cap-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"llm-cap-payg-\",{\"$expr\":\"inputs.run\"}]}}",
-                                                        ctx)),
-                                        null,
-                                        false),
-                        resolve(
-                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
-                                    + " == 201\"}]",
-                                ctx),
-                        0,
-                        0);
         result =
                 step(
                         "limit",
@@ -10274,6 +10274,31 @@ class ArazzoWorkflowsTest {
                         0);
         result =
                 step(
+                        "subscribe",
+                        () ->
+                                sdkCall(
+                                        client.withRawResponse().subscriptions(),
+                                        "create",
+                                        Arrays.asList(
+                                                resolve(
+                                                        "{\"$concat\":[\"dwh-cap-sub-\",{\"$expr\":\"inputs.run\"}]}",
+                                                        ctx),
+                                                resolve(
+                                                        "{\"customer\":{\"$concat\":[\"dwh-cap-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"dwh-cap-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false,\"net_terms\":30,\"purchase_order\":{\"$concat\":[\"PO-\",{\"$expr\":\"inputs.run\"}]}},\"option\":\"annual\",\"plan\":{\"$concat\":[\"dwh-capacity-\",{\"$expr\":\"inputs.run\"}]}}",
+                                                        ctx)),
+                                        null,
+                                        false),
+                        resolve(
+                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
+                                    + " == 201\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/plan/option\",\"subject\":\"body\",\"value\":\"annual\"}]],\"text\":\"$response.body#/plan/option"
+                                    + " == \\\"annual\\\"\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/mrr/amount\",\"subject\":\"body\",\"value\":20833}]],\"text\":\"$response.body#/mrr/amount"
+                                    + " == 20833\"}]",
+                                ctx),
+                        0,
+                        0);
+        ctx.put("steps.subscribe.outputs.id", pointer(result.body, "/id"));
+        result =
+                step(
                         "ingest",
                         () ->
                                 sdkCall(
@@ -10281,7 +10306,7 @@ class ArazzoWorkflowsTest {
                                         "ingest",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"events\":[{\"code\":{\"$concat\":[\"dwh_cap_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-cap-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-cap1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":10,\"size\":\"xs\",\"warehouse\":\"etl\"},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"dwh_cap_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-cap-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-cap2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":5,\"size\":\"m\",\"warehouse\":\"bi\"},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"dwh_cap_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-cap-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-cap3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":2.5,\"size\":\"l\",\"warehouse\":\"ml\"},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}}]}",
+                                                        "{\"events\":[{\"code\":{\"$concat\":[\"dwh_cap_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-cap-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-cap1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":10,\"size\":\"xs\",\"warehouse\":\"etl\"}},{\"code\":{\"$concat\":[\"dwh_cap_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-cap-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-cap2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":5,\"size\":\"m\",\"warehouse\":\"bi\"}},{\"code\":{\"$concat\":[\"dwh_cap_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-cap-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-cap3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":2.5,\"size\":\"l\",\"warehouse\":\"ml\"}}]}",
                                                         ctx)),
                                         null,
                                         false),
@@ -10317,31 +10342,6 @@ class ArazzoWorkflowsTest {
                                 ctx),
                         2000,
                         15);
-        result =
-                step(
-                        "subscribe",
-                        () ->
-                                sdkCall(
-                                        client.withRawResponse().subscriptions(),
-                                        "create",
-                                        Arrays.asList(
-                                                resolve(
-                                                        "{\"$concat\":[\"dwh-cap-sub-\",{\"$expr\":\"inputs.run\"}]}",
-                                                        ctx),
-                                                resolve(
-                                                        "{\"customer\":{\"$concat\":[\"dwh-cap-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"dwh-cap-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false,\"net_terms\":30,\"purchase_order\":{\"$concat\":[\"PO-\",{\"$expr\":\"inputs.run\"}]}},\"option\":\"annual\",\"plan\":{\"$concat\":[\"dwh-capacity-\",{\"$expr\":\"inputs.run\"}]}}",
-                                                        ctx)),
-                                        null,
-                                        false),
-                        resolve(
-                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
-                                    + " == 201\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/plan/option\",\"subject\":\"body\",\"value\":\"annual\"}]],\"text\":\"$response.body#/plan/option"
-                                    + " == \\\"annual\\\"\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/mrr/amount\",\"subject\":\"body\",\"value\":20833}]],\"text\":\"$response.body#/mrr/amount"
-                                    + " == 20833\"}]",
-                                ctx),
-                        0,
-                        0);
-        ctx.put("steps.subscribe.outputs.id", pointer(result.body, "/id"));
         result =
                 step(
                         "contract-invoice",
@@ -10699,6 +10699,29 @@ class ArazzoWorkflowsTest {
                         0);
         result =
                 step(
+                        "subscribe",
+                        () ->
+                                sdkCall(
+                                        client.withRawResponse().subscriptions(),
+                                        "create",
+                                        Arrays.asList(
+                                                resolve(
+                                                        "{\"$concat\":[\"dwh-over-sub-\",{\"$expr\":\"inputs.run\"}]}",
+                                                        ctx),
+                                                resolve(
+                                                        "{\"customer\":{\"$concat\":[\"dwh-over-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"dwh-over-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"dwh-over-capacity-\",{\"$expr\":\"inputs.run\"}]}}",
+                                                        ctx)),
+                                        null,
+                                        false),
+                        resolve(
+                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
+                                    + " == 201\"}]",
+                                ctx),
+                        0,
+                        0);
+        ctx.put("steps.subscribe.outputs.id", pointer(result.body, "/id"));
+        result =
+                step(
                         "ingest",
                         () ->
                                 sdkCall(
@@ -10706,7 +10729,7 @@ class ArazzoWorkflowsTest {
                                         "ingest",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"events\":[{\"code\":{\"$concat\":[\"dwh_over_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-over-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-ov1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":125,\"size\":\"l\",\"warehouse\":\"backfill\"},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"dwh_over_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-over-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-ov2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":10,\"size\":\"xs\",\"warehouse\":\"etl\"},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"dwh_over_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-over-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-ov3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":5,\"size\":\"m\",\"warehouse\":\"bi\"},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"dwh_over_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-over-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-ov4-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":2.5,\"size\":\"l\",\"warehouse\":\"ml\"},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}}]}",
+                                                        "{\"events\":[{\"code\":{\"$concat\":[\"dwh_over_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-over-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-ov1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":125,\"size\":\"l\",\"warehouse\":\"backfill\"}},{\"code\":{\"$concat\":[\"dwh_over_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-over-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-ov2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":10,\"size\":\"xs\",\"warehouse\":\"etl\"}},{\"code\":{\"$concat\":[\"dwh_over_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-over-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-ov3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":5,\"size\":\"m\",\"warehouse\":\"bi\"}},{\"code\":{\"$concat\":[\"dwh_over_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-over-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-ov4-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":2.5,\"size\":\"l\",\"warehouse\":\"ml\"}}]}",
                                                         ctx)),
                                         null,
                                         false),
@@ -10742,29 +10765,6 @@ class ArazzoWorkflowsTest {
                                 ctx),
                         2000,
                         15);
-        result =
-                step(
-                        "subscribe",
-                        () ->
-                                sdkCall(
-                                        client.withRawResponse().subscriptions(),
-                                        "create",
-                                        Arrays.asList(
-                                                resolve(
-                                                        "{\"$concat\":[\"dwh-over-sub-\",{\"$expr\":\"inputs.run\"}]}",
-                                                        ctx),
-                                                resolve(
-                                                        "{\"customer\":{\"$concat\":[\"dwh-over-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"dwh-over-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"dwh-over-capacity-\",{\"$expr\":\"inputs.run\"}]}}",
-                                                        ctx)),
-                                        null,
-                                        false),
-                        resolve(
-                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
-                                    + " == 201\"}]",
-                                ctx),
-                        0,
-                        0);
-        ctx.put("steps.subscribe.outputs.id", pointer(result.body, "/id"));
         result =
                 step(
                         "contract-invoice",
@@ -11174,6 +11174,28 @@ class ArazzoWorkflowsTest {
                         0);
         result =
                 step(
+                        "subscribe",
+                        () ->
+                                sdkCall(
+                                        client.withRawResponse().subscriptions(),
+                                        "create",
+                                        Arrays.asList(
+                                                resolve(
+                                                        "{\"$concat\":[\"dwh-pre-sub-\",{\"$expr\":\"inputs.run\"}]}",
+                                                        ctx),
+                                                resolve(
+                                                        "{\"customer\":{\"$concat\":[\"dwh-pre-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"dwh-pre-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"dwh-pre-on-demand-\",{\"$expr\":\"inputs.run\"}]}}",
+                                                        ctx)),
+                                        null,
+                                        false),
+                        resolve(
+                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
+                                    + " == 201\"}]",
+                                ctx),
+                        0,
+                        0);
+        result =
+                step(
                         "ingest",
                         () ->
                                 sdkCall(
@@ -11181,7 +11203,7 @@ class ArazzoWorkflowsTest {
                                         "ingest",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"events\":[{\"code\":{\"$concat\":[\"dwh_pre_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-pre-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-pre1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":10,\"size\":\"xs\",\"warehouse\":\"etl\"},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"dwh_pre_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-pre-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-pre2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":5,\"size\":\"m\",\"warehouse\":\"bi\"},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"dwh_pre_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-pre-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-pre3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":2.5,\"size\":\"l\",\"warehouse\":\"ml\"},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}}]}",
+                                                        "{\"events\":[{\"code\":{\"$concat\":[\"dwh_pre_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-pre-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-pre1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":10,\"size\":\"xs\",\"warehouse\":\"etl\"}},{\"code\":{\"$concat\":[\"dwh_pre_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-pre-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-pre2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":5,\"size\":\"m\",\"warehouse\":\"bi\"}},{\"code\":{\"$concat\":[\"dwh_pre_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-pre-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-pre3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":2.5,\"size\":\"l\",\"warehouse\":\"ml\"}}]}",
                                                         ctx)),
                                         null,
                                         false),
@@ -11217,28 +11239,6 @@ class ArazzoWorkflowsTest {
                                 ctx),
                         2000,
                         15);
-        result =
-                step(
-                        "subscribe",
-                        () ->
-                                sdkCall(
-                                        client.withRawResponse().subscriptions(),
-                                        "create",
-                                        Arrays.asList(
-                                                resolve(
-                                                        "{\"$concat\":[\"dwh-pre-sub-\",{\"$expr\":\"inputs.run\"}]}",
-                                                        ctx),
-                                                resolve(
-                                                        "{\"customer\":{\"$concat\":[\"dwh-pre-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"dwh-pre-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"dwh-pre-on-demand-\",{\"$expr\":\"inputs.run\"}]}}",
-                                                        ctx)),
-                                        null,
-                                        false),
-                        resolve(
-                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
-                                    + " == 201\"}]",
-                                ctx),
-                        0,
-                        0);
         result =
                 step(
                         "check",
@@ -11533,6 +11533,29 @@ class ArazzoWorkflowsTest {
                         0);
         result =
                 step(
+                        "subscribe",
+                        () ->
+                                sdkCall(
+                                        client.withRawResponse().subscriptions(),
+                                        "create",
+                                        Arrays.asList(
+                                                resolve(
+                                                        "{\"$concat\":[\"dwh-up-sub-\",{\"$expr\":\"inputs.run\"}]}",
+                                                        ctx),
+                                                resolve(
+                                                        "{\"customer\":{\"$concat\":[\"dwh-up-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"dwh-up-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"dwh-up-on-demand-\",{\"$expr\":\"inputs.run\"}]}}",
+                                                        ctx)),
+                                        null,
+                                        false),
+                        resolve(
+                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
+                                    + " == 201\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/mrr/amount\",\"subject\":\"body\",\"value\":0}]],\"text\":\"$response.body#/mrr/amount"
+                                    + " == 0\"}]",
+                                ctx),
+                        0,
+                        0);
+        result =
+                step(
                         "ingest",
                         () ->
                                 sdkCall(
@@ -11540,7 +11563,7 @@ class ArazzoWorkflowsTest {
                                         "ingest",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"events\":[{\"code\":{\"$concat\":[\"dwh_up_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-up-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-up1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":10,\"size\":\"xs\",\"warehouse\":\"etl\"},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"dwh_up_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-up-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-up2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":5,\"size\":\"m\",\"warehouse\":\"bi\"},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}},{\"code\":{\"$concat\":[\"dwh_up_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-up-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-up3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":2.5,\"size\":\"l\",\"warehouse\":\"ml\"},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:01Z\"]}}]}",
+                                                        "{\"events\":[{\"code\":{\"$concat\":[\"dwh_up_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-up-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-up1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":10,\"size\":\"xs\",\"warehouse\":\"etl\"}},{\"code\":{\"$concat\":[\"dwh_up_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-up-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-up2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":5,\"size\":\"m\",\"warehouse\":\"bi\"}},{\"code\":{\"$concat\":[\"dwh_up_query_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"dwh-up-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"dwh-up3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"hours\":2.5,\"size\":\"l\",\"warehouse\":\"ml\"}}]}",
                                                         ctx)),
                                         null,
                                         false),
@@ -11576,29 +11599,6 @@ class ArazzoWorkflowsTest {
                                 ctx),
                         2000,
                         15);
-        result =
-                step(
-                        "subscribe",
-                        () ->
-                                sdkCall(
-                                        client.withRawResponse().subscriptions(),
-                                        "create",
-                                        Arrays.asList(
-                                                resolve(
-                                                        "{\"$concat\":[\"dwh-up-sub-\",{\"$expr\":\"inputs.run\"}]}",
-                                                        ctx),
-                                                resolve(
-                                                        "{\"customer\":{\"$concat\":[\"dwh-up-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"dwh-up-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"dwh-up-on-demand-\",{\"$expr\":\"inputs.run\"}]}}",
-                                                        ctx)),
-                                        null,
-                                        false),
-                        resolve(
-                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
-                                    + " == 201\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/mrr/amount\",\"subject\":\"body\",\"value\":0}]],\"text\":\"$response.body#/mrr/amount"
-                                    + " == 0\"}]",
-                                ctx),
-                        0,
-                        0);
         result =
                 step(
                         "upcoming-on-demand",
@@ -14684,14 +14684,34 @@ class ArazzoWorkflowsTest {
                                         "ingest",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"events\":[{\"code\":{\"$concat\":[\"obs_hp_hosts_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"obs-hp-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"obs-hp-1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"env\":\"prod\",\"hosts\":8},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:05:00Z\"]}},{\"code\":{\"$concat\":[\"obs_hp_hosts_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"obs-hp-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"obs-hp-2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"env\":\"prod\",\"hosts\":12},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:10:00Z\"]}},{\"code\":{\"$concat\":[\"obs_hp_hosts_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"obs-hp-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"obs-hp-3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"env\":\"prod\",\"hosts\":10},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:15:00Z\"]}}]}",
+                                                        "{\"events\":[{\"code\":{\"$concat\":[\"obs_hp_hosts_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"obs-hp-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"obs-hp-1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"env\":\"prod\",\"hosts\":8}},{\"code\":{\"$concat\":[\"obs_hp_hosts_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"obs-hp-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"obs-hp-2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"env\":\"prod\",\"hosts\":12}}]}",
                                                         ctx)),
                                         null,
                                         false),
                         resolve(
                                 "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode"
-                                    + " == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/accepted\",\"subject\":\"body\",\"value\":3}]],\"text\":\"$response.body#/accepted"
-                                    + " == 3\"}]",
+                                    + " == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/accepted\",\"subject\":\"body\",\"value\":2}]],\"text\":\"$response.body#/accepted"
+                                    + " == 2\"}]",
+                                ctx),
+                        0,
+                        0);
+        result =
+                step(
+                        "ingest-last",
+                        () ->
+                                sdkCall(
+                                        client.withRawResponse().events(),
+                                        "ingest",
+                                        Arrays.asList(
+                                                resolve(
+                                                        "{\"events\":[{\"code\":{\"$concat\":[\"obs_hp_hosts_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"obs-hp-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"obs-hp-3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"env\":\"prod\",\"hosts\":10}}]}",
+                                                        ctx)),
+                                        null,
+                                        false),
+                        resolve(
+                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode"
+                                    + " == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/accepted\",\"subject\":\"body\",\"value\":1}]],\"text\":\"$response.body#/accepted"
+                                    + " == 1\"}]",
                                 ctx),
                         0,
                         0);
@@ -15872,6 +15892,7 @@ class ArazzoWorkflowsTest {
         Result result;
         ctx.put("inputs.run", unique("run"));
         ctx.put("inputs.today", input("METEROID_TEST_INPUT_TODAY", true));
+        ctx.put("inputs.tomorrow", input("METEROID_TEST_INPUT_TOMORROW", true));
         result =
                 step(
                         "logs-metric",
@@ -16002,7 +16023,26 @@ class ArazzoWorkflowsTest {
                                         "ingest",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"events\":[{\"code\":{\"$concat\":[\"obs_ec_logs_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"obs-ec-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"obs-ec-1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"gb\":300,\"service\":\"api\"},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:01:00Z\"]}},{\"code\":{\"$concat\":[\"obs_ec_logs_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"obs-ec-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"obs-ec-2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"gb\":200,\"service\":\"web\"},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:02:00Z\"]}},{\"code\":{\"$concat\":[\"obs_ec_logs_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"obs-ec-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"obs-ec-3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"gb\":500,\"service\":\"worker\"},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:03:00Z\"]}}]}",
+                                                        "{\"events\":[{\"code\":{\"$concat\":[\"obs_ec_logs_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"obs-ec-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"obs-ec-1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"gb\":300,\"service\":\"api\"}},{\"code\":{\"$concat\":[\"obs_ec_logs_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"obs-ec-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"obs-ec-2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"gb\":200,\"service\":\"web\"}}]}",
+                                                        ctx)),
+                                        null,
+                                        false),
+                        resolve(
+                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode"
+                                    + " == 200\"}]",
+                                ctx),
+                        0,
+                        0);
+        result =
+                step(
+                        "ingest-worker",
+                        () ->
+                                sdkCall(
+                                        client.withRawResponse().events(),
+                                        "ingest",
+                                        Arrays.asList(
+                                                resolve(
+                                                        "{\"events\":[{\"code\":{\"$concat\":[\"obs_ec_logs_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"obs-ec-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"obs-ec-3-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"gb\":500,\"service\":\"worker\"}}]}",
                                                         ctx)),
                                         null,
                                         false),
@@ -16058,6 +16098,33 @@ class ArazzoWorkflowsTest {
                         30);
         result =
                 step(
+                        "worker-batch",
+                        () ->
+                                sdkCall(
+                                        client.withRawResponse().usage().events(),
+                                        "listForCustomer",
+                                        Arrays.asList(
+                                                resolve(
+                                                        "{\"$concat\":[\"obs-ec-\",{\"$expr\":\"inputs.run\"}]}",
+                                                        ctx),
+                                                resolve(
+                                                        "{\"$concat\":[\"obs-ec-logs-\",{\"$expr\":\"inputs.run\"}]}",
+                                                        ctx),
+                                                resolve("{\"$expr\":\"inputs.today\"}", ctx),
+                                                resolve("{\"$expr\":\"inputs.tomorrow\"}", ctx)),
+                                        null,
+                                        true),
+                        resolve(
+                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode"
+                                    + " == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/length\",\"subject\":\"body\",\"value\":3}]],\"text\":\"$response.body#/data/length"
+                                    + " == 3\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/2/properties/service\",\"subject\":\"body\",\"value\":\"worker\"}]],\"text\":\"$response.body#/data/2/properties/service"
+                                    + " == \\\"worker\\\"\"}]",
+                                ctx),
+                        0,
+                        0);
+        ctx.put("steps.worker-batch.outputs.timestamp", pointer(result.body, "/data/2/timestamp"));
+        result =
+                step(
                         "amend",
                         () ->
                                 sdkCall(
@@ -16068,7 +16135,7 @@ class ArazzoWorkflowsTest {
                                                         "{\"$concat\":[\"obs-ec-3-\",{\"$expr\":\"inputs.run\"}]}",
                                                         ctx),
                                                 resolve(
-                                                        "{\"customer\":{\"$concat\":[\"obs-ec-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"gb\":50,\"service\":\"worker\"},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:03:00Z\"]}}",
+                                                        "{\"customer\":{\"$concat\":[\"obs-ec-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"gb\":50,\"service\":\"worker\"},\"timestamp\":{\"$expr\":\"steps.worker-batch.outputs.timestamp\"}}",
                                                         ctx)),
                                         Map.of(
                                                 "idempotencyKey",
@@ -16199,7 +16266,7 @@ class ArazzoWorkflowsTest {
                                         "create",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"aggregation\":\"sum\",\"aggregation_key\":\"amount\",\"code\":{\"$concat\":[\"pay-volume-\",{\"$expr\":\"inputs.run\"}]},\"counts_money\":true,\"event_code\":{\"$concat\":[\"pay_charge_\",{\"$expr\":\"inputs.run\"}]},\"name\":\"Card"
+                                                        "{\"aggregation\":\"sum\",\"aggregation_key\":\"amount\",\"code\":{\"$concat\":[\"pay-volume-\",{\"$expr\":\"inputs.run\"}]},\"event_code\":{\"$concat\":[\"pay_charge_\",{\"$expr\":\"inputs.run\"}]},\"measures\":\"money\",\"name\":\"Card"
                                                             + " volume\",\"unit_plural\":\"dollars\",\"unit_singular\":\"dollar\"}",
                                                         ctx)),
                                         null,
@@ -16481,7 +16548,8 @@ class ArazzoWorkflowsTest {
                                     + " processing\\\"\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/lines/0/billing\",\"subject\":\"body\",\"value\":\"usage\"}]],\"text\":\"$response.body#/lines/0/billing"
                                     + " == \\\"usage\\\"\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/lines/0/quantity\",\"subject\":\"body\",\"value\":\"400\"}]],\"text\":\"$response.body#/lines/0/quantity"
                                     + " == \\\"400\\\"\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/lines/0/unit_price\",\"subject\":\"body\",\"value\":\"0.029\"}]],\"text\":\"$response.body#/lines/0/unit_price"
-                                    + " == \\\"0.029\\\"\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/lines/0/amount\",\"subject\":\"body\",\"value\":1160}]],\"text\":\"$response.body#/lines/0/amount"
+                                    + " == \\\"0.029\\\"\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/lines/0/unit_price_is_rate\",\"subject\":\"body\",\"value\":true}]],\"text\":\"$response.body#/lines/0/unit_price_is_rate"
+                                    + " == true\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/lines/0/amount\",\"subject\":\"body\",\"value\":1160}]],\"text\":\"$response.body#/lines/0/amount"
                                     + " == 1160\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/lines/1/name\",\"subject\":\"body\",\"value\":\"Transaction"
                                     + " fee\"}]],\"text\":\"$response.body#/lines/1/name =="
                                     + " \\\"Transaction"
@@ -16515,7 +16583,7 @@ class ArazzoWorkflowsTest {
                                         "create",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"aggregation\":\"sum\",\"aggregation_key\":\"amount\",\"code\":{\"$concat\":[\"pay-ent-volume-\",{\"$expr\":\"inputs.run\"}]},\"counts_money\":true,\"event_code\":{\"$concat\":[\"pay_ent_charge_\",{\"$expr\":\"inputs.run\"}]},\"name\":\"Card"
+                                                        "{\"aggregation\":\"sum\",\"aggregation_key\":\"amount\",\"amounts_in\":\"minor_units\",\"code\":{\"$concat\":[\"pay-ent-volume-\",{\"$expr\":\"inputs.run\"}]},\"event_code\":{\"$concat\":[\"pay_ent_charge_\",{\"$expr\":\"inputs.run\"}]},\"measures\":\"money\",\"name\":\"Card"
                                                             + " volume\"}",
                                                         ctx)),
                                         null,
@@ -16653,7 +16721,7 @@ class ArazzoWorkflowsTest {
                                         "ingest",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"allow_backfilling\":true,\"events\":[{\"code\":{\"$concat\":[\"pay_ent_charge_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"pay-ent-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"pay-ent-1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"amount\":4000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.months_ago_2\"},\"T09:00:00Z\"]}},{\"code\":{\"$concat\":[\"pay_ent_charge_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"pay-ent-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"pay-ent-2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"amount\":6000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.months_ago_2\"},\"T15:00:00Z\"]}}]}",
+                                                        "{\"allow_backfilling\":true,\"events\":[{\"code\":{\"$concat\":[\"pay_ent_charge_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"pay-ent-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"pay-ent-1-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"amount\":400000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.months_ago_2\"},\"T09:00:00Z\"]}},{\"code\":{\"$concat\":[\"pay_ent_charge_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"pay-ent-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"pay-ent-2-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"amount\":600000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.months_ago_2\"},\"T15:00:00Z\"]}}]}",
                                                         ctx)),
                                         null,
                                         false),
@@ -16685,8 +16753,8 @@ class ArazzoWorkflowsTest {
                                         false),
                         resolve(
                                 "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode"
-                                    + " == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/metrics/0/quantity\",\"subject\":\"body\",\"value\":\"10000\"}]],\"text\":\"$response.body#/metrics/0/quantity"
-                                    + " == \\\"10000\\\"\"}]",
+                                    + " == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/metrics/0/quantity\",\"subject\":\"body\",\"value\":\"1000000\"}]],\"text\":\"$response.body#/metrics/0/quantity"
+                                    + " == \\\"1000000\\\"\"}]",
                                 ctx),
                         2000,
                         15);
@@ -16962,6 +17030,28 @@ class ArazzoWorkflowsTest {
                         0);
         result =
                 step(
+                        "subscribe",
+                        () ->
+                                sdkCall(
+                                        client.withRawResponse().subscriptions(),
+                                        "create",
+                                        Arrays.asList(
+                                                resolve(
+                                                        "{\"$concat\":[\"pay-scale-sub-\",{\"$expr\":\"inputs.run\"}]}",
+                                                        ctx),
+                                                resolve(
+                                                        "{\"customer\":{\"$concat\":[\"pay-scale-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"pay-scale-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"pay-scale-\",{\"$expr\":\"inputs.run\"}]}}",
+                                                        ctx)),
+                                        null,
+                                        false),
+                        resolve(
+                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
+                                    + " == 201\"}]",
+                                ctx),
+                        0,
+                        0);
+        result =
+                step(
                         "payments",
                         () ->
                                 sdkCall(
@@ -17006,28 +17096,6 @@ class ArazzoWorkflowsTest {
                                 ctx),
                         2000,
                         15);
-        result =
-                step(
-                        "subscribe",
-                        () ->
-                                sdkCall(
-                                        client.withRawResponse().subscriptions(),
-                                        "create",
-                                        Arrays.asList(
-                                                resolve(
-                                                        "{\"$concat\":[\"pay-scale-sub-\",{\"$expr\":\"inputs.run\"}]}",
-                                                        ctx),
-                                                resolve(
-                                                        "{\"customer\":{\"$concat\":[\"pay-scale-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"pay-scale-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"pay-scale-\",{\"$expr\":\"inputs.run\"}]}}",
-                                                        ctx)),
-                                        null,
-                                        false),
-                        resolve(
-                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
-                                    + " == 201\"}]",
-                                ctx),
-                        0,
-                        0);
         result =
                 step(
                         "upcoming",
@@ -17100,7 +17168,7 @@ class ArazzoWorkflowsTest {
                                         "create",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"aggregation\":\"sum\",\"aggregation_key\":\"amount\",\"code\":{\"$concat\":[\"pay-invoiced-volume-\",{\"$expr\":\"inputs.run\"}]},\"counts_money\":true,\"event_code\":{\"$concat\":[\"pay_invoice_paid_\",{\"$expr\":\"inputs.run\"}]},\"name\":\"Invoiced"
+                                                        "{\"aggregation\":\"sum\",\"aggregation_key\":\"amount\",\"code\":{\"$concat\":[\"pay-invoiced-volume-\",{\"$expr\":\"inputs.run\"}]},\"event_code\":{\"$concat\":[\"pay_invoice_paid_\",{\"$expr\":\"inputs.run\"}]},\"measures\":\"money\",\"name\":\"Invoiced"
                                                             + " volume\"}",
                                                         ctx)),
                                         null,
@@ -18885,7 +18953,7 @@ class ArazzoWorkflowsTest {
                                         "create",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"aggregation\":\"sum\",\"aggregation_key\":\"amount\",\"code\":{\"$concat\":[\"pay-est-volume-\",{\"$expr\":\"inputs.run\"}]},\"counts_money\":true,\"event_code\":{\"$concat\":[\"pay_est_charge_\",{\"$expr\":\"inputs.run\"}]},\"name\":\"Card"
+                                                        "{\"aggregation\":\"sum\",\"aggregation_key\":\"amount\",\"code\":{\"$concat\":[\"pay-est-volume-\",{\"$expr\":\"inputs.run\"}]},\"event_code\":{\"$concat\":[\"pay_est_charge_\",{\"$expr\":\"inputs.run\"}]},\"measures\":\"money\",\"name\":\"Card"
                                                             + " volume\"}",
                                                         ctx)),
                                         null,
@@ -21141,7 +21209,26 @@ class ArazzoWorkflowsTest {
                                         "ingest",
                                         Arrays.asList(
                                                 resolve(
-                                                        "{\"events\":[{\"code\":{\"$concat\":[\"comm_ev_sms_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"comm-ev-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"comm-ev-us-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"country\":\"US\",\"segments\":1000},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:00:00Z\"]}},{\"code\":{\"$concat\":[\"comm_ev_sms_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"comm-ev-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"comm-ev-mx-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"country\":\"MX\",\"segments\":20},\"timestamp\":{\"$concat\":[{\"$expr\":\"inputs.today\"},\"T00:30:00Z\"]}}]}",
+                                                        "{\"events\":[{\"code\":{\"$concat\":[\"comm_ev_sms_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"comm-ev-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"comm-ev-us-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"country\":\"US\",\"segments\":1000}}]}",
+                                                        ctx)),
+                                        null,
+                                        false),
+                        resolve(
+                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode"
+                                    + " == 200\"}]",
+                                ctx),
+                        0,
+                        0);
+        result =
+                step(
+                        "traffic-later",
+                        () ->
+                                sdkCall(
+                                        client.withRawResponse().events(),
+                                        "ingest",
+                                        Arrays.asList(
+                                                resolve(
+                                                        "{\"events\":[{\"code\":{\"$concat\":[\"comm_ev_sms_\",{\"$expr\":\"inputs.run\"}]},\"customer\":{\"$concat\":[\"comm-ev-\",{\"$expr\":\"inputs.run\"}]},\"event_id\":{\"$concat\":[\"comm-ev-mx-\",{\"$expr\":\"inputs.run\"}]},\"properties\":{\"country\":\"MX\",\"segments\":20}}]}",
                                                         ctx)),
                                         null,
                                         false),
@@ -21914,6 +22001,29 @@ class ArazzoWorkflowsTest {
                         0);
         result =
                 step(
+                        "subscribe",
+                        () ->
+                                sdkCall(
+                                        client.withRawResponse().subscriptions(),
+                                        "create",
+                                        Arrays.asList(
+                                                resolve(
+                                                        "{\"$concat\":[\"em-over-sub-\",{\"$expr\":\"inputs.run\"}]}",
+                                                        ctx),
+                                                resolve(
+                                                        "{\"customer\":{\"$concat\":[\"em-over-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"em-over-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"levels\":{\"email_contacts\":\"2500\"},\"plan\":{\"$concat\":[\"em-ov-standard-\",{\"$expr\":\"inputs.run\"}]}}",
+                                                        ctx)),
+                                        null,
+                                        false),
+                        resolve(
+                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
+                                    + " == 201\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/mrr/amount\",\"subject\":\"body\",\"value\":6000}]],\"text\":\"$response.body#/mrr/amount"
+                                    + " == 6000\"}]",
+                                ctx),
+                        0,
+                        0);
+        result =
+                step(
                         "contact-counts",
                         () ->
                                 sdkCall(
@@ -21958,29 +22068,6 @@ class ArazzoWorkflowsTest {
                                 ctx),
                         2000,
                         15);
-        result =
-                step(
-                        "subscribe",
-                        () ->
-                                sdkCall(
-                                        client.withRawResponse().subscriptions(),
-                                        "create",
-                                        Arrays.asList(
-                                                resolve(
-                                                        "{\"$concat\":[\"em-over-sub-\",{\"$expr\":\"inputs.run\"}]}",
-                                                        ctx),
-                                                resolve(
-                                                        "{\"customer\":{\"$concat\":[\"em-over-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"em-over-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"levels\":{\"email_contacts\":\"2500\"},\"plan\":{\"$concat\":[\"em-ov-standard-\",{\"$expr\":\"inputs.run\"}]}}",
-                                                        ctx)),
-                                        null,
-                                        false),
-                        resolve(
-                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
-                                    + " == 201\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/mrr/amount\",\"subject\":\"body\",\"value\":6000}]],\"text\":\"$response.body#/mrr/amount"
-                                    + " == 6000\"}]",
-                                ctx),
-                        0,
-                        0);
         result =
                 step(
                         "upcoming",
@@ -22869,6 +22956,29 @@ class ArazzoWorkflowsTest {
                         0);
         result =
                 step(
+                        "subscribe",
+                        () ->
+                                sdkCall(
+                                        client.withRawResponse().subscriptions(),
+                                        "create",
+                                        Arrays.asList(
+                                                resolve(
+                                                        "{\"$concat\":[\"em-occ-sub-\",{\"$expr\":\"inputs.run\"}]}",
+                                                        ctx),
+                                                resolve(
+                                                        "{\"customer\":{\"$concat\":[\"em-occasional-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"em-occasional-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"em-payg-\",{\"$expr\":\"inputs.run\"}]}}",
+                                                        ctx)),
+                                        null,
+                                        false),
+                        resolve(
+                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
+                                    + " == 201\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/mrr/amount\",\"subject\":\"body\",\"value\":0}]],\"text\":\"$response.body#/mrr/amount"
+                                    + " == 0\"}]",
+                                ctx),
+                        0,
+                        0);
+        result =
+                step(
                         "campaigns",
                         () ->
                                 sdkCall(
@@ -22912,29 +23022,6 @@ class ArazzoWorkflowsTest {
                                 ctx),
                         2000,
                         15);
-        result =
-                step(
-                        "subscribe",
-                        () ->
-                                sdkCall(
-                                        client.withRawResponse().subscriptions(),
-                                        "create",
-                                        Arrays.asList(
-                                                resolve(
-                                                        "{\"$concat\":[\"em-occ-sub-\",{\"$expr\":\"inputs.run\"}]}",
-                                                        ctx),
-                                                resolve(
-                                                        "{\"customer\":{\"$concat\":[\"em-occasional-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"em-occasional-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"em-payg-\",{\"$expr\":\"inputs.run\"}]}}",
-                                                        ctx)),
-                                        null,
-                                        false),
-                        resolve(
-                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
-                                    + " == 201\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/mrr/amount\",\"subject\":\"body\",\"value\":0}]],\"text\":\"$response.body#/mrr/amount"
-                                    + " == 0\"}]",
-                                ctx),
-                        0,
-                        0);
         result =
                 step(
                         "upcoming",
@@ -23072,6 +23159,29 @@ class ArazzoWorkflowsTest {
                         0);
         result =
                 step(
+                        "subscribe",
+                        () ->
+                                sdkCall(
+                                        client.withRawResponse().subscriptions(),
+                                        "create",
+                                        Arrays.asList(
+                                                resolve(
+                                                        "{\"$concat\":[\"em-plan-sub-\",{\"$expr\":\"inputs.run\"}]}",
+                                                        ctx),
+                                                resolve(
+                                                        "{\"customer\":{\"$concat\":[\"em-planner-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"em-planner-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"em-est-\",{\"$expr\":\"inputs.run\"}]}}",
+                                                        ctx)),
+                                        null,
+                                        false),
+                        resolve(
+                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
+                                    + " == 201\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/mrr/amount\",\"subject\":\"body\",\"value\":0}]],\"text\":\"$response.body#/mrr/amount"
+                                    + " == 0\"}]",
+                                ctx),
+                        0,
+                        0);
+        result =
+                step(
                         "campaigns",
                         () ->
                                 sdkCall(
@@ -23115,29 +23225,6 @@ class ArazzoWorkflowsTest {
                                 ctx),
                         2000,
                         15);
-        result =
-                step(
-                        "subscribe",
-                        () ->
-                                sdkCall(
-                                        client.withRawResponse().subscriptions(),
-                                        "create",
-                                        Arrays.asList(
-                                                resolve(
-                                                        "{\"$concat\":[\"em-plan-sub-\",{\"$expr\":\"inputs.run\"}]}",
-                                                        ctx),
-                                                resolve(
-                                                        "{\"customer\":{\"$concat\":[\"em-planner-\",{\"$expr\":\"inputs.run\"}]},\"external_id\":{\"$concat\":[\"em-planner-\",{\"$expr\":\"inputs.run\"}]},\"invoicing\":{\"charge_automatically\":false},\"plan\":{\"$concat\":[\"em-est-\",{\"$expr\":\"inputs.run\"}]}}",
-                                                        ctx)),
-                                        null,
-                                        false),
-                        resolve(
-                                "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":201}]],\"text\":\"$statusCode"
-                                    + " == 201\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/mrr/amount\",\"subject\":\"body\",\"value\":0}]],\"text\":\"$response.body#/mrr/amount"
-                                    + " == 0\"}]",
-                                ctx),
-                        0,
-                        0);
         result =
                 step(
                         "estimate-fits",
@@ -34472,16 +34559,15 @@ class ArazzoWorkflowsTest {
                         "preview-early",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions(),
-                                        "previewCancellation",
+                                        client.withRawResponse().subscriptions().endTermEarly(),
+                                        "preview",
                                         Arrays.asList(
                                                 resolve(
                                                         "{\"$concat\":[\"ct-lock-\",{\"$expr\":\"inputs.run\"}]}",
                                                         ctx),
                                                 resolve(
-                                                        "{\"end_term_early\":{\"reason\":\"Customer"
-                                                            + " acquired by a"
-                                                            + " competitor\",\"waive_charges\":true},\"when\":{\"type\":\"immediate\"}}",
+                                                        "{\"reason\":\"Customer acquired by a"
+                                                            + " competitor\",\"waive_charges\":true,\"when\":{\"type\":\"immediate\"}}",
                                                         ctx)),
                                         null,
                                         false),
@@ -34498,22 +34584,21 @@ class ArazzoWorkflowsTest {
                         "end-early",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions(),
-                                        "cancel",
+                                        client.withRawResponse().subscriptions().endTermEarly(),
+                                        "create",
                                         Arrays.asList(
                                                 resolve(
                                                         "{\"$concat\":[\"ct-lock-\",{\"$expr\":\"inputs.run\"}]}",
                                                         ctx),
                                                 resolve(
-                                                        "{\"$concat\":[\"ct-lock-end-early-\",{\"$expr\":\"inputs.run\"}]}",
-                                                        ctx),
-                                                resolve(
-                                                        "{\"end_term_early\":{\"reason\":\"Customer"
-                                                            + " acquired by a"
-                                                            + " competitor\",\"waive_charges\":true},\"reason\":\"Budget"
-                                                            + " cut\",\"when\":{\"type\":\"immediate\"}}",
+                                                        "{\"reason\":\"Customer acquired by a"
+                                                            + " competitor\",\"waive_charges\":true,\"when\":{\"type\":\"immediate\"}}",
                                                         ctx)),
-                                        null,
+                                        Map.of(
+                                                "idempotencyKey",
+                                                resolve(
+                                                        "{\"$concat\":[\"ct-lock-end-early-\",{\"$expr\":\"inputs.run\"}]}",
+                                                        ctx)),
                                         false),
                         resolve(
                                 "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode"
