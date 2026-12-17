@@ -43,6 +43,10 @@ public final class CreatePortalToken {
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<ResourceName> resource = JsonField.missing();
 
+    @JsonProperty("return_url")
+    @JsonInclude(JsonInclude.Include.NON_EMPTY)
+    private JsonField<String> returnUrl = JsonField.missing();
+
     @JsonProperty("scopes")
     @JsonInclude(JsonInclude.Include.NON_EMPTY)
     private JsonField<List<PortalScope>> scopes = JsonField.missing();
@@ -55,6 +59,7 @@ public final class CreatePortalToken {
         this.attributes = Utils.copyMap(builder.attributes);
         this.expiresIn = builder.expiresIn;
         this.resource = builder.resource;
+        this.returnUrl = builder.returnUrl;
         this.scopes = builder.scopes.map(Utils::copyList);
         this.additionalProperties.putAll(builder.additionalProperties);
     }
@@ -78,6 +83,7 @@ public final class CreatePortalToken {
         builder.attributes = Utils.mutableMap(attributes);
         builder.expiresIn = expiresIn;
         builder.resource = resource;
+        builder.returnUrl = returnUrl;
         builder.scopes = scopes.map(Utils::mutableList);
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
@@ -109,6 +115,18 @@ public final class CreatePortalToken {
      */
     public Optional<ResourceName> resource() {
         return resource.asOptional();
+    }
+
+    /**
+     * Your page to send the customer back to after a payment provider's own page (adding a card or
+     * a mandate, paying an invoice), with <code>
+     * meteroid_status=succeeded|processing|failed|canceled</code>. A hint for your UI: confirm
+     * through the API or a webhook. Without it, the customer stays on the portal.
+     *
+     * @return the value, empty when unset or null
+     */
+    public Optional<String> returnUrl() {
+        return returnUrl.asOptional();
     }
 
     /**
@@ -152,13 +170,15 @@ public final class CreatePortalToken {
         return Objects.equals(attributes, that.attributes)
                 && Objects.equals(expiresIn, that.expiresIn)
                 && Objects.equals(resource, that.resource)
+                && Objects.equals(returnUrl, that.returnUrl)
                 && Objects.equals(scopes, that.scopes)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(attributes, expiresIn, resource, scopes, additionalProperties);
+        return Objects.hash(
+                attributes, expiresIn, resource, returnUrl, scopes, additionalProperties);
     }
 
     @Override
@@ -170,6 +190,8 @@ public final class CreatePortalToken {
                 + expiresIn
                 + ", resource="
                 + resource
+                + ", returnUrl="
+                + returnUrl
                 + ", scopes="
                 + scopes
                 + ", additionalProperties="
@@ -182,6 +204,7 @@ public final class CreatePortalToken {
         private Map<String, String> attributes;
         private JsonField<Integer> expiresIn = JsonField.missing();
         private JsonField<ResourceName> resource = JsonField.missing();
+        private JsonField<String> returnUrl = JsonField.missing();
         private JsonField<List<PortalScope>> scopes = JsonField.missing();
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
@@ -234,6 +257,20 @@ public final class CreatePortalToken {
          */
         public Builder resource(ResourceName resource) {
             this.resource = JsonField.ofNullable(resource);
+            return this;
+        }
+
+        /**
+         * Your page to send the customer back to after a payment provider's own page (adding a card
+         * or a mandate, paying an invoice), with <code>
+         * meteroid_status=succeeded|processing|failed|canceled</code>. A hint for your UI: confirm
+         * through the API or a webhook. Without it, the customer stays on the portal.
+         *
+         * @param returnUrl the value, null to send an explicit {@code null}
+         * @return this builder
+         */
+        public Builder returnUrl(String returnUrl) {
+            this.returnUrl = JsonField.ofNullable(returnUrl);
             return this;
         }
 
