@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.6.0](https://github.com/meteroid-oss/meteroid-java/compare/v2.5.0...v2.6.0) (2026-12-17)
+
+
+### Features
+
+* **api:** update `POST /api/v2/customers/{id_or_external_id}/portal-token` ([e9a2d1c](https://github.com/meteroid-oss/meteroid-java/commit/e9a2d1c4694fe77d6e12251f98a78679aafa2dd5))
+* **api:** update SDKs to Meteroid API v2 2026-12-04 ([#56](https://github.com/meteroid-oss/meteroid-java/issues/56)) ([e9a2d1c](https://github.com/meteroid-oss/meteroid-java/commit/e9a2d1c4694fe77d6e12251f98a78679aafa2dd5))
+
 ## [2.5.0](https://github.com/meteroid-oss/meteroid-java/compare/v2.4.0...v2.5.0) (2026-12-17)
 
 
