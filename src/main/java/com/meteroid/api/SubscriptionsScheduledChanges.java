@@ -5,7 +5,7 @@ import com.meteroid.ApiResponse;
 import com.meteroid.RequestOptions;
 import com.meteroid.internal.MeteroidHttpClient;
 import com.meteroid.internal.Utils;
-import com.meteroid.models.Schedule;
+import com.meteroid.models.ScheduledChangeList;
 import com.meteroid.models.Subscription;
 
 import okhttp3.HttpUrl;
@@ -13,10 +13,10 @@ import okhttp3.HttpUrl;
 import java.util.Objects;
 
 /**
- * The {@code subscriptions.schedule} operations, blocking. {@link #withRawResponse()} has the same
- * methods returning the status and headers along with the body.
+ * The {@code subscriptions.scheduled_changes} operations, blocking. {@link #withRawResponse()} has
+ * the same methods returning the status and headers along with the body.
  */
-public final class SubscriptionsSchedule {
+public final class SubscriptionsScheduledChanges {
     private final MeteroidHttpClient client;
     private final WithRawResponse withRawResponse;
 
@@ -25,7 +25,7 @@ public final class SubscriptionsSchedule {
      *
      * @param client the HTTP client of the SDK
      */
-    public SubscriptionsSchedule(MeteroidHttpClient client) {
+    public SubscriptionsScheduledChanges(MeteroidHttpClient client) {
         this.client = client;
         this.withRawResponse = new WithRawResponse();
     }
@@ -40,42 +40,43 @@ public final class SubscriptionsSchedule {
     }
 
     /**
-     * Get a subscription's schedule
+     * List a subscription's scheduled changes
      *
-     * <p>The changes waiting for their date, soonest first: plan changes, cancellations and
-     * amendments scheduled for the period's end or a date. <code>DELETE …/schedule/{id}</code>
-     * revokes one.
+     * <p>The changes waiting for their date, soonest first: plan changes, cancellations, amendments
+     * and phases (Enterprise) scheduled for the period's end or a date. <code>DELETE
+     * …/scheduled-changes/{id}</code> revokes one.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @return the response body
      */
-    public Schedule retrieve(final String idOrExternalId) {
-        return retrieve(idOrExternalId, RequestOptions.none());
+    public ScheduledChangeList list(final String idOrExternalId) {
+        return list(idOrExternalId, RequestOptions.none());
     }
 
     /**
-     * Get a subscription's schedule
+     * List a subscription's scheduled changes
      *
-     * <p>The changes waiting for their date, soonest first: plan changes, cancellations and
-     * amendments scheduled for the period's end or a date. <code>DELETE …/schedule/{id}</code>
-     * revokes one.
+     * <p>The changes waiting for their date, soonest first: plan changes, cancellations, amendments
+     * and phases (Enterprise) scheduled for the period's end or a date. <code>DELETE
+     * …/scheduled-changes/{id}</code> revokes one.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
      * @return the response body
      */
-    public Schedule retrieve(final String idOrExternalId, final RequestOptions requestOptions) {
-        return exchangeRetrieve(idOrExternalId, requestOptions).send();
+    public ScheduledChangeList list(
+            final String idOrExternalId, final RequestOptions requestOptions) {
+        return exchangeList(idOrExternalId, requestOptions).send();
     }
 
-    MeteroidHttpClient.Exchange<Schedule> exchangeRetrieve(
+    MeteroidHttpClient.Exchange<ScheduledChangeList> exchangeList(
             final String idOrExternalId, final RequestOptions requestOptions) {
         Objects.requireNonNull(idOrExternalId, "id_or_external_id");
         HttpUrl url =
                 client.newUrlBuilder()
                         .addPathSegments("api/v2/subscriptions")
                         .addPathSegment(Utils.pathSegment("id_or_external_id", idOrExternalId))
-                        .addPathSegments("schedule")
+                        .addPathSegments("scheduled-changes")
                         .build();
         return client.call("GET", url)
                 .errors(
@@ -88,14 +89,14 @@ public final class SubscriptionsSchedule {
                         "500",
                         "503")
                 .options(requestOptions)
-                .returning(Schedule.class);
+                .returning(ScheduledChangeList.class);
     }
 
     /**
      * Revoke a scheduled change
      *
-     * <p>Withdraws a change waiting for its date, by its id in <code>GET …/schedule</code> (or the
-     * <code>scheduled_change</code> its change answered): a plan change, an amendment or a
+     * <p>Withdraws a change waiting for its date, by its id in <code>GET …/scheduled-changes</code>
+     * (or the <code>scheduled_change</code> its change answered): a plan change, an amendment or a
      * cancellation (for a cancellation, the same as <code>POST …/cancel/revoke</code>). The
      * subscription stays as it is.
      *
@@ -110,8 +111,8 @@ public final class SubscriptionsSchedule {
     /**
      * Revoke a scheduled change
      *
-     * <p>Withdraws a change waiting for its date, by its id in <code>GET …/schedule</code> (or the
-     * <code>scheduled_change</code> its change answered): a plan change, an amendment or a
+     * <p>Withdraws a change waiting for its date, by its id in <code>GET …/scheduled-changes</code>
+     * (or the <code>scheduled_change</code> its change answered): a plan change, an amendment or a
      * cancellation (for a cancellation, the same as <code>POST …/cancel/revoke</code>). The
      * subscription stays as it is.
      *
@@ -133,7 +134,7 @@ public final class SubscriptionsSchedule {
                 client.newUrlBuilder()
                         .addPathSegments("api/v2/subscriptions")
                         .addPathSegment(Utils.pathSegment("id_or_external_id", idOrExternalId))
-                        .addPathSegments("schedule")
+                        .addPathSegments("scheduled-changes")
                         .addPathSegment(Utils.pathSegment("id", id))
                         .build();
         return client.call("DELETE", url)
@@ -156,44 +157,44 @@ public final class SubscriptionsSchedule {
         private WithRawResponse() {}
 
         /**
-         * Get a subscription's schedule
+         * List a subscription's scheduled changes
          *
-         * <p>The changes waiting for their date, soonest first: plan changes, cancellations and
-         * amendments scheduled for the period's end or a date. <code>DELETE …/schedule/{id}</code>
-         * revokes one.
+         * <p>The changes waiting for their date, soonest first: plan changes, cancellations,
+         * amendments and phases (Enterprise) scheduled for the period's end or a date. <code>DELETE
+         * …/scheduled-changes/{id}</code> revokes one.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @return the status, headers and body
          */
-        public ApiResponse<Schedule> retrieve(final String idOrExternalId) {
-            return retrieve(idOrExternalId, RequestOptions.none());
+        public ApiResponse<ScheduledChangeList> list(final String idOrExternalId) {
+            return list(idOrExternalId, RequestOptions.none());
         }
 
         /**
-         * Get a subscription's schedule
+         * List a subscription's scheduled changes
          *
-         * <p>The changes waiting for their date, soonest first: plan changes, cancellations and
-         * amendments scheduled for the period's end or a date. <code>DELETE …/schedule/{id}</code>
-         * revokes one.
+         * <p>The changes waiting for their date, soonest first: plan changes, cancellations,
+         * amendments and phases (Enterprise) scheduled for the period's end or a date. <code>DELETE
+         * …/scheduled-changes/{id}</code> revokes one.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param requestOptions headers, timeout and retries of this call
          * @return the status, headers and body
          */
-        public ApiResponse<Schedule> retrieve(
+        public ApiResponse<ScheduledChangeList> list(
                 final String idOrExternalId, final RequestOptions requestOptions) {
-            return SubscriptionsSchedule.this
-                    .exchangeRetrieve(idOrExternalId, requestOptions)
+            return SubscriptionsScheduledChanges.this
+                    .exchangeList(idOrExternalId, requestOptions)
                     .sendRaw();
         }
 
         /**
          * Revoke a scheduled change
          *
-         * <p>Withdraws a change waiting for its date, by its id in <code>GET …/schedule</code> (or
-         * the <code>scheduled_change</code> its change answered): a plan change, an amendment or a
-         * cancellation (for a cancellation, the same as <code>POST …/cancel/revoke</code>). The
-         * subscription stays as it is.
+         * <p>Withdraws a change waiting for its date, by its id in <code>GET …/scheduled-changes
+         * </code> (or the <code>scheduled_change</code> its change answered): a plan change, an
+         * amendment or a cancellation (for a cancellation, the same as <code>POST …/cancel/revoke
+         * </code>). The subscription stays as it is.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param id the {@code id} path parameter
@@ -206,10 +207,10 @@ public final class SubscriptionsSchedule {
         /**
          * Revoke a scheduled change
          *
-         * <p>Withdraws a change waiting for its date, by its id in <code>GET …/schedule</code> (or
-         * the <code>scheduled_change</code> its change answered): a plan change, an amendment or a
-         * cancellation (for a cancellation, the same as <code>POST …/cancel/revoke</code>). The
-         * subscription stays as it is.
+         * <p>Withdraws a change waiting for its date, by its id in <code>GET …/scheduled-changes
+         * </code> (or the <code>scheduled_change</code> its change answered): a plan change, an
+         * amendment or a cancellation (for a cancellation, the same as <code>POST …/cancel/revoke
+         * </code>). The subscription stays as it is.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param id the {@code id} path parameter
@@ -218,7 +219,7 @@ public final class SubscriptionsSchedule {
          */
         public ApiResponse<Subscription> revoke(
                 final String idOrExternalId, final String id, final RequestOptions requestOptions) {
-            return SubscriptionsSchedule.this
+            return SubscriptionsScheduledChanges.this
                     .exchangeRevoke(idOrExternalId, id, requestOptions)
                     .sendRaw();
         }

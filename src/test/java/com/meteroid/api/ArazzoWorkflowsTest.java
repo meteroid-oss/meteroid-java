@@ -4533,8 +4533,8 @@ class ArazzoWorkflowsTest {
                         "scheduled",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().schedule(),
-                                        "retrieve",
+                                        client.withRawResponse().subscriptions().scheduledChanges(),
+                                        "list",
                                         Arrays.asList(
                                                 resolve(
                                                         "{\"$concat\":[\"collab-downgrade-\",{\"$expr\":\"inputs.run\"}]}",
@@ -4543,8 +4543,8 @@ class ArazzoWorkflowsTest {
                                         false),
                         resolve(
                                 "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode"
-                                    + " == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/changes/length\",\"subject\":\"body\",\"value\":1}]],\"text\":\"$response.body#/changes/length"
-                                    + " == 1\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/changes/0/type\",\"subject\":\"body\",\"value\":\"plan_change\"}]],\"text\":\"$response.body#/changes/0/type"
+                                    + " == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/length\",\"subject\":\"body\",\"value\":1}]],\"text\":\"$response.body#/data/length"
+                                    + " == 1\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/0/type\",\"subject\":\"body\",\"value\":\"plan_change\"}]],\"text\":\"$response.body#/data/0/type"
                                     + " == \\\"plan_change\\\"\"}]",
                                 ctx),
                         0,
@@ -4575,7 +4575,7 @@ class ArazzoWorkflowsTest {
                         "revoke",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().schedule(),
+                                        client.withRawResponse().subscriptions().scheduledChanges(),
                                         "revoke",
                                         Arrays.asList(
                                                 resolve(
@@ -4600,8 +4600,8 @@ class ArazzoWorkflowsTest {
                         "nothing-scheduled",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().schedule(),
-                                        "retrieve",
+                                        client.withRawResponse().subscriptions().scheduledChanges(),
+                                        "list",
                                         Arrays.asList(
                                                 resolve(
                                                         "{\"$concat\":[\"collab-downgrade-\",{\"$expr\":\"inputs.run\"}]}",
@@ -4610,7 +4610,7 @@ class ArazzoWorkflowsTest {
                                         false),
                         resolve(
                                 "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode"
-                                    + " == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/changes/length\",\"subject\":\"body\",\"value\":0}]],\"text\":\"$response.body#/changes/length"
+                                    + " == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/length\",\"subject\":\"body\",\"value\":0}]],\"text\":\"$response.body#/data/length"
                                     + " == 0\"}]",
                                 ctx),
                         0,
@@ -5989,8 +5989,8 @@ class ArazzoWorkflowsTest {
                         "scheduled",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().schedule(),
-                                        "retrieve",
+                                        client.withRawResponse().subscriptions().scheduledChanges(),
+                                        "list",
                                         Arrays.asList(
                                                 resolve(
                                                         "{\"$concat\":[\"crm-deal-\",{\"$expr\":\"inputs.run\"}]}",
@@ -5999,8 +5999,8 @@ class ArazzoWorkflowsTest {
                                         false),
                         resolve(
                                 "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode"
-                                    + " == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/changes/length\",\"subject\":\"body\",\"value\":1}]],\"text\":\"$response.body#/changes/length"
-                                    + " == 1\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/changes/0/type\",\"subject\":\"body\",\"value\":\"amendment\"}]],\"text\":\"$response.body#/changes/0/type"
+                                    + " == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/length\",\"subject\":\"body\",\"value\":1}]],\"text\":\"$response.body#/data/length"
+                                    + " == 1\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/0/type\",\"subject\":\"body\",\"value\":\"amendment\"}]],\"text\":\"$response.body#/data/0/type"
                                     + " == \\\"amendment\\\"\"}]",
                                 ctx),
                         0,
@@ -13335,8 +13335,8 @@ class ArazzoWorkflowsTest {
                         "schedule",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().schedule(),
-                                        "retrieve",
+                                        client.withRawResponse().subscriptions().scheduledChanges(),
+                                        "list",
                                         Arrays.asList(
                                                 resolve(
                                                         "{\"$concat\":[\"cloud-lv-\",{\"$expr\":\"inputs.run\"}]}",
@@ -13345,8 +13345,8 @@ class ArazzoWorkflowsTest {
                                         false),
                         resolve(
                                 "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode"
-                                    + " == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/changes/length\",\"subject\":\"body\",\"value\":1}]],\"text\":\"$response.body#/changes/length"
-                                    + " == 1\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/changes/0/type\",\"subject\":\"body\",\"value\":\"amendment\"}]],\"text\":\"$response.body#/changes/0/type"
+                                    + " == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/length\",\"subject\":\"body\",\"value\":1}]],\"text\":\"$response.body#/data/length"
+                                    + " == 1\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/0/type\",\"subject\":\"body\",\"value\":\"amendment\"}]],\"text\":\"$response.body#/data/0/type"
                                     + " == \\\"amendment\\\"\"}]",
                                 ctx),
                         0,
@@ -13356,7 +13356,7 @@ class ArazzoWorkflowsTest {
                         "keep-level",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().schedule(),
+                                        client.withRawResponse().subscriptions().scheduledChanges(),
                                         "revoke",
                                         Arrays.asList(
                                                 resolve(
@@ -21852,7 +21852,7 @@ class ArazzoWorkflowsTest {
                         "revoke-down",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().schedule(),
+                                        client.withRawResponse().subscriptions().scheduledChanges(),
                                         "revoke",
                                         Arrays.asList(
                                                 resolve(
@@ -25124,8 +25124,8 @@ class ArazzoWorkflowsTest {
                         "schedule",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().schedule(),
-                                        "retrieve",
+                                        client.withRawResponse().subscriptions().scheduledChanges(),
+                                        "list",
                                         Arrays.asList(
                                                 resolve(
                                                         "{\"$concat\":[\"cs-noah-\",{\"$expr\":\"inputs.run\"}]}",
@@ -25134,9 +25134,9 @@ class ArazzoWorkflowsTest {
                                         false),
                         resolve(
                                 "[{\"any\":[[{\"op\":\"==\",\"subject\":\"status\",\"value\":200}]],\"text\":\"$statusCode"
-                                    + " == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/changes/length\",\"subject\":\"body\",\"value\":1}]],\"text\":\"$response.body#/changes/length"
-                                    + " == 1\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/changes/0/type\",\"subject\":\"body\",\"value\":\"plan_change\"}]],\"text\":\"$response.body#/changes/0/type"
-                                    + " == \\\"plan_change\\\"\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/changes/0/id\",\"subject\":\"body\",\"value\":{\"$expr\":\"steps.to-duo.outputs.scheduled\"}}]],\"text\":\"$response.body#/changes/0/id"
+                                    + " == 200\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/length\",\"subject\":\"body\",\"value\":1}]],\"text\":\"$response.body#/data/length"
+                                    + " == 1\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/0/type\",\"subject\":\"body\",\"value\":\"plan_change\"}]],\"text\":\"$response.body#/data/0/type"
+                                    + " == \\\"plan_change\\\"\"},{\"any\":[[{\"op\":\"==\",\"pointer\":\"/data/0/id\",\"subject\":\"body\",\"value\":{\"$expr\":\"steps.to-duo.outputs.scheduled\"}}]],\"text\":\"$response.body#/data/0/id"
                                     + " == $steps.to-duo.outputs.scheduled\"}]",
                                 ctx),
                         0,
@@ -25211,7 +25211,7 @@ class ArazzoWorkflowsTest {
                         "revoke",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().schedule(),
+                                        client.withRawResponse().subscriptions().scheduledChanges(),
                                         "revoke",
                                         Arrays.asList(
                                                 resolve(
@@ -29638,7 +29638,7 @@ class ArazzoWorkflowsTest {
                         "term-moved",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().phases(),
+                                        client.withRawResponse().subscriptions().timeline(),
                                         "retrieve",
                                         Arrays.asList(
                                                 resolve(
@@ -33257,7 +33257,7 @@ class ArazzoWorkflowsTest {
                         "timeline",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().phases(),
+                                        client.withRawResponse().subscriptions().timeline(),
                                         "retrieve",
                                         Arrays.asList(
                                                 resolve(
@@ -33290,7 +33290,7 @@ class ArazzoWorkflowsTest {
                         "phases-follow-each-other",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().phases(),
+                                        client.withRawResponse().subscriptions().timeline(),
                                         "retrieve",
                                         Arrays.asList(
                                                 resolve(
@@ -33466,7 +33466,7 @@ class ArazzoWorkflowsTest {
                         "timeline",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().phases(),
+                                        client.withRawResponse().subscriptions().timeline(),
                                         "retrieve",
                                         Arrays.asList(
                                                 resolve(
@@ -33630,7 +33630,7 @@ class ArazzoWorkflowsTest {
                         "before",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().phases(),
+                                        client.withRawResponse().subscriptions().timeline(),
                                         "retrieve",
                                         Arrays.asList(
                                                 resolve(
@@ -33653,7 +33653,7 @@ class ArazzoWorkflowsTest {
                         "preview",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().phases(),
+                                        client.withRawResponse().subscriptions().timeline(),
                                         "preview",
                                         Arrays.asList(
                                                 resolve(
@@ -33678,7 +33678,7 @@ class ArazzoWorkflowsTest {
                         "still-none",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().phases(),
+                                        client.withRawResponse().subscriptions().timeline(),
                                         "retrieve",
                                         Arrays.asList(
                                                 resolve(
@@ -33699,7 +33699,7 @@ class ArazzoWorkflowsTest {
                         "refused-batch",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().phases(),
+                                        client.withRawResponse().subscriptions().timeline(),
                                         "edit",
                                         Arrays.asList(
                                                 resolve(
@@ -33726,7 +33726,7 @@ class ArazzoWorkflowsTest {
                         "unchanged",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().phases(),
+                                        client.withRawResponse().subscriptions().timeline(),
                                         "retrieve",
                                         Arrays.asList(
                                                 resolve(
@@ -33747,7 +33747,7 @@ class ArazzoWorkflowsTest {
                         "edit",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().phases(),
+                                        client.withRawResponse().subscriptions().timeline(),
                                         "edit",
                                         Arrays.asList(
                                                 resolve(
@@ -33782,7 +33782,7 @@ class ArazzoWorkflowsTest {
                         "replay",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().phases(),
+                                        client.withRawResponse().subscriptions().timeline(),
                                         "edit",
                                         Arrays.asList(
                                                 resolve(
@@ -34041,7 +34041,7 @@ class ArazzoWorkflowsTest {
                         "subscription-timeline",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().phases(),
+                                        client.withRawResponse().subscriptions().timeline(),
                                         "retrieve",
                                         Arrays.asList(
                                                 resolve(
@@ -34250,7 +34250,7 @@ class ArazzoWorkflowsTest {
                         "schedule-kept",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().phases(),
+                                        client.withRawResponse().subscriptions().timeline(),
                                         "retrieve",
                                         Arrays.asList(
                                                 resolve(
@@ -34435,7 +34435,7 @@ class ArazzoWorkflowsTest {
                         "timeline",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().phases(),
+                                        client.withRawResponse().subscriptions().timeline(),
                                         "retrieve",
                                         Arrays.asList(
                                                 resolve(
@@ -34937,7 +34937,7 @@ class ArazzoWorkflowsTest {
                         "timeline",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().phases(),
+                                        client.withRawResponse().subscriptions().timeline(),
                                         "retrieve",
                                         Arrays.asList(
                                                 resolve(
@@ -34959,7 +34959,7 @@ class ArazzoWorkflowsTest {
                         "opt-out-late",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().phases(),
+                                        client.withRawResponse().subscriptions().timeline(),
                                         "edit",
                                         Arrays.asList(
                                                 resolve(
@@ -34986,7 +34986,7 @@ class ArazzoWorkflowsTest {
                         "opt-out-waived",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().phases(),
+                                        client.withRawResponse().subscriptions().timeline(),
                                         "edit",
                                         Arrays.asList(
                                                 resolve(
@@ -35219,7 +35219,7 @@ class ArazzoWorkflowsTest {
                         "timeline",
                         () ->
                                 sdkCall(
-                                        client.withRawResponse().subscriptions().phases(),
+                                        client.withRawResponse().subscriptions().timeline(),
                                         "retrieve",
                                         Arrays.asList(
                                                 resolve(

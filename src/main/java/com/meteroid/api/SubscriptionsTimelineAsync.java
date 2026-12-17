@@ -10,11 +10,11 @@ import com.meteroid.models.TimelinePreview;
 import java.util.concurrent.CompletableFuture;
 
 /**
- * The {@code subscriptions.phases} operations, without blocking: each method returns a {@link
+ * The {@code subscriptions.timeline} operations, without blocking: each method returns a {@link
  * CompletableFuture}. Obtained from {@code client.async()}.
  */
-public final class SubscriptionsPhasesAsync {
-    private final SubscriptionsPhases sync;
+public final class SubscriptionsTimelineAsync {
+    private final SubscriptionsTimeline sync;
     private final WithRawResponse withRawResponse;
 
     /**
@@ -22,7 +22,7 @@ public final class SubscriptionsPhasesAsync {
      *
      * @param sync the blocking operations
      */
-    public SubscriptionsPhasesAsync(SubscriptionsPhases sync) {
+    public SubscriptionsTimelineAsync(SubscriptionsTimeline sync) {
         this.sync = sync;
         this.withRawResponse = new WithRawResponse();
     }
@@ -52,7 +52,7 @@ public final class SubscriptionsPhasesAsync {
      */
     public CompletableFuture<Timeline> retrieve(final String idOrExternalId) {
         return retrieve(
-                idOrExternalId, SubscriptionsPhasesRetrieveOptions.none(), RequestOptions.none());
+                idOrExternalId, SubscriptionsTimelineRetrieveOptions.none(), RequestOptions.none());
     }
 
     /**
@@ -71,7 +71,7 @@ public final class SubscriptionsPhasesAsync {
      * @return the response body, once received
      */
     public CompletableFuture<Timeline> retrieve(
-            final String idOrExternalId, final SubscriptionsPhasesRetrieveOptions options) {
+            final String idOrExternalId, final SubscriptionsTimelineRetrieveOptions options) {
         return retrieve(idOrExternalId, options, RequestOptions.none());
     }
 
@@ -92,7 +92,8 @@ public final class SubscriptionsPhasesAsync {
      */
     public CompletableFuture<Timeline> retrieve(
             final String idOrExternalId, final RequestOptions requestOptions) {
-        return retrieve(idOrExternalId, SubscriptionsPhasesRetrieveOptions.none(), requestOptions);
+        return retrieve(
+                idOrExternalId, SubscriptionsTimelineRetrieveOptions.none(), requestOptions);
     }
 
     /**
@@ -113,7 +114,7 @@ public final class SubscriptionsPhasesAsync {
      */
     public CompletableFuture<Timeline> retrieve(
             final String idOrExternalId,
-            final SubscriptionsPhasesRetrieveOptions options,
+            final SubscriptionsTimelineRetrieveOptions options,
             final RequestOptions requestOptions) {
         return sync.exchangeRetrieve(idOrExternalId, options, requestOptions).sendAsync();
     }
@@ -137,7 +138,7 @@ public final class SubscriptionsPhasesAsync {
         return edit(
                 idOrExternalId,
                 timelineEdit,
-                SubscriptionsPhasesEditOptions.none(),
+                SubscriptionsTimelineEditOptions.none(),
                 RequestOptions.none());
     }
 
@@ -159,7 +160,7 @@ public final class SubscriptionsPhasesAsync {
     public CompletableFuture<Timeline> edit(
             final String idOrExternalId,
             final TimelineEdit timelineEdit,
-            final SubscriptionsPhasesEditOptions options) {
+            final SubscriptionsTimelineEditOptions options) {
         return edit(idOrExternalId, timelineEdit, options, RequestOptions.none());
     }
 
@@ -185,7 +186,7 @@ public final class SubscriptionsPhasesAsync {
         return edit(
                 idOrExternalId,
                 timelineEdit,
-                SubscriptionsPhasesEditOptions.none(),
+                SubscriptionsTimelineEditOptions.none(),
                 requestOptions);
     }
 
@@ -208,7 +209,7 @@ public final class SubscriptionsPhasesAsync {
     public CompletableFuture<Timeline> edit(
             final String idOrExternalId,
             final TimelineEdit timelineEdit,
-            final SubscriptionsPhasesEditOptions options,
+            final SubscriptionsTimelineEditOptions options,
             final RequestOptions requestOptions) {
         return sync.exchangeEdit(idOrExternalId, timelineEdit, options, requestOptions).sendAsync();
     }
@@ -271,7 +272,7 @@ public final class SubscriptionsPhasesAsync {
         public CompletableFuture<ApiResponse<Timeline>> retrieve(final String idOrExternalId) {
             return retrieve(
                     idOrExternalId,
-                    SubscriptionsPhasesRetrieveOptions.none(),
+                    SubscriptionsTimelineRetrieveOptions.none(),
                     RequestOptions.none());
         }
 
@@ -291,7 +292,7 @@ public final class SubscriptionsPhasesAsync {
          * @return the status, headers and body, once received
          */
         public CompletableFuture<ApiResponse<Timeline>> retrieve(
-                final String idOrExternalId, final SubscriptionsPhasesRetrieveOptions options) {
+                final String idOrExternalId, final SubscriptionsTimelineRetrieveOptions options) {
             return retrieve(idOrExternalId, options, RequestOptions.none());
         }
 
@@ -313,7 +314,7 @@ public final class SubscriptionsPhasesAsync {
         public CompletableFuture<ApiResponse<Timeline>> retrieve(
                 final String idOrExternalId, final RequestOptions requestOptions) {
             return retrieve(
-                    idOrExternalId, SubscriptionsPhasesRetrieveOptions.none(), requestOptions);
+                    idOrExternalId, SubscriptionsTimelineRetrieveOptions.none(), requestOptions);
         }
 
         /**
@@ -334,7 +335,7 @@ public final class SubscriptionsPhasesAsync {
          */
         public CompletableFuture<ApiResponse<Timeline>> retrieve(
                 final String idOrExternalId,
-                final SubscriptionsPhasesRetrieveOptions options,
+                final SubscriptionsTimelineRetrieveOptions options,
                 final RequestOptions requestOptions) {
             return sync.exchangeRetrieve(idOrExternalId, options, requestOptions).sendRawAsync();
         }
@@ -358,7 +359,7 @@ public final class SubscriptionsPhasesAsync {
             return edit(
                     idOrExternalId,
                     timelineEdit,
-                    SubscriptionsPhasesEditOptions.none(),
+                    SubscriptionsTimelineEditOptions.none(),
                     RequestOptions.none());
         }
 
@@ -380,7 +381,7 @@ public final class SubscriptionsPhasesAsync {
         public CompletableFuture<ApiResponse<Timeline>> edit(
                 final String idOrExternalId,
                 final TimelineEdit timelineEdit,
-                final SubscriptionsPhasesEditOptions options) {
+                final SubscriptionsTimelineEditOptions options) {
             return edit(idOrExternalId, timelineEdit, options, RequestOptions.none());
         }
 
@@ -406,7 +407,7 @@ public final class SubscriptionsPhasesAsync {
             return edit(
                     idOrExternalId,
                     timelineEdit,
-                    SubscriptionsPhasesEditOptions.none(),
+                    SubscriptionsTimelineEditOptions.none(),
                     requestOptions);
         }
 
@@ -429,7 +430,7 @@ public final class SubscriptionsPhasesAsync {
         public CompletableFuture<ApiResponse<Timeline>> edit(
                 final String idOrExternalId,
                 final TimelineEdit timelineEdit,
-                final SubscriptionsPhasesEditOptions options,
+                final SubscriptionsTimelineEditOptions options,
                 final RequestOptions requestOptions) {
             return sync.exchangeEdit(idOrExternalId, timelineEdit, options, requestOptions)
                     .sendRawAsync();

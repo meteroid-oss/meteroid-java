@@ -5,10 +5,10 @@ import java.util.Objects;
 import java.util.Optional;
 
 /** Optional parameters of {@code retrieve}, immutable: build them with {@link #builder()}. */
-public final class SubscriptionsPhasesRetrieveOptions {
+public final class SubscriptionsTimelineRetrieveOptions {
     private final Integer months;
 
-    private SubscriptionsPhasesRetrieveOptions(Builder builder) {
+    private SubscriptionsTimelineRetrieveOptions(Builder builder) {
         this.months = builder.months;
     }
 
@@ -26,7 +26,7 @@ public final class SubscriptionsPhasesRetrieveOptions {
      *
      * @return empty parameters
      */
-    public static SubscriptionsPhasesRetrieveOptions none() {
+    public static SubscriptionsTimelineRetrieveOptions none() {
         return builder().build();
     }
 
@@ -58,7 +58,7 @@ public final class SubscriptionsPhasesRetrieveOptions {
         if (o == null || getClass() != o.getClass()) {
             return false;
         }
-        SubscriptionsPhasesRetrieveOptions that = (SubscriptionsPhasesRetrieveOptions) o;
+        SubscriptionsTimelineRetrieveOptions that = (SubscriptionsTimelineRetrieveOptions) o;
         return Objects.equals(months, that.months);
     }
 
@@ -69,10 +69,10 @@ public final class SubscriptionsPhasesRetrieveOptions {
 
     @Override
     public String toString() {
-        return "SubscriptionsPhasesRetrieveOptions{" + "months=" + months + "}";
+        return "SubscriptionsTimelineRetrieveOptions{" + "months=" + months + "}";
     }
 
-    /** Builds {@link SubscriptionsPhasesRetrieveOptions}. */
+    /** Builds {@link SubscriptionsTimelineRetrieveOptions}. */
     public static final class Builder {
         private Integer months;
 
@@ -94,8 +94,8 @@ public final class SubscriptionsPhasesRetrieveOptions {
          *
          * @return immutable parameters
          */
-        public SubscriptionsPhasesRetrieveOptions build() {
-            return new SubscriptionsPhasesRetrieveOptions(this);
+        public SubscriptionsTimelineRetrieveOptions build() {
+            return new SubscriptionsTimelineRetrieveOptions(this);
         }
     }
 }

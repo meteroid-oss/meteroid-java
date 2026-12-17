@@ -5,10 +5,10 @@ import java.util.Objects;
 import java.util.Optional;
 
 /** Optional parameters of {@code edit}, immutable: build them with {@link #builder()}. */
-public final class SubscriptionsPhasesEditOptions {
+public final class SubscriptionsTimelineEditOptions {
     private final String idempotencyKey;
 
-    private SubscriptionsPhasesEditOptions(Builder builder) {
+    private SubscriptionsTimelineEditOptions(Builder builder) {
         this.idempotencyKey = builder.idempotencyKey;
     }
 
@@ -26,7 +26,7 @@ public final class SubscriptionsPhasesEditOptions {
      *
      * @return empty parameters
      */
-    public static SubscriptionsPhasesEditOptions none() {
+    public static SubscriptionsTimelineEditOptions none() {
         return builder().build();
     }
 
@@ -65,7 +65,7 @@ public final class SubscriptionsPhasesEditOptions {
         if (o == null || getClass() != o.getClass()) {
             return false;
         }
-        SubscriptionsPhasesEditOptions that = (SubscriptionsPhasesEditOptions) o;
+        SubscriptionsTimelineEditOptions that = (SubscriptionsTimelineEditOptions) o;
         return Objects.equals(idempotencyKey, that.idempotencyKey);
     }
 
@@ -76,10 +76,10 @@ public final class SubscriptionsPhasesEditOptions {
 
     @Override
     public String toString() {
-        return "SubscriptionsPhasesEditOptions{" + "idempotencyKey=" + idempotencyKey + "}";
+        return "SubscriptionsTimelineEditOptions{" + "idempotencyKey=" + idempotencyKey + "}";
     }
 
-    /** Builds {@link SubscriptionsPhasesEditOptions}. */
+    /** Builds {@link SubscriptionsTimelineEditOptions}. */
     public static final class Builder {
         private String idempotencyKey;
 
@@ -108,8 +108,8 @@ public final class SubscriptionsPhasesEditOptions {
          *
          * @return immutable parameters
          */
-        public SubscriptionsPhasesEditOptions build() {
-            return new SubscriptionsPhasesEditOptions(this);
+        public SubscriptionsTimelineEditOptions build() {
+            return new SubscriptionsTimelineEditOptions(this);
         }
     }
 }

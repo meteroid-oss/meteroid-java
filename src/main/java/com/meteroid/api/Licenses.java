@@ -395,132 +395,6 @@ public final class Licenses {
     }
 
     /**
-     * Sign an offline license
-     *
-     * <p>Plan feature.
-     *
-     * <p>A long-lived license for an air-gapped installation, signed from an existing license (to
-     * renew an offline license before it expires, say). Given an installation id, the license is
-     * bound to it; a license bound already is signed for its installation only. Answered this once:
-     * a retry under the same <code>Idempotency-Key</code> answers no signed license; sign another.
-     *
-     * @param id the {@code id} path parameter
-     * @param signOfflineLicense the request body
-     * @return the response body
-     */
-    public OfflineLicense signOffline(
-            final String id, final SignOfflineLicense signOfflineLicense) {
-        return signOffline(
-                id, signOfflineLicense, LicensesSignOfflineOptions.none(), RequestOptions.none());
-    }
-
-    /**
-     * Sign an offline license
-     *
-     * <p>Plan feature.
-     *
-     * <p>A long-lived license for an air-gapped installation, signed from an existing license (to
-     * renew an offline license before it expires, say). Given an installation id, the license is
-     * bound to it; a license bound already is signed for its installation only. Answered this once:
-     * a retry under the same <code>Idempotency-Key</code> answers no signed license; sign another.
-     *
-     * @param id the {@code id} path parameter
-     * @param signOfflineLicense the request body
-     * @param options the optional parameters
-     * @return the response body
-     */
-    public OfflineLicense signOffline(
-            final String id,
-            final SignOfflineLicense signOfflineLicense,
-            final LicensesSignOfflineOptions options) {
-        return signOffline(id, signOfflineLicense, options, RequestOptions.none());
-    }
-
-    /**
-     * Sign an offline license
-     *
-     * <p>Plan feature.
-     *
-     * <p>A long-lived license for an air-gapped installation, signed from an existing license (to
-     * renew an offline license before it expires, say). Given an installation id, the license is
-     * bound to it; a license bound already is signed for its installation only. Answered this once:
-     * a retry under the same <code>Idempotency-Key</code> answers no signed license; sign another.
-     *
-     * @param id the {@code id} path parameter
-     * @param signOfflineLicense the request body
-     * @param requestOptions headers, timeout and retries of this call
-     * @return the response body
-     */
-    public OfflineLicense signOffline(
-            final String id,
-            final SignOfflineLicense signOfflineLicense,
-            final RequestOptions requestOptions) {
-        return signOffline(
-                id, signOfflineLicense, LicensesSignOfflineOptions.none(), requestOptions);
-    }
-
-    /**
-     * Sign an offline license
-     *
-     * <p>Plan feature.
-     *
-     * <p>A long-lived license for an air-gapped installation, signed from an existing license (to
-     * renew an offline license before it expires, say). Given an installation id, the license is
-     * bound to it; a license bound already is signed for its installation only. Answered this once:
-     * a retry under the same <code>Idempotency-Key</code> answers no signed license; sign another.
-     *
-     * @param id the {@code id} path parameter
-     * @param signOfflineLicense the request body
-     * @param options the optional parameters
-     * @param requestOptions headers, timeout and retries of this call
-     * @return the response body
-     */
-    public OfflineLicense signOffline(
-            final String id,
-            final SignOfflineLicense signOfflineLicense,
-            final LicensesSignOfflineOptions options,
-            final RequestOptions requestOptions) {
-        return exchangeSignOffline(id, signOfflineLicense, options, requestOptions).send();
-    }
-
-    MeteroidHttpClient.Exchange<OfflineLicense> exchangeSignOffline(
-            final String id,
-            final SignOfflineLicense signOfflineLicense,
-            final LicensesSignOfflineOptions options,
-            final RequestOptions requestOptions) {
-        Objects.requireNonNull(id, "id");
-        Objects.requireNonNull(options, "options");
-        Objects.requireNonNull(signOfflineLicense, "body");
-        HttpUrl url =
-                client.newUrlBuilder()
-                        .addPathSegments("api/v2/licenses")
-                        .addPathSegment(Utils.pathSegment("id", id))
-                        .addPathSegments("offline")
-                        .build();
-        Headers.Builder headers = new Headers.Builder();
-        String header1 = options.idempotencyKey().orElse(null);
-        if (header1 != null) {
-            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
-        }
-        return client.call("POST", url)
-                .headers(headers.build())
-                .json(signOfflineLicense)
-                .errors(
-                        com.meteroid.models.Problem.class,
-                        "400",
-                        "401",
-                        "403",
-                        "404",
-                        "409",
-                        "422",
-                        "429",
-                        "500",
-                        "503")
-                .options(requestOptions)
-                .returning(OfflineLicense.class);
-    }
-
-    /**
      * Revoke a license
      *
      * <p>Plan feature.
@@ -637,6 +511,132 @@ public final class Licenses {
                         "503")
                 .options(requestOptions)
                 .returning(License.class);
+    }
+
+    /**
+     * Sign an offline license
+     *
+     * <p>Plan feature.
+     *
+     * <p>A long-lived license for an air-gapped installation, signed from an existing license (to
+     * renew an offline license before it expires, say). Given an installation id, the license is
+     * bound to it; a license bound already is signed for its installation only. Answered this once:
+     * a retry under the same <code>Idempotency-Key</code> answers no signed license; sign another.
+     *
+     * @param id the {@code id} path parameter
+     * @param signOfflineLicense the request body
+     * @return the response body
+     */
+    public OfflineLicense signOffline(
+            final String id, final SignOfflineLicense signOfflineLicense) {
+        return signOffline(
+                id, signOfflineLicense, LicensesSignOfflineOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Sign an offline license
+     *
+     * <p>Plan feature.
+     *
+     * <p>A long-lived license for an air-gapped installation, signed from an existing license (to
+     * renew an offline license before it expires, say). Given an installation id, the license is
+     * bound to it; a license bound already is signed for its installation only. Answered this once:
+     * a retry under the same <code>Idempotency-Key</code> answers no signed license; sign another.
+     *
+     * @param id the {@code id} path parameter
+     * @param signOfflineLicense the request body
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public OfflineLicense signOffline(
+            final String id,
+            final SignOfflineLicense signOfflineLicense,
+            final LicensesSignOfflineOptions options) {
+        return signOffline(id, signOfflineLicense, options, RequestOptions.none());
+    }
+
+    /**
+     * Sign an offline license
+     *
+     * <p>Plan feature.
+     *
+     * <p>A long-lived license for an air-gapped installation, signed from an existing license (to
+     * renew an offline license before it expires, say). Given an installation id, the license is
+     * bound to it; a license bound already is signed for its installation only. Answered this once:
+     * a retry under the same <code>Idempotency-Key</code> answers no signed license; sign another.
+     *
+     * @param id the {@code id} path parameter
+     * @param signOfflineLicense the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public OfflineLicense signOffline(
+            final String id,
+            final SignOfflineLicense signOfflineLicense,
+            final RequestOptions requestOptions) {
+        return signOffline(
+                id, signOfflineLicense, LicensesSignOfflineOptions.none(), requestOptions);
+    }
+
+    /**
+     * Sign an offline license
+     *
+     * <p>Plan feature.
+     *
+     * <p>A long-lived license for an air-gapped installation, signed from an existing license (to
+     * renew an offline license before it expires, say). Given an installation id, the license is
+     * bound to it; a license bound already is signed for its installation only. Answered this once:
+     * a retry under the same <code>Idempotency-Key</code> answers no signed license; sign another.
+     *
+     * @param id the {@code id} path parameter
+     * @param signOfflineLicense the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public OfflineLicense signOffline(
+            final String id,
+            final SignOfflineLicense signOfflineLicense,
+            final LicensesSignOfflineOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeSignOffline(id, signOfflineLicense, options, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<OfflineLicense> exchangeSignOffline(
+            final String id,
+            final SignOfflineLicense signOfflineLicense,
+            final LicensesSignOfflineOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(options, "options");
+        Objects.requireNonNull(signOfflineLicense, "body");
+        HttpUrl url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/licenses")
+                        .addPathSegment(Utils.pathSegment("id", id))
+                        .addPathSegments("sign-offline")
+                        .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
+        return client.call("POST", url)
+                .headers(headers.build())
+                .json(signOfflineLicense)
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(OfflineLicense.class);
     }
 
     /**
@@ -890,6 +890,90 @@ public final class Licenses {
         }
 
         /**
+         * Revoke a license
+         *
+         * <p>Plan feature.
+         *
+         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
+         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
+         * left to run out. The body is optional.
+         *
+         * @param id the {@code id} path parameter
+         * @param revokeLicense the request body
+         * @return the status, headers and body
+         */
+        public ApiResponse<License> revoke(final String id, final RevokeLicense revokeLicense) {
+            return revoke(id, revokeLicense, LicensesRevokeOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Revoke a license
+         *
+         * <p>Plan feature.
+         *
+         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
+         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
+         * left to run out. The body is optional.
+         *
+         * @param id the {@code id} path parameter
+         * @param revokeLicense the request body
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<License> revoke(
+                final String id,
+                final RevokeLicense revokeLicense,
+                final LicensesRevokeOptions options) {
+            return revoke(id, revokeLicense, options, RequestOptions.none());
+        }
+
+        /**
+         * Revoke a license
+         *
+         * <p>Plan feature.
+         *
+         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
+         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
+         * left to run out. The body is optional.
+         *
+         * @param id the {@code id} path parameter
+         * @param revokeLicense the request body
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<License> revoke(
+                final String id,
+                final RevokeLicense revokeLicense,
+                final RequestOptions requestOptions) {
+            return revoke(id, revokeLicense, LicensesRevokeOptions.none(), requestOptions);
+        }
+
+        /**
+         * Revoke a license
+         *
+         * <p>Plan feature.
+         *
+         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
+         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
+         * left to run out. The body is optional.
+         *
+         * @param id the {@code id} path parameter
+         * @param revokeLicense the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<License> revoke(
+                final String id,
+                final RevokeLicense revokeLicense,
+                final LicensesRevokeOptions options,
+                final RequestOptions requestOptions) {
+            return Licenses.this
+                    .exchangeRevoke(id, revokeLicense, options, requestOptions)
+                    .sendRaw();
+        }
+
+        /**
          * Sign an offline license
          *
          * <p>Plan feature.
@@ -984,90 +1068,6 @@ public final class Licenses {
                 final RequestOptions requestOptions) {
             return Licenses.this
                     .exchangeSignOffline(id, signOfflineLicense, options, requestOptions)
-                    .sendRaw();
-        }
-
-        /**
-         * Revoke a license
-         *
-         * <p>Plan feature.
-         *
-         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
-         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
-         * left to run out. The body is optional.
-         *
-         * @param id the {@code id} path parameter
-         * @param revokeLicense the request body
-         * @return the status, headers and body
-         */
-        public ApiResponse<License> revoke(final String id, final RevokeLicense revokeLicense) {
-            return revoke(id, revokeLicense, LicensesRevokeOptions.none(), RequestOptions.none());
-        }
-
-        /**
-         * Revoke a license
-         *
-         * <p>Plan feature.
-         *
-         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
-         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
-         * left to run out. The body is optional.
-         *
-         * @param id the {@code id} path parameter
-         * @param revokeLicense the request body
-         * @param options the optional parameters
-         * @return the status, headers and body
-         */
-        public ApiResponse<License> revoke(
-                final String id,
-                final RevokeLicense revokeLicense,
-                final LicensesRevokeOptions options) {
-            return revoke(id, revokeLicense, options, RequestOptions.none());
-        }
-
-        /**
-         * Revoke a license
-         *
-         * <p>Plan feature.
-         *
-         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
-         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
-         * left to run out. The body is optional.
-         *
-         * @param id the {@code id} path parameter
-         * @param revokeLicense the request body
-         * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body
-         */
-        public ApiResponse<License> revoke(
-                final String id,
-                final RevokeLicense revokeLicense,
-                final RequestOptions requestOptions) {
-            return revoke(id, revokeLicense, LicensesRevokeOptions.none(), requestOptions);
-        }
-
-        /**
-         * Revoke a license
-         *
-         * <p>Plan feature.
-         *
-         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
-         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
-         * left to run out. The body is optional.
-         *
-         * @param id the {@code id} path parameter
-         * @param revokeLicense the request body
-         * @param options the optional parameters
-         * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body
-         */
-        public ApiResponse<License> revoke(
-                final String id,
-                final RevokeLicense revokeLicense,
-                final LicensesRevokeOptions options,
-                final RequestOptions requestOptions) {
-            return Licenses.this
-                    .exchangeRevoke(id, revokeLicense, options, requestOptions)
                     .sendRaw();
         }
 

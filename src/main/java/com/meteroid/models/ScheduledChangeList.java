@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * The changes of a subscription waiting for their date.
+ * The changes of a subscription waiting for their date, soonest first: not paged.
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */
@@ -29,21 +29,21 @@ import java.util.Objects;
         getterVisibility = Visibility.NONE,
         isGetterVisibility = Visibility.NONE,
         setterVisibility = Visibility.NONE)
-public final class Schedule {
-    @JsonProperty("changes")
-    private List<ScheduledChange> changes;
+public final class ScheduledChangeList {
+    @JsonProperty("data")
+    private List<ScheduledChange> data;
 
     private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
-    private Schedule() {}
+    private ScheduledChangeList() {}
 
-    private Schedule(Builder builder) {
-        this.changes = Utils.copyList(builder.changes);
+    private ScheduledChangeList(Builder builder) {
+        this.data = Utils.copyList(builder.data);
         this.additionalProperties.putAll(builder.additionalProperties);
     }
 
     /**
-     * A builder of {@code Schedule}.
+     * A builder of {@code ScheduledChangeList}.
      *
      * @return a new builder
      */
@@ -58,18 +58,18 @@ public final class Schedule {
      */
     public Builder toBuilder() {
         Builder builder = new Builder();
-        builder.changes = Utils.mutableList(changes);
+        builder.data = Utils.mutableList(data);
         builder.additionalProperties.putAll(additionalProperties);
         return builder;
     }
 
     /**
-     * Soonest first.
+     * The {@code data} property.
      *
      * @return the value, never null
      */
-    public List<ScheduledChange> changes() {
-        return Utils.required(changes, "changes");
+    public List<ScheduledChange> data() {
+        return Utils.required(data, "data");
     }
 
     /**
@@ -99,55 +99,55 @@ public final class Schedule {
         if (o == null || getClass() != o.getClass()) {
             return false;
         }
-        Schedule that = (Schedule) o;
-        return Objects.equals(changes, that.changes)
+        ScheduledChangeList that = (ScheduledChangeList) o;
+        return Objects.equals(data, that.data)
                 && Objects.equals(additionalProperties, that.additionalProperties);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(changes, additionalProperties);
+        return Objects.hash(data, additionalProperties);
     }
 
     @Override
     public String toString() {
-        return "Schedule{"
-                + "changes="
-                + changes
+        return "ScheduledChangeList{"
+                + "data="
+                + data
                 + ", additionalProperties="
                 + additionalProperties
                 + "}";
     }
 
-    /** Builds {@link Schedule}. */
+    /** Builds {@link ScheduledChangeList}. */
     public static final class Builder {
-        private List<ScheduledChange> changes;
+        private List<ScheduledChange> data;
         private final Map<String, JsonNode> additionalProperties = new LinkedHashMap<>();
 
         private Builder() {}
 
         /**
-         * Soonest first.
+         * The {@code data} property.
          *
-         * @param changes the value
+         * @param data the value
          * @return this builder
          */
-        public Builder changes(List<ScheduledChange> changes) {
-            this.changes = Utils.mutableList(changes);
+        public Builder data(List<ScheduledChange> data) {
+            this.data = Utils.mutableList(data);
             return this;
         }
 
         /**
-         * Adds an item to {@code changes}.
+         * Adds an item to {@code data}.
          *
          * @param item the item
          * @return this builder
          */
-        public Builder addChangesItem(ScheduledChange item) {
-            if (this.changes == null) {
-                this.changes = new ArrayList<>();
+        public Builder addDataItem(ScheduledChange item) {
+            if (this.data == null) {
+                this.data = new ArrayList<>();
             }
-            this.changes.add(item);
+            this.data.add(item);
             return this;
         }
 
@@ -186,26 +186,26 @@ public final class Schedule {
         }
 
         /**
-         * The {@code Schedule}.
+         * The {@code ScheduledChangeList}.
          *
          * @return the immutable value
          * @throws IllegalStateException when a required property is not set
          */
-        public Schedule build() {
-            Utils.checkRequired(changes, "changes");
-            return new Schedule(this);
+        public ScheduledChangeList build() {
+            Utils.checkRequired(data, "data");
+            return new ScheduledChangeList(this);
         }
     }
 
     /**
-     * Parse {@code json} as {@code Schedule}.
+     * Parse {@code json} as {@code ScheduledChangeList}.
      *
      * @param json the JSON text
      * @return the value
      * @throws com.meteroid.exceptions.InvalidDataException if it is not valid JSON of this shape
      */
-    public static Schedule fromJson(String json) {
-        return Utils.parse(json, Schedule.class);
+    public static ScheduledChangeList fromJson(String json) {
+        return Utils.parse(json, ScheduledChangeList.class);
     }
 
     /**

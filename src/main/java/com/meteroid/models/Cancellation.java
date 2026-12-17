@@ -21,7 +21,7 @@ import java.util.Optional;
 /**
  * A cancellation waiting for its date: revoke it with <code>POST …/cancel/revoke</code> (or <code>
  * DELETE
- * …/schedule/{id}</code>, the same).
+ * …/scheduled-changes/{id}</code>, the same).
  *
  * <p>Immutable: build one with {@link #builder()}, change a copy with {@link #toBuilder()}.
  */

@@ -42,13 +42,13 @@ public final class Subscriptions {
 
     private final SubscriptionsLevels levels;
 
-    private final SubscriptionsPhases phases;
-
     private final SubscriptionsPlanChange planChange;
 
     private final SubscriptionsQuantities quantities;
 
-    private final SubscriptionsSchedule schedule;
+    private final SubscriptionsScheduledChanges scheduledChanges;
+
+    private final SubscriptionsTimeline timeline;
 
     private final SubscriptionsTrial trial;
 
@@ -69,13 +69,13 @@ public final class Subscriptions {
 
         this.levels = new SubscriptionsLevels(client);
 
-        this.phases = new SubscriptionsPhases(client);
-
         this.planChange = new SubscriptionsPlanChange(client);
 
         this.quantities = new SubscriptionsQuantities(client);
 
-        this.schedule = new SubscriptionsSchedule(client);
+        this.scheduledChanges = new SubscriptionsScheduledChanges(client);
+
+        this.timeline = new SubscriptionsTimeline(client);
 
         this.trial = new SubscriptionsTrial(client);
     }
@@ -126,15 +126,6 @@ public final class Subscriptions {
     }
 
     /**
-     * The {@code phases} operations.
-     *
-     * @return the operations
-     */
-    public SubscriptionsPhases phases() {
-        return phases;
-    }
-
-    /**
      * The {@code plan_change} operations.
      *
      * @return the operations
@@ -153,12 +144,21 @@ public final class Subscriptions {
     }
 
     /**
-     * The {@code schedule} operations.
+     * The {@code scheduled_changes} operations.
      *
      * @return the operations
      */
-    public SubscriptionsSchedule schedule() {
-        return schedule;
+    public SubscriptionsScheduledChanges scheduledChanges() {
+        return scheduledChanges;
+    }
+
+    /**
+     * The {@code timeline} operations.
+     *
+     * @return the operations
+     */
+    public SubscriptionsTimeline timeline() {
+        return timeline;
     }
 
     /**
@@ -716,8 +716,8 @@ public final class Subscriptions {
      * Revoke a cancellation
      *
      * <p>Withdraws the cancellation waiting for its date: the subscription renews again. The same
-     * as <code>DELETE …/schedule/{id}</code> with the cancellation's id, without reading the
-     * schedule first.
+     * as <code>DELETE …/scheduled-changes/{id}</code> with the cancellation's id, without listing
+     * them first.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @return the response body
@@ -733,8 +733,8 @@ public final class Subscriptions {
      * Revoke a cancellation
      *
      * <p>Withdraws the cancellation waiting for its date: the subscription renews again. The same
-     * as <code>DELETE …/schedule/{id}</code> with the cancellation's id, without reading the
-     * schedule first.
+     * as <code>DELETE …/scheduled-changes/{id}</code> with the cancellation's id, without listing
+     * them first.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param options the optional parameters
@@ -749,8 +749,8 @@ public final class Subscriptions {
      * Revoke a cancellation
      *
      * <p>Withdraws the cancellation waiting for its date: the subscription renews again. The same
-     * as <code>DELETE …/schedule/{id}</code> with the cancellation's id, without reading the
-     * schedule first.
+     * as <code>DELETE …/scheduled-changes/{id}</code> with the cancellation's id, without listing
+     * them first.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
@@ -766,8 +766,8 @@ public final class Subscriptions {
      * Revoke a cancellation
      *
      * <p>Withdraws the cancellation waiting for its date: the subscription renews again. The same
-     * as <code>DELETE …/schedule/{id}</code> with the cancellation's id, without reading the
-     * schedule first.
+     * as <code>DELETE …/scheduled-changes/{id}</code> with the cancellation's id, without listing
+     * them first.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param options the optional parameters
@@ -1120,15 +1120,6 @@ public final class Subscriptions {
         }
 
         /**
-         * The {@code phases} operations.
-         *
-         * @return the operations
-         */
-        public SubscriptionsPhases.WithRawResponse phases() {
-            return Subscriptions.this.phases.withRawResponse();
-        }
-
-        /**
          * The {@code plan_change} operations.
          *
          * @return the operations
@@ -1147,12 +1138,21 @@ public final class Subscriptions {
         }
 
         /**
-         * The {@code schedule} operations.
+         * The {@code scheduled_changes} operations.
          *
          * @return the operations
          */
-        public SubscriptionsSchedule.WithRawResponse schedule() {
-            return Subscriptions.this.schedule.withRawResponse();
+        public SubscriptionsScheduledChanges.WithRawResponse scheduledChanges() {
+            return Subscriptions.this.scheduledChanges.withRawResponse();
+        }
+
+        /**
+         * The {@code timeline} operations.
+         *
+         * @return the operations
+         */
+        public SubscriptionsTimeline.WithRawResponse timeline() {
+            return Subscriptions.this.timeline.withRawResponse();
         }
 
         /**
@@ -1474,8 +1474,8 @@ public final class Subscriptions {
          * Revoke a cancellation
          *
          * <p>Withdraws the cancellation waiting for its date: the subscription renews again. The
-         * same as <code>DELETE …/schedule/{id}</code> with the cancellation's id, without reading
-         * the schedule first.
+         * same as <code>DELETE …/scheduled-changes/{id}</code> with the cancellation's id, without
+         * listing them first.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @return the status, headers and body
@@ -1491,8 +1491,8 @@ public final class Subscriptions {
          * Revoke a cancellation
          *
          * <p>Withdraws the cancellation waiting for its date: the subscription renews again. The
-         * same as <code>DELETE …/schedule/{id}</code> with the cancellation's id, without reading
-         * the schedule first.
+         * same as <code>DELETE …/scheduled-changes/{id}</code> with the cancellation's id, without
+         * listing them first.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param options the optional parameters
@@ -1507,8 +1507,8 @@ public final class Subscriptions {
          * Revoke a cancellation
          *
          * <p>Withdraws the cancellation waiting for its date: the subscription renews again. The
-         * same as <code>DELETE …/schedule/{id}</code> with the cancellation's id, without reading
-         * the schedule first.
+         * same as <code>DELETE …/scheduled-changes/{id}</code> with the cancellation's id, without
+         * listing them first.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param requestOptions headers, timeout and retries of this call
@@ -1524,8 +1524,8 @@ public final class Subscriptions {
          * Revoke a cancellation
          *
          * <p>Withdraws the cancellation waiting for its date: the subscription renews again. The
-         * same as <code>DELETE …/schedule/{id}</code> with the cancellation's id, without reading
-         * the schedule first.
+         * same as <code>DELETE …/scheduled-changes/{id}</code> with the cancellation's id, without
+         * listing them first.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param options the optional parameters
