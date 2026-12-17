@@ -1,5 +1,30 @@
 # Changelog
 
+## [2.4.0](https://github.com/meteroid-oss/meteroid-java/compare/v2.3.0...v2.4.0) (2026-12-17)
+
+
+### ⚠ BREAKING CHANGES
+
+* **api:** update SDKs to Meteroid API v2 2026-12-04 ([#52](https://github.com/meteroid-oss/meteroid-java/issues/52))
+* **api:** `DELETE /api/v2/subscriptions/{id_or_external_id}/schedule/{id}`: api path removed without deprecation
+* **api:** `GET /api/v2/subscriptions/{id_or_external_id}/phases`: api path removed without deprecation
+* **api:** `GET /api/v2/subscriptions/{id_or_external_id}/schedule`: api path removed without deprecation
+* **api:** `POST /api/v2/licenses/{id}/offline`: api path removed without deprecation
+* **api:** `POST /api/v2/subscriptions/{id_or_external_id}/phases`: api path removed without deprecation
+* **api:** `POST /api/v2/subscriptions/{id_or_external_id}/phases/preview`: api path removed without deprecation
+
+### Features
+
+* **api:** `DELETE /api/v2/subscriptions/{id_or_external_id}/schedule/{id}`: api path removed without deprecation ([41f2748](https://github.com/meteroid-oss/meteroid-java/commit/41f2748384714b15d201d2709bfb07067a5ad2cc))
+* **api:** `GET /api/v2/subscriptions/{id_or_external_id}/phases`: api path removed without deprecation ([41f2748](https://github.com/meteroid-oss/meteroid-java/commit/41f2748384714b15d201d2709bfb07067a5ad2cc))
+* **api:** `GET /api/v2/subscriptions/{id_or_external_id}/schedule`: api path removed without deprecation ([41f2748](https://github.com/meteroid-oss/meteroid-java/commit/41f2748384714b15d201d2709bfb07067a5ad2cc))
+* **api:** `POST /api/v2/licenses/{id}/offline`: api path removed without deprecation ([41f2748](https://github.com/meteroid-oss/meteroid-java/commit/41f2748384714b15d201d2709bfb07067a5ad2cc))
+* **api:** `POST /api/v2/subscriptions/{id_or_external_id}/phases/preview`: api path removed without deprecation ([41f2748](https://github.com/meteroid-oss/meteroid-java/commit/41f2748384714b15d201d2709bfb07067a5ad2cc))
+* **api:** `POST /api/v2/subscriptions/{id_or_external_id}/phases`: api path removed without deprecation ([41f2748](https://github.com/meteroid-oss/meteroid-java/commit/41f2748384714b15d201d2709bfb07067a5ad2cc))
+* **api:** add `DELETE /api/v2/subscriptions/{id_or_external_id}/scheduled-changes/{id}`, `GET /api/v2/subscriptions/{id_or_external_id}/scheduled-changes`, `GET /api/v2/subscriptions/{id_or_external_id}/timeline`, `POST /api/v2/licenses/{id}/sign-offline`, `POST /api/v2/subscriptions/{id_or_external_id}/timeline` and 1 more ([41f2748](https://github.com/meteroid-oss/meteroid-java/commit/41f2748384714b15d201d2709bfb07067a5ad2cc))
+* **api:** update SDKs to Meteroid API v2 2026-12-04 ([#52](https://github.com/meteroid-oss/meteroid-java/issues/52)) ([41f2748](https://github.com/meteroid-oss/meteroid-java/commit/41f2748384714b15d201d2709bfb07067a5ad2cc))
+* **api:** update the API definitions ([41f2748](https://github.com/meteroid-oss/meteroid-java/commit/41f2748384714b15d201d2709bfb07067a5ad2cc))
+
 ## [2.3.0](https://github.com/meteroid-oss/meteroid-java/compare/v2.2.0...v2.3.0) (2026-12-13)
 
 
