@@ -97,6 +97,9 @@ import java.util.Objects;
             value = WebhookEvent.InvoiceFinalizeFailed.class,
             name = "invoice.finalize_failed"),
     @JsonSubTypes.Type(value = WebhookEvent.InvoiceFinalized.class, name = "invoice.finalized"),
+    @JsonSubTypes.Type(
+            value = WebhookEvent.InvoiceMarkedUncollectible.class,
+            name = "invoice.marked_uncollectible"),
     @JsonSubTypes.Type(value = WebhookEvent.InvoicePaid.class, name = "invoice.paid"),
     @JsonSubTypes.Type(value = WebhookEvent.InvoiceVoided.class, name = "invoice.voided"),
     @JsonSubTypes.Type(value = WebhookEvent.MetricArchived.class, name = "metric.archived"),
@@ -891,6 +894,28 @@ public abstract class WebhookEvent {
             return (InvoiceFinalized) this;
         }
         throw new IllegalStateException("not the invoice.finalized variant: " + type());
+    }
+
+    /**
+     * Whether this is the {@code invoice.marked_uncollectible} variant.
+     *
+     * @return whether it is
+     */
+    public final boolean isInvoiceMarkedUncollectible() {
+        return this instanceof InvoiceMarkedUncollectible;
+    }
+
+    /**
+     * This value as the {@code invoice.marked_uncollectible} variant.
+     *
+     * @return the variant
+     * @throws IllegalStateException if this is another variant
+     */
+    public final InvoiceMarkedUncollectible asInvoiceMarkedUncollectible() {
+        if (this instanceof InvoiceMarkedUncollectible) {
+            return (InvoiceMarkedUncollectible) this;
+        }
+        throw new IllegalStateException("not the invoice.marked_uncollectible variant: " + type());
     }
 
     /**
@@ -2349,6 +2374,14 @@ public abstract class WebhookEvent {
          * @return the result
          */
         R visitInvoiceFinalized(InvoiceFinalizedEvent value);
+
+        /**
+         * Visits the {@code invoice.marked_uncollectible} variant.
+         *
+         * @param value the variant
+         * @return the result
+         */
+        R visitInvoiceMarkedUncollectible(InvoiceMarkedUncollectibleEvent value);
 
         /**
          * Visits the {@code invoice.paid} variant.
@@ -5007,6 +5040,77 @@ public abstract class WebhookEvent {
         @Override
         public <R> R accept(Visitor<R> visitor) {
             return visitor.visitInvoiceFinalized(data);
+        }
+    }
+
+    /** The {@code invoice.marked_uncollectible} variant. */
+    @JsonTypeName("invoice.marked_uncollectible")
+    public static final class InvoiceMarkedUncollectible extends WebhookEvent {
+        @JsonUnwrapped
+        @JsonIgnoreProperties(value = "type", allowSetters = true)
+        private InvoiceMarkedUncollectibleEvent data;
+
+        private InvoiceMarkedUncollectible() {}
+
+        /**
+         * The variant holding {@code data}.
+         *
+         * @param data the value of the variant
+         */
+        public InvoiceMarkedUncollectible(InvoiceMarkedUncollectibleEvent data) {
+            this.data = Objects.requireNonNull(data, "data");
+        }
+
+        /**
+         * The variant holding {@code data}.
+         *
+         * @param data the value of the variant
+         * @return the variant
+         */
+        public static InvoiceMarkedUncollectible of(InvoiceMarkedUncollectibleEvent data) {
+            return new InvoiceMarkedUncollectible(data);
+        }
+
+        @Override
+        @JsonProperty("type")
+        public String type() {
+            return "invoice.marked_uncollectible";
+        }
+
+        /**
+         * The value of the variant.
+         *
+         * @return the value
+         */
+        public InvoiceMarkedUncollectibleEvent data() {
+            return data;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            if (this == o) {
+                return true;
+            }
+            if (o == null || getClass() != o.getClass()) {
+                return false;
+            }
+            InvoiceMarkedUncollectible that = (InvoiceMarkedUncollectible) o;
+            return Objects.equals(data, that.data);
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(data);
+        }
+
+        @Override
+        public String toString() {
+            return "InvoiceMarkedUncollectible{" + "data=" + data + "}";
+        }
+
+        @Override
+        public <R> R accept(Visitor<R> visitor) {
+            return visitor.visitInvoiceMarkedUncollectible(data);
         }
     }
 

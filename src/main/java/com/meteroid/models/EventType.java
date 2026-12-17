@@ -64,6 +64,10 @@ public final class EventType implements ToQueryParam {
     public static final EventType INVOICE_CLOSED =
             new EventType("invoice.closed", Value.INVOICE_CLOSED);
 
+    /** The value {@code "invoice.marked_uncollectible"}. */
+    public static final EventType INVOICE_MARKED_UNCOLLECTIBLE =
+            new EventType("invoice.marked_uncollectible", Value.INVOICE_MARKED_UNCOLLECTIBLE);
+
     /** The value {@code "invoice.consolidated"}. */
     public static final EventType INVOICE_CONSOLIDATED =
             new EventType("invoice.consolidated", Value.INVOICE_CONSOLIDATED);
@@ -376,6 +380,7 @@ public final class EventType implements ToQueryParam {
                     Map.entry("invoice.paid", INVOICE_PAID),
                     Map.entry("invoice.voided", INVOICE_VOIDED),
                     Map.entry("invoice.closed", INVOICE_CLOSED),
+                    Map.entry("invoice.marked_uncollectible", INVOICE_MARKED_UNCOLLECTIBLE),
                     Map.entry("invoice.consolidated", INVOICE_CONSOLIDATED),
                     Map.entry("invoice.deleted", INVOICE_DELETED),
                     Map.entry("invoice.accounting_pdf_generated", INVOICE_ACCOUNTING_PDF_GENERATED),
@@ -568,6 +573,8 @@ public final class EventType implements ToQueryParam {
         INVOICE_VOIDED,
         /** The {@code INVOICE_CLOSED} constant. */
         INVOICE_CLOSED,
+        /** The {@code INVOICE_MARKED_UNCOLLECTIBLE} constant. */
+        INVOICE_MARKED_UNCOLLECTIBLE,
         /** The {@code INVOICE_CONSOLIDATED} constant. */
         INVOICE_CONSOLIDATED,
         /** The {@code INVOICE_DELETED} constant. */
@@ -740,6 +747,8 @@ public final class EventType implements ToQueryParam {
         INVOICE_VOIDED,
         /** The {@code INVOICE_CLOSED} constant. */
         INVOICE_CLOSED,
+        /** The {@code INVOICE_MARKED_UNCOLLECTIBLE} constant. */
+        INVOICE_MARKED_UNCOLLECTIBLE,
         /** The {@code INVOICE_CONSOLIDATED} constant. */
         INVOICE_CONSOLIDATED,
         /** The {@code INVOICE_DELETED} constant. */
