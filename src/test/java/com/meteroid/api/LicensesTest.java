@@ -53,6 +53,19 @@ class LicensesTest {
     }
 
     @Test
+    void revoke() throws Exception {
+        PerseidMock mock =
+                new PerseidMock(
+                        200,
+                        "application/json",
+                        "{\"auto_issued\":false,\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"customer\":{\"id\":\"customer_id_19\",\"name\":\"sample\"},\"delivery\":\"offline\",\"ephemeral_hours\":-2147483648,\"has_activation_code\":true,\"id\":\"license_id_13\",\"instance_id\":\"sample\",\"last_refreshed_at\":\"2023-12-31T23:59:59.999-05:30\",\"metadata\":{\"alpha\":\"sample\"},\"revoked_at\":\"2023-12-31T23:59:59.999-05:30\",\"revoked_immediately\":true,\"status\":\"pending\",\"subscription\":{\"id\":\"subscription_id_88\"},\"validity_days\":-123456789}");
+        mock.client
+                .licenses()
+                .revoke("id", PerseidMock.decode(com.meteroid.models.RevokeLicense.class, "{}"));
+        assertEquals(List.of("POST /api/v2/licenses/id/revoke"), mock.requests);
+    }
+
+    @Test
     void signOffline() throws Exception {
         PerseidMock mock =
                 new PerseidMock(
@@ -64,20 +77,7 @@ class LicensesTest {
                 .signOffline(
                         "id",
                         PerseidMock.decode(com.meteroid.models.SignOfflineLicense.class, "{}"));
-        assertEquals(List.of("POST /api/v2/licenses/id/offline"), mock.requests);
-    }
-
-    @Test
-    void revoke() throws Exception {
-        PerseidMock mock =
-                new PerseidMock(
-                        200,
-                        "application/json",
-                        "{\"auto_issued\":false,\"created_at\":\"2024-03-15T10:30:45.123+02:00\",\"customer\":{\"id\":\"customer_id_19\",\"name\":\"sample\"},\"delivery\":\"offline\",\"ephemeral_hours\":-2147483648,\"has_activation_code\":true,\"id\":\"license_id_13\",\"instance_id\":\"sample\",\"last_refreshed_at\":\"2023-12-31T23:59:59.999-05:30\",\"metadata\":{\"alpha\":\"sample\"},\"revoked_at\":\"2023-12-31T23:59:59.999-05:30\",\"revoked_immediately\":true,\"status\":\"pending\",\"subscription\":{\"id\":\"subscription_id_88\"},\"validity_days\":-123456789}");
-        mock.client
-                .licenses()
-                .revoke("id", PerseidMock.decode(com.meteroid.models.RevokeLicense.class, "{}"));
-        assertEquals(List.of("POST /api/v2/licenses/id/revoke"), mock.requests);
+        assertEquals(List.of("POST /api/v2/licenses/id/sign-offline"), mock.requests);
     }
 
     @Test

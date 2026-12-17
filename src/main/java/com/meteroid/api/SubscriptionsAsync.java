@@ -33,13 +33,13 @@ public final class SubscriptionsAsync {
 
     private final SubscriptionsLevelsAsync levels;
 
-    private final SubscriptionsPhasesAsync phases;
-
     private final SubscriptionsPlanChangeAsync planChange;
 
     private final SubscriptionsQuantitiesAsync quantities;
 
-    private final SubscriptionsScheduleAsync schedule;
+    private final SubscriptionsScheduledChangesAsync scheduledChanges;
+
+    private final SubscriptionsTimelineAsync timeline;
 
     private final SubscriptionsTrialAsync trial;
 
@@ -60,13 +60,13 @@ public final class SubscriptionsAsync {
 
         this.levels = new SubscriptionsLevelsAsync(sync.levels());
 
-        this.phases = new SubscriptionsPhasesAsync(sync.phases());
-
         this.planChange = new SubscriptionsPlanChangeAsync(sync.planChange());
 
         this.quantities = new SubscriptionsQuantitiesAsync(sync.quantities());
 
-        this.schedule = new SubscriptionsScheduleAsync(sync.schedule());
+        this.scheduledChanges = new SubscriptionsScheduledChangesAsync(sync.scheduledChanges());
+
+        this.timeline = new SubscriptionsTimelineAsync(sync.timeline());
 
         this.trial = new SubscriptionsTrialAsync(sync.trial());
     }
@@ -117,15 +117,6 @@ public final class SubscriptionsAsync {
     }
 
     /**
-     * The {@code phases} operations.
-     *
-     * @return the operations
-     */
-    public SubscriptionsPhasesAsync phases() {
-        return phases;
-    }
-
-    /**
      * The {@code plan_change} operations.
      *
      * @return the operations
@@ -144,12 +135,21 @@ public final class SubscriptionsAsync {
     }
 
     /**
-     * The {@code schedule} operations.
+     * The {@code scheduled_changes} operations.
      *
      * @return the operations
      */
-    public SubscriptionsScheduleAsync schedule() {
-        return schedule;
+    public SubscriptionsScheduledChangesAsync scheduledChanges() {
+        return scheduledChanges;
+    }
+
+    /**
+     * The {@code timeline} operations.
+     *
+     * @return the operations
+     */
+    public SubscriptionsTimelineAsync timeline() {
+        return timeline;
     }
 
     /**
@@ -466,8 +466,8 @@ public final class SubscriptionsAsync {
      * Revoke a cancellation
      *
      * <p>Withdraws the cancellation waiting for its date: the subscription renews again. The same
-     * as <code>DELETE …/schedule/{id}</code> with the cancellation's id, without reading the
-     * schedule first.
+     * as <code>DELETE …/scheduled-changes/{id}</code> with the cancellation's id, without listing
+     * them first.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @return the response body, once received
@@ -483,8 +483,8 @@ public final class SubscriptionsAsync {
      * Revoke a cancellation
      *
      * <p>Withdraws the cancellation waiting for its date: the subscription renews again. The same
-     * as <code>DELETE …/schedule/{id}</code> with the cancellation's id, without reading the
-     * schedule first.
+     * as <code>DELETE …/scheduled-changes/{id}</code> with the cancellation's id, without listing
+     * them first.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param options the optional parameters
@@ -499,8 +499,8 @@ public final class SubscriptionsAsync {
      * Revoke a cancellation
      *
      * <p>Withdraws the cancellation waiting for its date: the subscription renews again. The same
-     * as <code>DELETE …/schedule/{id}</code> with the cancellation's id, without reading the
-     * schedule first.
+     * as <code>DELETE …/scheduled-changes/{id}</code> with the cancellation's id, without listing
+     * them first.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param requestOptions headers, timeout and retries of this call
@@ -516,8 +516,8 @@ public final class SubscriptionsAsync {
      * Revoke a cancellation
      *
      * <p>Withdraws the cancellation waiting for its date: the subscription renews again. The same
-     * as <code>DELETE …/schedule/{id}</code> with the cancellation's id, without reading the
-     * schedule first.
+     * as <code>DELETE …/scheduled-changes/{id}</code> with the cancellation's id, without listing
+     * them first.
      *
      * @param idOrExternalId the {@code id_or_external_id} path parameter
      * @param options the optional parameters
@@ -740,15 +740,6 @@ public final class SubscriptionsAsync {
         }
 
         /**
-         * The {@code phases} operations.
-         *
-         * @return the operations
-         */
-        public SubscriptionsPhasesAsync.WithRawResponse phases() {
-            return SubscriptionsAsync.this.phases.withRawResponse();
-        }
-
-        /**
          * The {@code plan_change} operations.
          *
          * @return the operations
@@ -767,12 +758,21 @@ public final class SubscriptionsAsync {
         }
 
         /**
-         * The {@code schedule} operations.
+         * The {@code scheduled_changes} operations.
          *
          * @return the operations
          */
-        public SubscriptionsScheduleAsync.WithRawResponse schedule() {
-            return SubscriptionsAsync.this.schedule.withRawResponse();
+        public SubscriptionsScheduledChangesAsync.WithRawResponse scheduledChanges() {
+            return SubscriptionsAsync.this.scheduledChanges.withRawResponse();
+        }
+
+        /**
+         * The {@code timeline} operations.
+         *
+         * @return the operations
+         */
+        public SubscriptionsTimelineAsync.WithRawResponse timeline() {
+            return SubscriptionsAsync.this.timeline.withRawResponse();
         }
 
         /**
@@ -1094,8 +1094,8 @@ public final class SubscriptionsAsync {
          * Revoke a cancellation
          *
          * <p>Withdraws the cancellation waiting for its date: the subscription renews again. The
-         * same as <code>DELETE …/schedule/{id}</code> with the cancellation's id, without reading
-         * the schedule first.
+         * same as <code>DELETE …/scheduled-changes/{id}</code> with the cancellation's id, without
+         * listing them first.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @return the status, headers and body, once received
@@ -1112,8 +1112,8 @@ public final class SubscriptionsAsync {
          * Revoke a cancellation
          *
          * <p>Withdraws the cancellation waiting for its date: the subscription renews again. The
-         * same as <code>DELETE …/schedule/{id}</code> with the cancellation's id, without reading
-         * the schedule first.
+         * same as <code>DELETE …/scheduled-changes/{id}</code> with the cancellation's id, without
+         * listing them first.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param options the optional parameters
@@ -1128,8 +1128,8 @@ public final class SubscriptionsAsync {
          * Revoke a cancellation
          *
          * <p>Withdraws the cancellation waiting for its date: the subscription renews again. The
-         * same as <code>DELETE …/schedule/{id}</code> with the cancellation's id, without reading
-         * the schedule first.
+         * same as <code>DELETE …/scheduled-changes/{id}</code> with the cancellation's id, without
+         * listing them first.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param requestOptions headers, timeout and retries of this call
@@ -1145,8 +1145,8 @@ public final class SubscriptionsAsync {
          * Revoke a cancellation
          *
          * <p>Withdraws the cancellation waiting for its date: the subscription renews again. The
-         * same as <code>DELETE …/schedule/{id}</code> with the cancellation's id, without reading
-         * the schedule first.
+         * same as <code>DELETE …/scheduled-changes/{id}</code> with the cancellation's id, without
+         * listing them first.
          *
          * @param idOrExternalId the {@code id_or_external_id} path parameter
          * @param options the optional parameters

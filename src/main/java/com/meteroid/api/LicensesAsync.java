@@ -260,6 +260,88 @@ public final class LicensesAsync {
     }
 
     /**
+     * Revoke a license
+     *
+     * <p>Plan feature.
+     *
+     * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on its
+     * next refresh. Revoking a revoked license changes nothing, but to stop at once one left to run
+     * out. The body is optional.
+     *
+     * @param id the {@code id} path parameter
+     * @param revokeLicense the request body
+     * @return the response body, once received
+     */
+    public CompletableFuture<License> revoke(final String id, final RevokeLicense revokeLicense) {
+        return revoke(id, revokeLicense, LicensesRevokeOptions.none(), RequestOptions.none());
+    }
+
+    /**
+     * Revoke a license
+     *
+     * <p>Plan feature.
+     *
+     * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on its
+     * next refresh. Revoking a revoked license changes nothing, but to stop at once one left to run
+     * out. The body is optional.
+     *
+     * @param id the {@code id} path parameter
+     * @param revokeLicense the request body
+     * @param options the optional parameters
+     * @return the response body, once received
+     */
+    public CompletableFuture<License> revoke(
+            final String id,
+            final RevokeLicense revokeLicense,
+            final LicensesRevokeOptions options) {
+        return revoke(id, revokeLicense, options, RequestOptions.none());
+    }
+
+    /**
+     * Revoke a license
+     *
+     * <p>Plan feature.
+     *
+     * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on its
+     * next refresh. Revoking a revoked license changes nothing, but to stop at once one left to run
+     * out. The body is optional.
+     *
+     * @param id the {@code id} path parameter
+     * @param revokeLicense the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<License> revoke(
+            final String id,
+            final RevokeLicense revokeLicense,
+            final RequestOptions requestOptions) {
+        return revoke(id, revokeLicense, LicensesRevokeOptions.none(), requestOptions);
+    }
+
+    /**
+     * Revoke a license
+     *
+     * <p>Plan feature.
+     *
+     * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on its
+     * next refresh. Revoking a revoked license changes nothing, but to stop at once one left to run
+     * out. The body is optional.
+     *
+     * @param id the {@code id} path parameter
+     * @param revokeLicense the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body, once received
+     */
+    public CompletableFuture<License> revoke(
+            final String id,
+            final RevokeLicense revokeLicense,
+            final LicensesRevokeOptions options,
+            final RequestOptions requestOptions) {
+        return sync.exchangeRevoke(id, revokeLicense, options, requestOptions).sendAsync();
+    }
+
+    /**
      * Sign an offline license
      *
      * <p>Plan feature.
@@ -347,88 +429,6 @@ public final class LicensesAsync {
             final RequestOptions requestOptions) {
         return sync.exchangeSignOffline(id, signOfflineLicense, options, requestOptions)
                 .sendAsync();
-    }
-
-    /**
-     * Revoke a license
-     *
-     * <p>Plan feature.
-     *
-     * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on its
-     * next refresh. Revoking a revoked license changes nothing, but to stop at once one left to run
-     * out. The body is optional.
-     *
-     * @param id the {@code id} path parameter
-     * @param revokeLicense the request body
-     * @return the response body, once received
-     */
-    public CompletableFuture<License> revoke(final String id, final RevokeLicense revokeLicense) {
-        return revoke(id, revokeLicense, LicensesRevokeOptions.none(), RequestOptions.none());
-    }
-
-    /**
-     * Revoke a license
-     *
-     * <p>Plan feature.
-     *
-     * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on its
-     * next refresh. Revoking a revoked license changes nothing, but to stop at once one left to run
-     * out. The body is optional.
-     *
-     * @param id the {@code id} path parameter
-     * @param revokeLicense the request body
-     * @param options the optional parameters
-     * @return the response body, once received
-     */
-    public CompletableFuture<License> revoke(
-            final String id,
-            final RevokeLicense revokeLicense,
-            final LicensesRevokeOptions options) {
-        return revoke(id, revokeLicense, options, RequestOptions.none());
-    }
-
-    /**
-     * Revoke a license
-     *
-     * <p>Plan feature.
-     *
-     * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on its
-     * next refresh. Revoking a revoked license changes nothing, but to stop at once one left to run
-     * out. The body is optional.
-     *
-     * @param id the {@code id} path parameter
-     * @param revokeLicense the request body
-     * @param requestOptions headers, timeout and retries of this call
-     * @return the response body, once received
-     */
-    public CompletableFuture<License> revoke(
-            final String id,
-            final RevokeLicense revokeLicense,
-            final RequestOptions requestOptions) {
-        return revoke(id, revokeLicense, LicensesRevokeOptions.none(), requestOptions);
-    }
-
-    /**
-     * Revoke a license
-     *
-     * <p>Plan feature.
-     *
-     * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on its
-     * next refresh. Revoking a revoked license changes nothing, but to stop at once one left to run
-     * out. The body is optional.
-     *
-     * @param id the {@code id} path parameter
-     * @param revokeLicense the request body
-     * @param options the optional parameters
-     * @param requestOptions headers, timeout and retries of this call
-     * @return the response body, once received
-     */
-    public CompletableFuture<License> revoke(
-            final String id,
-            final RevokeLicense revokeLicense,
-            final LicensesRevokeOptions options,
-            final RequestOptions requestOptions) {
-        return sync.exchangeRevoke(id, revokeLicense, options, requestOptions).sendAsync();
     }
 
     /**
@@ -680,6 +680,89 @@ public final class LicensesAsync {
         }
 
         /**
+         * Revoke a license
+         *
+         * <p>Plan feature.
+         *
+         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
+         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
+         * left to run out. The body is optional.
+         *
+         * @param id the {@code id} path parameter
+         * @param revokeLicense the request body
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<License>> revoke(
+                final String id, final RevokeLicense revokeLicense) {
+            return revoke(id, revokeLicense, LicensesRevokeOptions.none(), RequestOptions.none());
+        }
+
+        /**
+         * Revoke a license
+         *
+         * <p>Plan feature.
+         *
+         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
+         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
+         * left to run out. The body is optional.
+         *
+         * @param id the {@code id} path parameter
+         * @param revokeLicense the request body
+         * @param options the optional parameters
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<License>> revoke(
+                final String id,
+                final RevokeLicense revokeLicense,
+                final LicensesRevokeOptions options) {
+            return revoke(id, revokeLicense, options, RequestOptions.none());
+        }
+
+        /**
+         * Revoke a license
+         *
+         * <p>Plan feature.
+         *
+         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
+         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
+         * left to run out. The body is optional.
+         *
+         * @param id the {@code id} path parameter
+         * @param revokeLicense the request body
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<License>> revoke(
+                final String id,
+                final RevokeLicense revokeLicense,
+                final RequestOptions requestOptions) {
+            return revoke(id, revokeLicense, LicensesRevokeOptions.none(), requestOptions);
+        }
+
+        /**
+         * Revoke a license
+         *
+         * <p>Plan feature.
+         *
+         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
+         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
+         * left to run out. The body is optional.
+         *
+         * @param id the {@code id} path parameter
+         * @param revokeLicense the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body, once received
+         */
+        public CompletableFuture<ApiResponse<License>> revoke(
+                final String id,
+                final RevokeLicense revokeLicense,
+                final LicensesRevokeOptions options,
+                final RequestOptions requestOptions) {
+            return sync.exchangeRevoke(id, revokeLicense, options, requestOptions).sendRawAsync();
+        }
+
+        /**
          * Sign an offline license
          *
          * <p>Plan feature.
@@ -774,89 +857,6 @@ public final class LicensesAsync {
                 final RequestOptions requestOptions) {
             return sync.exchangeSignOffline(id, signOfflineLicense, options, requestOptions)
                     .sendRawAsync();
-        }
-
-        /**
-         * Revoke a license
-         *
-         * <p>Plan feature.
-         *
-         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
-         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
-         * left to run out. The body is optional.
-         *
-         * @param id the {@code id} path parameter
-         * @param revokeLicense the request body
-         * @return the status, headers and body, once received
-         */
-        public CompletableFuture<ApiResponse<License>> revoke(
-                final String id, final RevokeLicense revokeLicense) {
-            return revoke(id, revokeLicense, LicensesRevokeOptions.none(), RequestOptions.none());
-        }
-
-        /**
-         * Revoke a license
-         *
-         * <p>Plan feature.
-         *
-         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
-         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
-         * left to run out. The body is optional.
-         *
-         * @param id the {@code id} path parameter
-         * @param revokeLicense the request body
-         * @param options the optional parameters
-         * @return the status, headers and body, once received
-         */
-        public CompletableFuture<ApiResponse<License>> revoke(
-                final String id,
-                final RevokeLicense revokeLicense,
-                final LicensesRevokeOptions options) {
-            return revoke(id, revokeLicense, options, RequestOptions.none());
-        }
-
-        /**
-         * Revoke a license
-         *
-         * <p>Plan feature.
-         *
-         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
-         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
-         * left to run out. The body is optional.
-         *
-         * @param id the {@code id} path parameter
-         * @param revokeLicense the request body
-         * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body, once received
-         */
-        public CompletableFuture<ApiResponse<License>> revoke(
-                final String id,
-                final RevokeLicense revokeLicense,
-                final RequestOptions requestOptions) {
-            return revoke(id, revokeLicense, LicensesRevokeOptions.none(), requestOptions);
-        }
-
-        /**
-         * Revoke a license
-         *
-         * <p>Plan feature.
-         *
-         * <p>It is not renewed again; with <code>immediately</code>, the installation drops it on
-         * its next refresh. Revoking a revoked license changes nothing, but to stop at once one
-         * left to run out. The body is optional.
-         *
-         * @param id the {@code id} path parameter
-         * @param revokeLicense the request body
-         * @param options the optional parameters
-         * @param requestOptions headers, timeout and retries of this call
-         * @return the status, headers and body, once received
-         */
-        public CompletableFuture<ApiResponse<License>> revoke(
-                final String id,
-                final RevokeLicense revokeLicense,
-                final LicensesRevokeOptions options,
-                final RequestOptions requestOptions) {
-            return sync.exchangeRevoke(id, revokeLicense, options, requestOptions).sendRawAsync();
         }
 
         /**

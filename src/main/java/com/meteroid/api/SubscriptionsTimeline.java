@@ -15,10 +15,10 @@ import okhttp3.HttpUrl;
 import java.util.Objects;
 
 /**
- * The {@code subscriptions.phases} operations, blocking. {@link #withRawResponse()} has the same
+ * The {@code subscriptions.timeline} operations, blocking. {@link #withRawResponse()} has the same
  * methods returning the status and headers along with the body.
  */
-public final class SubscriptionsPhases {
+public final class SubscriptionsTimeline {
     private final MeteroidHttpClient client;
     private final WithRawResponse withRawResponse;
 
@@ -27,7 +27,7 @@ public final class SubscriptionsPhases {
      *
      * @param client the HTTP client of the SDK
      */
-    public SubscriptionsPhases(MeteroidHttpClient client) {
+    public SubscriptionsTimeline(MeteroidHttpClient client) {
         this.client = client;
         this.withRawResponse = new WithRawResponse();
     }
@@ -57,7 +57,7 @@ public final class SubscriptionsPhases {
      */
     public Timeline retrieve(final String idOrExternalId) {
         return retrieve(
-                idOrExternalId, SubscriptionsPhasesRetrieveOptions.none(), RequestOptions.none());
+                idOrExternalId, SubscriptionsTimelineRetrieveOptions.none(), RequestOptions.none());
     }
 
     /**
@@ -76,7 +76,7 @@ public final class SubscriptionsPhases {
      * @return the response body
      */
     public Timeline retrieve(
-            final String idOrExternalId, final SubscriptionsPhasesRetrieveOptions options) {
+            final String idOrExternalId, final SubscriptionsTimelineRetrieveOptions options) {
         return retrieve(idOrExternalId, options, RequestOptions.none());
     }
 
@@ -96,7 +96,8 @@ public final class SubscriptionsPhases {
      * @return the response body
      */
     public Timeline retrieve(final String idOrExternalId, final RequestOptions requestOptions) {
-        return retrieve(idOrExternalId, SubscriptionsPhasesRetrieveOptions.none(), requestOptions);
+        return retrieve(
+                idOrExternalId, SubscriptionsTimelineRetrieveOptions.none(), requestOptions);
     }
 
     /**
@@ -117,14 +118,14 @@ public final class SubscriptionsPhases {
      */
     public Timeline retrieve(
             final String idOrExternalId,
-            final SubscriptionsPhasesRetrieveOptions options,
+            final SubscriptionsTimelineRetrieveOptions options,
             final RequestOptions requestOptions) {
         return exchangeRetrieve(idOrExternalId, options, requestOptions).send();
     }
 
     MeteroidHttpClient.Exchange<Timeline> exchangeRetrieve(
             final String idOrExternalId,
-            final SubscriptionsPhasesRetrieveOptions options,
+            final SubscriptionsTimelineRetrieveOptions options,
             final RequestOptions requestOptions) {
         Objects.requireNonNull(idOrExternalId, "id_or_external_id");
         Objects.requireNonNull(options, "options");
@@ -132,7 +133,7 @@ public final class SubscriptionsPhases {
                 client.newUrlBuilder()
                         .addPathSegments("api/v2/subscriptions")
                         .addPathSegment(Utils.pathSegment("id_or_external_id", idOrExternalId))
-                        .addPathSegments("phases");
+                        .addPathSegments("timeline");
         Integer value1 = options.months().orElse(null);
         if (value1 != null) {
             url.addQueryParameter("months", Utils.serializeQueryParam(value1));
@@ -170,7 +171,7 @@ public final class SubscriptionsPhases {
         return edit(
                 idOrExternalId,
                 timelineEdit,
-                SubscriptionsPhasesEditOptions.none(),
+                SubscriptionsTimelineEditOptions.none(),
                 RequestOptions.none());
     }
 
@@ -192,7 +193,7 @@ public final class SubscriptionsPhases {
     public Timeline edit(
             final String idOrExternalId,
             final TimelineEdit timelineEdit,
-            final SubscriptionsPhasesEditOptions options) {
+            final SubscriptionsTimelineEditOptions options) {
         return edit(idOrExternalId, timelineEdit, options, RequestOptions.none());
     }
 
@@ -218,7 +219,7 @@ public final class SubscriptionsPhases {
         return edit(
                 idOrExternalId,
                 timelineEdit,
-                SubscriptionsPhasesEditOptions.none(),
+                SubscriptionsTimelineEditOptions.none(),
                 requestOptions);
     }
 
@@ -241,7 +242,7 @@ public final class SubscriptionsPhases {
     public Timeline edit(
             final String idOrExternalId,
             final TimelineEdit timelineEdit,
-            final SubscriptionsPhasesEditOptions options,
+            final SubscriptionsTimelineEditOptions options,
             final RequestOptions requestOptions) {
         return exchangeEdit(idOrExternalId, timelineEdit, options, requestOptions).send();
     }
@@ -249,7 +250,7 @@ public final class SubscriptionsPhases {
     MeteroidHttpClient.Exchange<Timeline> exchangeEdit(
             final String idOrExternalId,
             final TimelineEdit timelineEdit,
-            final SubscriptionsPhasesEditOptions options,
+            final SubscriptionsTimelineEditOptions options,
             final RequestOptions requestOptions) {
         Objects.requireNonNull(idOrExternalId, "id_or_external_id");
         Objects.requireNonNull(options, "options");
@@ -258,7 +259,7 @@ public final class SubscriptionsPhases {
                 client.newUrlBuilder()
                         .addPathSegments("api/v2/subscriptions")
                         .addPathSegment(Utils.pathSegment("id_or_external_id", idOrExternalId))
-                        .addPathSegments("phases")
+                        .addPathSegments("timeline")
                         .build();
         Headers.Builder headers = new Headers.Builder();
         String header1 = options.idempotencyKey().orElse(null);
@@ -329,7 +330,7 @@ public final class SubscriptionsPhases {
                 client.newUrlBuilder()
                         .addPathSegments("api/v2/subscriptions")
                         .addPathSegment(Utils.pathSegment("id_or_external_id", idOrExternalId))
-                        .addPathSegments("phases/preview")
+                        .addPathSegments("timeline/preview")
                         .build();
         return client.call("POST", url)
                 .json(timelineEdit)
@@ -369,7 +370,7 @@ public final class SubscriptionsPhases {
         public ApiResponse<Timeline> retrieve(final String idOrExternalId) {
             return retrieve(
                     idOrExternalId,
-                    SubscriptionsPhasesRetrieveOptions.none(),
+                    SubscriptionsTimelineRetrieveOptions.none(),
                     RequestOptions.none());
         }
 
@@ -389,7 +390,7 @@ public final class SubscriptionsPhases {
          * @return the status, headers and body
          */
         public ApiResponse<Timeline> retrieve(
-                final String idOrExternalId, final SubscriptionsPhasesRetrieveOptions options) {
+                final String idOrExternalId, final SubscriptionsTimelineRetrieveOptions options) {
             return retrieve(idOrExternalId, options, RequestOptions.none());
         }
 
@@ -411,7 +412,7 @@ public final class SubscriptionsPhases {
         public ApiResponse<Timeline> retrieve(
                 final String idOrExternalId, final RequestOptions requestOptions) {
             return retrieve(
-                    idOrExternalId, SubscriptionsPhasesRetrieveOptions.none(), requestOptions);
+                    idOrExternalId, SubscriptionsTimelineRetrieveOptions.none(), requestOptions);
         }
 
         /**
@@ -432,9 +433,9 @@ public final class SubscriptionsPhases {
          */
         public ApiResponse<Timeline> retrieve(
                 final String idOrExternalId,
-                final SubscriptionsPhasesRetrieveOptions options,
+                final SubscriptionsTimelineRetrieveOptions options,
                 final RequestOptions requestOptions) {
-            return SubscriptionsPhases.this
+            return SubscriptionsTimeline.this
                     .exchangeRetrieve(idOrExternalId, options, requestOptions)
                     .sendRaw();
         }
@@ -458,7 +459,7 @@ public final class SubscriptionsPhases {
             return edit(
                     idOrExternalId,
                     timelineEdit,
-                    SubscriptionsPhasesEditOptions.none(),
+                    SubscriptionsTimelineEditOptions.none(),
                     RequestOptions.none());
         }
 
@@ -480,7 +481,7 @@ public final class SubscriptionsPhases {
         public ApiResponse<Timeline> edit(
                 final String idOrExternalId,
                 final TimelineEdit timelineEdit,
-                final SubscriptionsPhasesEditOptions options) {
+                final SubscriptionsTimelineEditOptions options) {
             return edit(idOrExternalId, timelineEdit, options, RequestOptions.none());
         }
 
@@ -506,7 +507,7 @@ public final class SubscriptionsPhases {
             return edit(
                     idOrExternalId,
                     timelineEdit,
-                    SubscriptionsPhasesEditOptions.none(),
+                    SubscriptionsTimelineEditOptions.none(),
                     requestOptions);
         }
 
@@ -529,9 +530,9 @@ public final class SubscriptionsPhases {
         public ApiResponse<Timeline> edit(
                 final String idOrExternalId,
                 final TimelineEdit timelineEdit,
-                final SubscriptionsPhasesEditOptions options,
+                final SubscriptionsTimelineEditOptions options,
                 final RequestOptions requestOptions) {
-            return SubscriptionsPhases.this
+            return SubscriptionsTimeline.this
                     .exchangeEdit(idOrExternalId, timelineEdit, options, requestOptions)
                     .sendRaw();
         }
@@ -570,7 +571,7 @@ public final class SubscriptionsPhases {
                 final String idOrExternalId,
                 final TimelineEdit timelineEdit,
                 final RequestOptions requestOptions) {
-            return SubscriptionsPhases.this
+            return SubscriptionsTimeline.this
                     .exchangePreview(idOrExternalId, timelineEdit, requestOptions)
                     .sendRaw();
         }
