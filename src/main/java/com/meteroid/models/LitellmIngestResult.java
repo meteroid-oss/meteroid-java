@@ -97,7 +97,8 @@ public final class LitellmIngestResult {
     }
 
     /**
-     * Payloads with no usage to bill: failed calls.
+     * Payloads with nothing to bill: failed calls, calls LiteLLM answered from its cache, and calls
+     * with no tokens, units or cost.
      *
      * @return the value, never null
      */
@@ -204,7 +205,8 @@ public final class LitellmIngestResult {
         }
 
         /**
-         * Payloads with no usage to bill: failed calls.
+         * Payloads with nothing to bill: failed calls, calls LiteLLM answered from its cache, and
+         * calls with no tokens, units or cost.
          *
          * @param ignored the value
          * @return this builder

@@ -121,7 +121,8 @@ public final class CreatePortalToken {
      * Your page to send the customer back to after a payment provider's own page (adding a card or
      * a mandate, paying an invoice), with <code>
      * meteroid_status=succeeded|processing|failed|canceled</code>. A hint for your UI: confirm
-     * through the API or a webhook. Without it, the customer stays on the portal.
+     * through the API or a webhook. Without it, the customer stays on the portal. An embedded
+     * portal ignores it: its tab closes and the embed reports the outcome.
      *
      * @return the value, empty when unset or null
      */
@@ -264,7 +265,8 @@ public final class CreatePortalToken {
          * Your page to send the customer back to after a payment provider's own page (adding a card
          * or a mandate, paying an invoice), with <code>
          * meteroid_status=succeeded|processing|failed|canceled</code>. A hint for your UI: confirm
-         * through the API or a webhook. Without it, the customer stays on the portal.
+         * through the API or a webhook. Without it, the customer stays on the portal. An embedded
+         * portal ignores it: its tab closes and the embed reports the outcome.
          *
          * @param returnUrl the value, null to send an explicit {@code null}
          * @return this builder
