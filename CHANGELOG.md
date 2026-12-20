@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.7.0](https://github.com/meteroid-oss/meteroid-java/compare/v2.6.0...v2.7.0) (2026-12-20)
+
+
+### Features
+
+* **api:** add `GET /api/v2/customers/{id_or_external_id}/payment-method-options`, `POST /api/v2/customers/{id_or_external_id}/payment-method-setups` ([94a1d8f](https://github.com/meteroid-oss/meteroid-java/commit/94a1d8fb6506b048f0c7fedee69e6a3bf6068788))
+* **api:** update SDKs to Meteroid API v2 2026-12-04 ([#58](https://github.com/meteroid-oss/meteroid-java/issues/58)) ([94a1d8f](https://github.com/meteroid-oss/meteroid-java/commit/94a1d8fb6506b048f0c7fedee69e6a3bf6068788))
+
 ## [2.6.0](https://github.com/meteroid-oss/meteroid-java/compare/v2.5.0...v2.6.0) (2026-12-17)
 
 
