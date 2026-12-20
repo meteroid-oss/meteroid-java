@@ -71,6 +71,36 @@ class CustomersTest {
     }
 
     @Test
+    void listPaymentMethodOptions() throws Exception {
+        PerseidMock mock =
+                new PerseidMock(
+                        200,
+                        "application/json",
+                        "{\"data\":[{\"available\":false,\"type\":\"direct_debit\"}]}");
+        mock.client.customers().listPaymentMethodOptions("id_or_external_id");
+        assertEquals(
+                List.of("GET /api/v2/customers/id_or_external_id/payment-method-options"),
+                mock.requests);
+    }
+
+    @Test
+    void createPaymentMethodSetup() throws Exception {
+        PerseidMock mock =
+                new PerseidMock(
+                        200, "application/json", "{\"type\":\"direct_debit\",\"url\":\"sample\"}");
+        mock.client
+                .customers()
+                .createPaymentMethodSetup(
+                        "id_or_external_id",
+                        PerseidMock.decode(
+                                com.meteroid.models.PaymentMethodSetupInput.class,
+                                "{\"return_url\":\"sample\",\"type\":\"card\"}"));
+        assertEquals(
+                List.of("POST /api/v2/customers/id_or_external_id/payment-method-setups"),
+                mock.requests);
+    }
+
+    @Test
     void createPortalToken() throws Exception {
         PerseidMock mock =
                 new PerseidMock(

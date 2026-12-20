@@ -10,6 +10,9 @@ import com.meteroid.models.CreatePortalToken;
 import com.meteroid.models.Customer;
 import com.meteroid.models.CustomerList;
 import com.meteroid.models.Order;
+import com.meteroid.models.PaymentMethodOptionList;
+import com.meteroid.models.PaymentMethodSetup;
+import com.meteroid.models.PaymentMethodSetupInput;
 import com.meteroid.models.PortalToken;
 import com.meteroid.models.UpdateCustomer;
 
@@ -513,6 +516,176 @@ public final class Customers {
     }
 
     /**
+     * List a customer's payment method options
+     *
+     * <p>The payment methods the customer may set up with <code>POST …/payment-method-setups</code>
+     * , per the providers of their invoicing entity.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @return the response body
+     */
+    public PaymentMethodOptionList listPaymentMethodOptions(final String idOrExternalId) {
+        return listPaymentMethodOptions(idOrExternalId, RequestOptions.none());
+    }
+
+    /**
+     * List a customer's payment method options
+     *
+     * <p>The payment methods the customer may set up with <code>POST …/payment-method-setups</code>
+     * , per the providers of their invoicing entity.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public PaymentMethodOptionList listPaymentMethodOptions(
+            final String idOrExternalId, final RequestOptions requestOptions) {
+        return exchangeListPaymentMethodOptions(idOrExternalId, requestOptions).send();
+    }
+
+    MeteroidHttpClient.Exchange<PaymentMethodOptionList> exchangeListPaymentMethodOptions(
+            final String idOrExternalId, final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrExternalId, "id_or_external_id");
+        HttpUrl url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/customers")
+                        .addPathSegment(Utils.pathSegment("id_or_external_id", idOrExternalId))
+                        .addPathSegments("payment-method-options")
+                        .build();
+        return client.call("GET", url)
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(PaymentMethodOptionList.class);
+    }
+
+    /**
+     * Start a payment method set-up
+     *
+     * <p>The page to send the customer's browser to, to add a card or a direct debit mandate from
+     * your own UI. They come back to <code>return_url</code>.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param paymentMethodSetupInput the request body
+     * @return the response body
+     */
+    public PaymentMethodSetup createPaymentMethodSetup(
+            final String idOrExternalId, final PaymentMethodSetupInput paymentMethodSetupInput) {
+        return createPaymentMethodSetup(
+                idOrExternalId,
+                paymentMethodSetupInput,
+                CustomersCreatePaymentMethodSetupOptions.none(),
+                RequestOptions.none());
+    }
+
+    /**
+     * Start a payment method set-up
+     *
+     * <p>The page to send the customer's browser to, to add a card or a direct debit mandate from
+     * your own UI. They come back to <code>return_url</code>.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param paymentMethodSetupInput the request body
+     * @param options the optional parameters
+     * @return the response body
+     */
+    public PaymentMethodSetup createPaymentMethodSetup(
+            final String idOrExternalId,
+            final PaymentMethodSetupInput paymentMethodSetupInput,
+            final CustomersCreatePaymentMethodSetupOptions options) {
+        return createPaymentMethodSetup(
+                idOrExternalId, paymentMethodSetupInput, options, RequestOptions.none());
+    }
+
+    /**
+     * Start a payment method set-up
+     *
+     * <p>The page to send the customer's browser to, to add a card or a direct debit mandate from
+     * your own UI. They come back to <code>return_url</code>.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param paymentMethodSetupInput the request body
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public PaymentMethodSetup createPaymentMethodSetup(
+            final String idOrExternalId,
+            final PaymentMethodSetupInput paymentMethodSetupInput,
+            final RequestOptions requestOptions) {
+        return createPaymentMethodSetup(
+                idOrExternalId,
+                paymentMethodSetupInput,
+                CustomersCreatePaymentMethodSetupOptions.none(),
+                requestOptions);
+    }
+
+    /**
+     * Start a payment method set-up
+     *
+     * <p>The page to send the customer's browser to, to add a card or a direct debit mandate from
+     * your own UI. They come back to <code>return_url</code>.
+     *
+     * @param idOrExternalId the {@code id_or_external_id} path parameter
+     * @param paymentMethodSetupInput the request body
+     * @param options the optional parameters
+     * @param requestOptions headers, timeout and retries of this call
+     * @return the response body
+     */
+    public PaymentMethodSetup createPaymentMethodSetup(
+            final String idOrExternalId,
+            final PaymentMethodSetupInput paymentMethodSetupInput,
+            final CustomersCreatePaymentMethodSetupOptions options,
+            final RequestOptions requestOptions) {
+        return exchangeCreatePaymentMethodSetup(
+                        idOrExternalId, paymentMethodSetupInput, options, requestOptions)
+                .send();
+    }
+
+    MeteroidHttpClient.Exchange<PaymentMethodSetup> exchangeCreatePaymentMethodSetup(
+            final String idOrExternalId,
+            final PaymentMethodSetupInput paymentMethodSetupInput,
+            final CustomersCreatePaymentMethodSetupOptions options,
+            final RequestOptions requestOptions) {
+        Objects.requireNonNull(idOrExternalId, "id_or_external_id");
+        Objects.requireNonNull(options, "options");
+        Objects.requireNonNull(paymentMethodSetupInput, "body");
+        HttpUrl url =
+                client.newUrlBuilder()
+                        .addPathSegments("api/v2/customers")
+                        .addPathSegment(Utils.pathSegment("id_or_external_id", idOrExternalId))
+                        .addPathSegments("payment-method-setups")
+                        .build();
+        Headers.Builder headers = new Headers.Builder();
+        String header1 = options.idempotencyKey().orElse(null);
+        if (header1 != null) {
+            headers.set("Idempotency-Key", Utils.serializeQueryParam(header1));
+        }
+        return client.call("POST", url)
+                .headers(headers.build())
+                .json(paymentMethodSetupInput)
+                .errors(
+                        com.meteroid.models.Problem.class,
+                        "400",
+                        "401",
+                        "403",
+                        "404",
+                        "409",
+                        "422",
+                        "429",
+                        "500",
+                        "503")
+                .options(requestOptions)
+                .returning(PaymentMethodSetup.class);
+    }
+
+    /**
      * Issue a portal token
      *
      * <p>A token opening the customer portal, or reading the customer's billing state from a
@@ -1011,6 +1184,121 @@ public final class Customers {
                 final RequestOptions requestOptions) {
             return Customers.this
                     .exchangeArchive(idOrExternalId, options, requestOptions)
+                    .sendRaw();
+        }
+
+        /**
+         * List a customer's payment method options
+         *
+         * <p>The payment methods the customer may set up with <code>POST …/payment-method-setups
+         * </code>, per the providers of their invoicing entity.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @return the status, headers and body
+         */
+        public ApiResponse<PaymentMethodOptionList> listPaymentMethodOptions(
+                final String idOrExternalId) {
+            return listPaymentMethodOptions(idOrExternalId, RequestOptions.none());
+        }
+
+        /**
+         * List a customer's payment method options
+         *
+         * <p>The payment methods the customer may set up with <code>POST …/payment-method-setups
+         * </code>, per the providers of their invoicing entity.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<PaymentMethodOptionList> listPaymentMethodOptions(
+                final String idOrExternalId, final RequestOptions requestOptions) {
+            return Customers.this
+                    .exchangeListPaymentMethodOptions(idOrExternalId, requestOptions)
+                    .sendRaw();
+        }
+
+        /**
+         * Start a payment method set-up
+         *
+         * <p>The page to send the customer's browser to, to add a card or a direct debit mandate
+         * from your own UI. They come back to <code>return_url</code>.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param paymentMethodSetupInput the request body
+         * @return the status, headers and body
+         */
+        public ApiResponse<PaymentMethodSetup> createPaymentMethodSetup(
+                final String idOrExternalId,
+                final PaymentMethodSetupInput paymentMethodSetupInput) {
+            return createPaymentMethodSetup(
+                    idOrExternalId,
+                    paymentMethodSetupInput,
+                    CustomersCreatePaymentMethodSetupOptions.none(),
+                    RequestOptions.none());
+        }
+
+        /**
+         * Start a payment method set-up
+         *
+         * <p>The page to send the customer's browser to, to add a card or a direct debit mandate
+         * from your own UI. They come back to <code>return_url</code>.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param paymentMethodSetupInput the request body
+         * @param options the optional parameters
+         * @return the status, headers and body
+         */
+        public ApiResponse<PaymentMethodSetup> createPaymentMethodSetup(
+                final String idOrExternalId,
+                final PaymentMethodSetupInput paymentMethodSetupInput,
+                final CustomersCreatePaymentMethodSetupOptions options) {
+            return createPaymentMethodSetup(
+                    idOrExternalId, paymentMethodSetupInput, options, RequestOptions.none());
+        }
+
+        /**
+         * Start a payment method set-up
+         *
+         * <p>The page to send the customer's browser to, to add a card or a direct debit mandate
+         * from your own UI. They come back to <code>return_url</code>.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param paymentMethodSetupInput the request body
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<PaymentMethodSetup> createPaymentMethodSetup(
+                final String idOrExternalId,
+                final PaymentMethodSetupInput paymentMethodSetupInput,
+                final RequestOptions requestOptions) {
+            return createPaymentMethodSetup(
+                    idOrExternalId,
+                    paymentMethodSetupInput,
+                    CustomersCreatePaymentMethodSetupOptions.none(),
+                    requestOptions);
+        }
+
+        /**
+         * Start a payment method set-up
+         *
+         * <p>The page to send the customer's browser to, to add a card or a direct debit mandate
+         * from your own UI. They come back to <code>return_url</code>.
+         *
+         * @param idOrExternalId the {@code id_or_external_id} path parameter
+         * @param paymentMethodSetupInput the request body
+         * @param options the optional parameters
+         * @param requestOptions headers, timeout and retries of this call
+         * @return the status, headers and body
+         */
+        public ApiResponse<PaymentMethodSetup> createPaymentMethodSetup(
+                final String idOrExternalId,
+                final PaymentMethodSetupInput paymentMethodSetupInput,
+                final CustomersCreatePaymentMethodSetupOptions options,
+                final RequestOptions requestOptions) {
+            return Customers.this
+                    .exchangeCreatePaymentMethodSetup(
+                            idOrExternalId, paymentMethodSetupInput, options, requestOptions)
                     .sendRaw();
         }
 
