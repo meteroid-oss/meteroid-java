@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.8.0](https://github.com/meteroid-oss/meteroid-java/compare/v2.7.0...v2.8.0) (2026-12-22)
+
+
+### Bug Fixes
+
+* **api:** update SDKs to Meteroid API v2 2026-12-04 ([#60](https://github.com/meteroid-oss/meteroid-java/issues/60)) ([3450de9](https://github.com/meteroid-oss/meteroid-java/commit/3450de92aff6fe72df2848302d62707024f27718))
+
 ## [2.7.0](https://github.com/meteroid-oss/meteroid-java/compare/v2.6.0...v2.7.0) (2026-12-20)
 
 
