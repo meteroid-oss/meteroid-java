@@ -450,8 +450,8 @@ public final class Invoice {
     }
 
     /**
-     * When it is due: <code>invoice_date</code> plus <code>net_terms</code>, unless set by hand;
-     * absent on a draft whose due date is computed when it is issued.
+     * When it is due: <code>invoice_date</code> plus <code>net_terms</code>, unless the due date
+     * was overridden; <code>net_terms</code> then counts the days up to it.
      *
      * @return the value, empty when unset
      */
@@ -1259,8 +1259,8 @@ public final class Invoice {
         }
 
         /**
-         * When it is due: <code>invoice_date</code> plus <code>net_terms</code>, unless set by
-         * hand; absent on a draft whose due date is computed when it is issued.
+         * When it is due: <code>invoice_date</code> plus <code>net_terms</code>, unless the due
+         * date was overridden; <code>net_terms</code> then counts the days up to it.
          *
          * @param dueDate the value
          * @return this builder
